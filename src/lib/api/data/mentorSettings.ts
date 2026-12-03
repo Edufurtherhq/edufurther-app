@@ -11,7 +11,7 @@ import { apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { useMeSlice, type MeRead } from './me';
-import { useMentorProfile } from './profile';
+import { useOwnMentorProfile } from './profile';
 import { aboutBody } from './profileEdit';
 
 export type HeadlineProblem = 'required' | 'tooLong';
@@ -40,41 +40,35 @@ export function toMentorProfileValues(p: MentorProfile, gender: string): MentorP
   };
 }
 
-const handleOf = ({ me }: MeRead) => ({
-  slug: me.slug ?? null,
-  gender: me.profile?.gender ?? '',
-});
+const genderOf = ({ me }: MeRead) => ({ gender: me.profile?.gender ?? '' });
 
 /**
- * Settings › Profile for a mentor: the handle and gender from /me, then the
- * owner's own profile read (names, headline, About, background, cover, photo
- * and the preview's proof line), the same one the profile page edits.
+ * Settings › Profile for a mentor: the owner's own profile read (names,
+ * headline, About, background, cover, photo and the preview's proof line),
+ * the same one the profile page edits, plus the gender /me holds.
  */
 export function useMentorSettings(userId: string | null) {
-  // A slice of the one /me (me.ts), not a request of its own.
-  const me = useMeSlice(userId !== null, handleOf);
-  // `/mentors/{handle}` takes a slug or the user's id. Accounts made in this
-  // app have no slug (only the old platform's import set one), so the id stands in.
-  const handle = me.data ? me.data.slug || userId : null;
-  const profile = useMentorProfile(handle);
+  // The same /me the own profile read uses (one query, another slice).
+  const me = useMeSlice(userId !== null, genderOf);
+  const own = useOwnMentorProfile(userId);
+  const { profile } = own;
   const values =
     profile.data && me.data ? toMentorProfileValues(profile.data, me.data.gender) : null;
-  // Error before content: a failed first read says so; a failed refetch keeps what's shown.
-  const failed = me.status === 'error' || (!profile.data && (!!profile.error || profile.notFound));
-  const status: 'loading' | 'error' | 'ready' = values ? 'ready' : failed ? 'error' : 'loading';
+  // Error before content: /me failing (a cached profile or not) is an error, never loading.
+  const status: 'loading' | 'error' | 'ready' = values
+    ? 'ready'
+    : me.status === 'error' || own.error
+      ? 'error'
+      : 'loading';
   return {
     status,
     values,
     profile: profile.data,
     /** The slug, else the user's id: what `/mentors/{handle}` and the profile link take. */
-    handle,
+    handle: own.handle,
     /** Moves each time either read lands, even with the same data. */
-    version: `${me.dataUpdatedAt}:${profile.updatedAt}`,
-    retry: () => {
-      if (me.status === 'error') me.retry();
-      // Only with a handle: a disabled query's refetch would ask for /mentors/null.
-      if (handle) profile.retry();
-    },
+    version: `${own.meUpdatedAt}:${profile.updatedAt}`,
+    retry: own.retry,
   };
 }
 

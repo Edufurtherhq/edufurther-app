@@ -9,7 +9,7 @@ import { SessionTypeWizard } from '@/components/organisms/SessionTypeWizard/Sess
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useConferencing } from '@/lib/api/data/conferencing';
 import { useTopics } from '@/lib/api/data/mentors';
-import { useMentorSettings } from '@/lib/api/data/mentorSettings';
+import { useMentorTopics } from '@/lib/api/data/profile';
 import {
   autoIcon,
   useMentorDefaults,
@@ -80,8 +80,9 @@ export function SessionTypeFormScreen({
   const weekly = useWeeklyHours(mentorId);
   const video = useConferencing(mentorId);
   // Step 1 offers the mentor's own areas of expertise (design topicSource=expertise,
-  // owner 2026-10-25), read as Settings › Expertise reads them.
-  const expertise = useMentorSettings(mentorId);
+  // owner 2026-10-25), from the profile read Settings › Expertise uses (same cache),
+  // without the rest of Settings' code.
+  const expertise = useMentorTopics(mentorId);
   // Never chosen: the platform's, EduFurther video. Unknown (loading, failed): not named.
   const defaultVideo = video.data
     ? VIDEO_LABELS[video.data.isDefault ? 'daily' : video.data.provider]
@@ -153,11 +154,11 @@ export function SessionTypeFormScreen({
   const loading =
     viewer.kind === 'loading' ||
     topicsLoading ||
-    (mentorId !== null && expertise.status === 'loading') ||
+    (mentorId !== null && expertise.isLoading) ||
     fullAtOpen === undefined;
   // The form can't be filled without the catalog's topics (step 1 needs one).
   const formFailed = !!topicsError && topics.length === 0;
-  const ownSlugs = new Set(expertise.profile?.mentor.topics.map((t) => t.slug));
+  const ownSlugs = new Set(expertise.data);
   // The mentor's own, plus any this session already has (a template's, or one
   // saved before an area was removed), so nothing selected is ever hidden.
   // Not read (it failed) or none on record (a mentor always has one, backend

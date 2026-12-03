@@ -41,15 +41,31 @@ vi.mock('./session', () => ({
 vi.mock('@/lib/vendor/supabase/config', () => ({ authConfigured: true }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/settings' }));
 // Mentor Settings' second read (the public profile): not /me, so stubbed.
-vi.mock('./profile', () => ({
-  useMentorProfile: () => ({
+vi.mock('./profile', async () => {
+  const { useMeSlice } = await import('./me');
+  const { normaliseError } = await import('./errors');
+  const noProfile = () => ({
     data: null,
     error: null,
     notFound: false,
     updatedAt: 0,
     retry: vi.fn(),
-  }),
-}));
+  });
+  return {
+    useMentorProfile: noProfile,
+    // The own-profile read is a /me slice plus the (empty) profile: still one /me.
+    useOwnMentorProfile: (userId: string | null) => {
+      const me = useMeSlice(userId !== null, ({ me: m }) => ({ slug: m.slug ?? null }));
+      return {
+        profile: noProfile(),
+        handle: me.data ? me.data.slug || userId : null,
+        error: me.status === 'error' ? normaliseError(me.error) : null,
+        meUpdatedAt: me.dataUpdatedAt,
+        retry: () => me.retry(),
+      };
+    },
+  };
+});
 
 const { useViewer, patchViewer } = await import('./viewer');
 const { useMenteeGoals, useSaveGoals } = await import('./goals');
