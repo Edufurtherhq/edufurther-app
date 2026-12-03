@@ -5,22 +5,12 @@
  *
  * The copy says 60 seconds (owner); the check is the server's `max_seconds`.
  */
+import { formatLongDay } from '@/lib/utils/format';
 
 /** Sent with the upload: names the consent wording below. A new wording is a new version. */
 export const THANK_YOU_CONSENT_VERSION = 'thank-you-2026-v1';
 
 const mentorOr = (mentor: string | null) => mentor ?? 'your mentor';
-
-/** `2026-12-20` → "December 20" (a calendar date: read in UTC, so it never moves a day). */
-function sendByDay(isoDate: string): string {
-  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return isoDate;
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(d);
-}
 
 export const THANK_YOU_COPY = {
   pageTitle: 'Send a thank-you video',
@@ -37,7 +27,7 @@ export const THANK_YOU_COPY = {
     ],
     pick: 'Record or choose a video',
     desktopHint: 'Easier on your phone? Open the email there to record one.',
-    sendBy: (isoDate: string) => `Please send it by ${sendByDay(isoDate)}.`,
+    sendBy: (isoDate: string) => `Please send it by ${formatLongDay(isoDate)}.`,
   },
   review: {
     title: 'Ready to send?',

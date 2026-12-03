@@ -3,15 +3,20 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { personInitials, shortName } from '@/lib/utils/person';
+import { within } from '@/lib/utils/within';
 import { ApiError, apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { loadMoreOf } from './loadMore';
 import type { components } from '@/lib/api/generated/schema';
+import type {
+  RemindSkipReason,
+  WireAdminThankYouVideo as WireVideo,
+  WireRemindBody,
+  WireRemindResult,
+} from './pendingAdminThankYou';
 import { isPreviewing } from './previewStore';
 import { REVIEW_REASON_MAX } from './thankYouReview';
-
-type WireVideo = components['schemas']['AdminThankYouVideoRead'];
 
 /** The optional reason: trimmed, 1–1000 characters; blank sends no body at all. */
 export { REVIEW_REASON_MAX };
@@ -35,6 +40,8 @@ export type ThankYouVideo = {
   status: ThankYouStatus;
   /** "Chiamaka O."; '' when the API has no name. */
   mentee: string;
+  /** "Chiamaka", for the reminder's confirm and email preview; '' when the API has none. */
+  menteeFirst: string;
   menteeInitials: string;
   /** The mentor's first name ("Ada"); '' when the API has none. */
   mentor: string;
@@ -45,6 +52,8 @@ export type ThankYouVideo = {
   sentAt: string;
   /** The reviewer's note for the current verdict, team only. */
   reason: string | null;
+  /** The last reminder, manual or automatic (ISO instant); null before any. */
+  lastRemindedAt: string | null;
 };
 
 /** Seconds as the design's "0:48" (minutes unpadded). */
@@ -59,6 +68,7 @@ export function toThankYouVideo(w: WireVideo): ThankYouVideo {
     id: w.id,
     status: w.status,
     mentee: shortName(w.mentee_first_name, w.mentee_last_name),
+    menteeFirst: w.mentee_first_name?.trim() ?? '',
     menteeInitials: personInitials(w.mentee_first_name, w.mentee_last_name),
     mentor: w.mentor_first_name?.trim() ?? '',
     // The server says whether there is a clip; a deleted one never plays.
@@ -66,21 +76,24 @@ export function toThankYouVideo(w: WireVideo): ThankYouVideo {
     length: clipLength(w.duration_seconds),
     sentAt: w.created_at,
     reason: w.review_reason?.trim() || null,
+    lastRemindedAt: w.last_reminded_at ?? null,
   };
 }
 
 export type ThankYouPlayback = { playbackId: string; token: string; expiresAt: string };
 
 /**
- * PENDING BACKEND: only the single row (pendingAdminThankYou.ts, backend
- * #759) isn't in the published spec, so it goes through the client without
- * its path type. When the client is regenerated with it, `tsc` points here.
+ * PENDING BACKEND: the single row and the reminders (pendingAdminThankYou.ts,
+ * backend #759) aren't in the published spec, so they go through the client
+ * without their path types. When the client is regenerated, `tsc` points here.
  */
+type Reply = Promise<{ data?: unknown; error?: unknown; response: Response }>;
 type Untyped = {
   GET: (
     path: string,
     init: { params: { path: Record<string, string> }; signal?: AbortSignal },
-  ) => Promise<{ data?: unknown; error?: unknown; response: Response }>;
+  ) => Reply;
+  POST: (path: string, init: { body: WireRemindBody }) => Reply;
 };
 const pending = api as unknown as Untyped;
 const BASE = '/api/v1/admin/thank-you-videos';
@@ -231,6 +244,52 @@ export function useThankYouAction(adminId: string | null) {
       action: 'approve' | 'reject' | 'withdraw';
       reason?: string;
     }) => post(id, action, action === 'withdraw' ? undefined : reason),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.admin.thankYouLists(me(adminId)) }),
+  });
+}
+
+export type { RemindSkipReason };
+export type RemindResult = { sent: string[]; skipped: { id: string; reason: RemindSkipReason }[] };
+
+/**
+ * The server sends each reminder before it answers, which can take about a
+ * minute for a long list. Past this the outcome is unknown (the request isn't
+ * called back): the list is refetched, and its "Reminded" dates say who got one.
+ */
+export const REMIND_TIMEOUT_MS = 90_000;
+
+/** 503 `/problems/reminders-unavailable`: switched off, or the campaign isn't set up. */
+export const isRemindersOff = (e: unknown) => e instanceof ApiError && e.status === 503;
+
+/** No answer within REMIND_TIMEOUT_MS. */
+export class RemindTimeout extends Error {}
+
+async function remind(ids: string[]): Promise<RemindResult> {
+  // Preview as user: the admin calls skip the preview middleware, so this
+  // write refuses itself, as the review's do.
+  if (isPreviewing()) throw new ApiError(403, undefined, '/problems/read-only-view-as');
+  const reply = await within(
+    REMIND_TIMEOUT_MS,
+    pending.POST(`${BASE}/remind`, { body: { invite_ids: ids } }),
+  );
+  if (!reply) throw new RemindTimeout();
+  const { data, error, response } = reply;
+  if (!response.ok || !data) throw apiError(response.status, error, response);
+  const out = data as WireRemindResult;
+  return {
+    sent: out.sent,
+    skipped: out.skipped.map((s) => ({ id: s.invite_id, reason: s.reason })),
+  };
+}
+
+/**
+ * POST /admin/thank-you-videos/remind for one or more waiting invites. Every
+ * tab refetches once it settles, so each row's "Reminded" date is the server's.
+ */
+export function useThankYouRemind(adminId: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => remind(ids),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.admin.thankYouLists(me(adminId)) }),
   });
 }

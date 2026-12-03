@@ -5,10 +5,14 @@ import {
   clipLength,
   isHostFailed,
   isNotReviewable,
+  isRemindersOff,
   isVideoGone,
+  REMIND_TIMEOUT_MS,
+  RemindTimeout,
   toThankYouVideo,
   useThankYouAction,
   useThankYouPlayback,
+  useThankYouRemind,
   useThankYouVideo,
   useThankYouVideos,
   type ThankYouTab,
@@ -76,13 +80,18 @@ describe('toThankYouVideo', () => {
       id: 'v1',
       status: 'uploaded',
       mentee: 'Chiamaka O.',
+      menteeFirst: 'Chiamaka',
       menteeInitials: 'CO',
       mentor: 'Ada',
       hasClip: true,
       length: '0:48',
       sentAt: '2026-12-02T10:00:00Z',
       reason: null,
+      lastRemindedAt: null,
     });
+    expect(
+      toThankYouVideo({ ...wire(), last_reminded_at: '2026-12-01T09:00:00Z' }).lastRemindedAt,
+    ).toBe('2026-12-01T09:00:00Z');
   });
   it('no clip while waiting or once deleted, whatever has_clip says; a blank reason is none', () => {
     expect(toThankYouVideo(wire({ status: 'invited', has_clip: true })).hasClip).toBe(false);
@@ -304,6 +313,14 @@ describe('useThankYouAction', () => {
       resetPreviewStoreForTests();
     });
 
+    it('refuses a reminder in the browser too: nothing is sent', async () => {
+      const { wrapper } = setup();
+      const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+      const e = await result.current.mutateAsync(['v1']).catch((x: unknown) => x);
+      expect((e as ApiError).status).toBe(403);
+      expect(POST).not.toHaveBeenCalled();
+    });
+
     it('refuses every write in the browser: nothing is sent', async () => {
       const { wrapper } = setup();
       const { result } = renderHook(() => useThankYouAction('a1'), { wrapper });
@@ -314,5 +331,50 @@ describe('useThankYouAction', () => {
       }
       expect(POST).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('useThankYouRemind', () => {
+  it('sends the ids; maps sent and skipped; every tab refetches', async () => {
+    POST.mockResolvedValue(
+      okRes({ sent: ['v1'], skipped: [{ invite_id: 'v2', reason: 'opted_out' }] }),
+    );
+    const { qc, wrapper } = setup();
+    const spy = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+    const out = await act(() => result.current.mutateAsync(['v1', 'v2']));
+    expect(POST).toHaveBeenCalledWith('/api/v1/admin/thank-you-videos/remind', {
+      body: { invite_ids: ['v1', 'v2'] },
+    });
+    expect(out).toEqual({ sent: ['v1'], skipped: [{ id: 'v2', reason: 'opted_out' }] });
+    expect(spy).toHaveBeenCalledWith({ queryKey: keys.admin.thankYouLists('a1') });
+  });
+
+  it('503 is reminders switched off', async () => {
+    POST.mockResolvedValue(failRes(503, { type: '/problems/reminders-unavailable' }));
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+    const e = await result.current.mutateAsync(['v1']).catch((x: unknown) => x);
+    expect(isRemindersOff(e)).toBe(true);
+    expect(isRemindersOff(new ApiError(500))).toBe(false);
+  });
+
+  it('no answer in 90 seconds is a timeout: the outcome is unknown', async () => {
+    vi.useFakeTimers();
+    try {
+      POST.mockReturnValue(new Promise(() => {}));
+      const { wrapper } = setup();
+      const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+      const done = result.current.mutateAsync(['v1']).catch((x: unknown) => x);
+      await vi.advanceTimersByTimeAsync(REMIND_TIMEOUT_MS - 1);
+      let settled = false;
+      void done.then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await done).toBeInstanceOf(RemindTimeout);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

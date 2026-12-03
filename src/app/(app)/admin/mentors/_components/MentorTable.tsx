@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type Ref } from 'react';
+import type { CSSProperties, Ref } from 'react';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
-import { Checkbox } from '@/components/atoms/Checkbox/Checkbox';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Tag } from '@/components/atoms/Tag/Tag';
@@ -13,6 +12,7 @@ import { formatShortDate } from '@/lib/utils/format';
 import { tierLine, waitLine } from './mentorLines';
 import { tierTone, waitTone } from './mentorList';
 import { adminTable as t } from '../../_components/AdminTable';
+import { RowCheck, SelectAllCheck } from '../../_components/RowChecks';
 import styles from './MentorTable.module.css';
 
 type Cell = {
@@ -131,12 +131,6 @@ export function MentorTable({
     '--cols': (selectable ? 'var(--touch-target-min) ' : '') + COLUMNS[tab],
   } as CSSProperties;
   const picked = rows.filter((r) => checked.includes(r.id)).length;
-  const all = rows.length > 0 && picked === rows.length;
-  const allRef = useRef<HTMLInputElement>(null);
-  // Some but not all: the header box says so (only settable from script).
-  useEffect(() => {
-    if (allRef.current) allRef.current.indeterminate = picked > 0 && !all;
-  }, [picked, all]);
   return (
     <div
       role="table"
@@ -147,17 +141,12 @@ export function MentorTable({
       <div role="rowgroup">
         <div role="row" className={t.head}>
           {selectable && (
-            <span role="columnheader" className={styles.headCheck}>
-              <label className={styles.check}>
-                <Checkbox
-                  ref={allRef}
-                  size={18}
-                  checked={all}
-                  onChange={onToggleAll}
-                  aria-label={T.selectAll}
-                />
-              </label>
-            </span>
+            <SelectAllCheck
+              total={rows.length}
+              picked={picked}
+              label={T.selectAll}
+              onToggle={onToggleAll}
+            />
           )}
           <span role="columnheader">{T.mentor}</span>
           {heads.map((h, i) => (
@@ -193,16 +182,11 @@ export function MentorTable({
               className={cx(t.row, on && t.open, isChecked && !on && t.checked)}
             >
               {selectable && (
-                <span role="cell">
-                  <label className={styles.check}>
-                    <Checkbox
-                      size={18}
-                      checked={isChecked}
-                      onChange={() => onToggle(m.id)}
-                      aria-label={T.select(m.name)}
-                    />
-                  </label>
-                </span>
+                <RowCheck
+                  checked={isChecked}
+                  label={T.select(m.name)}
+                  onToggle={() => onToggle(m.id)}
+                />
               )}
               <div role="cell" className={t.who}>
                 <Avatar size="sm" initials={m.initials} tone={m.cover} src={m.photoUrl} alt="" />

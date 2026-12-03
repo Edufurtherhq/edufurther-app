@@ -6,8 +6,7 @@
  * case, no em dashes).
  */
 import type { MentorTab } from '@/lib/api/data/adminMentors';
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+import { plural } from './admin';
 
 export const MENTOR_SEARCH = { label: 'Search mentors', placeholder: 'Search by name or email' };
 
@@ -149,9 +148,6 @@ export const SHOW_UP = {
 };
 
 export const MENTOR_BULK = {
-  region: 'Bulk actions',
-  selected: (n: number) => `${n} selected`,
-  clear: 'Clear',
   approve: (n: number) => `Approve ${n}`,
 };
 

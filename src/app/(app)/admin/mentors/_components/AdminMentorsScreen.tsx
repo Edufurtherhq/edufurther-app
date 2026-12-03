@@ -29,6 +29,7 @@ import { viewStatus } from '@/lib/api/data/queryStatus';
 import { useViewer } from '@/lib/api/data/viewer';
 import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
 import {
+  MENTOR_BULK,
   MENTOR_DIALOGS,
   MENTOR_FILTERS,
   MENTOR_SEARCH,
@@ -40,7 +41,6 @@ import {
 import { viewerZone } from '@/lib/utils/format';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
-import { MentorBulkBar } from './MentorBulkBar';
 import { MentorDialogs, type MentorDialog } from './MentorDialogs';
 import { MentorDrawer, type DrawerAction } from './MentorDrawer';
 import { mentorCsvColumns, mentorCsvFilename } from './mentorCsv';
@@ -48,7 +48,9 @@ import { MentorFilterBar } from './MentorFilterBar';
 import { filtersActive, NO_FILTERS, visibleMentors, type MentorFilters } from './mentorList';
 import { MentorSummaryCards } from './MentorSummaryCards';
 import { MentorTable } from './MentorTable';
+import { AdminBulkBar } from '../../_components/AdminBulkBar';
 import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
+import { toggleAllIds, toggleId } from '../../_components/RowChecks';
 import { AdminLoadError } from '../../_components/AdminLoadError';
 import styles from './AdminMentorsScreen.module.css';
 
@@ -314,14 +316,15 @@ export function AdminMentorsScreen() {
           </div>
         )}
         {selectable && liveChecked.length > 0 && (
-          <MentorBulkBar
+          <AdminBulkBar
             count={liveChecked.length}
+            actionLabel={MENTOR_BULK.approve(liveChecked.length)}
             onClear={() => {
               setChecked([]);
               // The bar leaves with the checks: focus goes to the table, not the page.
               requestAnimationFrame(() => tableRef.current?.focus());
             }}
-            onApprove={() =>
+            onAction={() =>
               setDialog({ kind: 'bulk', mentors: rows.filter((r) => liveChecked.includes(r.id)) })
             }
           />
@@ -358,19 +361,15 @@ export function AdminMentorsScreen() {
                 onOpen={setOpenId}
                 selectable={selectable}
                 checked={liveChecked}
-                onToggle={(id) =>
-                  setChecked((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+                onToggle={(id) => setChecked((c) => toggleId(c, id))}
+                onToggleAll={() =>
+                  setChecked((c) =>
+                    toggleAllIds(
+                      c,
+                      visible.map((r) => r.id),
+                    ),
+                  )
                 }
-                // Only the rows on screen change: a check hidden by search or
-                // filters stays, as the admin never unchecked it.
-                onToggleAll={() => {
-                  const ids = visible.map((r) => r.id);
-                  const allOn = ids.every((id) => liveChecked.includes(id));
-                  setChecked((c) => {
-                    const hidden = c.filter((id) => !ids.includes(id));
-                    return allOn ? hidden : [...hidden, ...ids];
-                  });
-                }}
                 copyEmails={{ count: emails.length, onCopy: () => void copyEmails() }}
                 rowRef={rowRef}
               />

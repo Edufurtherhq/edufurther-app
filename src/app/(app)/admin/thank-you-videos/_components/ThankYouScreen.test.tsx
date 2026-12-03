@@ -1,9 +1,9 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { components } from '@/lib/api/generated/schema';
-
-type WireAdminThankYouVideo = components['schemas']['AdminThankYouVideoRead'];
 import { admin, renderScreen, res } from '../../_test/adminHarness';
+import { V, waiting, wire } from './thankYouFixtures';
+
+type WireAdminThankYouVideo = ReturnType<typeof wire>;
 
 // The address moves with pushQuery/replaceQuery and Back, and the screen
 // follows it, as Next does for its patched history (replaceQuery.ts).
@@ -52,30 +52,7 @@ vi.mock('@/lib/vendor/mux/VideoPlayer', () => ({
 
 const { ThankYouScreen, videoIdFrom } = await import('./ThankYouScreen');
 
-/** Invite ids are UUIDs; the address opens nothing else. */
-const V = (n: number) => `0a1b2c3d-0000-4000-8000-00000000000${n}`;
-
 const TOKEN = 'eyJ.secret-playback-token';
-const wire = (over: Partial<WireAdminThankYouVideo>): WireAdminThankYouVideo => ({
-  id: V(1),
-  campaign: 'thank-you-2026',
-  status: 'uploaded',
-  mentee_first_name: 'Chiamaka',
-  mentee_last_name: 'Okafor',
-  mentor_id: 'm1',
-  mentor_first_name: 'Ada',
-  mentor_last_name: 'Eze',
-  consent_at: '2026-12-02T10:00:00Z',
-  consent_version: '2026-11',
-  duration_seconds: 48,
-  has_clip: true,
-  created_at: '2026-12-02T10:00:00Z',
-  updated_at: '2026-12-02T10:00:00Z',
-  reviewed_by: null,
-  reviewed_at: null,
-  review_reason: null,
-  ...over,
-});
 const BY_STATUS: Record<string, WireAdminThankYouVideo[]> = {
   uploaded: [wire({})],
   approved: [wire({ id: V(2), status: 'approved', mentee_first_name: 'Ngozi' })],
@@ -87,17 +64,7 @@ const BY_STATUS: Record<string, WireAdminThankYouVideo[]> = {
       review_reason: 'The sound is too quiet to hear.',
     }),
   ],
-  invited: [
-    wire({
-      id: V(4),
-      status: 'invited',
-      mentee_first_name: 'Zainab',
-      mentee_last_name: 'Musa',
-      mentor_first_name: 'Yusuf',
-      has_clip: false,
-      duration_seconds: null,
-    }),
-  ],
+  invited: [waiting(4, 'Zainab', 'Musa', 'Yusuf')],
   withdrawn: [
     wire({ id: V(5), status: 'withdrawn', mentee_first_name: 'Halima', has_clip: false }),
   ],
@@ -221,15 +188,19 @@ describe('Thank-you videos: the list', () => {
     await waitFor(() => expect(h.GET.mock.calls.at(-1)![1].params.query).toEqual({ limit: 20 }));
   });
 
-  it('waiting rows have no control and open nothing', async () => {
+  it('waiting rows open nothing: their one button is Send reminder', async () => {
     serve();
     renderScreen(<ThankYouScreen />);
     await screen.findByRole('table');
     await user().click(screen.getByRole('tab', { name: 'Waiting for video' }));
     const name = await screen.findByText('Zainab M.');
     const row = name.closest('[role="row"]') as HTMLElement;
-    expect(within(row).queryByRole('button')).toBeNull();
-    expect(within(row).getAllByText('No video yet').length).toBeGreaterThan(0);
+    expect(
+      within(row)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Send reminder']);
+    expect(within(row).getAllByText('No reminder sent').length).toBeGreaterThan(0);
     expect(within(row).getByText('Waiting')).toBeInTheDocument();
     await user().click(row);
     expect(screen.queryByRole('dialog')).toBeNull();

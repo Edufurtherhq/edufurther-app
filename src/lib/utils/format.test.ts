@@ -1,5 +1,5 @@
 import { REVIEW_COPY } from '@/lib/copy/profile';
-import { formatDuration, formatShortDate, timeAgo, viewerZone } from './format';
+import { formatDuration, formatLongDay, formatShortDate, timeAgo, viewerZone } from './format';
 import { newestFirst } from './reviewable';
 
 describe('formatShortDate', () => {
@@ -81,5 +81,13 @@ describe('formatDuration', () => {
     expect(formatDuration(86_400 * 2)).toBe('2 days');
     expect(formatDuration(259_200)).toBe('3 days');
     expect(formatDuration(86_400 * 2.25)).toBe('2.3 days');
+  });
+});
+
+describe('formatLongDay', () => {
+  it('a calendar date as "December 20", never moved a day by a zone', () => {
+    expect(formatLongDay('2026-12-20')).toBe('December 20');
+    expect(formatLongDay('2027-01-01')).toBe('January 1');
+    expect(formatLongDay('not a date')).toBe('not a date');
   });
 });

@@ -1,7 +1,9 @@
 import {
+  MOCK_REMIND,
   MOCK_THANK_YOU,
   mockThankYouId as ty,
   resetMockThankYou,
+  remindThankYou,
   reviewThankYou,
   thankYouPage,
   thankYouPlayback,
@@ -20,7 +22,8 @@ describe('mock thank-you videos', () => {
     const first = thankYouPage('invited', '2', null)!;
     expect(first.data.map((r) => r.status)).toEqual(['invited', 'invited']);
     expect(first.next_cursor).toBe('2');
-    expect(thankYouPage('invited', '2', '2')!.next_cursor).toBeNull();
+    expect(thankYouPage('invited', '2', '2')!.next_cursor).toBe('4');
+    expect(thankYouPage('invited', '20', null)!.next_cursor).toBeNull();
     expect(thankYouPage(null, null, null)!.data.length).toBe(10);
     expect(thankYouPage('nope', null, null)).toBeNull();
     expect(thankYouPage(null, '51', null)).toBeNull();
@@ -65,5 +68,38 @@ describe('mock thank-you videos', () => {
     expect(await reviewReason(post(JSON.stringify({ note: 'x' })))).toBe(false);
     expect(await reviewReason(post(JSON.stringify({ reason: 'x'.repeat(1001) })))).toBe(false);
     expect(await reviewReason(post('{'))).toBe(false);
+  });
+
+  describe('reminders', () => {
+    it('sends to a waiting invite and stamps it; a second send inside a day is skipped', () => {
+      expect(remindThankYou([ty(6)]).body).toEqual({ sent: [ty(6)], skipped: [] });
+      expect(thankYouVideo(ty(6))!.last_reminded_at).not.toBeNull();
+      expect(remindThankYou([ty(6)]).body.skipped).toEqual([
+        { invite_id: ty(6), reason: 'reminded_recently' },
+      ]);
+    });
+
+    it('every skip reason has a mentee of its own; Lola is slow, Ife is the 503', () => {
+      const out = remindThankYou([ty(7), ty(9), ...[11, 12, 13, 14, 15, 16, 17].map(ty), ty(1)]);
+      expect(out.body.sent).toEqual([]);
+      expect(new Set(out.body.skipped.map((s) => s.reason))).toEqual(
+        new Set([
+          'reminded_recently',
+          'opted_out',
+          'no_contact',
+          'expired',
+          'send_failed',
+          'send_unknown',
+          'not_invited',
+          'not_found',
+        ]),
+      );
+      expect(remindThankYou([MOCK_REMIND.slow]).slow).toBe(true);
+      expect(remindThankYou([ty(6), MOCK_REMIND.off])).toMatchObject({
+        off: true,
+        body: { sent: [] },
+      });
+      expect(thankYouVideo(ty(6))!.last_reminded_at).toBeNull();
+    });
   });
 });

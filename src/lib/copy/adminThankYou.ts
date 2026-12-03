@@ -3,7 +3,15 @@
  * Words from the design's markup and script; reviewed against the ux-writer
  * rules. The page header is ADMIN_PAGES.thankYou (copy/admin).
  */
-import type { ThankYouStatus, ThankYouTab } from '@/lib/api/data/adminThankYou';
+import type {
+  RemindResult,
+  RemindSkipReason,
+  ThankYouStatus,
+  ThankYouTab,
+} from '@/lib/api/data/adminThankYou';
+import { plural } from './admin';
+
+const people = (n: number) => plural(n, 'mentee');
 
 /** The line tabs, in the design's order (no counts: owner). */
 export const THANK_YOU_TABS: { value: ThankYouTab; label: string }[] = [
@@ -28,11 +36,20 @@ export const THANK_YOU_STATUS: Record<ThankYouStatus, string> = {
 export const THANK_YOU_TABLE = {
   label: 'Thank-you videos',
   loading: 'Loading videos',
-  columns: { mentee: 'Mentee', mentor: 'Mentor', video: 'Video', status: 'Status' },
+  columns: {
+    mentee: 'Mentee',
+    mentor: 'Mentor',
+    video: 'Video',
+    status: 'Status',
+    /** The Waiting tab's third column (design `col3`). */
+    lastReminder: 'Last reminder',
+  },
   /** "0:48 · sent Dec 2"; "Sent Dec 2" with no length. */
   video: (length: string | null, sent: string) =>
     length ? `${length} · sent ${sent}` : `Sent ${sent}`,
-  noVideo: 'No video yet',
+  /** A waiting invite's line: its last reminder, manual or automatic. */
+  reminded: (date: string) => `Reminded ${date}`,
+  notReminded: 'No reminder sent',
   /** The phone row's line under the name. */
   narrow: (mentor: string, info: string) => `To ${mentor} · ${info}`,
   open: (mentee: string, mentor: string) => `Review ${mentee}’s video for ${mentor}`,
@@ -42,6 +59,12 @@ export const THANK_YOU_TABLE = {
   gone: 'We couldn’t find that video. It may have been deleted.',
   /** That link failed another way. */
   openFailed: 'We couldn’t open that video. Try the link again in a moment.',
+  remind: 'Send reminder',
+  remindName: (mentee: string) => `Send a reminder to ${mentee}`,
+  select: (mentee: string) => `Select ${mentee}`,
+  selectAll: 'Select all mentees waiting',
+  /** The bulk bar's action. */
+  remindAll: (n: number) => `Send reminder to ${people(n)}`,
   more: 'Show more',
   moreFailed: 'We couldn’t load more videos.',
   error: {
@@ -98,3 +121,59 @@ export const THANK_YOU_TOAST = {
   rejected: 'Video rejected',
   deleted: 'Video deleted',
 } as const;
+
+/** Why one invite got no reminder, in a sentence (backend #759's reasons). */
+export const REMIND_SKIP_WHY: Record<RemindSkipReason, string> = {
+  not_found: 'That invite is no longer on the list.',
+  not_invited: 'They already sent a video.',
+  expired: 'Their link has expired.',
+  reminded_recently: 'Reminded in the last day, or an automatic reminder is due soon.',
+  opted_out: 'They turned off these emails.',
+  no_contact: 'We don’t have an email address for them.',
+  send_failed: 'The email didn’t send. Try again in a moment.',
+  send_unknown: 'We’re not sure the email went out, so we won’t send another yet.',
+};
+
+/** The reminder's confirm (design `remindOpen`, Modal kind="confirm"). */
+export const THANK_YOU_REMIND = {
+  title: (count: number, first: string) =>
+    count === 1 && first ? `Send a reminder to ${first}?` : `Send a reminder to ${people(count)}?`,
+  body: 'Anyone who sends a video before this goes out won’t get it.',
+  /** Those reminded in the last day, who the server will skip (design `remindSkipText`). */
+  skipping: (names: string[]) =>
+    `${names.join(', ')} ${names.length === 1 ? 'was' : 'were'} reminded in the last day, so we’ll skip ${names.length === 1 ? 'them' : 'them all'}. Automatic reminders count too.`,
+  preview: 'Email preview',
+  subject: (mentor: string) => `A thank-you video for ${mentor}?`,
+  greeting: (mentee: string) => `Hi ${mentee},`,
+  line: (mentor: string) =>
+    `There’s still time to send ${mentor} a short thank-you video. It takes about a minute, and you can record it on your phone.`,
+  someone: 'there',
+  yourMentor: 'your mentor',
+  cancel: 'Cancel',
+  send: (n: number) => `Send to ${people(n)}`,
+  nobody: 'Nobody to remind',
+  sending: 'Sending…',
+  /** Said while the request is out: it can take about a minute. */
+  busy: 'Sending can take up to a minute. Keep this page open.',
+  off: 'Reminders are switched off right now, so nothing was sent.',
+  timeout:
+    'We didn’t hear back in time. Some reminders may have gone out, so check the list before you send again.',
+} as const;
+
+/**
+ * The toast after a send: "Reminder sent to 3 mentees. 2 skipped." When every
+ * skip has the same reason, it says why; with mixed reasons, the list's
+ * "Reminded" dates show who got one.
+ */
+export function remindOutcome(r: RemindResult): { text: string; tone: 'success' | 'error' } {
+  const reasons = new Set(r.skipped.map((s) => s.reason));
+  const why = reasons.size === 1 ? ` ${REMIND_SKIP_WHY[[...reasons][0]!]}` : '';
+  if (r.sent.length === 0)
+    return {
+      text: `${r.skipped.length > 1 ? 'No reminders sent.' : 'No reminder sent.'}${why}`,
+      tone: 'error',
+    };
+  const sent = `Reminder sent to ${people(r.sent.length)}`;
+  if (r.skipped.length === 0) return { text: sent, tone: 'success' };
+  return { text: `${sent}. ${r.skipped.length} skipped.${why}`, tone: 'success' };
+}
