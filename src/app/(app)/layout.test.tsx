@@ -84,8 +84,8 @@ describe('activeFor', () => {
     ['/admin/analytics', 'Analytics'],
     ['/admin/emails', 'Emails'],
     ['/admin/emails/session_booked', 'Emails'],
-    ['/admin/thank-you-videos', 'Thank-you videos'],
-    ['/admin/thank-you-videos/7e3a5c10-0000-4000-8000-000000000001', 'Thank-you videos'],
+    ['/admin/thank-you-videos', 'Videos'],
+    ['/admin/thank-you-videos/7e3a5c10-0000-4000-8000-000000000001', 'Videos'],
     ['/admin', ''],
   ])('maps %s to %s', (pathname, expected) => {
     expect(activeFor(pathname)).toBe(expected);
