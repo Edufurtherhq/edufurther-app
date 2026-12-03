@@ -6,11 +6,7 @@ import { putVideo, VideoUploadError } from '@/lib/vendor/mux/directUpload';
 import { ApiError, apiError, retryAfterMinutes, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import type {
-  WireThankYouInvite,
-  WireThankYouStatus,
-  WireThankYouUploadStart,
-} from './pendingThankYou';
+import type { WireThankYouInvite, WireThankYouStatus } from './pendingThankYou';
 
 /**
  * The thank-you video upload (decision 372): a mentee opens the link from the
@@ -86,23 +82,6 @@ export function thankYouProblem(e: unknown): ThankYouProblem {
   return { kind: 'failed' };
 }
 
-// PENDING BACKEND (pendingThankYou.ts): not in the published spec yet, so these
-// go through the client without their path types. When the client is
-// regenerated, `tsc` points straight here.
-type Answer<T> = Promise<{ data?: T; error?: unknown; response: Response }>;
-type UntypedGet = (
-  path: '/api/v1/thank-you-videos/invites/{token}',
-  init: { params: { path: { token: string } }; signal?: AbortSignal },
-) => Answer<WireThankYouInvite>;
-type UntypedPost = (
-  path: '/api/v1/thank-you-videos/invites/{token}/upload',
-  init: {
-    params: { path: { token: string } };
-    body: { consent: true; consent_version: string };
-    signal?: AbortSignal;
-  },
-) => Answer<WireThankYouUploadStart>;
-
 /** How often the page asks whether the host has the video yet. */
 export const THANK_YOU_POLL_MS = 3000;
 
@@ -139,12 +118,13 @@ export function useThankYouInvite(
     networkMode: 'always',
     retry: retryOnce,
     queryFn: async ({ signal }): Promise<ThankYouInvite> => {
-      const { data, error, response } = await (api.GET as unknown as UntypedGet)(
-        '/api/v1/thank-you-videos/invites/{token}',
-        { params: { path: { token: token! } }, signal },
-      );
+      const { data, error, response } = await api.GET('/api/v1/thank-you-videos/invites/{token}', {
+        params: { path: { token: token! } },
+        signal,
+      });
       if (!data) throw apiError(response.status, error, response);
-      return toThankYouInvite(data);
+      // mentor_slug and send_by arrive with backend #759 (pendingThankYou.ts).
+      return toThankYouInvite(data as WireThankYouInvite);
     },
   });
   return {
@@ -173,7 +153,7 @@ export async function sendThankYouVideo(
   token: string,
   { file, onProgress, signal }: SendVideo,
 ): Promise<void> {
-  const { data, error, response } = await (api.POST as unknown as UntypedPost)(
+  const { data, error, response } = await api.POST(
     '/api/v1/thank-you-videos/invites/{token}/upload',
     {
       params: { path: { token } },
