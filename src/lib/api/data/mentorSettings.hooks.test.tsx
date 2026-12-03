@@ -6,6 +6,7 @@ import type { MentorProfileValues } from '@/types/mentorSettings';
 import {
   MentorProfileSaveError,
   useGuideCountries,
+  useMentorSettings,
   useSaveGuideCountries,
   useSaveMentorProfile,
 } from './mentorSettings';
@@ -20,6 +21,25 @@ vi.mock('./http', () => ({
     PUT: (...a: unknown[]) => PUT(...a),
   },
 }));
+// The own profile read (profile.ts, tested there): here, one already cached.
+vi.mock('./profile', async (orig) => ({
+  ...(await orig<typeof import('./profile')>()),
+  useOwnMentorProfile: () => ({
+    profile: {
+      data: {},
+      isLoading: false,
+      error: null,
+      notFound: false,
+      updatedAt: 1,
+      retry: vi.fn(),
+    },
+    handle: 'u1',
+    error: null,
+    meUpdatedAt: 0,
+    retry: vi.fn(),
+  }),
+}));
+
 const wrap = () => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -44,6 +64,15 @@ beforeEach(() => {
   GET.mockReset();
   PATCH.mockReset();
   PUT.mockReset();
+});
+
+describe('useMentorSettings', () => {
+  it('/me failing with the profile cached is an error, never loading for good', async () => {
+    GET.mockResolvedValue({ data: undefined, error: {}, response: { ok: false, status: 500 } });
+    const { result } = renderHook(() => useMentorSettings('u1'), { wrapper: wrap() });
+    // The read retries once on its own first (retryOnce).
+    await waitFor(() => expect(result.current.status).toBe('error'), { timeout: 5000 });
+  });
 });
 
 describe('useSaveMentorProfile', () => {

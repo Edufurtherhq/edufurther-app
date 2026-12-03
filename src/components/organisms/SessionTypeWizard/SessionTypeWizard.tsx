@@ -119,11 +119,17 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
   const { attempt, errors, step } = p;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const last = useRef({ step, attempt });
-  // The gap waiting for its step's code to load.
-  const gapWaiting = useRef<string | null>(null);
+  // The gap waiting for its step's code to load, and the step it's on.
+  const gapWaiting = useRef<{ key: string; step: Step } | null>(null);
   const focusWaitingGap = useCallback(() => {
-    const key = gapWaiting.current;
-    const gap = key && cardRef.current?.querySelector<HTMLElement>(`[data-gap="${key}"]`);
+    const waiting = gapWaiting.current;
+    if (!waiting) return;
+    // The mentor has moved on (a failed load, then another step): it's stale.
+    if (waiting.step !== last.current.step) {
+      gapWaiting.current = null;
+      return;
+    }
+    const gap = cardRef.current?.querySelector<HTMLElement>(`[data-gap="${waiting.key}"]`);
     if (!gap) return;
     gapWaiting.current = null;
     // A field takes focus itself; the topics group gives it to its first chip.
@@ -135,15 +141,13 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
   useEffect(() => {
     const was = last.current;
     last.current = { step, attempt };
-    const gap = attempt !== was.attempt && GAP_FIELDS.find((k) => errors[k]);
-    if (gap) {
-      gapWaiting.current = gap;
-      focusWaitingGap();
-    } else if (step !== was.step) {
-      gapWaiting.current = null;
-      // The page was just scrolled to the top (useWizardSteps' goTo).
-      headingRef.current?.focus({ preventScroll: true });
-    }
+    const gap = attempt !== was.attempt ? GAP_FIELDS.find((k) => errors[k]) : undefined;
+    // The heading first on a new step: the old step's control is gone, and a
+    // gap on a step still loading (or failing to) never leaves focus on nothing.
+    // The page was just scrolled to the top (useWizardSteps' goTo).
+    if (step !== was.step) headingRef.current?.focus({ preventScroll: true });
+    gapWaiting.current = gap ? { key: gap, step } : null;
+    focusWaitingGap();
     // Only a new attempt or step moves focus, never a fix being typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, attempt]);

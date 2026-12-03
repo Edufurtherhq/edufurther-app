@@ -118,16 +118,21 @@
   gap: var(--space-1);
 }
 .cardTitle {
-  /* Where focus goes when the step changes (tabindex -1), so no ring. */
+  /* Where focus goes when the step changes (tabindex -1): a ring only for the keyboard. */
   outline: none;
   font-size: var(--text-p-md);
   font-weight: var(--weight-semibold);
+}
+.cardTitle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 /* A step's code loading: in the step's place, about its height, so nothing jumps. */
 .stepLoading {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  /* The shortest step body measured at 1280px (Prepare for session, ~440px), less a margin. */
   min-height: 360px;
   padding: var(--space-5);
 }

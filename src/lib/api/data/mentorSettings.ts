@@ -54,7 +54,12 @@ export function useMentorSettings(userId: string | null) {
   const { profile } = own;
   const values =
     profile.data && me.data ? toMentorProfileValues(profile.data, me.data.gender) : null;
-  const status: 'loading' | 'error' | 'ready' = values ? 'ready' : own.error ? 'error' : 'loading';
+  // Error before content: /me failing (a cached profile or not) is an error, never loading.
+  const status: 'loading' | 'error' | 'ready' = values
+    ? 'ready'
+    : me.status === 'error' || own.error
+      ? 'error'
+      : 'loading';
   return {
     status,
     values,

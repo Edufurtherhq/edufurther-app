@@ -1,12 +1,19 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
+import {
+  Component,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { LOAD_FAILED_COPY as C } from '@/lib/copy/loadFailed';
 import { hasUnsavedChanges } from '@/lib/utils/leaveGuard';
+import { useHydrated } from '@/lib/utils/useHydrated';
 
 /**
  * A part of a page that loads when it's needed, not with the page: a dialog,
@@ -242,6 +249,10 @@ let nextPartId = 0;
 export function lazyPart<P extends object>(load: Loader<P>, options: Options<P> = {}) {
   const id = nextPartId++;
   let pending: Promise<ComponentType<P>> | null = null;
+  // The loaded component, once it's in: drawn directly, so a part mounted after
+  // its preload never shows `loading` for a frame (next/dynamic's lazy suspends
+  // on its first mount even when the code is already there).
+  let ready: ComponentType<P> | null = null;
   // One load shared by the preload and the render. A failure is retried once;
   // a second one is forgotten, so the next attempt starts afresh.
   const loadOnce = () =>
@@ -252,6 +263,7 @@ export function lazyPart<P extends object>(load: Loader<P>, options: Options<P> 
       })
       .then(
         (part) => {
+          ready = part;
           markLoaded(id);
           return part;
         },
@@ -290,9 +302,15 @@ export function lazyPart<P extends object>(load: Loader<P>, options: Options<P> 
   const closer = (props: P): (() => void) | null =>
     options.close ? () => options.close?.(props) : null;
   function LazyPart(props: P) {
+    // Decided once per mount, and never while hydrating: the server drew
+    // next/dynamic's placeholder there, so the client must draw the same.
+    const hydrated = useHydrated();
+    const [Loaded] = useState(() => (hydrated ? ready : null));
     return (
       <PartBoundary onFailed={failedForGood} close={closer(props)} quiet={!!options.quiet}>
-        {(attempt) => <Part key={attempt} {...props} />}
+        {(attempt) =>
+          Loaded ? <Loaded key={attempt} {...props} /> : <Part key={attempt} {...props} />
+        }
       </PartBoundary>
     );
   }
