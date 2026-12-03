@@ -39,18 +39,16 @@ vi.mock('@/app/_shell/useAppShell', async () => {
     }),
   };
 });
-// The mentor's own areas of expertise (Settings › Expertise's read).
+// The mentor's own areas of expertise (the profile read Settings › Expertise uses).
 let expertise: { status: 'loading' | 'error' | 'ready'; slugs: string[] } = {
   status: 'ready',
   slugs: ['document-preparation', 'school-selection'],
 };
-vi.mock('@/lib/api/data/mentorSettings', () => ({
-  useMentorSettings: () => ({
-    status: expertise.status,
-    profile:
-      expertise.status === 'ready'
-        ? { mentor: { topics: expertise.slugs.map((slug) => ({ slug, label: slug })) } }
-        : null,
+vi.mock('@/lib/api/data/profile', () => ({
+  useMentorTopics: () => ({
+    data: expertise.status === 'ready' ? expertise.slugs : null,
+    isLoading: expertise.status === 'loading',
+    error: expertise.status === 'error' ? { kind: 'server', message: 'x' } : null,
     retry: vi.fn(),
   }),
 }));

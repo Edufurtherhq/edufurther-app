@@ -8,6 +8,7 @@ import { stageText } from '@/lib/utils/stageText';
 import { markOf } from '@/lib/utils/socialLinks';
 import { safeSocialUrl } from '@/lib/utils/socialUrl';
 import type {
+  AppError,
   Completeness,
   CompletenessCode,
   Mentor,
@@ -24,6 +25,7 @@ import { ApiError, apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { deriveLabel } from './labels';
+import { useMeSlice, type MeRead } from './me';
 import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
 import { nextAvailable } from './mentors';
 import { sessionKey, useSession } from './session';
@@ -284,4 +286,49 @@ export function useMentorProfile(
     /** When the read last landed (0: never), so a caller can tell a refetch from the same data. */
     updatedAt: query.dataUpdatedAt,
   };
+}
+
+// Stable, so the /me slice is recomputed only when /me changes.
+const slugOf = ({ me }: MeRead) => ({ slug: me.slug ?? null });
+
+/**
+ * The signed-in mentor's own profile read: their handle from /me, then
+ * /mentors/{handle}. Settings › Profile and the session-type form both read
+ * it, on the same keys, so one cache serves both.
+ */
+export function useOwnMentorProfile(userId: string | null) {
+  // A slice of the one /me (me.ts), not a request of its own.
+  const me = useMeSlice(userId !== null, slugOf);
+  // `/mentors/{handle}` takes a slug or the user's id. Accounts made in this
+  // app have no slug (only the old platform's import set one), so the id stands in.
+  const handle = me.data ? me.data.slug || userId : null;
+  const profile = useMentorProfile(handle);
+  // Error before content: a failed first read says so; a failed refetch keeps what's shown.
+  const error: AppError | null = profile.data
+    ? null
+    : me.status === 'error'
+      ? normaliseError(me.error)
+      : (profile.error ?? (profile.notFound ? normaliseError(new ApiError(404)) : null));
+  return {
+    profile,
+    handle,
+    error,
+    /** When /me last landed (0: never). */
+    meUpdatedAt: me.dataUpdatedAt,
+    retry: () => {
+      if (me.status === 'error') me.retry();
+      // Only with a handle: a disabled query's refetch would ask for /mentors/null.
+      if (handle) profile.retry();
+    },
+  };
+}
+
+/**
+ * The mentor's own areas of expertise, as topic slugs: what the session-type
+ * form offers on step 1, without the rest of Settings › Profile.
+ */
+export function useMentorTopics(userId: string | null): Remote<string[]> {
+  const own = useOwnMentorProfile(userId);
+  const data = own.profile.data?.mentor.topics.map((t) => t.slug) ?? null;
+  return { data, isLoading: !data && !own.error, error: own.error, retry: own.retry };
 }

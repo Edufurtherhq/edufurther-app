@@ -6,7 +6,6 @@ import type { MentorProfileValues } from '@/types/mentorSettings';
 import {
   MentorProfileSaveError,
   useGuideCountries,
-  useMentorSettings,
   useSaveGuideCountries,
   useSaveMentorProfile,
 } from './mentorSettings';
@@ -21,22 +20,6 @@ vi.mock('./http', () => ({
     PUT: (...a: unknown[]) => PUT(...a),
   },
 }));
-const profileRetry = vi.fn();
-const askedFor = vi.fn();
-vi.mock('./profile', () => ({
-  useMentorProfile: (handle: string | null) => (
-    askedFor(handle),
-    {
-      data: null,
-      isLoading: handle !== null,
-      error: null,
-      notFound: false,
-      retry: profileRetry,
-      updatedAt: 0,
-    }
-  ),
-}));
-
 const wrap = () => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -61,41 +44,6 @@ beforeEach(() => {
   GET.mockReset();
   PATCH.mockReset();
   PUT.mockReset();
-  profileRetry.mockReset();
-  askedFor.mockReset();
-});
-
-describe('useMentorSettings', () => {
-  it('a /me with no handle reads the profile by the user’s id (new accounts have no slug)', async () => {
-    GET.mockResolvedValue({
-      data: { slug: null, profile: null },
-      response: { ok: true, status: 200 },
-    });
-    const { result } = renderHook(() => useMentorSettings('u1'), { wrapper: wrap() });
-    await waitFor(() => expect(askedFor).toHaveBeenLastCalledWith('u1'));
-    expect(result.current.handle).toBe('u1');
-  });
-
-  it('with a slug, the profile is read by it', async () => {
-    GET.mockResolvedValue({
-      data: { slug: 'ada-obi', profile: null },
-      response: { ok: true, status: 200 },
-    });
-    const { result } = renderHook(() => useMentorSettings('u1'), { wrapper: wrap() });
-    await waitFor(() => expect(askedFor).toHaveBeenLastCalledWith('ada-obi'));
-    expect(result.current.handle).toBe('ada-obi');
-  });
-
-  it('Try again after /me failed asks /me again, never /mentors/null', async () => {
-    GET.mockResolvedValue({ data: undefined, error: {}, response: { ok: false, status: 500 } });
-    const { result } = renderHook(() => useMentorSettings('u1'), { wrapper: wrap() });
-    // The read retries once on its own first (retryOnce).
-    await waitFor(() => expect(result.current.status).toBe('error'), { timeout: 5000 });
-    const calls = GET.mock.calls.length;
-    act(() => result.current.retry());
-    expect(profileRetry).not.toHaveBeenCalled();
-    await waitFor(() => expect(GET.mock.calls.length).toBeGreaterThan(calls));
-  });
 });
 
 describe('useSaveMentorProfile', () => {

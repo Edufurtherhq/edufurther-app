@@ -1,25 +1,58 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useCallback, useEffect, useId, useRef, type ComponentType } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
+import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { IconPicker } from '@/components/molecules/IconPicker/IconPicker';
+import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { WizardSteps } from '@/components/molecules/WizardSteps/WizardSteps';
 import { DETAILS_COPY, SESSIONS_COPY, STEP_COPY, WIZARD_COPY } from '@/lib/copy/sessionTypes';
 import { step1Missing, type Draft, type FieldErrors } from '@/lib/utils/sessionTypeDraft';
 import type { Topic } from '@/types/mentor';
 import type { SessionIcon } from '@/types/sessionType';
 import { CoreDetailsStep } from './CoreDetailsStep';
-import { IntakeQuestionsStep } from './IntakeQuestionsStep';
-import { ReviewStep } from './ReviewStep';
-import {
-  SchedulingStep,
-  type Defaults,
-  type DefaultsStatus,
-  type WeeklyStatus,
-} from './SchedulingStep';
+import type { Defaults, DefaultsStatus, WeeklyStatus } from './SchedulingStep';
 import styles from './SessionTypeWizard.module.css';
+
+/** Drawn in the card while a step's code loads, about as tall as the step. */
+function StepLoading() {
+  return (
+    <div className={styles.stepLoading} role="status" aria-label="Loading">
+      <Skeleton height="44px" radius="md" />
+      <Skeleton height="44px" radius="md" />
+      <Skeleton height="120px" radius="md" />
+    </div>
+  );
+}
+
+/**
+ * A loaded step that says when it's drawn, so focus waiting for one of its
+ * fields (a refused Save sending the mentor back) lands once it's there.
+ */
+function reportsShown<P extends object>(StepBody: ComponentType<P>) {
+  return function ShownStep({ onShown, ...props }: P & { onShown: () => void }) {
+    useEffect(() => onShown(), [onShown]);
+    return <StepBody {...(props as P)} />;
+  };
+}
+
+// Only step 1 is on screen at first paint: steps 2–4 (and the select,
+// calendar and time-zone code they bring) load apart (performance budget,
+// 350kB first-load JS), preloaded on idle so moving on is near-instant. A
+// failed load says so in the card, with Try again.
+const IntakeQuestionsStep = lazyPart(
+  () => import('./IntakeQuestionsStep').then((m) => reportsShown(m.IntakeQuestionsStep)),
+  { loading: StepLoading },
+);
+const SchedulingStep = lazyPart(
+  () => import('./SchedulingStep').then((m) => reportsShown(m.SchedulingStep)),
+  { loading: StepLoading },
+);
+const ReviewStep = lazyPart(() => import('./ReviewStep').then((m) => reportsShown(m.ReviewStep)), {
+  loading: StepLoading,
+});
 
 export type Step = 1 | 2 | 3 | 4;
 
@@ -80,22 +113,40 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
   const next = p.step < 4 ? WIZARD_COPY.continue : p.finishLabel;
   // Step 1's blank required fields (design `stepError`): the message stays until they're filled.
   const step1Gaps = p.step === 1 && step1Missing(p.draft).some((k) => p.errors[k]);
-  // A Continue that found gaps: focus the first, in the order they're drawn.
-  const { attempt, errors } = p;
-  useEffect(() => {
-    if (!attempt) return;
-    const first = GAP_FIELDS.find((k) => errors[k]);
-    const gap = first && cardRef.current?.querySelector<HTMLElement>(`[data-gap="${first}"]`);
+  // Focus follows the step. A try that found gaps goes to the first, in the
+  // order they're drawn (`attempt` also rises when Save on Review sends the
+  // mentor back); any other step change goes to the new step's heading.
+  const { attempt, errors, step } = p;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const last = useRef({ step, attempt });
+  // The gap waiting for its step's code to load.
+  const gapWaiting = useRef<string | null>(null);
+  const focusWaitingGap = useCallback(() => {
+    const key = gapWaiting.current;
+    const gap = key && cardRef.current?.querySelector<HTMLElement>(`[data-gap="${key}"]`);
     if (!gap) return;
+    gapWaiting.current = null;
     // A field takes focus itself; the topics group gives it to its first chip.
-    // `attempt` also rises when Save on Review sends the mentor back here.
     const target = gap.matches('input, textarea, [role="combobox"]')
       ? gap
       : gap.querySelector<HTMLElement>('button:not(:disabled)');
     target?.focus();
-    // Only a new attempt moves focus, never a fix being typed.
+  }, []);
+  useEffect(() => {
+    const was = last.current;
+    last.current = { step, attempt };
+    const gap = attempt !== was.attempt && GAP_FIELDS.find((k) => errors[k]);
+    if (gap) {
+      gapWaiting.current = gap;
+      focusWaitingGap();
+    } else if (step !== was.step) {
+      gapWaiting.current = null;
+      // The page was just scrolled to the top (useWizardSteps' goTo).
+      headingRef.current?.focus({ preventScroll: true });
+    }
+    // Only a new attempt or step moves focus, never a fix being typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt]);
+  }, [step, attempt]);
   return (
     <div className={styles.page}>
       <div className={styles.bar}>
@@ -143,7 +194,7 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
             />
           )}
           <div className={styles.cardTitles}>
-            <h2 id={headingId} className={styles.cardTitle}>
+            <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.cardTitle}>
               {def.title}
             </h2>
             <span className={styles.cardDescription}>{def.description}</span>
@@ -164,6 +215,7 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
             update={p.update}
             errors={p.errors}
             onDeleteQuestion={p.onDeleteQuestion}
+            onShown={focusWaitingGap}
           />
         )}
         {p.step === 3 && (
@@ -179,6 +231,7 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
             defaultVideo={p.defaultVideo}
             videoFailed={p.videoFailed}
             onRetryVideo={p.onRetryVideo}
+            onShown={focusWaitingGap}
           />
         )}
         {p.step === 4 && (
@@ -189,6 +242,7 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
             weeklySummary={p.weekly.status === 'ready' ? p.weekly.summary : null}
             defaultVideo={p.defaultVideo}
             onEdit={p.onStep}
+            onShown={focusWaitingGap}
           />
         )}
         {step1Gaps && (
