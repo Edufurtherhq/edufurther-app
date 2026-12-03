@@ -1,0 +1,4 @@
+/* Dev and CI: the mock clip reads as a still frame, not an empty player. */
+.mock {
+  background: linear-gradient(160deg, var(--blue-600), var(--ink-900));
+}

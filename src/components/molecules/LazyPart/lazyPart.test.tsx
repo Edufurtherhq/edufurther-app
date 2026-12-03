@@ -251,6 +251,17 @@ describe('lazyPart', () => {
     expect(clearMessages).not.toHaveBeenCalled();
   });
 
+  it('an on-demand part (the video player) loads only when it is first drawn', async () => {
+    const user = userEvent.setup();
+    const load = vi.fn(async () => TestDialog);
+    const Part = lazyPart(load, { onDemand: true, close: (p) => p.onClose() });
+    render(<Screen Part={Part} />);
+    expect(load).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it('knows a missing file from other failures', () => {
     expect(isChunkFailure(chunkError())).toBe(true);
     expect(
