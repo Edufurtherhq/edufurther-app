@@ -134,10 +134,12 @@ describe('AppShell navigation', () => {
     expect(home).toHaveAttribute('href', '/');
     // The swoosh mark, not the wordmark, at the design's 48px.
     const mark = home.querySelector('img')!;
-    expect(decodeURIComponent(mark.getAttribute('src')!)).toContain(
-      '/brand/edufurther-mark-swoosh.png',
-    );
+    expect(mark).toHaveAttribute('src', '/brand/edufurther-mark-swoosh.png');
     expect(mark).toHaveAttribute('width', '48');
+    // Members' header wordmark is hidden on desktop: never high priority.
+    const header = screen.getByRole('banner').querySelector('img')!;
+    expect(header).toHaveAttribute('loading', 'lazy');
+    expect(header).not.toHaveAttribute('fetchpriority');
     unmount();
     render(
       <AppShell active="Explore" chrome="guest" offline={false}>
@@ -145,9 +147,10 @@ describe('AppShell navigation', () => {
       </AppShell>,
     );
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
-    expect(
-      within(screen.getByRole('banner')).getByRole('link', { name: 'EduFurther home' }),
-    ).toBeInTheDocument();
+    const guestLink = within(screen.getByRole('banner')).getByRole('link', {
+      name: 'EduFurther home',
+    });
+    expect(guestLink.querySelector('img')).toHaveAttribute('fetchpriority', 'high');
   });
 
   it('mentors get the mentor nav, with Sessions linking to session types', () => {

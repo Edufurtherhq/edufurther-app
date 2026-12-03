@@ -7,7 +7,8 @@ import type { SessionRoom } from '@/types/booking';
 import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import { remote, toBooking, toParty } from './bookings';
+import { toBooking, toParty } from './bookings';
+import { remote } from './remote';
 import { sessionKey, useSession } from './session';
 import { sessionPhase } from '@/lib/utils/sessionPhase';
 

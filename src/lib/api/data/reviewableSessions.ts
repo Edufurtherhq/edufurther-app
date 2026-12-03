@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { Remote, ReviewableSession } from '@/types/mentor';
-import { remote } from './bookings';
+import { remote } from './remote';
 import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
