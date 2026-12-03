@@ -75,7 +75,7 @@ export const THANK_YOU_COPY = {
     },
     failed: {
       title: 'We couldn’t use that video.',
-      body: 'Something went wrong on our side while getting it ready. Please send it again.',
+      body: 'We couldn’t get it ready to play. Please try again, or record a new one.',
     },
   },
   processing: {

@@ -69,6 +69,8 @@ export function ThankYouScreen({ token }: { token: string }) {
   if (processing && invite.data?.refusal) {
     setPhase('idle');
     setPicked(null);
+    // Consent goes with each upload, and that clip is gone: ask again.
+    setConsent(false);
   }
   const abort = useRef<AbortController | null>(null);
   const pickId = useRef(0);

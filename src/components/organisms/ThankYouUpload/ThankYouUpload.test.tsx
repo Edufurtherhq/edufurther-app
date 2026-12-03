@@ -30,7 +30,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('ask: who to thank, the tips, one button, the hint and the send-by date', () => {
-    draw({ kind: 'ask' });
+    draw({ kind: 'ask', refusal: null });
     expect(
       screen.getByRole('heading', { level: 1, name: 'Say thank you to Mariam' }),
     ).toBeVisible();
@@ -46,7 +46,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('ask without names or a date: no gap, no date line', () => {
-    draw({ kind: 'ask' }, nobody);
+    draw({ kind: 'ask', refusal: null }, nobody);
     expect(screen.getByRole('heading', { name: 'Say thank you to your mentor' })).toBeVisible();
     expect(screen.queryByText(/Hi ,/)).toBeNull();
     expect(screen.queryByText(/Please send it by/)).toBeNull();
@@ -61,7 +61,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
     [
       'failed',
       'We couldn’t use that video.',
-      'Something went wrong on our side while getting it ready. Please send it again.',
+      'We couldn’t get it ready to play. Please try again, or record a new one.',
     ],
   ] as const)(
     'a refused clip (%s): the reason above the button, said politely',
@@ -104,7 +104,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('the button opens a video picker with no capture, and hands over the file', async () => {
-    const { container, onFile } = draw({ kind: 'ask' });
+    const { container, onFile } = draw({ kind: 'ask', refusal: null });
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input).toHaveAttribute('accept', 'video/*');
     expect(input).not.toHaveAttribute('capture');
@@ -324,13 +324,15 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
     const { rerender } = render(
       <ThankYouUpload step={{ kind: 'loading' }} people={people} {...p} />,
     );
-    rerender(<ThankYouUpload step={{ kind: 'ask' }} people={people} {...p} />);
+    rerender(<ThankYouUpload step={{ kind: 'ask', refusal: null }} people={people} {...p} />);
     expect(document.activeElement).toBe(document.body);
   });
 
   it('focus moves to the new step’s title', () => {
     const p = { onFile: vi.fn(), onConsent: vi.fn(), onSend: vi.fn(), onCancel: vi.fn() };
-    const { rerender } = render(<ThankYouUpload step={{ kind: 'ask' }} people={people} {...p} />);
+    const { rerender } = render(
+      <ThankYouUpload step={{ kind: 'ask', refusal: null }} people={people} {...p} />,
+    );
     expect(document.activeElement).toBe(document.body);
     rerender(
       <ThankYouUpload
@@ -343,7 +345,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('never renders anything but what it is given (no token anywhere)', () => {
-    const { container } = draw({ kind: 'ask' });
+    const { container } = draw({ kind: 'ask', refusal: null });
     expect(container.innerHTML).not.toMatch(/token|tyt_/i);
   });
 });

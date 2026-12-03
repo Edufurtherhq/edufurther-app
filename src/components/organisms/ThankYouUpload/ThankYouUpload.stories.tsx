@@ -7,7 +7,7 @@ const meta = {
   component: ThankYouUpload,
   parameters: { layout: 'fullscreen' },
   args: {
-    step: { kind: 'ask' },
+    step: { kind: 'ask', refusal: null },
     people: {
       mentee: 'Chiamaka',
       mentor: 'Mariam',

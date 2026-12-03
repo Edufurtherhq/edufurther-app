@@ -28,7 +28,7 @@ export type SendProblem =
 export type ThankYouStep =
   | { kind: 'loading' }
   /** `refusal`: the host refused the last clip; said above the pick button. */
-  | { kind: 'ask'; refusal?: ThankYouRefusal | null }
+  | { kind: 'ask'; refusal: ThankYouRefusal | null }
   | {
       kind: 'review';
       video: PickedVideo;

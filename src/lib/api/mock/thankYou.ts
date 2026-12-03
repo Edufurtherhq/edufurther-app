@@ -87,6 +87,8 @@ export function mockThankYouInvite(token: string, now = Date.now()): WireThankYo
   const fresh = at !== undefined && now - at <= RESET_MS;
   const done = fresh && now - at >= MOCK_PROCESSING_MS;
   // A new upload clears the last refusal until the host answers (refusing again).
+  // The real host clears it earlier, at the POST that starts the upload; the
+  // page doesn't depend on which (it clears its cached refusal on send).
   if (REFUSALS[token]) return fresh && !done ? { ...invite, upload_refusal: null } : invite;
   if (invite.status === 'invited' && done && token !== 'ty-slow') {
     return { ...invite, status: 'uploaded' };

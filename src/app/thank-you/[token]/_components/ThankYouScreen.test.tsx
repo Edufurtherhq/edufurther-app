@@ -265,6 +265,8 @@ describe('/thank-you/{token}', () => {
       await pick();
       expect(await screen.findByRole('heading', { name: 'Ready to send?' })).toBeVisible();
       expect(screen.getByRole('button', { name: 'Send my video' })).toBeVisible();
+      // Consent went with the deleted clip: the new one asks again.
+      expect(screen.getByRole('checkbox')).not.toBeChecked();
     },
   );
 
