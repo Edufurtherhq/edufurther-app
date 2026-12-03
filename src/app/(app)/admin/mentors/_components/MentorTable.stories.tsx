@@ -6,7 +6,8 @@ import { MENTOR_TABLE } from '@/lib/copy/adminMentors';
 import { MentorBulkBar } from './MentorBulkBar';
 import { MentorDialogs } from './MentorDialogs';
 import { MentorDrawer } from './MentorDrawer';
-import { MentorTable, MentorTableSkeleton } from './MentorTable';
+import { MentorTable } from './MentorTable';
+import { AdminTableSkeleton } from '../../_components/AdminTable';
 
 const rows = (tab: Parameters<typeof mockMentorRows>[0]) =>
   mockMentorRows(tab, '').map(toAdminMentorRow);
@@ -63,7 +64,7 @@ export const LongNames: Story = {
 };
 export const Limited: Story = { args: { selectable: false } };
 export const Loading: Story = {
-  render: () => <MentorTableSkeleton label={MENTOR_TABLE.loading} />,
+  render: () => <AdminTableSkeleton label={MENTOR_TABLE.loading} />,
 };
 
 const detail = (id: string) => toAdminMentorDetail(mockMentorDetail(id)!);

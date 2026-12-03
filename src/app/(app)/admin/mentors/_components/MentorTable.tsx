@@ -5,7 +5,6 @@ import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Checkbox } from '@/components/atoms/Checkbox/Checkbox';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
-import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import type { AdminMentorRow, MentorTab } from '@/lib/api/data/adminMentors';
 import { MENTOR_STATUS, MENTOR_TAB_LABELS, MENTOR_TABLE as T } from '@/lib/copy/adminMentors';
@@ -13,6 +12,7 @@ import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import { tierLine, waitLine } from './mentorLines';
 import { tierTone, waitTone } from './mentorList';
+import { adminTable as t } from '../../_components/AdminTable';
 import styles from './MentorTable.module.css';
 
 type Cell = {
@@ -141,11 +141,11 @@ export function MentorTable({
     <div
       role="table"
       aria-label={MENTOR_TAB_LABELS[tab]}
-      className={cx(styles.card, selectable && styles.selectable)}
+      className={cx(t.card, selectable && t.selectable)}
       style={style}
     >
       <div role="rowgroup">
-        <div role="row" className={styles.head}>
+        <div role="row" className={t.head}>
           {selectable && (
             <span role="columnheader" className={styles.headCheck}>
               <label className={styles.check}>
@@ -190,7 +190,7 @@ export function MentorTable({
             <div
               key={m.id}
               role="row"
-              className={cx(styles.row, on && styles.open, isChecked && !on && styles.checked)}
+              className={cx(t.row, on && t.open, isChecked && !on && t.checked)}
             >
               {selectable && (
                 <span role="cell">
@@ -204,13 +204,13 @@ export function MentorTable({
                   </label>
                 </span>
               )}
-              <div role="cell" className={styles.who}>
+              <div role="cell" className={t.who}>
                 <Avatar size="sm" initials={m.initials} tone={m.cover} src={m.photoUrl} alt="" />
-                <div className={styles.names}>
+                <div className={t.names}>
                   <button
                     ref={rowRef(m.id)}
                     type="button"
-                    className={styles.opener}
+                    className={t.opener}
                     aria-label={T.open(m.name)}
                     aria-expanded={on}
                     onClick={() => onOpen(m.id)}
@@ -221,52 +221,28 @@ export function MentorTable({
                   <span className={cx(styles.email, tab === 'approved' && styles.emailInColumn)}>
                     {m.email}
                   </span>
-                  <span className={cx(styles.meta, meta.tone && styles[meta.tone])}>
-                    {meta.text}
-                  </span>
+                  <span className={cx(t.meta, meta.tone && t[meta.tone])}>{meta.text}</span>
                 </div>
               </div>
               {cellsFor(tab, m, zone).map((c, i) => (
-                <div key={i} role="cell" className={cx(styles.cell, c.copyable && styles.copyable)}>
+                <div key={i} role="cell" className={cx(t.cell, c.copyable && styles.copyable)}>
                   {c.tag ? (
-                    <Tag tone={c.tag} className={styles.pill}>
+                    <Tag tone={c.tag} className={t.pill}>
                       {c.text}
                     </Tag>
                   ) : (
-                    <span className={cx(styles.text, c.tone && styles[c.tone])}>{c.text}</span>
+                    <span className={cx(t.text, c.tone && t[c.tone])}>{c.text}</span>
                   )}
-                  {c.sub && <span className={styles.sub}>{c.sub}</span>}
+                  {c.sub && <span className={t.sub}>{c.sub}</span>}
                 </div>
               ))}
-              <span aria-hidden className={styles.chevron}>
+              <span aria-hidden className={t.chevron}>
                 <Icon name="chevron_right" size={20} />
               </span>
             </div>
           );
         })}
       </div>
-    </div>
-  );
-}
-
-/**
- * Loading: the table card with 5 skeleton rows (Admin.dc.html `listLoading`).
- * Not a status region: it mounts already holding its words, which a screen
- * reader may skip; they are read in place instead.
- */
-export function MentorTableSkeleton({ label }: { label: string }) {
-  return (
-    <div className={styles.card} aria-busy="true">
-      <span className="sr-only">{label}</span>
-      {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className={styles.skelRow}>
-          <Skeleton width="32px" height="32px" radius="full" />
-          <span className={styles.skelText}>
-            <Skeleton width="40%" height="12px" />
-            <Skeleton width="24%" height="10px" />
-          </span>
-        </div>
-      ))}
     </div>
   );
 }

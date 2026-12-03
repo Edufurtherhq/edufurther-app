@@ -1,5 +1,5 @@
 import { coverFor } from './cover';
-import { clampFocus, focusVars, personCover, personInitials } from './person';
+import { clampFocus, focusVars, personCover, personInitials, shortName } from './person';
 
 describe('personInitials', () => {
   it('first and last: two letters, upper case', () => {
@@ -34,5 +34,14 @@ describe('personCover', () => {
   it('the chosen cover, else the id’s', () => {
     expect(personCover('u1', 'sky')).toBe('sky');
     expect(personCover('u1', null)).toBe(coverFor('u1'));
+  });
+});
+
+describe('shortName', () => {
+  it('first name and last initial; the first name alone; nothing without one', () => {
+    expect(shortName('Chiamaka', 'okafor')).toBe('Chiamaka O.');
+    expect(shortName(' Tunde ', null)).toBe('Tunde');
+    expect(shortName(null, 'Okafor')).toBe('');
+    expect(shortName('', '')).toBe('');
   });
 });
