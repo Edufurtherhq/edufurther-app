@@ -43,6 +43,12 @@ export const THANK_YOU_COPY = {
     title: 'Ready to send?',
     uploadingTitle: 'Sending your video',
     previewLabel: 'Your video',
+    /** Read before the chip's m:ss, so a screen reader hears what the number is. */
+    lengthLabel: 'Length',
+    /** Send's reason while the file's length is still being read. */
+    checking: 'Checking your video…',
+    play: 'Play your video',
+    pause: 'Pause your video',
     tooLong: (length: string) =>
       `This video is ${length} long. Please choose one that’s 60 seconds or shorter.`,
     notVideo: 'That file isn’t a video. Please choose a video from your phone.',

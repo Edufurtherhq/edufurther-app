@@ -16,6 +16,11 @@ describe('EmptyState', () => {
     ).toBeInTheDocument();
   });
 
+  it('tone success: the green disc', () => {
+    const { container } = render(<EmptyState icon="check_circle" tone="success" title="Sent" />);
+    expect(container.querySelector('[class*="icon"]')!.className).toMatch(/success/);
+  });
+
   it('with an illustration: a decorative image at the size given, h2 by default', () => {
     const { container } = render(<EmptyState illustration="calendar" title="No hours" size={96} />);
     const img = container.querySelector('img')!;

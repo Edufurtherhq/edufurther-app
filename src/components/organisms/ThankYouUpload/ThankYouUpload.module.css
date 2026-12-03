@@ -1,0 +1,220 @@
+/* Thank You Video.dc.html: one centred 440px column under the logo bar.
+   Phones: 24px 16px 40px around it; desktop: 48px 24px. */
+.main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  color: var(--ink-900);
+}
+@media (max-width: 767px) {
+  .main {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+}
+.column {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.loadingButton {
+  margin-top: var(--space-4);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.stepTight {
+  gap: var(--space-5);
+}
+.intro,
+.stack2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.stack3 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.stack5 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--text-h5);
+  line-height: var(--lh-h5);
+  letter-spacing: var(--ls-h5);
+  font-weight: var(--weight-bold);
+  text-wrap: balance;
+}
+.title:focus {
+  outline: none;
+}
+.body {
+  margin: 0;
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+.note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-p-xs);
+  line-height: var(--lh-p);
+  color: var(--ink-600);
+}
+/* The desktop hint: phones are where it records. */
+@media (max-width: 767px) {
+  .deskOnly {
+    display: none;
+  }
+}
+
+.tips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.tip {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+.tipIcon {
+  flex: none;
+  color: var(--green-600);
+}
+
+/* The chosen file: 9:16, 180px wide on phones, 200px on desktop. */
+.preview {
+  position: relative;
+  align-self: center;
+  width: 200px;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--ink-900);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 767px) {
+  .preview {
+    width: 180px;
+  }
+}
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.play {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--video-play-fill);
+  /* The design's disc is white on white over a bright frame: a dark hairline
+     and soft shadow keep the control findable (WCAG 1.4.11, 3:1). */
+  box-shadow:
+    0 0 0 1px var(--video-play-ring),
+    0 2px 8px var(--video-play-ring);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.play > * {
+  filter: drop-shadow(0 1px 2px var(--video-play-ring));
+}
+.play:focus-visible {
+  /* White, not the blue ring: it sits on the dark video. */
+  outline: var(--focus-ring-width) solid var(--white);
+  outline-offset: var(--focus-ring-offset);
+}
+.chip {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--video-chip-fill);
+  color: var(--white);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.consent {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  cursor: pointer;
+}
+.consentBox {
+  margin-top: 2px;
+  flex: none;
+}
+.consent a {
+  color: var(--blue-500);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.consent a:hover {
+  color: var(--blue-700);
+}
+
+/* Processing: the spinner, the title and the line, centred. */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-10) 0;
+  text-align: center;
+}
+.statusBody {
+  max-width: 360px;
+}
+/* Done and already: the success state, its buttons full width. */
+.outcome {
+  padding: var(--space-6) 0;
+}
+.note.left {
+  text-align: left;
+}

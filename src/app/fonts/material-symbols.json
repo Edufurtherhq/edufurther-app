@@ -102,12 +102,14 @@
     "notifications",
     "open_in_new",
     "palette",
+    "pause",
     "pause_circle",
     "payments",
     "person",
     "person_off",
     "photo_camera",
     "picture_as_pdf",
+    "play_arrow",
     "power",
     "preview",
     "progress_activity",
@@ -168,5 +170,5 @@
     "work",
     "workspace_premium"
   ],
-  "sha256": "51433b2b105731e23333932c53549e92af2f553caabb981b358e2e5823fabe33"
+  "sha256": "eb25df37d2ce3489c7668993caf927e9671cd2e4f4ea3e18d4a89dc4c14856c7"
 }

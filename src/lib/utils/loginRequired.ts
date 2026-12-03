@@ -2,7 +2,8 @@ import { OTHER_ROUTE, routeTemplate } from '@/lib/analytics/route';
 
 /**
  * Pages a signed-out visitor may open (owner, 2026-11-12): Explore and mentor
- * profiles (browse, and book as a guest), invite links, and the ways in. `/`
+ * profiles (browse, and book as a guest), invite links, thank-you video
+ * links, and the ways in. `/`
  * routes each viewer to their own home itself.
  */
 const PUBLIC_PAGES = new Set([
@@ -12,6 +13,8 @@ const PUBLIC_PAGES = new Set([
   // Old app profile links: they only redirect to /mentors.
   '/profile/[id]',
   '/invite/[code]',
+  // The thank-you video link: the token is the credential (decision 372).
+  '/thank-you/[token]',
   '/login',
   '/signup',
 ]);

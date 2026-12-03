@@ -5,6 +5,7 @@ const here = window.location.origin;
 describe('scrub', () => {
   it('our own pages leave as their route template, never a handle, id or code', () => {
     expect(scrubUrl('/invite/AbC_12')).toBe('/invite/[code]');
+    expect(scrubUrl('/thank-you/tyt_9f2kQ7xLm3Pz8RwV5nB1cD4e?x=1')).toBe('/thank-you/[token]');
     expect(scrubUrl('/mentors/olajuwon-samuel')).toBe('/mentors/[handle]');
     expect(scrubUrl('/explore')).toBe('/explore');
     expect(scrubUrl(`${here}/mentors/019ffbe6-8cfc?tab=reviews#x`)).toBe(
