@@ -4,6 +4,8 @@
  * founder's changes in PRD Messages (Oct 26): the session window is 15 minutes
  * either side of the start; Report is an email. `{First}` is the other
  * person's first name. Reviewed with edufurther-ux-writer; no em dashes.
+ * The nav badge label lives in messagesNav.ts on purpose: the shell loads it on
+ * every page, and importing this file there would ship all of it.
  */
 
 import type { SupportPerson } from '@/lib/utils/mailto';
