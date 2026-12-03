@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { pendingOk, problem } from '@/lib/api/mock/respond';
+import { ok, problem } from '@/lib/api/mock/respond';
 import { mockThankYouStart } from '@/lib/api/mock/thankYou';
 
 /**
- * MOCK of POST /api/v1/thank-you-videos/invites/{token}/upload (PENDING
- * BACKEND, decision 372): consent required, then an upload URL. The mock's
+ * MOCK of POST /api/v1/thank-you-videos/invites/{token}/upload (decision
+ * 372): consent required, then an upload URL. The mock's
  * URL is its own PUT target (api/mock/video-upload), so the whole flow runs
  * locally; the real one is Mux's. ENABLE_MOCK_API=1 only.
  */
@@ -34,7 +34,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   if (start === 'down')
     return problem(503, { type: '/problems/video-upload-unavailable', title: 'Unavailable' });
   const origin = new URL(req.url).origin;
-  return pendingOk('POST /api/v1/thank-you-videos/invites/{token}/upload', {
+  return ok('/api/v1/thank-you-videos/invites/{token}/upload', 'post', {
     upload_url: `${origin}/api/mock/video-upload/${encodeURIComponent(token)}`,
   });
 }
