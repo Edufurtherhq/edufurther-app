@@ -55,3 +55,8 @@ export const Standalone: Story = {
     ),
   },
 };
+
+/** A link that only works for a while (the thank-you video upload): no actions. */
+export const Expired: Story = {
+  args: { type: 'expired', actions: null },
+};

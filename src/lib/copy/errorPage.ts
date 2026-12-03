@@ -1,7 +1,8 @@
 /**
  * Error Page.dc.html copy (Routing and errors handoff): one page for every
- * screen. Built: notFound (404) and serverError (500). noAccess, expired,
- * offline and maintenance join here when a screen needs them.
+ * screen. Built: notFound (404), serverError (500) and expired (a link that
+ * only works for a while: the thank-you video upload). noAccess, offline and
+ * maintenance join here when a screen needs them.
  *
  * One change from the design, logged in PR (small-design-fixes rule): the 500
  * body drops "Your work is saved up to your last change", which the app can't
@@ -22,6 +23,13 @@ export const ERROR_PAGE = {
     /** Around the support address: "If it keeps happening, email {address} and quote EF-7Q2K9X." */
     help: 'If it keeps happening, email',
   },
+  expired: {
+    code: 'Link expired',
+    title: 'This link has expired or isn’t valid',
+    body: 'Thank-you video links only work for a short time.',
+    /** Then the support address. */
+    help: 'Think that’s a mistake?',
+  },
   actions: {
     home: 'Go to Home',
     site: 'Go to EduFurther',
@@ -33,4 +41,4 @@ export const ERROR_PAGE = {
   after: (ref: string | null) => (ref ? ` and quote ${ref}.` : '.'),
 } as const;
 
-export type ErrorPageType = 'notFound' | 'serverError';
+export type ErrorPageType = 'notFound' | 'serverError' | 'expired';

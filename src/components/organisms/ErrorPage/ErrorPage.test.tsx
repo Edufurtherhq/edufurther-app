@@ -39,6 +39,22 @@ describe('ErrorPage (Error Page.dc.html)', () => {
     expect(screen.queryByText(/saved/i)).toBeNull();
   });
 
+  it('expired: its code, title and help line, and no action row when it has none', () => {
+    const { container } = render(<ErrorPage type="expired" actions={null} />);
+    expect(screen.getByText('Link expired')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'This link has expired or isn’t valid' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Thank-you video links only work for a short time.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Think that’s a mistake\?/)).toHaveTextContent(
+      'Think that’s a mistake? support@edufurther.org',
+    );
+    expect(container.querySelector('img')).toHaveAttribute('src', '/illustrations/inbox.svg');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('standalone: the logo bar above, only when given', () => {
     render(
       <ErrorPage type="serverError" actions={null} header={<header>Logo bar</header>} landmark />,

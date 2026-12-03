@@ -40,6 +40,32 @@ export function pickedFileProblem(file: File): 'tooBig' | 'wrongType' | null {
 }
 
 /**
+ * A thank-you video (decision 372): MP4, MOV or WebM. `video/*` in the picker,
+ * so a phone offers its camera and its library; the type is checked here.
+ */
+export const VIDEO_ACCEPT = 'video/*';
+export const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
+
+/**
+ * The client's first look at a picked video. `seconds` is what the file's
+ * metadata said (null: it couldn't be read, so it is let through and the
+ * server decides); `maxSeconds` is the server's own limit, never the copy's.
+ */
+export function pickedVideoProblem(
+  file: File,
+  seconds: number | null,
+  maxSeconds: number,
+): 'notVideo' | 'tooLong' | null {
+  // Some pickers report no type; the name decides then.
+  const typed = file.type
+    ? (VIDEO_TYPES as readonly string[]).includes(file.type)
+    : /\.(mp4|mov|webm)$/i.test(file.name);
+  if (!typed) return 'notVideo';
+  if (seconds !== null && seconds > maxSeconds) return 'tooLong';
+  return null;
+}
+
+/**
  * The glyph for a file chip or card. The designs draw only `picture_as_pdf`;
  * a Word file gets the plain document one, so a .docx never reads as a PDF.
  */

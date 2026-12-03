@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canPreview, cleanFileName, downloadName, pickedFileProblem } from './files';
+import {
+  canPreview,
+  cleanFileName,
+  downloadName,
+  pickedFileProblem,
+  pickedVideoProblem,
+} from './files';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -59,5 +65,30 @@ describe('file names from another person', () => {
     expect(downloadName('Plan.docx', DOCX)).toBe('Plan.docx');
     expect(downloadName('page.html', 'text/html')).toBe('page');
     expect(downloadName('.pdf', 'application/pdf')).toBe('file.pdf');
+  });
+});
+
+describe('pickedVideoProblem: a thank-you video, before anything is sent', () => {
+  const video = (name: string, type: string) => new File(['x'], name, { type });
+
+  it('MP4, MOV and WebM within the limit are fine', () => {
+    expect(pickedVideoProblem(video('a.mp4', 'video/mp4'), 48, 90)).toBeNull();
+    expect(pickedVideoProblem(video('IMG_1.MOV', 'video/quicktime'), 90, 90)).toBeNull();
+    expect(pickedVideoProblem(video('a.webm', 'video/webm'), 1, 90)).toBeNull();
+  });
+
+  it('no type reported: the name decides', () => {
+    expect(pickedVideoProblem(video('clip.MOV', ''), 10, 90)).toBeNull();
+    expect(pickedVideoProblem(video('clip.txt', ''), 10, 90)).toBe('notVideo');
+  });
+
+  it('anything else is not a video, whatever its length', () => {
+    expect(pickedVideoProblem(video('a.png', 'image/png'), null, 90)).toBe('notVideo');
+    expect(pickedVideoProblem(video('a.avi', 'video/x-msvideo'), 10, 90)).toBe('notVideo');
+  });
+
+  it('longer than the server’s limit is too long; an unreadable length is let through', () => {
+    expect(pickedVideoProblem(video('a.mp4', 'video/mp4'), 90.5, 90)).toBe('tooLong');
+    expect(pickedVideoProblem(video('a.mp4', 'video/mp4'), null, 90)).toBeNull();
   });
 });
