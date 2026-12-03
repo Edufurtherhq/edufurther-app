@@ -6,7 +6,7 @@ import { putVideo, VideoUploadError } from '@/lib/vendor/mux/directUpload';
 import { ApiError, apiError, retryAfterMinutes, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import type { WireThankYouInvite, WireThankYouStatus } from './pendingThankYou';
+import type { components } from '@/lib/api/generated/schema';
 
 /**
  * The thank-you video upload (decision 372): a mentee opens the link from the
@@ -15,7 +15,8 @@ import type { WireThankYouInvite, WireThankYouStatus } from './pendingThankYou';
  * logged, stored, rendered or sent to analytics; nor is the upload URL.
  */
 
-export type ThankYouStatus = WireThankYouStatus;
+type WireThankYouInvite = components['schemas']['ThankYouInviteRead'];
+export type ThankYouStatus = components['schemas']['ThankYouInviteStatus'];
 
 export type ThankYouInvite = {
   menteeFirstName: string | null;
@@ -125,8 +126,7 @@ export function useThankYouInvite(
         signal,
       });
       if (!data) throw apiError(response.status, error, response);
-      // mentor_slug and send_by arrive with backend #759 (pendingThankYou.ts).
-      return toThankYouInvite(data as WireThankYouInvite);
+      return toThankYouInvite(data);
     },
   });
   return {

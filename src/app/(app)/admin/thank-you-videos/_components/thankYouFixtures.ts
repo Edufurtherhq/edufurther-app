@@ -1,4 +1,4 @@
-import type { WireAdminThankYouVideo } from '@/lib/api/data/pendingAdminThankYou';
+import type { WireAdminThankYouVideo } from '@/lib/api/data/adminThankYou';
 
 /** The Thank-you videos tests' shared rows. Invite ids are UUIDs; the address opens nothing else. */
 export const V = (n: number) => `0a1b2c3d-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;

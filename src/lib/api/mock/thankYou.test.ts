@@ -42,11 +42,12 @@ describe('the thank-you invite mock', () => {
     expect(mockThankYouStart('ty-uploaded')).toBe('taken');
   });
 
-  it('ty-plain has no names, no profile link and no date', () => {
+  it('ty-plain has no names and no profile link; the date is always sent', () => {
     expect(mockThankYouInvite('ty-plain')).toMatchObject({
       mentee_first_name: null,
       mentor_first_name: null,
+      mentor_slug: null,
+      send_by: '2026-12-20',
     });
-    expect(mockThankYouInvite('ty-plain')?.mentor_slug).toBeUndefined();
   });
 });

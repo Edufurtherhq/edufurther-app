@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { thankYouVideo } from '@/lib/api/mock/adminThankYou';
-import { pendingOk, problem } from '@/lib/api/mock/respond';
+import { ok, problem } from '@/lib/api/mock/respond';
 
 type Ctx = { params: Promise<{ inviteId: string }> };
 
@@ -10,5 +10,5 @@ export async function GET(_req: Request, ctx: Ctx) {
   const { inviteId } = await ctx.params;
   const body = thankYouVideo(inviteId);
   if (!body) return problem(404);
-  return pendingOk('GET /api/v1/admin/thank-you-videos/{invite_id}', body);
+  return ok('/api/v1/admin/thank-you-videos/{invite_id}', 'get', body);
 }

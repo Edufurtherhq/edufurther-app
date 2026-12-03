@@ -75,7 +75,7 @@ describe('mock thank-you videos', () => {
       expect(remindThankYou([ty(6)]).body).toEqual({ sent: [ty(6)], skipped: [] });
       expect(thankYouVideo(ty(6))!.last_reminded_at).not.toBeNull();
       expect(remindThankYou([ty(6)]).body.skipped).toEqual([
-        { invite_id: ty(6), reason: 'reminded_recently' },
+        { id: ty(6), reason: 'reminded_recently' },
       ]);
     });
 

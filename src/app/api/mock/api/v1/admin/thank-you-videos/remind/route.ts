@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { remindThankYou } from '@/lib/api/mock/adminThankYou';
-import { pendingOk, problem } from '@/lib/api/mock/respond';
+import { ok, problem } from '@/lib/api/mock/respond';
 
 /** `{ invite_ids }`: 1..N strings; anything else is the 422 (null). */
 async function inviteIds(req: Request): Promise<string[] | null> {
@@ -15,8 +15,7 @@ async function inviteIds(req: Request): Promise<string[] | null> {
 }
 
 /**
- * MOCK of POST /api/v1/admin/thank-you-videos/remind (backend #759, PENDING
- * BACKEND). ENABLE_MOCK_API=1 only. A send takes a second and a half, Lola's
+ * MOCK of POST /api/v1/admin/thank-you-videos/remind (backend #759). ENABLE_MOCK_API=1 only. A send takes a second and a half, Lola's
  * 20 seconds; one with Ife is the 503 `/problems/reminders-unavailable`.
  */
 export async function POST(req: Request) {
@@ -30,5 +29,5 @@ export async function POST(req: Request) {
       type: '/problems/reminders-unavailable',
       title: 'Reminders are unavailable',
     });
-  return pendingOk('POST /api/v1/admin/thank-you-videos/remind', out.body);
+  return ok('/api/v1/admin/thank-you-videos/remind', 'post', out.body);
 }

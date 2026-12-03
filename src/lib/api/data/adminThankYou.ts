@@ -9,12 +9,6 @@ import { api } from './http';
 import { keys } from './keys';
 import { loadMoreOf } from './loadMore';
 import type { components } from '@/lib/api/generated/schema';
-import type {
-  RemindSkipReason,
-  WireAdminThankYouVideo as WireVideo,
-  WireRemindBody,
-  WireRemindResult,
-} from './pendingAdminThankYou';
 import { isPreviewing } from './previewStore';
 import { REVIEW_REASON_MAX } from './thankYouReview';
 
@@ -82,20 +76,16 @@ export function toThankYouVideo(w: WireVideo): ThankYouVideo {
 
 export type ThankYouPlayback = { playbackId: string; token: string; expiresAt: string };
 
+type S = components['schemas'];
+/** A list row as the server sends it. */
+export type WireAdminThankYouVideo = S['AdminThankYouVideoRead'];
+type WireVideo = WireAdminThankYouVideo;
 /**
- * PENDING BACKEND: the single row and the reminders (pendingAdminThankYou.ts,
- * backend #759) aren't in the published spec, so they go through the client
- * without their path types. When the client is regenerated, `tsc` points here.
+ * Why one invite got no reminder. `reminded_recently`: reminded in the last
+ * 24 h, or an automatic one is due in the next 24 h. `send_unknown`: the
+ * outcome isn't known and the stamp is kept, so no retry straight away.
  */
-type Reply = Promise<{ data?: unknown; error?: unknown; response: Response }>;
-type Untyped = {
-  GET: (
-    path: string,
-    init: { params: { path: Record<string, string> }; signal?: AbortSignal },
-  ) => Reply;
-  POST: (path: string, init: { body: WireRemindBody }) => Reply;
-};
-const pending = api as unknown as Untyped;
+export type RemindSkipReason = S['RemindSkip'];
 const BASE = '/api/v1/admin/thank-you-videos';
 
 const me = (adminId: string | null) => adminId ?? 'none';
@@ -187,12 +177,15 @@ export function useThankYouVideo(adminId: string | null, id: string | null) {
   return useQuery({
     queryKey: keys.admin.thankYouVideo(me(adminId), id ?? ''),
     queryFn: async ({ signal }): Promise<ThankYouVideo> => {
-      const { data, error, response } = await pending.GET(`${BASE}/{invite_id}`, {
-        params: { path: { invite_id: id! } },
-        signal,
-      });
+      const { data, error, response } = await api.GET(
+        '/api/v1/admin/thank-you-videos/{invite_id}',
+        {
+          params: { path: { invite_id: id! } },
+          signal,
+        },
+      );
       if (!response.ok || !data) throw apiError(response.status, error, response);
-      return toThankYouVideo(data as WireVideo);
+      return toThankYouVideo(data);
     },
     enabled: adminId !== null && !!id,
     retry: retryOnce,
@@ -248,7 +241,6 @@ export function useThankYouAction(adminId: string | null) {
   });
 }
 
-export type { RemindSkipReason };
 export type RemindResult = { sent: string[]; skipped: { id: string; reason: RemindSkipReason }[] };
 
 /**
@@ -296,15 +288,16 @@ export function remindFailure(e: unknown): 'off' | 'failed' | 'unknown' {
 async function remindBatch(ids: string[]): Promise<RemindResult> {
   const reply = await within(
     REMIND_TIMEOUT_MS,
-    pending.POST(`${BASE}/remind`, { body: { invite_ids: ids } }),
+    api.POST('/api/v1/admin/thank-you-videos/remind', { body: { invite_ids: ids } }),
   );
   if (!reply) throw new RemindTimeout();
   const { data, error, response } = reply;
   if (!response.ok || !data) throw apiError(response.status, error, response);
-  const out = data as Partial<WireRemindResult>;
+  // Read defensively: a missing list counts as empty, never as a failure.
+  const out = data as Partial<S['ThankYouRemindRead']>;
   return {
     sent: out.sent ?? [],
-    skipped: (out.skipped ?? []).map((s) => ({ id: s.invite_id, reason: s.reason })),
+    skipped: (out.skipped ?? []).map((s) => ({ id: s.id, reason: s.reason })),
   };
 }
 
