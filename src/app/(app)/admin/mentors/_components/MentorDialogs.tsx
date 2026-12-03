@@ -109,6 +109,7 @@ export function MentorDialogs({ dialog, pending, onCancel, onConfirm }: Props) {
 
   return (
     <ConfirmDialog
+      noReplay
       title={copy.title}
       subtitle={copy.body}
       tone={dialog.kind === 'decline' ? 'danger' : 'default'}

@@ -16,7 +16,7 @@ import { effectiveConsent } from '@/lib/analytics/consent';
 import { consentStore } from '@/lib/analytics/consentStore';
 import { personProperties, rememberMigrated } from '@/lib/analytics/identity';
 import { analyticsMode, bannerShown, type AnalyticsMode } from '@/lib/analytics/mode';
-import { routeTemplate } from '@/lib/analytics/route';
+import { replayAllowedOn, routeTemplate } from '@/lib/analytics/route';
 import { identify, setBlocked, setConsent, track } from '@/lib/analytics/track';
 import {
   recordAcquisition,
@@ -173,10 +173,12 @@ export function AnalyticsRoot() {
 
   // Replay across the app, only after Accept (owner, 2026-11-22). Private
   // parts stay blocked inside a recording ([data-no-replay]); inputs are masked.
+  // Never on a route whose address is a credential (replayAllowedOn).
+  const replayHere = replayAllowedOn(pathname ?? '');
   useEffect(() => {
     if (!vendor) return;
-    vendor.v.setReplay(mode === 'identified' && vendor.mode === 'identified');
-  }, [vendor, mode]);
+    vendor.v.setReplay(mode === 'identified' && vendor.mode === 'identified' && replayHere);
+  }, [vendor, mode, replayHere]);
 
   // Where this visit came from, held until sign-in (never in a preview).
   useEffect(() => {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canPreview, cleanFileName, downloadName, pickedFileProblem } from './files';
+import {
+  canPreview,
+  cleanFileName,
+  downloadName,
+  pickedFileProblem,
+  pickedVideoProblem,
+} from './files';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -59,5 +65,36 @@ describe('file names from another person', () => {
     expect(downloadName('Plan.docx', DOCX)).toBe('Plan.docx');
     expect(downloadName('page.html', 'text/html')).toBe('page');
     expect(downloadName('.pdf', 'application/pdf')).toBe('file.pdf');
+  });
+});
+
+describe('pickedVideoProblem: a thank-you video, before anything is sent', () => {
+  const video = (name: string, type: string) => new File(['x'], name, { type });
+
+  it('any video/* within the limit is fine (the host decides what it can read)', () => {
+    expect(pickedVideoProblem(video('a.mp4', 'video/mp4'), 48, 90)).toBeNull();
+    expect(pickedVideoProblem(video('IMG_1.MOV', 'video/quicktime'), 90, 90)).toBeNull();
+    expect(pickedVideoProblem(video('a.webm', 'video/webm'), 1, 90)).toBeNull();
+    expect(pickedVideoProblem(video('a.avi', 'video/x-msvideo'), 10, 90)).toBeNull();
+    expect(pickedVideoProblem(video('a.3gp', 'video/3gpp'), 10, 90)).toBeNull();
+    expect(pickedVideoProblem(video('a.mkv', 'video/x-matroska'), 10, 90)).toBeNull();
+  });
+
+  it('no type reported: a common video extension passes', () => {
+    for (const name of ['c.MOV', 'c.mp4', 'c.m4v', 'c.webm', 'c.3gp', 'c.mkv', 'c.avi']) {
+      expect(pickedVideoProblem(video(name, ''), 10, 90)).toBeNull();
+    }
+    expect(pickedVideoProblem(video('clip.txt', ''), 10, 90)).toBe('notVideo');
+  });
+
+  it('a file that isn’t video at all is not a video, whatever its length', () => {
+    expect(pickedVideoProblem(video('a.png', 'image/png'), null, 90)).toBe('notVideo');
+    expect(pickedVideoProblem(video('a.mp3', 'audio/mpeg'), 10, 90)).toBe('notVideo');
+    expect(pickedVideoProblem(video('a.mp4.pdf', 'application/pdf'), 10, 90)).toBe('notVideo');
+  });
+
+  it('longer than the server’s limit is too long; an unreadable length is let through', () => {
+    expect(pickedVideoProblem(video('a.mp4', 'video/mp4'), 90.5, 90)).toBe('tooLong');
+    expect(pickedVideoProblem(video('a.mp4', 'video/mp4'), null, 90)).toBeNull();
   });
 });

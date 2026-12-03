@@ -11,6 +11,7 @@ import { useSignOut } from '@/lib/api/data/auth';
 import { useUnreadTotal } from '@/lib/api/data/messages';
 import { ADMIN_ANALYTICS_LIVE } from '@/lib/config/adminAnalytics';
 import { ADMIN_EMAILS_LIVE } from '@/lib/config/adminEmails';
+import { ADMIN_THANK_YOU_LIVE } from '@/lib/config/adminThankYou';
 import { MESSAGES_LIVE } from '@/lib/config/messages';
 import { LIST_COPY } from '@/lib/copy/messages';
 import { useViewer } from '@/lib/api/data/viewer';
@@ -234,6 +235,8 @@ export function useAppShell(
     messages: MESSAGES_LIVE,
     /** Admin Emails is on: the admin nav shows its item (AppShell `adminEmails`). */
     adminEmails: ADMIN_EMAILS_LIVE,
+    /** Admin Thank-you videos is on: the admin nav shows its item (AppShell `adminThankYou`). */
+    adminThankYou: ADMIN_THANK_YOU_LIVE,
     /** Admin Analytics is on: the admin nav leads with it (AppShell `adminAnalytics`). */
     adminAnalytics: ADMIN_ANALYTICS_LIVE,
     /** Mentors can't book (product, 2026-09-29): "View profile" instead of Book. */

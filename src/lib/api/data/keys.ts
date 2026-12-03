@@ -243,6 +243,15 @@ export const keys = {
       ['admin', me, 'analytics', section, window, compare] as const,
     analyticsFunnel: (me: string, name: string, by: string, window: string) =>
       ['admin', me, 'analytics', 'funnel', name, by, window] as const,
+    /** Thank-you videos (decision 372): every list tab, one tab, one clip's signed playback. */
+    thankYouLists: (me: string) => ['admin', me, 'thank-you-videos', 'list'] as const,
+    thankYouList: (me: string, status: string) =>
+      ['admin', me, 'thank-you-videos', 'list', status] as const,
+    /** One row, for a deep link; under the lists, so an action refetches it too. */
+    thankYouVideo: (me: string, id: string) =>
+      ['admin', me, 'thank-you-videos', 'list', 'video', id] as const,
+    thankYouPlayback: (me: string, id: string) =>
+      ['admin', me, 'thank-you-videos', 'playback', id] as const,
   },
   /** Push notifications (push.ts): the server's key, and this device's state per account. */
   push: {
@@ -264,5 +273,13 @@ export const keys = {
     threadStatus: (me: string, withId: string) =>
       ['messages', me, 'thread', withId, 'status'] as const,
     settings: (me: string) => ['messages', me, 'settings'] as const,
+  },
+  /**
+   * A thank-you video invite (GET /thank-you-videos/invites/{token}): public,
+   * the token is the credential. It lives in this tab's memory only (the
+   * query cache is never persisted) and is dropped soon after the page goes.
+   */
+  thankYou: {
+    invite: (token: string) => ['thank-you', 'invite', token] as const,
   },
 };

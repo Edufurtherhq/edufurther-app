@@ -101,6 +101,7 @@ export function MentorDrawer(p: Props) {
 
   return (
     <SideDrawer
+      noReplay
       open
       title={row.name}
       width="lg"

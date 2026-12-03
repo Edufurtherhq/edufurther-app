@@ -1,6 +1,6 @@
 /**
- * The admin app (Admin PRD; Admin.dc.html). Shared by Mentors, Credits and Emails:
- * the page headers and the failed-action toast. Reviewed against the
+ * The admin app (Admin PRD; Admin.dc.html). Shared by Mentors, Credits, Emails and Thank-you videos:
+ * the page headers, the bulk bar and the failed-action toast. Reviewed against the
  * ux-writer rules.
  */
 
@@ -19,6 +19,20 @@ export const ADMIN_PAGES = {
     subtitle:
       'Change what each email says without a release. Changes reach people on the next send.',
   },
+  thankYou: {
+    title: 'Thank-you videos',
+    subtitle: 'Watch each video before a mentor sees it. Only approved videos are shared.',
+  },
+} as const;
+
+/** "1 day", "3 days": singular at exactly one. */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** An admin list's bulk bar, once any row is checked (Admin.dc.html `bulkOn`). */
+export const ADMIN_BULK = {
+  region: 'Bulk actions',
+  selected: (n: number) => `${n} selected`,
+  clear: 'Clear',
 } as const;
 
 /** Any admin action the API refused or that never arrived: nothing changed. */

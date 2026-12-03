@@ -26,6 +26,7 @@ export function AddCreditsConfirm({
   const now = mentee.balance.left;
   return (
     <ConfirmDialog
+      noReplay
       title={CONFIRM_COPY.title(amount, mentee.firstName)}
       subtitle={CONFIRM_COPY.body(amount, mentee.balance.resetsOn)}
       tone="default"

@@ -30,6 +30,7 @@ describe('loginRequired: which pages a signed-out visitor is sent to log in for'
     '/mentors/ada-l',
     '/profile/1726837410805x205680694778626500',
     '/invite/damilola-7k2x',
+    '/thank-you/tyt_9f2kQ7xLm3Pz8RwV5nB1cD4e',
     '/login',
     '/signup',
   ])('%s: open to guests (owner, 2026-11-12)', (path) => {

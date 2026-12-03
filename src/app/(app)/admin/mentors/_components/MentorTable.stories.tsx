@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import { toAdminMentorRow, toAdminMentorDetail } from '@/lib/api/data/adminMentors';
 import { mockMentorDetail, mockMentorRows } from '@/lib/api/mock/adminMentors';
-import { MENTOR_TABLE } from '@/lib/copy/adminMentors';
-import { MentorBulkBar } from './MentorBulkBar';
+import { MENTOR_BULK, MENTOR_TABLE } from '@/lib/copy/adminMentors';
 import { MentorDialogs } from './MentorDialogs';
 import { MentorDrawer } from './MentorDrawer';
-import { MentorTable, MentorTableSkeleton } from './MentorTable';
+import { MentorTable } from './MentorTable';
+import { AdminBulkBar } from '../../_components/AdminBulkBar';
+import { AdminTableSkeleton } from '../../_components/AdminTable';
 
 const rows = (tab: Parameters<typeof mockMentorRows>[0]) =>
   mockMentorRows(tab, '').map(toAdminMentorRow);
@@ -40,7 +41,7 @@ export const CheckedAndOpen: Story = {
   args: { checked: [apps[1]!.id], openId: apps[0]!.id },
   render: (a) => (
     <div style={{ display: 'grid', gap: 20 }}>
-      <MentorBulkBar count={1} onClear={fn()} onApprove={fn()} />
+      <AdminBulkBar count={1} actionLabel={MENTOR_BULK.approve(1)} onClear={fn()} onAction={fn()} />
       <MentorTable {...a} />
     </div>
   ),
@@ -63,7 +64,7 @@ export const LongNames: Story = {
 };
 export const Limited: Story = { args: { selectable: false } };
 export const Loading: Story = {
-  render: () => <MentorTableSkeleton label={MENTOR_TABLE.loading} />,
+  render: () => <AdminTableSkeleton label={MENTOR_TABLE.loading} />,
 };
 
 const detail = (id: string) => toAdminMentorDetail(mockMentorDetail(id)!);

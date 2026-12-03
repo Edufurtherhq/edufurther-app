@@ -63,6 +63,20 @@ export function formatDay(isoDate: string) {
 }
 
 /**
+ * A calendar date (YYYY-MM-DD) as "December 20", read in UTC as `formatDay`
+ * is, so it never moves a day. Anything that isn't a date comes back as given.
+ */
+export function formatLongDay(isoDate: string): string {
+  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
+/**
  * An instant as "Mon, Sep 28" in the given zone — the weekday matters in a
  * confirm dialog, where "Sep 28" alone makes someone open a calendar to check
  * which day they are giving up.

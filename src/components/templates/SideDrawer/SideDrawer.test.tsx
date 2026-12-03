@@ -76,3 +76,14 @@ describe('SideDrawer', () => {
     expect(document.body.style.overflow).toBe('');
   });
 });
+
+describe('SideDrawer noReplay', () => {
+  it('blocks the portalled drawer from a session replay when asked', () => {
+    render(
+      <SideDrawer open title="Credits for Amara Okafor" onClose={vi.fn()} noReplay>
+        <p>Details</p>
+      </SideDrawer>,
+    );
+    expect(screen.getByRole('dialog').closest('[data-no-replay]')).not.toBeNull();
+  });
+});

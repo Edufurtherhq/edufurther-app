@@ -5,7 +5,7 @@
  * The phase A mock answers these shapes (respond.ts `pendingOk`).
  *
  * Now: the onboarding completion's `409` body (the spec types it empty; the
- * codes are `components['schemas']['OnboardingRequirement']`), and Admin
+ * codes are `components['schemas']['OnboardingRequirement']`), Admin
  * Analytics (`pendingAnalytics.ts`).
  */
 import type { PendingAnalyticsResponses } from './pendingAnalytics';

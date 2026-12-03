@@ -68,6 +68,7 @@ export function DateRangeDialog({
 
   return (
     <ModalShell
+      noReplay
       title={DATE_PICKER.title}
       subtitle={DATE_PICKER.subtitle}
       icon="calendar_month"

@@ -6,10 +6,7 @@ import { mockOrigin } from '@/lib/api/data/serverBackend';
 import { MentorProfileScreen } from './_components/MentorProfileScreen';
 import { mentorPreviewMetadata } from './previewMetadata';
 import { isLegacyId, mentorProfilePath, queryString } from '@/lib/utils/mentorPath';
-import { safeDecode } from '@/lib/utils/text';
-
-/** A user id. Slugs are never minted in this shape, so only these are redirected. */
-const ID_HANDLE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid, safeDecode } from '@/lib/utils/text';
 
 type Query = Record<string, string | string[] | undefined>;
 
@@ -43,7 +40,7 @@ export default async function MentorProfilePage({
   // the raw value and let the API answer 404 → "This mentor profile isn't available".
   const handle = safeDecode(raw) ?? raw;
   // An id, or a legacy app id (old /profile/{id} links land here too).
-  if (ID_HANDLE.test(handle) || isLegacyId(handle)) {
+  if (isUuid(handle) || isLegacyId(handle)) {
     const mentor = await lookupMentorPreviewOnServer(handle, await mockOrigin());
     // Only to a slug of the shape we route: never `..`, a dot or a slash from the API.
     if (mentor?.slug && isMentorHandle(mentor.slug) && mentor.slug !== handle)

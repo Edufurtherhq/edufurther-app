@@ -26,13 +26,8 @@ vi.mock('posthog-js/dist/exception-autocapture', () => {
   return {};
 });
 
-import {
-  beforeSend,
-  loadAnalytics,
-  resetVendorForTests,
-  setAnalyticsHalted,
-  vendorConfig,
-} from './analytics';
+import { loadAnalytics, resetVendorForTests, setAnalyticsHalted } from './analytics';
+import { beforeSend, vendorConfig } from './posthogSetup';
 
 beforeEach(() => {
   vi.clearAllMocks();

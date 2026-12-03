@@ -1,0 +1,21 @@
+/* Admin Thank-you videos.dc.html: header, tabs and the list, gap space-5. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+/* Focus lands here after an action; keyboard users see where (mouse users don't). */
+.region {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.region:focus {
+  outline: none;
+}
+.region:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-md);
+}

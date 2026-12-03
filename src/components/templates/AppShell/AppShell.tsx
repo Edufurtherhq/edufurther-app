@@ -95,6 +95,13 @@ const EMAILS_ITEM: NavItem = {
   icon: 'mail',
   group: 'daily',
 };
+/** Thank-you videos (decision 372), after Emails while it's on (`adminThankYou`). */
+const THANK_YOU_ITEM: NavItem = {
+  label: 'Thank-you videos',
+  href: '/admin/thank-you-videos',
+  icon: 'smart_display',
+  group: 'daily',
+};
 /** Admin Analytics (PRD 31), first in the admin nav while it's on (`adminAnalytics`). */
 const ANALYTICS_ITEM: NavItem = {
   label: 'Analytics',
@@ -161,6 +168,8 @@ type AppShellProps = {
   adminEmails?: boolean;
   /** Admin Analytics is on (ADMIN_ANALYTICS_LIVE): the admin nav leads with Analytics. */
   adminAnalytics?: boolean;
+  /** Admin Thank-you videos is on (ADMIN_THANK_YOU_LIVE): the admin nav shows it after Emails. */
+  adminThankYou?: boolean;
   /**
    * guest: public header (Log in / Get started), no navigation.
    * member: rail / tabs and the account menu.
@@ -216,6 +225,7 @@ export function AppShell({
   nav = 'mentee',
   messages = false,
   adminEmails = false,
+  adminThankYou = false,
   adminAnalytics = false,
   chrome,
   account,
@@ -305,6 +315,7 @@ export function AppShell({
           ...(adminAnalytics ? [ANALYTICS_ITEM] : []),
           ...ADMIN_NAV,
           ...(adminEmails ? [EMAILS_ITEM] : []),
+          ...(adminThankYou ? [THANK_YOU_ITEM] : []),
         ]
       : NAV[nav];
   const items = (messages ? withMessages(base) : base).map((n) => shownItem(n, access, counts));

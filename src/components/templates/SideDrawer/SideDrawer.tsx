@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '@/lib/utils/cx';
+import { NO_REPLAY_ATTR } from '@/lib/vendor/analytics';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import styles from './SideDrawer.module.css';
@@ -20,6 +21,8 @@ type SideDrawerProps = {
   children: ReactNode;
   /** Pinned to the bottom while the body scrolls (the mentor drawer's actions). */
   footer?: ReactNode;
+  /** Keep the drawer out of a session replay: its portal leaves the page's `data-no-replay` wrapper. */
+  noReplay?: boolean;
 };
 
 /**
@@ -34,11 +37,19 @@ export function SideDrawer(props: SideDrawerProps) {
   return <Drawer {...props} />;
 }
 
-function Drawer({ title, width = 'md', onClose, header, children, footer }: SideDrawerProps) {
+function Drawer({
+  title,
+  width = 'md',
+  onClose,
+  header,
+  children,
+  footer,
+  noReplay = false,
+}: SideDrawerProps) {
   const ref = useRef<HTMLDivElement>(null);
   useFocusTrap(ref, onClose);
   return createPortal(
-    <div className={styles.root}>
+    <div className={styles.root} {...(noReplay ? { [NO_REPLAY_ATTR]: '' } : {})}>
       <div className={styles.backdrop} aria-hidden onClick={onClose} />
       <div
         ref={ref}

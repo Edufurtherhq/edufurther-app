@@ -238,3 +238,31 @@ describe('ModalShell close position: centred on the title first line', () => {
     );
   });
 });
+
+describe('ModalShell noReplay', () => {
+  it('blocks the whole portalled dialog from a session replay; off by default', () => {
+    const { rerender } = render(
+      <ModalShell title="Review" onClose={vi.fn()} noReplay>
+        <p>Someone’s details</p>
+      </ModalShell>,
+    );
+    const root = screen.getByRole('dialog').parentElement!;
+    expect(root).toHaveAttribute('data-no-replay', '');
+    expect(root.parentElement).toBe(document.body);
+    rerender(
+      <ModalShell title="Review" onClose={vi.fn()}>
+        <p>Someone’s details</p>
+      </ModalShell>,
+    );
+    expect(screen.getByRole('dialog').closest('[data-no-replay]')).toBeNull();
+  });
+
+  it('the sheet layout too', () => {
+    render(
+      <ModalShell title="x" onClose={vi.fn()} sheet={sheet} noReplay>
+        <p>Body</p>
+      </ModalShell>,
+    );
+    expect(screen.getByRole('dialog').closest('[data-no-replay]')).not.toBeNull();
+  });
+});

@@ -26,7 +26,7 @@ import { hasUnsavedChanges } from '@/lib/utils/leaveGuard';
  *   the page once, unless there is unsaved input;
  * - preloads on idle after the page has loaded, and on the first pointer or
  *   focus on a control, so the code is usually there before the click (and in
- *   the service worker's cache for offline use).
+ *   the service worker’s cache for offline use); an `onDemand` part does not.
  */
 
 type Loader<P> = () => Promise<ComponentType<P>>;
@@ -47,6 +47,12 @@ type Options<P> = {
    * person never pressed anything, so there is nothing to tell them.
    */
   quiet?: boolean;
+  /**
+   * A heavy part (the thank-you review's video player, a few hundred kB) that
+   * loads only when it first renders: never preloaded on idle or on intent, so
+   * a page that never opens it never downloads it.
+   */
+  onDemand?: boolean;
 };
 
 /** A retry after this long: a blip passes, a missing file fails fast. */
@@ -272,10 +278,12 @@ export function lazyPart<P extends object>(load: Loader<P>, options: Options<P> 
       () => {},
       () => {},
     );
-  preloads.add(() => void preload());
-  // A part from a screen opened after the first preload (a client-side move):
-  // its own idle preload.
-  if (preloaded) onIdle(() => void preload());
+  if (!options.onDemand) {
+    preloads.add(() => void preload());
+    // A part from a screen opened after the first preload (a client-side move):
+    // its own idle preload.
+    if (preloaded) onIdle(() => void preload());
+  }
   // Only an explicit `close` closes: an `onClose` prop can mean something
   // else (CoverPicker's clears its messages), and inferring it left the tools
   // gone with no notice.
