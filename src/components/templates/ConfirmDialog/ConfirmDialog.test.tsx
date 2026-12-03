@@ -159,3 +159,10 @@ describe('ConfirmDialog', () => {
     );
   });
 });
+
+describe('ConfirmDialog noReplay', () => {
+  it('passes the replay block to its dialog', () => {
+    render(<ConfirmDialog {...base} onKeep={vi.fn()} onConfirm={vi.fn()} noReplay />);
+    expect(screen.getByRole('alertdialog').closest('[data-no-replay]')).not.toBeNull();
+  });
+});

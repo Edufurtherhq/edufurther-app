@@ -32,6 +32,8 @@ type ConfirmDialogProps = ConfirmActionsProps & {
    * action changes (the admin credits' Now → After box, Admin.dc.html).
    */
   children?: ReactNode;
+  /** Out of a session replay (ModalShell `noReplay`): an admin confirm names a member. */
+  noReplay?: boolean;
 };
 
 /**
@@ -50,6 +52,7 @@ export function ConfirmDialog({
   onDismissWhilePending,
   mobile = 'sheet',
   children,
+  noReplay,
   ...actions
 }: ConfirmDialogProps) {
   const bodyId = useId();
@@ -70,6 +73,7 @@ export function ConfirmDialog({
       describedBy={body ? bodyId : undefined}
       onClose={onClose}
       closeDisabled={closeDisabled}
+      noReplay={noReplay}
     >
       {body && (
         <p id={bodyId} className={styles.body}>

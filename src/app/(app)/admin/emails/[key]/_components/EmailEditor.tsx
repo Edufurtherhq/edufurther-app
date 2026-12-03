@@ -317,6 +317,7 @@ export function EmailEditor({ email, known, save, saving, onReload }: Props) {
 
       {confirming && (
         <ConfirmDialog
+          noReplay
           icon="send"
           title={C.confirm.title(email.name)}
           body={C.confirm.body(email.name, multi ? variant.label : undefined)}

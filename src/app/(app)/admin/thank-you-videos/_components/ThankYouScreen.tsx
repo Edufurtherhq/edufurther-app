@@ -1,0 +1,291 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { Tabs } from '@/components/atoms/Tabs/Tabs';
+import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { LoadMore } from '@/components/molecules/LoadMore/LoadMore';
+import { PageHeader } from '@/components/molecules/PageHeader/PageHeader';
+import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
+import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
+import { ConfirmDialog } from '@/components/templates/ConfirmDialog/ConfirmDialog';
+import {
+  isHostFailed,
+  isNotReviewable,
+  isVideoGone,
+  useThankYouAction,
+  useThankYouPlayback,
+  useThankYouVideo,
+  useThankYouVideos,
+  type ThankYouTab,
+  type ThankYouVideo,
+} from '@/lib/api/data/adminThankYou';
+import { viewStatus } from '@/lib/api/data/queryStatus';
+import { pushQuery, replaceQuery } from '@/lib/utils/replaceQuery';
+import { isUuid, safeDecode } from '@/lib/utils/text';
+import { useViewer } from '@/lib/api/data/viewer';
+import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
+import {
+  THANK_YOU_DELETE as D,
+  THANK_YOU_EMPTY,
+  THANK_YOU_REVIEW as R,
+  THANK_YOU_STATUS,
+  THANK_YOU_TABLE as T,
+  THANK_YOU_TABS,
+  THANK_YOU_TABS_LABEL,
+  THANK_YOU_TOAST,
+} from '@/lib/copy/adminThankYou';
+import { AdminLoadError } from '../../_components/AdminLoadError';
+import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
+import { ReviewDialog, type ReviewAction } from './ReviewDialog';
+import { nameOf, videoLine, VideoTable } from './VideoTable';
+import styles from './ThankYouScreen.module.css';
+
+const BASE = '/admin/thank-you-videos';
+const inReview = (pathname: string | null) => !!pathname?.startsWith(`${BASE}/`);
+/**
+ * /admin/thank-you-videos/{id}: the review open (a link from the team's emails,
+ * or a row). Only an invite id (a UUID) is one; anything else is not found and
+ * never fetched.
+ */
+export function videoIdFrom(pathname: string | null): string | null {
+  if (!inReview(pathname)) return null;
+  const id = safeDecode(pathname!.slice(BASE.length + 1));
+  return id && isUuid(id) ? id : null;
+}
+
+const panelOf = (t: ThankYouTab) => `thank-you-${t}`;
+const TOAST: Record<ReviewAction, string> = {
+  approve: THANK_YOU_TOAST.approved,
+  reject: THANK_YOU_TOAST.rejected,
+  withdraw: THANK_YOU_TOAST.deleted,
+};
+
+type Toast = { text: string; stamp: number; tone: 'success' | 'error' };
+
+/**
+ * /admin/thank-you-videos (decision 372; Admin Thank-you videos.dc.html).
+ * The only place on the page that calls the hooks. A video row opens the
+ * review; a waiting row opens nothing (its reminders are PR 4).
+ */
+export function ThankYouScreen() {
+  const viewer = useViewer();
+  const member = viewer.kind === 'member' ? viewer : null;
+  const adminId = member?.isAdmin ? member.id : null;
+  const zone = member?.timeZone;
+
+  const [tab, setTabState] = useState<ThankYouTab>('review');
+  // The address says which review is open; the row clicked saves a fetch.
+  const pathname = usePathname();
+  const pathId = videoIdFrom(pathname);
+  const [picked, setPicked] = useState<ThankYouVideo | null>(null);
+  // Opened from a row, the entry is ours: closing steps Back to the list.
+  const pushed = useRef(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  // Reviewed by someone else meanwhile (409): the dialog keeps its message, no buttons.
+  const [settled, setSettled] = useState(false);
+  const [toast, setToast] = useTimedToast<Toast>();
+  const regionRef = useRef<HTMLDivElement>(null);
+
+  // Closed (a button, a decision or Back): no row kept, so Forward shows the
+  // video as it is now, not as it was when it was opened.
+  const [seenPath, setSeenPath] = useState(pathId);
+  if (seenPath !== pathId) {
+    setSeenPath(pathId);
+    if (!pathId) {
+      setPicked(null);
+      setSettled(false);
+    }
+  }
+
+  const list = useThankYouVideos(adminId, tab);
+  // The list's copy is the freshest; the row that opened it covers the moment
+  // an action moves it out of this tab.
+  const known = pathId
+    ? (list.rows?.find((r) => r.id === pathId) ?? (picked?.id === pathId ? picked : null))
+    : null;
+  // A deep link to a row this tab hasn't got: fetch that one.
+  const single = useThankYouVideo(adminId, pathId && !known ? pathId : null);
+  const open = pathId ? (known ?? single.data ?? null) : null;
+  // Keep the row that opened it: an action can move it out of this tab mid-review.
+  if (open && picked !== open) setPicked(open);
+  // The review's clip; not while the delete confirm stands in for it.
+  const playback = useThankYouPlayback(adminId, open?.hasClip && !deleting ? open.id : null);
+  const act = useThankYouAction(adminId);
+  const pending = act.isPending ? (act.variables?.action ?? null) : null;
+
+  const toList = () => {
+    if (pushed.current) {
+      pushed.current = false;
+      window.history.back();
+    } else replaceQuery(BASE);
+  };
+  const close = () => {
+    toList();
+    setDeleting(false);
+    setError(null);
+    setDeleteError(null);
+  };
+  const setTab = (next: string) => {
+    setTabState(next as ThankYouTab);
+    close();
+  };
+  const openReview = (v: ThankYouVideo) => {
+    setPicked(v);
+    pushed.current = true;
+    pushQuery(`${BASE}/${encodeURIComponent(v.id)}`);
+    setError(null);
+    setSettled(false);
+  };
+
+  // Back (the browser's) closed it: the next close has no entry of ours to pop.
+  useEffect(() => {
+    if (!pathId) pushed.current = false;
+  }, [pathId]);
+
+  // A link to a video that isn't there (not an id, or a 404), or that didn't
+  // load: say so over the list.
+  const notAnId = inReview(pathname) && !pathId;
+  const linkFailed = notAnId || (pathId !== null && !known && single.isError);
+  useEffect(() => {
+    if (!linkFailed) return;
+    const text = notAnId || isVideoGone(single.error) ? T.gone : T.openFailed;
+    setToast((t) => ({ text, stamp: (t?.stamp ?? 0) + 1, tone: 'error' }));
+    replaceQuery(BASE);
+  }, [linkFailed, notAnId, single.error, setToast]);
+
+  const run = (action: ReviewAction, reason?: string) => {
+    if (!open || act.isPending) return;
+    setError(null);
+    setDeleteError(null);
+    act.mutate(
+      { id: open.id, action, reason },
+      {
+        onSuccess: () => {
+          close();
+          setPicked(null);
+          setSettled(false);
+          setToast((t) => ({ text: TOAST[action], stamp: (t?.stamp ?? 0) + 1, tone: 'success' }));
+          // The row may have left this tab: focus lands on the list, not the page.
+          requestAnimationFrame(() => regionRef.current?.focus());
+        },
+        onError: (e) => {
+          if (action === 'withdraw')
+            setDeleteError(isHostFailed(e) ? R.hostFailed : ADMIN_ACTION_FAILED);
+          else if (isNotReviewable(e)) {
+            setError(R.notReviewable);
+            setSettled(true);
+          } else setError(ADMIN_ACTION_FAILED);
+        },
+      },
+    );
+  };
+
+  const status = viewStatus(list.query);
+  const rows = list.rows ?? [];
+  const tabItems = THANK_YOU_TABS.map((t) => ({ ...t, panelId: panelOf(t.value) }));
+  const empty = THANK_YOU_EMPTY[tab];
+
+  return (
+    <div className={styles.screen}>
+      <PageHeader {...ADMIN_PAGES.thankYou} />
+      <Tabs items={tabItems} value={tab} onChange={setTab} label={THANK_YOU_TABS_LABEL} />
+      <div
+        id={panelOf(tab)}
+        role="tabpanel"
+        aria-labelledby={`${panelOf(tab)}-tab`}
+        ref={regionRef}
+        tabIndex={-1}
+        className={styles.region}
+      >
+        {status === 'loading' && <AdminTableSkeleton label={T.loading} />}
+        {status === 'error' && (
+          <AdminLoadError
+            framed
+            illustration="inbox"
+            headingLevel={2}
+            title={T.error.title}
+            body={T.error.body}
+            retryLabel={T.error.retry}
+            onRetry={() => void list.query.refetch()}
+            retrying={list.query.isFetching}
+          />
+        )}
+        {status === 'ready' &&
+          (rows.length === 0 ? (
+            <div className={adminTable.state}>
+              <EmptyState
+                illustration="inbox"
+                size={120}
+                headingLevel={2}
+                title={empty.title}
+                description={empty.body}
+              />
+            </div>
+          ) : (
+            <VideoTable
+              rows={rows}
+              zone={zone}
+              openId={open?.id ?? null}
+              onOpen={openReview}
+              footer={
+                list.more.hasMore || list.more.loadMoreFailed ? (
+                  <LoadMore
+                    label={T.more}
+                    onLoadMore={list.more.loadMore}
+                    busy={list.more.loadingMore}
+                    error={list.more.loadMoreFailed ? T.moreFailed : null}
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+      </div>
+      {open && !deleting && (
+        <ReviewDialog
+          key={open.id}
+          video={open}
+          title={R.title(nameOf(open.mentee), nameOf(open.mentor))}
+          subtitle={R.subtitle(THANK_YOU_STATUS[open.status], videoLine(open, zone))}
+          playback={{
+            data: playback.data,
+            failed: playback.isError && !playback.isFetching,
+            onRetry: () => void playback.refetch(),
+          }}
+          pending={pending}
+          error={error}
+          settled={settled}
+          onApprove={() => run('approve')}
+          onReject={(reason) => run('reject', reason)}
+          onDelete={() => {
+            setError(null);
+            setDeleting(true);
+          }}
+          onClose={close}
+        />
+      )}
+      {open && deleting && (
+        <ConfirmDialog
+          title={D.title}
+          body={D.body}
+          icon="delete"
+          tone="danger"
+          layout="end"
+          keepLabel={D.keep}
+          confirmLabel={D.confirm}
+          onKeep={() => {
+            setDeleting(false);
+            setDeleteError(null);
+          }}
+          onConfirm={() => run('withdraw')}
+          pending={pending === 'withdraw'}
+          error={deleteError}
+          noReplay
+        />
+      )}
+      <Snackbar message={toast?.text ?? null} stamp={toast?.stamp} tone={toast?.tone} />
+    </div>
+  );
+}

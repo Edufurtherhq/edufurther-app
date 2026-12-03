@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '@/lib/utils/cx';
+import { NO_REPLAY_ATTR } from '@/lib/vendor/analytics';
 import { FOCUSABLE, useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
@@ -55,6 +56,12 @@ type ModalShellProps = {
   describedBy?: string;
   /** Above the title, e.g. a badge ("New platform"). Centred modal only. */
   eyebrow?: ReactNode;
+  /**
+   * Keep the whole dialog out of a session replay (NO_REPLAY_ATTR on its
+   * portalled root). A portal leaves the page's own `data-no-replay` wrapper,
+   * so a dialog showing someone's details (the admin app's) asks for it here.
+   */
+  noReplay?: boolean;
 };
 
 /**
@@ -80,11 +87,13 @@ export function ModalShell({
   mobile = 'full',
   describedBy,
   eyebrow,
+  noReplay = false,
 }: ModalShellProps) {
   const titleId = useId();
   const subId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, onClose);
+  const replay = noReplay ? { [NO_REPLAY_ATTR]: '' } : {};
 
   // Switching between sheet and centred modal replaces the dialog element, and
   // focus falls to <body>. Put it back inside the new one.
@@ -102,7 +111,10 @@ export function ModalShell({
 
   if (sheet) {
     return createPortal(
-      <div className={cx(styles.root, styles.sheetRoot, contained && styles.containedRoot)}>
+      <div
+        className={cx(styles.root, styles.sheetRoot, contained && styles.containedRoot)}
+        {...replay}
+      >
         <div className={cx(styles.overlay, contained && styles.overlaySheet)} aria-hidden />
         <div
           ref={dialogRef}
@@ -158,6 +170,7 @@ export function ModalShell({
         phoneSheet && styles.phoneSheetRoot,
         phoneCentred && styles.phoneCentredRoot,
       )}
+      {...replay}
     >
       <div className={styles.overlay} aria-hidden />
       <div

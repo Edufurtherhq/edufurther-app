@@ -1,0 +1,4 @@
+/* The chevron sits at the row's right edge here; the Mentors table's stays where it was. */
+.chevron {
+  justify-self: end;
+}

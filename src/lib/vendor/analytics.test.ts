@@ -24,8 +24,8 @@ vi.mock('posthog-js/dist/posthog-recorder', () => {
   return {};
 });
 
-import { loadAnalytics, resetVendorForTests } from './analytics';
-import { NO_REPLAY_ATTR, beforeSend, vendorConfig } from './posthogSetup';
+import { NO_REPLAY_ATTR, loadAnalytics, resetVendorForTests } from './analytics';
+import { beforeSend, vendorConfig } from './posthogSetup';
 
 beforeEach(() => {
   vi.clearAllMocks();

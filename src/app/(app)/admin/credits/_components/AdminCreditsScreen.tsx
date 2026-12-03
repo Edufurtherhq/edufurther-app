@@ -162,6 +162,7 @@ export function AdminCreditsScreen() {
       </TabPanel>
 
       <SideDrawer
+        noReplay
         open={!!picked && !inline}
         title={PANEL_COPY.label(name)}
         onClose={() => setPicked(null)}

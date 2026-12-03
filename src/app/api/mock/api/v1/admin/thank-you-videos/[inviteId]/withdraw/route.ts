@@ -4,7 +4,7 @@ import { ok, problem } from '@/lib/api/mock/respond';
 
 type Ctx = { params: Promise<{ inviteId: string }> };
 
-/** MOCK of POST /api/v1/admin/thank-you-videos/{invite_id}/withdraw: idempotent; `ty-host` is the host's 502. */
+/** MOCK of POST /api/v1/admin/thank-you-videos/{invite_id}/withdraw: idempotent; the mock's HOST row is the host's 502. */
 export async function POST(_req: Request, ctx: Ctx) {
   if (process.env.ENABLE_MOCK_API !== '1') return new NextResponse(null, { status: 404 });
   const { inviteId } = await ctx.params;

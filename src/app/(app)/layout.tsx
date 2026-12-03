@@ -52,6 +52,7 @@ const ADMIN_ACTIVE: Record<string, string> = {
   mentors: 'Mentors',
   credits: 'Credits',
   emails: 'Emails',
+  'thank-you-videos': 'Thank-you videos',
 };
 
 /** Home or Bookings: where a mentor with bookings may be asked about notifications. */
@@ -95,6 +96,7 @@ export default function AppGroupLayout({ children }: { children: ReactNode }) {
     access,
     messages,
     adminEmails,
+    adminThankYou,
     adminAnalytics,
     onPreview,
     member,
@@ -111,6 +113,7 @@ export default function AppGroupLayout({ children }: { children: ReactNode }) {
       nav={nav}
       messages={messages}
       adminEmails={adminEmails}
+      adminThankYou={adminThankYou}
       adminAnalytics={adminAnalytics}
       chrome={chrome}
       account={account}

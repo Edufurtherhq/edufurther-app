@@ -1,5 +1,5 @@
 /**
- * The admin app (Admin PRD; Admin.dc.html). Shared by Mentors, Credits and Emails:
+ * The admin app (Admin PRD; Admin.dc.html). Shared by Mentors, Credits, Emails and Thank-you videos:
  * the page headers and the failed-action toast. Reviewed against the
  * ux-writer rules.
  */
@@ -18,6 +18,10 @@ export const ADMIN_PAGES = {
     title: 'Emails',
     subtitle:
       'Change what each email says without a release. Changes reach people on the next send.',
+  },
+  thankYou: {
+    title: 'Thank-you videos',
+    subtitle: 'Watch each video before a mentor sees it. Only approved videos are shared.',
   },
 } as const;
 
