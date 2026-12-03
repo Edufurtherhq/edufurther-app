@@ -24,13 +24,8 @@ vi.mock('posthog-js/dist/posthog-recorder', () => {
   return {};
 });
 
-import {
-  NO_REPLAY_ATTR,
-  beforeSend,
-  loadAnalytics,
-  resetVendorForTests,
-  vendorConfig,
-} from './analytics';
+import { loadAnalytics, resetVendorForTests } from './analytics';
+import { NO_REPLAY_ATTR, beforeSend, vendorConfig } from './posthogSetup';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -112,7 +107,7 @@ describe('the PostHog seam', () => {
   });
 
   it('replay turned off while the recorder loads never starts', async () => {
-    const { wrap } = await import('./analytics');
+    const { wrap } = await import('./posthogSetup');
     let done!: () => void;
     const slow = () => new Promise<void>((r) => (done = r));
     const v = wrap(ph as never, slow);
