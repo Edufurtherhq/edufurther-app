@@ -21,7 +21,7 @@ import type {
   Thread,
 } from '@/types/messages';
 import type { Remote } from '@/types/mentor';
-import { remote } from './bookings';
+import { remote } from './remote';
 import { ApiError, apiError, retryOnce } from './errors';
 import { cleanFileName } from '@/lib/utils/files';
 import { keys } from './keys';

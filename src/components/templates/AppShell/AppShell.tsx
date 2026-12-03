@@ -365,7 +365,9 @@ export function AppShell({
           (design logoIn=sidebar); guests, the pending state and phones keep this. */}
       <header className={cx(styles.header, member && styles.headerMember)} data-shell-header>
         <Link href="/" prefetch={PREFETCH} className={styles.logo} aria-label="EduFurther home">
-          <BrandLogo width={180} height={24} priority />
+          {/* Members' desktop header hides this (the rail mark shows instead), so
+              only guests get high priority; lazy still loads it on members' phones. */}
+          <BrandLogo width={180} height={24} priority={!member} />
         </Link>
         {member && (credits || onPreview) && (
           <div className={styles.headerCredits}>

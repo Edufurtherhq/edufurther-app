@@ -13,7 +13,7 @@ import { ADMIN_ANALYTICS_LIVE } from '@/lib/config/adminAnalytics';
 import { ADMIN_EMAILS_LIVE } from '@/lib/config/adminEmails';
 import { ADMIN_THANK_YOU_LIVE } from '@/lib/config/adminThankYou';
 import { MESSAGES_LIVE } from '@/lib/config/messages';
-import { LIST_COPY } from '@/lib/copy/messages';
+import { MESSAGES_NAV_COPY } from '@/lib/copy/messagesNav';
 import { useViewer } from '@/lib/api/data/viewer';
 import { accessFor, inSetup, isUnder, setupCredits, type Access } from '@/lib/utils/access';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
@@ -314,6 +314,6 @@ export function countsFor(
       Bookings: { count: n, label: `${n} ${n === 1 ? 'request' : 'requests'} ${who}` },
     }),
     ...(unread !== null &&
-      unread > 0 && { Messages: { count: unread, label: LIST_COPY.navCount(unread) } }),
+      unread > 0 && { Messages: { count: unread, label: MESSAGES_NAV_COPY.count(unread) } }),
   };
 }

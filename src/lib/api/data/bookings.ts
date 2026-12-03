@@ -18,6 +18,7 @@ import type { Booking, BookingParty, BookingSide, BookingStatus } from '@/types/
 import type { AppError, Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
+import { remote } from './remote';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
 import { DELETED_NAME } from '@/lib/copy/bookings';
@@ -187,19 +188,6 @@ async function fetchPage(
   });
   if (!data) throw apiError(response.status, error);
   return { rows: data.data.map((s) => toBooking(s, userId)), next: data.next_cursor ?? undefined };
-}
-
-export function remote<T>(
-  q: { data: T | undefined; isPending: boolean; isError: boolean; error: unknown },
-  refetch: () => void,
-  enabled: boolean,
-): Remote<T> {
-  return {
-    data: q.data ?? null,
-    isLoading: !enabled || q.isPending,
-    error: q.isError ? normaliseError(q.error) : null,
-    retry: refetch,
-  };
 }
 
 /**

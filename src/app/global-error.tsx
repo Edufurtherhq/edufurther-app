@@ -33,7 +33,7 @@ export default function GlobalError({ error, reset, retry }: RouteErrorProps) {
             <header className={styles.bar}>
               {/* A full page load on purpose (see above), so not next/link. */}
               <a href="/" className={styles.logo}>
-                <BrandLogo alt="EduFurther" height={24} width={180} />
+                <BrandLogo alt="EduFurther" height={24} width={180} priority />
               </a>
             </header>
           }

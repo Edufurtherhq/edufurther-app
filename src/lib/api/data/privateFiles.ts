@@ -6,7 +6,7 @@ import { canPreview } from '@/lib/utils/files';
 import type { AnswerFile, BookingParty, BookingSide } from '@/types/booking';
 import type { FileSharer, PrivateFileKind, ViewedFile } from '@/types/files';
 import type { AppError } from '@/types/mentor';
-import { remote } from './bookings';
+import { remote } from './remote';
 import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
