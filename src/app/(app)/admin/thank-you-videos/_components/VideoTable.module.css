@@ -2,3 +2,18 @@
 .chevron {
   justify-self: end;
 }
+/* A waiting row's "Send reminder", at the right edge of the 150px track. */
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+/* Phones: no checkboxes (design `showCheck` is desktop only), and the last
+   track fits the button. */
+@media (max-width: 767px) {
+  .check {
+    display: none;
+  }
+  .remindable [role='row'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

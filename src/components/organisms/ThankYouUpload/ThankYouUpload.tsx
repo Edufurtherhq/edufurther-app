@@ -15,6 +15,7 @@ import { supportEmail } from '@/lib/config/support';
 import { THANK_YOU_COPY as COPY } from '@/lib/copy/thankYou';
 import { cx } from '@/lib/utils/cx';
 import { focusIfShown } from '@/lib/utils/focus';
+import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { VIDEO_ACCEPT } from '@/lib/utils/files';
 import { formatClipLength } from '@/lib/utils/videoDuration';
 import type { PickedVideo, SendProblem, ThankYouPeople, ThankYouStep } from './types';
@@ -286,7 +287,7 @@ function Outcome({ already, people }: { already: boolean; people: ThankYouPeople
           <>
             {people.mentorSlug && (
               <ButtonLink
-                href={`/mentors/${encodeURIComponent(people.mentorSlug)}`}
+                href={mentorProfilePath({ id: people.mentorSlug, slug: people.mentorSlug })}
                 prefetch={false}
                 size="large"
                 fullWidth

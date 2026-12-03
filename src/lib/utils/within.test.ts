@@ -13,4 +13,12 @@ describe('within', () => {
     await vi.advanceTimersByTimeAsync(2000);
     await expect(p).resolves.toBeNull();
   });
+
+  it('clears its timer once the work settles, so nothing is left waiting', async () => {
+    vi.useFakeTimers();
+    await within(60_000, Promise.resolve(1));
+    expect(vi.getTimerCount()).toBe(0);
+    await within(60_000, Promise.reject(new Error('x'))).catch(() => {});
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

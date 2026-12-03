@@ -5,10 +5,18 @@ import {
   clipLength,
   isHostFailed,
   isNotReviewable,
+  isRemindersOff,
+  remindFailure,
+  REMIND_BATCH,
+  REMIND_CATCH_UP_MS,
+  RemindStopped,
   isVideoGone,
+  REMIND_TIMEOUT_MS,
+  RemindTimeout,
   toThankYouVideo,
   useThankYouAction,
   useThankYouPlayback,
+  useThankYouRemind,
   useThankYouVideo,
   useThankYouVideos,
   type ThankYouTab,
@@ -76,13 +84,18 @@ describe('toThankYouVideo', () => {
       id: 'v1',
       status: 'uploaded',
       mentee: 'Chiamaka O.',
+      menteeFirst: 'Chiamaka',
       menteeInitials: 'CO',
       mentor: 'Ada',
       hasClip: true,
       length: '0:48',
       sentAt: '2026-12-02T10:00:00Z',
       reason: null,
+      lastRemindedAt: null,
     });
+    expect(
+      toThankYouVideo({ ...wire(), last_reminded_at: '2026-12-01T09:00:00Z' }).lastRemindedAt,
+    ).toBe('2026-12-01T09:00:00Z');
   });
   it('no clip while waiting or once deleted, whatever has_clip says; a blank reason is none', () => {
     expect(toThankYouVideo(wire({ status: 'invited', has_clip: true })).hasClip).toBe(false);
@@ -304,6 +317,14 @@ describe('useThankYouAction', () => {
       resetPreviewStoreForTests();
     });
 
+    it('refuses a reminder in the browser too: nothing is sent', async () => {
+      const { wrapper } = setup();
+      const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+      const e = await result.current.mutateAsync(['v1']).catch((x: unknown) => x);
+      expect((e as ApiError).status).toBe(403);
+      expect(POST).not.toHaveBeenCalled();
+    });
+
     it('refuses every write in the browser: nothing is sent', async () => {
       const { wrapper } = setup();
       const { result } = renderHook(() => useThankYouAction('a1'), { wrapper });
@@ -313,6 +334,138 @@ describe('useThankYouAction', () => {
         expect((e as ApiError).status).toBe(403);
       }
       expect(POST).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('useThankYouRemind', () => {
+  it('sends the ids; maps sent and skipped; every tab refetches', async () => {
+    POST.mockResolvedValue(
+      okRes({ sent: ['v1'], skipped: [{ invite_id: 'v2', reason: 'opted_out' }] }),
+    );
+    const { qc, wrapper } = setup();
+    const spy = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+    const out = await act(() => result.current.mutateAsync(['v1', 'v2']));
+    expect(POST).toHaveBeenCalledWith('/api/v1/admin/thank-you-videos/remind', {
+      body: { invite_ids: ['v1', 'v2'] },
+    });
+    expect(out).toEqual({ sent: ['v1'], skipped: [{ id: 'v2', reason: 'opted_out' }] });
+    expect(spy).toHaveBeenCalledWith({ queryKey: keys.admin.thankYouLists('a1') });
+  });
+
+  it('503 reminders-unavailable is reminders switched off; an untyped 503 is not', async () => {
+    POST.mockResolvedValue(failRes(503, { type: '/problems/reminders-unavailable' }));
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+    const e = await result.current.mutateAsync(['v1']).catch((x: unknown) => x);
+    expect(isRemindersOff(e)).toBe(true);
+    expect(remindFailure(e)).toBe('off');
+    expect(isRemindersOff(new ApiError(503))).toBe(false);
+    expect(remindFailure(new ApiError(503))).toBe('unknown');
+    expect(isRemindersOff(new ApiError(500))).toBe(false);
+  });
+
+  it('a refusal (4xx, 500) changed nothing; a gateway, network or other failure is unknown', () => {
+    expect(remindFailure(new ApiError(403))).toBe('failed');
+    expect(remindFailure(new ApiError(422))).toBe('failed');
+    expect(remindFailure(new ApiError(500))).toBe('failed');
+    expect(remindFailure(new ApiError(502))).toBe('unknown');
+    expect(remindFailure(new ApiError(504))).toBe('unknown');
+    expect(remindFailure(new ApiError(0))).toBe('unknown');
+    expect(remindFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+    expect(remindFailure(new RemindTimeout())).toBe('unknown');
+    expect(remindFailure('boom')).toBe('unknown');
+  });
+
+  it('a missing sent or skipped list is empty', async () => {
+    POST.mockResolvedValue(okRes({}));
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+    expect(await act(() => result.current.mutateAsync(['v1']))).toEqual({ sent: [], skipped: [] });
+  });
+
+  it('an unknown outcome refetches the lists once more a minute later; unmount cancels it', async () => {
+    vi.useFakeTimers();
+    try {
+      POST.mockRejectedValue(new TypeError('Failed to fetch'));
+      const { qc, wrapper } = setup();
+      const spy = vi.spyOn(qc, 'invalidateQueries');
+      const { result, unmount } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+      await result.current.mutateAsync(['v1']).catch(() => {});
+      const settled = spy.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(REMIND_CATCH_UP_MS);
+      expect(spy.mock.calls.length).toBe(settled + 1);
+      await result.current.mutateAsync(['v1']).catch(() => {});
+      const again = spy.mock.calls.length;
+      unmount();
+      await vi.advanceTimersByTimeAsync(REMIND_CATCH_UP_MS);
+      expect(spy.mock.calls.length).toBe(again);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('no answer in 90 seconds is a timeout: the outcome is unknown', async () => {
+    vi.useFakeTimers();
+    try {
+      POST.mockReturnValue(new Promise(() => {}));
+      const { wrapper } = setup();
+      const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+      const done = result.current.mutateAsync(['v1']).catch((x: unknown) => x);
+      await vi.advanceTimersByTimeAsync(REMIND_TIMEOUT_MS - 1);
+      let settled = false;
+      void done.then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await done).toBeInstanceOf(RemindTimeout);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  describe('in batches of 25', () => {
+    const ids = Array.from({ length: 60 }, (_, i) => `v${i}`);
+    const answerSent = () =>
+      POST.mockImplementation(async (_p: string, init: { body: { invite_ids: string[] } }) =>
+        okRes({
+          sent: init.body.invite_ids.slice(1),
+          skipped: [{ invite_id: init.body.invite_ids[0], reason: 'opted_out' }],
+        }),
+      );
+
+    it('60 ids go as 3 requests, one after another; the answers merge; progress counts', async () => {
+      answerSent();
+      const progress = vi.fn();
+      const { wrapper } = setup();
+      const { result } = renderHook(() => useThankYouRemind('a1', progress), { wrapper });
+      const out = await act(() => result.current.mutateAsync(ids));
+      expect(REMIND_BATCH).toBe(25);
+      expect(POST.mock.calls.map(([, i]) => i.body.invite_ids.length)).toEqual([25, 25, 10]);
+      expect(POST.mock.calls.flatMap(([, i]) => i.body.invite_ids)).toEqual(ids);
+      expect(out.sent).toHaveLength(57);
+      expect(out.skipped).toHaveLength(3);
+      expect(progress.mock.calls).toEqual([
+        [0, 60],
+        [25, 60],
+        [50, 60],
+        [60, 60],
+      ]);
+    });
+
+    it('a failure in batch 2 stops batch 3; the error carries what went out', async () => {
+      answerSent();
+      POST.mockImplementationOnce(async (_p: string, init: { body: { invite_ids: string[] } }) =>
+        okRes({ sent: init.body.invite_ids, skipped: [] }),
+      ).mockImplementationOnce(async () => failRes(502));
+      const { wrapper } = setup();
+      const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
+      const e = await result.current.mutateAsync(ids).catch((x: unknown) => x);
+      expect(POST).toHaveBeenCalledTimes(2);
+      expect(e).toBeInstanceOf(RemindStopped);
+      expect((e as RemindStopped).done.sent).toHaveLength(25);
+      expect(remindFailure(e)).toBe('unknown');
     });
   });
 });

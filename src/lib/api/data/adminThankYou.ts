@@ -1,17 +1,22 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { personInitials, shortName } from '@/lib/utils/person';
+import { within } from '@/lib/utils/within';
 import { ApiError, apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { loadMoreOf } from './loadMore';
 import type { components } from '@/lib/api/generated/schema';
+import type {
+  RemindSkipReason,
+  WireAdminThankYouVideo as WireVideo,
+  WireRemindBody,
+  WireRemindResult,
+} from './pendingAdminThankYou';
 import { isPreviewing } from './previewStore';
 import { REVIEW_REASON_MAX } from './thankYouReview';
-
-type WireVideo = components['schemas']['AdminThankYouVideoRead'];
 
 /** The optional reason: trimmed, 1–1000 characters; blank sends no body at all. */
 export { REVIEW_REASON_MAX };
@@ -35,6 +40,8 @@ export type ThankYouVideo = {
   status: ThankYouStatus;
   /** "Chiamaka O."; '' when the API has no name. */
   mentee: string;
+  /** "Chiamaka", for the reminder's confirm and email preview; '' when the API has none. */
+  menteeFirst: string;
   menteeInitials: string;
   /** The mentor's first name ("Ada"); '' when the API has none. */
   mentor: string;
@@ -45,6 +52,8 @@ export type ThankYouVideo = {
   sentAt: string;
   /** The reviewer's note for the current verdict, team only. */
   reason: string | null;
+  /** The last reminder, manual or automatic (ISO instant); null before any. */
+  lastRemindedAt: string | null;
 };
 
 /** Seconds as the design's "0:48" (minutes unpadded). */
@@ -59,6 +68,7 @@ export function toThankYouVideo(w: WireVideo): ThankYouVideo {
     id: w.id,
     status: w.status,
     mentee: shortName(w.mentee_first_name, w.mentee_last_name),
+    menteeFirst: w.mentee_first_name?.trim() ?? '',
     menteeInitials: personInitials(w.mentee_first_name, w.mentee_last_name),
     mentor: w.mentor_first_name?.trim() ?? '',
     // The server says whether there is a clip; a deleted one never plays.
@@ -66,21 +76,24 @@ export function toThankYouVideo(w: WireVideo): ThankYouVideo {
     length: clipLength(w.duration_seconds),
     sentAt: w.created_at,
     reason: w.review_reason?.trim() || null,
+    lastRemindedAt: w.last_reminded_at ?? null,
   };
 }
 
 export type ThankYouPlayback = { playbackId: string; token: string; expiresAt: string };
 
 /**
- * PENDING BACKEND: only the single row (pendingAdminThankYou.ts, backend
- * #759) isn't in the published spec, so it goes through the client without
- * its path type. When the client is regenerated with it, `tsc` points here.
+ * PENDING BACKEND: the single row and the reminders (pendingAdminThankYou.ts,
+ * backend #759) aren't in the published spec, so they go through the client
+ * without their path types. When the client is regenerated, `tsc` points here.
  */
+type Reply = Promise<{ data?: unknown; error?: unknown; response: Response }>;
 type Untyped = {
   GET: (
     path: string,
     init: { params: { path: Record<string, string> }; signal?: AbortSignal },
-  ) => Promise<{ data?: unknown; error?: unknown; response: Response }>;
+  ) => Reply;
+  POST: (path: string, init: { body: WireRemindBody }) => Reply;
 };
 const pending = api as unknown as Untyped;
 const BASE = '/api/v1/admin/thank-you-videos';
@@ -232,5 +245,115 @@ export function useThankYouAction(adminId: string | null) {
       reason?: string;
     }) => post(id, action, action === 'withdraw' ? undefined : reason),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.admin.thankYouLists(me(adminId)) }),
+  });
+}
+
+export type { RemindSkipReason };
+export type RemindResult = { sent: string[]; skipped: { id: string; reason: RemindSkipReason }[] };
+
+/**
+ * The server sends each reminder before it answers (about 1 to 1.5 s an
+ * invite). Past this a batch's outcome is unknown (the request isn't called
+ * back): the list's `last_reminded_at` is the truth, and the server stamps each
+ * invite before sending, so a retry can't send twice.
+ */
+export const REMIND_TIMEOUT_MS = 90_000;
+/** Invites per request, so one stays well inside the timeout. Sent one batch after another. */
+export const REMIND_BATCH = 25;
+/** After an unknown outcome the lists refetch now and once more this much later. */
+export const REMIND_CATCH_UP_MS = 60_000;
+
+/** 503 `/problems/reminders-unavailable`: switched off, or the campaign isn't set up. */
+export const isRemindersOff = (e: unknown) =>
+  e instanceof ApiError &&
+  e.status === 503 &&
+  !!e.type?.endsWith('/problems/reminders-unavailable');
+
+/** No answer within REMIND_TIMEOUT_MS. */
+export class RemindTimeout extends Error {}
+
+/** A later batch failed: `done` is what the earlier batches answered. No later batch was sent. */
+export class RemindStopped extends Error {
+  constructor(
+    readonly done: RemindResult,
+    readonly cause: unknown,
+  ) {
+    super('Reminders stopped part way');
+  }
+}
+
+/**
+ * How a send failed. off: reminders are switched off. failed: refused (4xx or
+ * 500), nothing changed. unknown: anything else (a timeout, a gateway, the
+ * network, a batch after others went out); some may have gone out.
+ */
+export function remindFailure(e: unknown): 'off' | 'failed' | 'unknown' {
+  if (isRemindersOff(e)) return 'off';
+  if (e instanceof ApiError && e.status >= 400 && e.status <= 500) return 'failed';
+  return 'unknown';
+}
+
+async function remindBatch(ids: string[]): Promise<RemindResult> {
+  const reply = await within(
+    REMIND_TIMEOUT_MS,
+    pending.POST(`${BASE}/remind`, { body: { invite_ids: ids } }),
+  );
+  if (!reply) throw new RemindTimeout();
+  const { data, error, response } = reply;
+  if (!response.ok || !data) throw apiError(response.status, error, response);
+  const out = data as Partial<WireRemindResult>;
+  return {
+    sent: out.sent ?? [],
+    skipped: (out.skipped ?? []).map((s) => ({ id: s.invite_id, reason: s.reason })),
+  };
+}
+
+type Progress = (done: number, total: number) => void;
+
+async function remind(ids: string[], progress?: Progress): Promise<RemindResult> {
+  // Preview as user: the admin calls skip the preview middleware, so this
+  // write refuses itself, before any request, as the review's do.
+  if (isPreviewing()) throw new ApiError(403, undefined, '/problems/read-only-view-as');
+  const done: RemindResult = { sent: [], skipped: [] };
+  for (let at = 0; at < ids.length; at += REMIND_BATCH) {
+    progress?.(at, ids.length);
+    try {
+      const out = await remindBatch(ids.slice(at, at + REMIND_BATCH));
+      done.sent.push(...out.sent);
+      done.skipped.push(...out.skipped);
+    } catch (e) {
+      // The first batch failing is that failure; a later one leaves earlier sends behind.
+      throw at === 0 ? e : new RemindStopped(done, e);
+    }
+  }
+  progress?.(ids.length, ids.length);
+  return done;
+}
+
+/**
+ * POST /admin/thank-you-videos/remind for one or more waiting invites, 25 a
+ * request. Every tab refetches once it settles, so each row's "Reminded" date
+ * is the server's; after an unknown outcome, once more a minute later.
+ */
+export function useThankYouRemind(adminId: string | null, onProgress?: Progress) {
+  const qc = useQueryClient();
+  const progress = useRef(onProgress);
+  useEffect(() => {
+    progress.current = onProgress;
+  });
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(later.current), []);
+  const lists = keys.admin.thankYouLists(me(adminId));
+  return useMutation({
+    mutationFn: (ids: string[]) => remind(ids, (d, t) => progress.current?.(d, t)),
+    onError: (e) => {
+      if (remindFailure(e) !== 'unknown') return;
+      clearTimeout(later.current);
+      later.current = setTimeout(
+        () => void qc.invalidateQueries({ queryKey: lists }),
+        REMIND_CATCH_UP_MS,
+      );
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: lists }),
   });
 }

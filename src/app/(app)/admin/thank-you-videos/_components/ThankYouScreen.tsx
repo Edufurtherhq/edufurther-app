@@ -13,8 +13,12 @@ import {
   isHostFailed,
   isNotReviewable,
   isVideoGone,
+  remindFailure,
+  RemindStopped,
   useThankYouAction,
   useThankYouPlayback,
+  useThankYouRemind,
+  REMIND_BATCH,
   useThankYouVideo,
   useThankYouVideos,
   type ThankYouTab,
@@ -26,8 +30,10 @@ import { isUuid, safeDecode } from '@/lib/utils/text';
 import { useViewer } from '@/lib/api/data/viewer';
 import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
 import {
+  remindOutcome,
   THANK_YOU_DELETE as D,
   THANK_YOU_EMPTY,
+  THANK_YOU_REMIND,
   THANK_YOU_REVIEW as R,
   THANK_YOU_STATUS,
   THANK_YOU_TABLE as T,
@@ -35,8 +41,11 @@ import {
   THANK_YOU_TABS_LABEL,
   THANK_YOU_TOAST,
 } from '@/lib/copy/adminThankYou';
+import { AdminBulkBar } from '../../_components/AdminBulkBar';
 import { AdminLoadError } from '../../_components/AdminLoadError';
 import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
+import { toggleAllIds, toggleId } from '../../_components/RowChecks';
+import { RemindDialog } from './RemindDialog';
 import { ReviewDialog, type ReviewAction } from './ReviewDialog';
 import { nameOf, videoLine, VideoTable } from './VideoTable';
 import styles from './ThankYouScreen.module.css';
@@ -66,7 +75,8 @@ type Toast = { text: string; stamp: number; tone: 'success' | 'error' };
 /**
  * /admin/thank-you-videos (decision 372; Admin Thank-you videos.dc.html).
  * The only place on the page that calls the hooks. A video row opens the
- * review; a waiting row opens nothing (its reminders are PR 4).
+ * review; a waiting row opens nothing, and its action is "Send reminder"
+ * (one row, or the Waiting tab's checks through the bulk bar).
  */
 export function ThankYouScreen() {
   const viewer = useViewer();
@@ -87,6 +97,12 @@ export function ThankYouScreen() {
   // Reviewed by someone else meanwhile (409): the dialog keeps its message, no buttons.
   const [settled, setSettled] = useState(false);
   const [toast, setToast] = useTimedToast<Toast>();
+  // The Waiting tab's checks, and the invites the reminder confirm is for: the
+  // rows as they were when it opened, so the refetch after a send can't redraw it.
+  const [checked, setChecked] = useState<string[]>([]);
+  const [reminding, setReminding] = useState<{ rows: ThankYouVideo[]; bulk: boolean } | null>(null);
+  const [remindError, setRemindError] = useState<{ text: string; locked: boolean } | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
   const regionRef = useRef<HTMLDivElement>(null);
 
   // Closed (a button, a decision or Back): no row kept, so Forward shows the
@@ -114,6 +130,10 @@ export function ThankYouScreen() {
   // The review's clip; not while the delete confirm stands in for it.
   const playback = useThankYouPlayback(adminId, open?.hasClip && !deleting ? open.id : null);
   const act = useThankYouAction(adminId);
+  // Progress shows only once a list needs more than one batch.
+  const sender = useThankYouRemind(adminId, (done, total) =>
+    setProgress(total > REMIND_BATCH ? THANK_YOU_REMIND.progress(done, total) : null),
+  );
   const pending = act.isPending ? (act.variables?.action ?? null) : null;
 
   const toList = () => {
@@ -130,6 +150,7 @@ export function ThankYouScreen() {
   };
   const setTab = (next: string) => {
     setTabState(next as ThankYouTab);
+    setChecked([]);
     close();
   };
   const openReview = (v: ThankYouVideo) => {
@@ -185,6 +206,46 @@ export function ThankYouScreen() {
 
   const status = viewStatus(list.query);
   const rows = list.rows ?? [];
+  const waitingTab = tab === 'waiting';
+  // Only rows still on the list count: one that left (a video came in) drops out.
+  const liveChecked = checked.filter((id) => rows.some((r) => r.id === id));
+
+  const openRemind = (picked: ThankYouVideo[], bulk: boolean) => {
+    setRemindError(null);
+    setReminding({ rows: picked, bulk });
+  };
+  const sendReminders = (ids: string[]) => {
+    if (sender.isPending || ids.length === 0 || !reminding || remindError?.locked) return;
+    const asked = reminding.rows.map((r) => r.id);
+    const { bulk } = reminding;
+    setRemindError(null);
+    setProgress(null);
+    sender.mutate(ids, {
+      onSuccess: (result) => {
+        setReminding(null);
+        setChecked((c) => c.filter((id) => !asked.includes(id)));
+        const { text, tone } = remindOutcome(result);
+        setToast((t) => ({ text, tone, stamp: (t?.stamp ?? 0) + 1 }));
+        // The bulk bar left with the checks: focus goes to the list, not the page.
+        if (bulk) requestAnimationFrame(() => regionRef.current?.focus());
+      },
+      onError: (e) => {
+        const kind = remindFailure(e);
+        const went = e instanceof RemindStopped ? e.done.sent.length : 0;
+        setRemindError(
+          kind === 'unknown'
+            ? {
+                text: went ? THANK_YOU_REMIND.partial(went) : THANK_YOU_REMIND.unknown,
+                locked: true,
+              }
+            : {
+                text: kind === 'off' ? THANK_YOU_REMIND.off : ADMIN_ACTION_FAILED,
+                locked: false,
+              },
+        );
+      },
+    });
+  };
   const tabItems = THANK_YOU_TABS.map((t) => ({ ...t, panelId: panelOf(t.value) }));
   const empty = THANK_YOU_EMPTY[tab];
 
@@ -192,6 +253,22 @@ export function ThankYouScreen() {
     <div className={styles.screen}>
       <PageHeader {...ADMIN_PAGES.thankYou} />
       <Tabs items={tabItems} value={tab} onChange={setTab} label={THANK_YOU_TABS_LABEL} />
+      {waitingTab && liveChecked.length > 0 && (
+        <AdminBulkBar
+          count={liveChecked.length}
+          actionLabel={T.remindAll(liveChecked.length)}
+          onClear={() => {
+            setChecked([]);
+            requestAnimationFrame(() => regionRef.current?.focus());
+          }}
+          onAction={() =>
+            openRemind(
+              rows.filter((r) => liveChecked.includes(r.id)),
+              true,
+            )
+          }
+        />
+      )}
       <div
         id={panelOf(tab)}
         role="tabpanel"
@@ -230,6 +307,23 @@ export function ThankYouScreen() {
               zone={zone}
               openId={open?.id ?? null}
               onOpen={openReview}
+              onRemind={(v) => openRemind([v], false)}
+              thirdColumn={waitingTab ? T.columns.lastReminder : undefined}
+              select={
+                waitingTab
+                  ? {
+                      checked: liveChecked,
+                      onToggle: (id) => setChecked((c) => toggleId(c, id)),
+                      onToggleAll: () =>
+                        setChecked((c) =>
+                          toggleAllIds(
+                            c,
+                            rows.map((r) => r.id),
+                          ),
+                        ),
+                    }
+                  : undefined
+              }
               footer={
                 list.more.hasMore || list.more.loadMoreFailed ? (
                   <LoadMore
@@ -283,6 +377,20 @@ export function ThankYouScreen() {
           pending={pending === 'withdraw'}
           error={deleteError}
           noReplay
+        />
+      )}
+      {reminding && (
+        <RemindDialog
+          rows={reminding.rows}
+          pending={sender.isPending}
+          error={remindError?.text ?? null}
+          locked={!!remindError?.locked}
+          progress={progress}
+          onSend={sendReminders}
+          onCancel={() => {
+            setReminding(null);
+            setRemindError(null);
+          }}
         />
       )}
       <Snackbar message={toast?.text ?? null} stamp={toast?.stamp} tone={toast?.tone} />

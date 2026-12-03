@@ -2,24 +2,6 @@
    table has. The card, rows and phone layout are the shared admin table
    (../../_components/AdminTable.module.css). */
 
-/* 44px target around an 18px box (the design's label). Above the row's
-   stretched button, so a tick never opens the drawer. */
-.check {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--touch-target-min);
-  height: var(--touch-target-min);
-  margin: -6px 0;
-  cursor: pointer;
-}
-.headCheck .check {
-  margin: 0;
-  height: auto;
-}
-.headCheck,
 .colHead {
   min-width: 0;
 }

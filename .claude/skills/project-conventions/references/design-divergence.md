@@ -1469,3 +1469,18 @@ Measured fidelity 99.71% (1,695 of 1,700 computed-style checks, all six tabs and
 | Source/channel table rows | "Source and channel aren’t recorded yet…" until PRD 30 records them | The backend sends empty lists until then | PRD 30 ships `signup_source` |
 | (not drawn) a funnel nobody started | The page's empty state inside the funnel card | Every view that fetches has an empty state | design draws it |
 
+
+### Admin Thank-you videos: reminders (`Admin Thank-you videos.dc.html` Waiting tab and `remindOpen`, decision 372 PR 4), 2026-12-03
+
+Measured fidelity 100% (74 of 74 computed-style checks: Waiting rows, checkboxes, bulk bar, the confirm's email preview at 1440, phones at 390, the upload page's send-by line).
+
+| Design says | We do | Why | Revisit when |
+| --- | --- | --- | --- |
+| "Edit this email" link to `/admin/emails/thank_you_reminder` in the email preview | Not built | The reminder's words live in Emailit, not Admin Emails; where the link should point is the owner's call | the owner says where it goes |
+| Preview's "Please send it by 20 December." | Left out | The admin list row has no `send_by` (backend #759 adds it to the invite GET only) | the row carries `send_by` |
+| Confirm buttons `size="sm"` | The shared ConfirmActions (large, `layout="end"`) | The shared confirm's buttons win | — |
+| (not drawn) sending | Busy confirm button ("Sending…"), Cancel and Escape off, "Sending can take up to a minute. Keep this page open." | The send can take about a minute (backend #759) | design draws it |
+| (not drawn) result | One toast: "Reminder sent to 3 mentees. 2 skipped.", with the reason when every skip shares one; 503 and failures stay in the confirm | Backend #759 answers sent and skipped per invite | design draws it |
+| (not drawn) a long list | Sent 25 a request, one after another, with "Sending… 25 of 60 done." | A send takes about 1 to 1.5 s an invite; each request stays inside the 90 s timeout (backend, 2026-12-03) | — |
+| (not drawn) an outcome nobody knows (timeout, 502/504, network, an untyped 503, a later batch failing) | The confirm stays open with Send off and says to check the list ("Sent to 25 mentees. We couldn’t confirm the rest." after a partial); the list refetches now and a minute later | The server stamps before it sends, so the list is the truth; a second press must not be invited | design draws it |
+| Toast "Reminder sent to 1 mentee" counts what the confirm sent | Counts what the server sent | The server decides each invite | — |

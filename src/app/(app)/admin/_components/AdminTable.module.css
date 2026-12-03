@@ -45,7 +45,8 @@
 .static:hover {
   background: var(--surface-card);
 }
-.checked {
+.checked,
+.checked.static:hover {
   background: var(--ink-50);
 }
 /* The row whose dialog is open (Thank-you videos `r.bg`). */
@@ -99,6 +100,26 @@
 .opener:focus-visible::after {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: calc(var(--focus-ring-width) * -1);
+}
+/* A row's checkbox (RowChecks): a 44px target around an 18px box (the
+   design's label). Above the row's stretched button, so a tick never opens it. */
+.check {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  margin: -6px 0;
+  cursor: pointer;
+}
+.headCheck {
+  min-width: 0;
+}
+.headCheck .check {
+  margin: 0;
+  height: auto;
 }
 /* The phone row's one line under the name. */
 .meta {

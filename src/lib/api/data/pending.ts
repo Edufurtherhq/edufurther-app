@@ -6,8 +6,8 @@
  *
  * Now: the onboarding completion's `409` body (the spec types it empty; the
  * codes are `components['schemas']['OnboardingRequirement']`), Admin
- * Analytics (`pendingAnalytics.ts`) and the admin thank-you review's single
- * row (`pendingAdminThankYou.ts`). The thank-you invite's two late
+ * Analytics (`pendingAnalytics.ts`) and the admin thank-you videos' single
+ * row, `last_reminded_at` and reminders (`pendingAdminThankYou.ts`). The thank-you invite's two late
  * fields are typed in `pendingThankYou.ts`; its calls are on the typed client.
  */
 import type { PendingAdminThankYouResponses } from './pendingAdminThankYou';
