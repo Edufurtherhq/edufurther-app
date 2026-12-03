@@ -58,10 +58,10 @@ describe('AppShell: the admin app (Admin PRD, Access)', () => {
     expect(nav(0).getByRole('link', { name: 'Analytics' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('Thank-you videos follows Emails while it is on, and is in More on phones (ADMIN_THANK_YOU_LIVE)', () => {
+  it('Videos (thank-you videos) follows Emails while it is on, and is in More on phones (ADMIN_THANK_YOU_LIVE)', () => {
     render(
       <AppShell
-        active="Thank-you videos"
+        active="Videos"
         nav="admin"
         chrome="member"
         offline={false}
@@ -79,19 +79,19 @@ describe('AppShell: the admin app (Admin PRD, Access)', () => {
       '/admin/thank-you-videos',
     ]);
     expect(hrefs(1)).toEqual(['/admin/mentors', '/admin/credits', '/admin/emails']);
-    expect(nav(0).getByRole('link', { name: 'Thank-you videos' })).toHaveAttribute(
+    expect(nav(0).getByRole('link', { name: 'Videos' })).toHaveAttribute(
       'aria-current',
       'page',
     );
   });
 
-  it('Thank-you videos is hidden with the flag off', () => {
+  it('Videos is hidden with the flag off', () => {
     render(
       <AppShell active="Mentors" nav="admin" chrome="member" offline={false} adminEmails>
         <p>Page</p>
       </AppShell>,
     );
-    expect(screen.queryByRole('link', { name: /Thank-you videos/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Videos$/ })).toBeNull();
   });
 
   it('the Mentors badge counts applications waiting, "9+" above nine', () => {
