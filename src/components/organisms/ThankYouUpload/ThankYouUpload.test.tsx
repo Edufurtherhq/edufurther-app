@@ -30,7 +30,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('ask: who to thank, the tips, one button, the hint and the send-by date', () => {
-    draw({ kind: 'ask' });
+    draw({ kind: 'ask', refusal: null });
     expect(
       screen.getByRole('heading', { level: 1, name: 'Say thank you to Mariam' }),
     ).toBeVisible();
@@ -46,14 +46,65 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('ask without names or a date: no gap, no date line', () => {
-    draw({ kind: 'ask' }, nobody);
+    draw({ kind: 'ask', refusal: null }, nobody);
     expect(screen.getByRole('heading', { name: 'Say thank you to your mentor' })).toBeVisible();
     expect(screen.queryByText(/Hi ,/)).toBeNull();
     expect(screen.queryByText(/Please send it by/)).toBeNull();
   });
 
+  it.each([
+    [
+      'tooLong',
+      'That video is too long.',
+      'Please record or choose one that’s 60 seconds or shorter, then send it again.',
+    ],
+    [
+      'failed',
+      'We couldn’t use that video.',
+      'We couldn’t get it ready to play. Please try again, or record a new one.',
+    ],
+  ] as const)(
+    'a refused clip (%s): the reason above the button, said politely',
+    (r, title, body) => {
+      draw({ kind: 'ask', refusal: r });
+      const button = screen.getByRole('button', { name: 'Record or choose a video' });
+      const notice = document.getElementById('ty-refusal')!;
+      expect(notice).toHaveTextContent(`${title} ${body}`);
+      // Before the button in the page's order, and the button's description.
+      expect(
+        notice.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(button).toHaveAccessibleDescription(`${title} ${body}`);
+      // Said once, through the always-present polite region, never as an alert.
+      expect(screen.queryByRole('alert')).toBeNull();
+      const live = screen.getAllByRole('status').filter((s) => s.textContent);
+      expect(live).toHaveLength(1);
+      expect(live[0]).toHaveTextContent(`${title} ${body}`);
+    },
+  );
+
+  it('no refusal: no notice and nothing said', () => {
+    draw({ kind: 'ask', refusal: null });
+    expect(document.getElementById('ty-refusal')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Record or choose a video' })).not.toHaveAttribute(
+      'aria-describedby',
+    );
+    expect(screen.getAllByRole('status').filter((s) => s.textContent)).toHaveLength(0);
+  });
+
+  it('processing → refused: focus on the title, and Tab reaches the button next', async () => {
+    const p = { onFile: vi.fn(), onConsent: vi.fn(), onSend: vi.fn(), onCancel: vi.fn() };
+    const { rerender } = render(
+      <ThankYouUpload step={{ kind: 'processing', slow: false }} people={people} {...p} />,
+    );
+    rerender(<ThankYouUpload step={{ kind: 'ask', refusal: 'tooLong' }} people={people} {...p} />);
+    expect(screen.getByRole('heading', { name: 'Say thank you to Mariam' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Record or choose a video' })).toHaveFocus();
+  });
+
   it('the button opens a video picker with no capture, and hands over the file', async () => {
-    const { container, onFile } = draw({ kind: 'ask' });
+    const { container, onFile } = draw({ kind: 'ask', refusal: null });
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input).toHaveAttribute('accept', 'video/*');
     expect(input).not.toHaveAttribute('capture');
@@ -273,13 +324,15 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
     const { rerender } = render(
       <ThankYouUpload step={{ kind: 'loading' }} people={people} {...p} />,
     );
-    rerender(<ThankYouUpload step={{ kind: 'ask' }} people={people} {...p} />);
+    rerender(<ThankYouUpload step={{ kind: 'ask', refusal: null }} people={people} {...p} />);
     expect(document.activeElement).toBe(document.body);
   });
 
   it('focus moves to the new step’s title', () => {
     const p = { onFile: vi.fn(), onConsent: vi.fn(), onSend: vi.fn(), onCancel: vi.fn() };
-    const { rerender } = render(<ThankYouUpload step={{ kind: 'ask' }} people={people} {...p} />);
+    const { rerender } = render(
+      <ThankYouUpload step={{ kind: 'ask', refusal: null }} people={people} {...p} />,
+    );
     expect(document.activeElement).toBe(document.body);
     rerender(
       <ThankYouUpload
@@ -292,7 +345,7 @@ describe('ThankYouUpload (Thank You Video.dc.html)', () => {
   });
 
   it('never renders anything but what it is given (no token anywhere)', () => {
-    const { container } = draw({ kind: 'ask' });
+    const { container } = draw({ kind: 'ask', refusal: null });
     expect(container.innerHTML).not.toMatch(/token|tyt_/i);
   });
 });

@@ -58,7 +58,7 @@ describe('AppShell navigation', () => {
   });
 
   it('with the flag on, Messages sits after Bookings on the rail and as a phone tab, with its count', async () => {
-    const counts = { Messages: { count: 3, label: '3 unread messages' } };
+    const counts = { Messages: { count: 3, label: '3 unread chats' } };
     const rails = {
       mentee: [['/home', '/explore', '/bookings', '/messages'], ['/settings']],
       mentor: [
@@ -84,13 +84,13 @@ describe('AppShell navigation', () => {
         </AppShell>,
       );
       expect(groups(0)).toEqual(rails[role]);
-      expect(nav(0).getByRole('link', { name: 'Messages, 3 unread messages' })).toHaveAttribute(
+      expect(nav(0).getByRole('link', { name: 'Messages, 3 unread chats' })).toHaveAttribute(
         'href',
         '/messages',
       );
       // A phone tab after Bookings (owner 2026-11-20), then More: five in all.
       expect(hrefs(1)).toEqual(phoneTabs[role]);
-      const tab = nav(1).getByRole('link', { name: 'Messages, 3 unread messages' });
+      const tab = nav(1).getByRole('link', { name: 'Messages, 3 unread chats' });
       expect(tab).toHaveAttribute('href', '/messages');
       // The unread count moves onto the tab.
       expect(tab).toHaveTextContent('3');

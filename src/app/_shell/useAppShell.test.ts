@@ -117,13 +117,13 @@ describe('accountItems (AppShell.dc.html account menu)', () => {
 });
 
 describe('countsFor (the Bookings and Messages badges)', () => {
-  it('Messages counts total unread, worded for screen readers; none at 0 or unknown', () => {
+  it('Messages counts unread chats, worded for screen readers; none at 0 or unknown', () => {
     expect(countsFor(member(), 1)).toEqual({
-      Messages: { count: 1, label: '1 unread message' },
+      Messages: { count: 1, label: '1 unread chat' },
     });
     expect(countsFor(member({ awaitingResponse: 2 }), 5)).toEqual({
       Bookings: { count: 2, label: '2 requests awaiting your response' },
-      Messages: { count: 5, label: '5 unread messages' },
+      Messages: { count: 5, label: '5 unread chats' },
     });
     expect(countsFor(member(), 0)).toEqual({});
     expect(countsFor(member(), null)).toEqual({});

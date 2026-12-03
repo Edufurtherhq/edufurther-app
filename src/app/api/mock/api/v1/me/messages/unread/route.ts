@@ -6,5 +6,5 @@ import { ok } from '@/lib/api/mock/respond';
 export async function GET(req: Request) {
   if (process.env.ENABLE_MOCK_API !== '1') return new NextResponse(null, { status: 404 });
   const { role, empty } = mockMessagesContext(req);
-  return ok('/api/v1/me/messages/unread', 'get', { total: mockUnread(role, empty) });
+  return ok('/api/v1/me/messages/unread', 'get', mockUnread(role, empty));
 }

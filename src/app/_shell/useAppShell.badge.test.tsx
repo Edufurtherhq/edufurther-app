@@ -16,7 +16,7 @@ vi.mock('./useCreditLadder', () => ({
   }),
 }));
 vi.mock('@/lib/api/data/auth', () => ({ useSignOut: () => vi.fn() }));
-vi.mock('@/lib/api/data/messages', () => ({ useUnreadTotal: () => h.unread }));
+vi.mock('@/lib/api/data/messages', () => ({ useUnreadChats: () => h.unread }));
 vi.mock('@/lib/api/data/viewer', () => ({ useViewer: () => h.viewer }));
 vi.mock('@/lib/api/data/admin', () => ({ useAdminSummary: () => ({ data: undefined }) }));
 vi.mock('@/lib/api/data/http', () => ({ api: {} }));
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 describe('useAppShell: the app icon badge', () => {
-  it('follows the unread messages count', () => {
+  it('follows the unread chats count', () => {
     h.unread = 4;
     const { rerender } = renderHook(() => useAppShell());
     expect(setAppBadge).toHaveBeenLastCalledWith(4);

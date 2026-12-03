@@ -19,7 +19,8 @@ type ChatListProps = {
   onQ: (q: string) => void;
   filter: ChatFilter;
   onFilter: (f: ChatFilter) => void;
-  totalUnread: number;
+  /** Chats with an unread message: the Unread filter shows chats, so it counts them. */
+  unreadChats: number;
   /** The rows are filtered to nothing: which state says so. */
   noRows: 'unread' | 'search' | null;
   onSelect: (id: string) => void;
@@ -68,7 +69,7 @@ export function ChatList(p: ChatListProps) {
           required={false}
           options={[
             { value: 'all', label: LIST_COPY.all },
-            { value: 'unread', label: LIST_COPY.unread(p.totalUnread) },
+            { value: 'unread', label: LIST_COPY.unread(p.unreadChats) },
           ]}
           value={p.filter}
           onChange={(v) => p.onFilter(v as ChatFilter)}

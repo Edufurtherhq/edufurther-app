@@ -127,7 +127,7 @@ export const saveSettings = vi.fn();
 export const h = {
   viewer: MENTEE as Viewer,
   search: '',
-  chats: remote<{ rows: ChatRow[]; totalUnread: number }>(null),
+  chats: remote<{ rows: ChatRow[]; unreadChats: number }>(null),
   people: remote<ChatPerson[]>(null),
   /** What New message last searched for. */
   peopleQuery: null as string | null,
@@ -176,7 +176,7 @@ export const thread = (over: Partial<Thread> = {}): Thread => ({
 });
 
 export function inbox(rows: ChatRow[]) {
-  return remote({ rows, totalUnread: rows.reduce((n, r) => n + r.unread, 0) });
+  return remote({ rows, unreadChats: rows.filter((r) => r.unread > 0).length });
 }
 
 export function resetHarness() {
