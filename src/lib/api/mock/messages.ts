@@ -316,7 +316,7 @@ function row(c: Chat): WireChatRow {
 }
 
 export function mockChats(role: Role, empty: boolean): WireChats {
-  if (empty) return { data: [], next_cursor: null, total_unread: 0 };
+  if (empty) return { data: [], next_cursor: null, total_unread: 0, unread_chats: 0 };
   const chats = [...store(role)].sort((a, b) => {
     const la = a.msgs.at(-1)?.sent_at;
     const lb = b.msgs.at(-1)?.sent_at;
@@ -326,11 +326,18 @@ export function mockChats(role: Role, empty: boolean): WireChats {
     return b.bookedAt.localeCompare(a.bookedAt);
   });
   const data = chats.map(row);
-  return { data, next_cursor: null, total_unread: data.reduce((n, r) => n + r.unread, 0) };
+  return {
+    data,
+    next_cursor: null,
+    total_unread: data.reduce((n, r) => n + r.unread, 0),
+    unread_chats: data.filter((r) => r.unread > 0).length,
+  };
 }
 
-export function mockUnread(role: Role, empty: boolean): number {
-  return mockChats(role, empty).total_unread;
+/** GET /me/messages/unread: the same counts as the inbox, as the backend promises. */
+export function mockUnread(role: Role, empty: boolean): { total: number; chats: number } {
+  const c = mockChats(role, empty);
+  return { total: c.total_unread, chats: c.unread_chats };
 }
 
 export function mockPeople(role: Role, q: string): WireChatPerson[] {

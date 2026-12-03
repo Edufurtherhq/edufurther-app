@@ -7,7 +7,7 @@ const meta = {
   component: ThankYouUpload,
   parameters: { layout: 'fullscreen' },
   args: {
-    step: { kind: 'ask' },
+    step: { kind: 'ask', refusal: null },
     people: {
       mentee: 'Chiamaka',
       mentor: 'Mariam',
@@ -30,6 +30,9 @@ export const Ask: Story = {};
 export const AskNoNames: Story = {
   args: { people: { mentee: null, mentor: null, mentorSlug: null, sendBy: null } },
 };
+/** The host refused the last clip (`upload_refusal`): the reason above the button. */
+export const RefusedTooLong: Story = { args: { step: { kind: 'ask', refusal: 'tooLong' } } };
+export const RefusedFailed: Story = { args: { step: { kind: 'ask', refusal: 'failed' } } };
 export const Review: Story = {
   args: { step: { kind: 'review', video, consent: false, consentMissing: false, problem: null } },
 };

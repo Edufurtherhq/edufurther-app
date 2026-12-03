@@ -87,7 +87,7 @@ export async function dropDeviceSubscription(): Promise<void> {
   await sub?.unsubscribe().catch(() => false);
 }
 
-/** The app-icon badge: the unread messages count, cleared at 0. Where supported only. */
+/** The app-icon badge: the unread chats count (the nav badge's), cleared at 0. Where supported only. */
 export function setAppBadge(count: number): void {
   try {
     if (typeof navigator === 'undefined') return;

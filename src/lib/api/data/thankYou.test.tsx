@@ -59,7 +59,19 @@ describe('toThankYouInvite', () => {
       maxSeconds: 90,
       mentorSlug: null,
       sendBy: null,
+      refusal: null,
     });
+  });
+
+  it('a refused clip: too long, or failed (any reason this build does not know reads as failed)', () => {
+    expect(toThankYouInvite({ ...wire, upload_refusal: 'too_long' } as never).refusal).toBe(
+      'tooLong',
+    );
+    expect(toThankYouInvite({ ...wire, upload_refusal: 'failed' } as never).refusal).toBe('failed');
+    expect(toThankYouInvite({ ...wire, upload_refusal: 'new_reason' } as never).refusal).toBe(
+      'failed',
+    );
+    expect(toThankYouInvite({ ...wire, upload_refusal: null } as never).refusal).toBeNull();
   });
 
   it('a blank name is no name', () => {
@@ -173,6 +185,20 @@ describe('useThankYouInvite polling stops by itself', () => {
     expect(get.mock.calls.length).toBe(calls);
   });
 
+  it('once the clip is refused (still invited)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    get.mockResolvedValue(resp(200, wire));
+    const { result } = renderHook(() => useThankYouInvite('tok-1', { poll: true }), { wrapper });
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    get.mockResolvedValue(resp(200, { ...wire, upload_refusal: 'too_long' }));
+    await settle(3000);
+    await waitFor(() => expect(result.current.data?.refusal).toBe('tooLong'));
+    expect(result.current.data?.status).toBe('invited');
+    const calls = get.mock.calls.length;
+    await settle(12_000);
+    expect(get.mock.calls.length).toBe(calls);
+  });
+
   it('a 404 while polling stops polling', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     get.mockResolvedValue(resp(200, wire));
@@ -235,5 +261,22 @@ describe('sendThankYouVideo', () => {
       }),
     );
     expect(spy).toHaveBeenCalledWith({ queryKey: ['thank-you', 'invite', 'tok-1'] });
+  });
+
+  it('a new upload drops the last refusal from the cache, even if the re-read fails', async () => {
+    const key = ['thank-you', 'invite', 'tok-1'];
+    client.setQueryData(key, toThankYouInvite({ ...wire, upload_refusal: 'failed' } as never));
+    post.mockResolvedValue(resp(200, { upload_url: 'https://host.test/u/abc' }));
+    put.mockResolvedValue(undefined);
+    vi.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined);
+    const { result } = renderHook(() => useSendThankYouVideo('tok-1'), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({
+        file,
+        onProgress: vi.fn(),
+        signal: new AbortController().signal,
+      }),
+    );
+    expect(client.getQueryData<{ refusal: unknown }>(key)?.refusal).toBeNull();
   });
 });

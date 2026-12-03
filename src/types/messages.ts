@@ -46,7 +46,8 @@ export type ChatRow = {
   nextBooking: NextBooking | null;
 };
 
-export type Chats = { rows: ChatRow[]; totalUnread: number };
+/** `unreadChats`: chats with at least one unread message (the Unread filter's count). */
+export type Chats = { rows: ChatRow[]; unreadChats: number };
 
 export type MessageFile = { id: string; name: string; sizeBytes: number; contentType: string };
 

@@ -67,6 +67,17 @@ export const THANK_YOU_COPY = {
         : 'Too many tries in a short time. Please wait a few minutes, then try again.',
     unavailable: 'Video uploads aren’t working right now. Please try again later today.',
   },
+  /** The host refused the last clip and deleted it (`upload_refusal`); the pick button follows. */
+  refused: {
+    tooLong: {
+      title: 'That video is too long.',
+      body: 'Please record or choose one that’s 60 seconds or shorter, then send it again.',
+    },
+    failed: {
+      title: 'We couldn’t use that video.',
+      body: 'We couldn’t get it ready to play. Please try again, or record a new one.',
+    },
+  },
   processing: {
     title: 'Uploaded. Getting it ready…',
     normal: 'This usually takes less than a minute.',

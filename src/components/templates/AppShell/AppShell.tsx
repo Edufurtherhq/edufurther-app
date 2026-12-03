@@ -95,9 +95,9 @@ const EMAILS_ITEM: NavItem = {
   icon: 'mail',
   group: 'daily',
 };
-/** Thank-you videos (decision 372), after Emails while it's on (`adminThankYou`). */
+/** Videos: the thank-you videos (decision 372), after Emails while it's on (`adminThankYou`). One word, like the other admin items. */
 const THANK_YOU_ITEM: NavItem = {
-  label: 'Thank-you videos',
+  label: 'Videos',
   href: '/admin/thank-you-videos',
   icon: 'smart_display',
   group: 'daily',

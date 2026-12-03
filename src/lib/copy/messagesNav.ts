@@ -3,5 +3,5 @@
  * lib/copy/messages, so the shell (on every page) never loads Messages' words.
  */
 export const MESSAGES_NAV_COPY = {
-  count: (n: number) => (n === 1 ? '1 unread message' : `${n} unread messages`),
+  count: (n: number) => (n === 1 ? '1 unread chat' : `${n} unread chats`),
 } as const;

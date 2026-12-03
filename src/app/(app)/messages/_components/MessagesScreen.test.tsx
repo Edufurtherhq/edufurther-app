@@ -134,11 +134,11 @@ describe('Messages: the list', () => {
     expect(screen.getByRole('heading', { name: 'No chats found' })).toBeInTheDocument();
   });
 
-  it('Unread ({N}) keeps unread chats, and the one opened from it stays until you leave the filter', async () => {
+  it('Unread ({N}, chats not messages) keeps unread chats, and the one opened from it stays until you leave the filter', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { rerender } = render(<MessagesScreen />);
-    await user.click(screen.getByRole('radio', { name: 'Unread (2)' }));
-    expect(screen.getByRole('radio', { name: 'Unread (2)' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Unread (1)' }));
+    expect(screen.getByRole('radio', { name: 'Unread (1)' })).toBeChecked();
     expect(rowNames()).toEqual(['Ujunwa Umeokeke, 2 unread']);
     await user.click(list().getByRole('button', { name: 'Ujunwa Umeokeke, 2 unread' }));
     // Read now: still listed while Unread is on.
@@ -197,7 +197,7 @@ describe('Messages: which chat is open', () => {
     ]);
     const { rerender } = render(<MessagesScreen />);
     expect(screen.getByRole('region', { name: 'Chat with Ann Read' })).toBeInTheDocument();
-    act(() => screen.getByRole('radio', { name: 'Unread (3)' }).click());
+    act(() => screen.getByRole('radio', { name: 'Unread (2)' }).click());
     expect(screen.getByRole('region', { name: 'Chat with Bo Unread' })).toBeInTheDocument();
     // Bo is read now: still listed and open, not handed to Cy.
     h.chats = inbox([

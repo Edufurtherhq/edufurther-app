@@ -8,7 +8,7 @@ import { useAdminSummary } from '@/lib/api/data/admin';
 import { usePreview } from '@/lib/api/data/preview';
 import { previewStore } from '@/lib/api/data/previewStore';
 import { useSignOut } from '@/lib/api/data/auth';
-import { useUnreadTotal } from '@/lib/api/data/messages';
+import { useUnreadChats } from '@/lib/api/data/messages';
 import { ADMIN_ANALYTICS_LIVE } from '@/lib/config/adminAnalytics';
 import { ADMIN_EMAILS_LIVE } from '@/lib/config/adminEmails';
 import { ADMIN_THANK_YOU_LIVE } from '@/lib/config/adminThankYou';
@@ -180,14 +180,14 @@ export function useAppShell(
   const summary = useAdminSummary(inAdmin ? admin.id : null);
   // The setup lock: nav items held until onboarding or approval (lib/utils/access).
   const access = accessFor(viewer);
-  // The Messages badge: total unread, every 30 s app-wide, for a member who can
+  // The Messages badge: unread chats, every 30 s app-wide, for a member who can
   // open Messages (a locked item shows no count, so it asks nothing). Not inside
   // /admin, whose nav has no Messages.
-  const unread = useUnreadTotal(
+  const unread = useUnreadChats(
     MESSAGES_LIVE && !!member && !inAdmin && !access.locked.has('Messages'),
   );
-  // The app icon's badge follows the same count (decision 312: unread
-  // messages). Never a previewed person's count on the admin's device.
+  // The app icon's badge follows the same count (decision 312, now unread
+  // chats). Never a previewed person's count on the admin's device.
   useEffect(() => {
     if (unread !== null && !previewing) setAppBadge(unread);
   }, [unread, previewing]);

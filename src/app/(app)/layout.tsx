@@ -52,7 +52,7 @@ const ADMIN_ACTIVE: Record<string, string> = {
   mentors: 'Mentors',
   credits: 'Credits',
   emails: 'Emails',
-  'thank-you-videos': 'Thank-you videos',
+  'thank-you-videos': 'Videos',
 };
 
 /** Home or Bookings: where a mentor with bookings may be asked about notifications. */

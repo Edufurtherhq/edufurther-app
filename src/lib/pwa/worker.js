@@ -146,7 +146,8 @@ self.addEventListener('fetch', (event) => {
  * - the lock screen shows only who and what ("New message from Ada"), never
  *   message text: the server writes it that way;
  * - `tag` replaces an earlier notification about the same chat or session;
- * - `badge` is the receiver's unread messages count, for the app icon;
+ * - `badge` is the receiver's unread chats count (chats with an unread
+ *   message), for the app icon: the same number as the in-app badge;
  * - `url` is opened as sent, but only ever inside this app (a path on this
  *   origin): anything else opens Home.
  */
