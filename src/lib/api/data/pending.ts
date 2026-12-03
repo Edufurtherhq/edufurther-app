@@ -6,13 +6,15 @@
  *
  * Now: the onboarding completion's `409` body (the spec types it empty; the
  * codes are `components['schemas']['OnboardingRequirement']`), Admin
- * Analytics (`pendingAnalytics.ts`). The thank-you invite's two late
+ * Analytics (`pendingAnalytics.ts`) and the admin thank-you review's single
+ * row (`pendingAdminThankYou.ts`). The thank-you invite's two late
  * fields are typed in `pendingThankYou.ts`; its calls are on the typed client.
  */
+import type { PendingAdminThankYouResponses } from './pendingAdminThankYou';
 import type { PendingAnalyticsResponses } from './pendingAnalytics';
 
 /** #3: the completion refusal names what is missing. */
 export type PendingIncomplete = { missing?: unknown };
 
 /** "METHOD path" → its success body, for each pending call. */
-export type PendingResponses = PendingAnalyticsResponses;
+export type PendingResponses = PendingAnalyticsResponses & PendingAdminThankYouResponses;

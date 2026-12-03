@@ -33,15 +33,6 @@
   outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-md);
 }
-/* Error and empty: the table card's frame around a centred state. */
-.stateCard {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-8) var(--space-5);
-  border: 1px solid var(--ink-200);
-  border-radius: var(--radius-xl);
-  background: var(--surface-card);
-}
 @media (max-width: 767px) {
   .search {
     flex: 1 1 100%;

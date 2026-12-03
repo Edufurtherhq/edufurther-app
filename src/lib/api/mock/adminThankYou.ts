@@ -1,0 +1,171 @@
+import type { components } from '@/lib/api/generated/schema';
+import type { MockResult } from './respond';
+
+type S = components['schemas'];
+type WireAdminThankYouPage = S['Page_AdminThankYouVideoRead_'];
+type WireAdminThankYouPlayback = S['AdminThankYouPlaybackRead'];
+type WireAdminThankYouStatus = S['ThankYouInviteStatus'];
+type WireAdminThankYouVideo = S['AdminThankYouVideoRead'];
+
+/**
+ * The phase A thank-you invites (ENABLE_MOCK_API=1 only), as marketing's
+ * review list sees them: the design's people, one per state, kept on
+ * globalThis so a decision survives a reload until the server restarts.
+ *
+ * Playback answers a `mock-` id the player wrapper (lib/vendor/mux) draws as a
+ * still frame, never a call to the video host. `ty-fail` plays as a failure,
+ * so "Reload video" can be seen; `ty-host` refuses its delete with the host's
+ * 502; `ty-taken` was reviewed by someone else (409).
+ */
+
+const MENTOR = '7f9c1a52-0000-4000-8000-0000000000';
+type Seed = [
+  id: string,
+  mentee: string,
+  mentor: string,
+  day: string,
+  secs: number,
+  status: WireAdminThankYouStatus,
+  reason?: string,
+];
+const SEED: Seed[] = [
+  ['ty-1', 'Chiamaka Okafor', 'Ada', '2026-12-02', 48, 'uploaded'],
+  ['ty-taken', 'Tunde Bakare', 'Mariam', '2026-12-02', 55, 'uploaded'],
+  ['ty-fail', 'Efua Asante', 'Kwame', '2026-12-01', 31, 'uploaded'],
+  ['ty-host', 'Ngozi Eze', 'Ifeoma', '2026-11-30', 59, 'approved'],
+  [
+    'ty-5',
+    'Bolu Adebayo',
+    'Chidi',
+    '2026-11-29',
+    44,
+    'rejected',
+    'The sound is too quiet to hear.',
+  ],
+  ['ty-6', 'Zainab Musa', 'Yusuf', '2026-11-28', 0, 'invited'],
+  ['ty-7', 'Kemi Ojo', 'Ada', '2026-11-28', 0, 'invited'],
+  ['ty-8', 'Ama Kufuor', 'Tunde', '2026-11-27', 0, 'invited'],
+  ['ty-9', 'Musa Idris', 'Ngozi', '2026-11-27', 0, 'invited'],
+  ['ty-10', 'Halima Bello', 'Seun', '2026-11-20', 38, 'withdrawn'],
+];
+
+function seed(): WireAdminThankYouVideo[] {
+  return SEED.map(([id, mentee, mentor, day, secs, status, reason], i) => {
+    const [first, last] = mentee.split(' ');
+    const clip = status === 'uploaded' || status === 'approved' || status === 'rejected';
+    const at = `${day}T10:00:00Z`;
+    return {
+      id,
+      campaign: 'thank-you-2026',
+      status,
+      mentee_first_name: first ?? null,
+      mentee_last_name: last ?? null,
+      mentor_id: `${MENTOR}${String(i).padStart(2, '0')}`,
+      mentor_first_name: mentor,
+      mentor_last_name: 'Mentor',
+      consent_at: secs ? at : null,
+      consent_version: secs ? '2026-11' : null,
+      duration_seconds: secs || null,
+      has_clip: clip,
+      created_at: at,
+      updated_at: at,
+      reviewed_by: status === 'approved' || status === 'rejected' ? 'admin-2' : null,
+      reviewed_at: status === 'approved' || status === 'rejected' ? at : null,
+      review_reason: reason ?? null,
+    };
+  });
+}
+
+const store = globalThis as { __efThankYouVideos?: WireAdminThankYouVideo[] };
+const all = () => (store.__efThankYouVideos ??= seed());
+
+/** Back to the seed (tests). */
+export function resetMockThankYou() {
+  store.__efThankYouVideos = seed();
+}
+
+const STATUSES = new Set<string>(['invited', 'uploaded', 'approved', 'rejected', 'withdrawn']);
+const MAX = 50;
+
+/** A page by offset cursor; a bad status, limit or cursor is the API's 422 (null). */
+export function thankYouPage(
+  status: string | null,
+  limit: string | null,
+  cursor: string | null,
+): WireAdminThankYouPage | null {
+  if (status !== null && !STATUSES.has(status)) return null;
+  const n = limit === null ? 10 : Number(limit);
+  if (!Number.isInteger(n) || n < 1 || n > MAX) return null;
+  if (cursor !== null && !/^\d+$/.test(cursor)) return null;
+  const rows = all().filter((r) => status === null || r.status === status);
+  const from = cursor ? Number(cursor) : 0;
+  return {
+    data: rows.slice(from, from + n),
+    next_cursor: from + n < rows.length ? String(from + n) : null,
+  };
+}
+
+const find = (id: string) => all().find((r) => r.id === id);
+const reviewable = (s: WireAdminThankYouStatus) =>
+  s === 'uploaded' || s === 'approved' || s === 'rejected';
+
+/** A 10-minute signed playback; only while there is a clip, else 404. */
+/** One row (a deep link); null for an unknown id, the 404. */
+export function thankYouVideo(id: string): WireAdminThankYouVideo | null {
+  return find(id) ?? null;
+}
+
+export function thankYouPlayback(id: string): WireAdminThankYouPlayback | null {
+  const row = find(id);
+  if (!row || !row.has_clip) return null;
+  return {
+    playback_id: id === 'ty-fail' ? 'mock-fail' : `mock-${id}`,
+    token: `mock-token-${id}`,
+    expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+  };
+}
+
+const NOT_REVIEWABLE = { type: '/problems/video-not-reviewable', title: 'Not reviewable' };
+
+/** Approve or reject: only a clip that's there; `ty-taken` is reviewed elsewhere first. */
+export function reviewThankYou(
+  id: string,
+  verdict: 'approved' | 'rejected',
+  reason: string | null,
+): MockResult<WireAdminThankYouVideo, 200> {
+  const row = find(id);
+  if (!row) return { ok: false, status: 404, problem: {} };
+  if (id === 'ty-taken' && row.status === 'uploaded') {
+    Object.assign(row, {
+      status: 'approved',
+      reviewed_by: 'admin-2',
+      reviewed_at: new Date().toISOString(),
+    });
+    return { ok: false, status: 409, problem: NOT_REVIEWABLE };
+  }
+  if (!reviewable(row.status)) return { ok: false, status: 409, problem: NOT_REVIEWABLE };
+  const at = new Date().toISOString();
+  Object.assign(row, {
+    status: verdict,
+    reviewed_by: 'admin-1',
+    reviewed_at: at,
+    updated_at: at,
+    review_reason: reason,
+  });
+  return { ok: true, status: 200, body: row };
+}
+
+/** Delete at the host, then mark withdrawn; idempotent. `ty-host` is the host's 502. */
+export function withdrawThankYou(id: string): MockResult<WireAdminThankYouVideo, 200> {
+  const row = find(id);
+  if (!row) return { ok: false, status: 404, problem: {} };
+  if (id === 'ty-host' && row.status !== 'withdrawn')
+    return { ok: false, status: 502, problem: { title: 'Bad gateway' } };
+  if (row.status !== 'withdrawn')
+    Object.assign(row, {
+      status: 'withdrawn',
+      has_clip: false,
+      updated_at: new Date().toISOString(),
+    });
+  return { ok: true, status: 200, body: row };
+}

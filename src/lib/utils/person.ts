@@ -50,3 +50,14 @@ export function personInitials(
 export function personCover(id: string, chosen?: CoverKey | null): CoverKey {
   return chosen ?? coverFor(id);
 }
+
+/**
+ * First name and last initial ("Chiamaka O."), as an admin list names a
+ * mentee; just the first name without a last one; '' with no first name.
+ */
+export function shortName(first: string | null | undefined, last: string | null | undefined) {
+  const f = first?.trim() ?? '';
+  const l = last?.trim() ?? '';
+  if (!f) return '';
+  return l ? `${f} ${l[0]!.toUpperCase()}.` : f;
+}

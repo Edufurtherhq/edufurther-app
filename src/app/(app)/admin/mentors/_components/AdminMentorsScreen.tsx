@@ -47,7 +47,8 @@ import { mentorCsvColumns, mentorCsvFilename } from './mentorCsv';
 import { MentorFilterBar } from './MentorFilterBar';
 import { filtersActive, NO_FILTERS, visibleMentors, type MentorFilters } from './mentorList';
 import { MentorSummaryCards } from './MentorSummaryCards';
-import { MentorTable, MentorTableSkeleton } from './MentorTable';
+import { MentorTable } from './MentorTable';
+import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
 import { AdminLoadError } from '../../_components/AdminLoadError';
 import styles from './AdminMentorsScreen.module.css';
 
@@ -326,7 +327,7 @@ export function AdminMentorsScreen() {
           />
         )}
         <div ref={tableRef} tabIndex={-1} className={styles.region}>
-          {listStatus === 'loading' && <MentorTableSkeleton label={MENTOR_TABLE.loading} />}
+          {listStatus === 'loading' && <AdminTableSkeleton label={MENTOR_TABLE.loading} />}
           {listStatus === 'error' && (
             <AdminLoadError
               framed
@@ -340,7 +341,7 @@ export function AdminMentorsScreen() {
           )}
           {listStatus === 'ready' &&
             (empty ? (
-              <div className={styles.stateCard}>
+              <div className={adminTable.state}>
                 <EmptyState
                   illustration={emptyArt}
                   size={120}
