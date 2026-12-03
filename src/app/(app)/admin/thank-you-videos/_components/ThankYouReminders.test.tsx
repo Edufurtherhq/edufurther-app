@@ -53,7 +53,7 @@ const UNKNOWN =
   'We couldn’t confirm whether the reminders went out. Check the list in a minute before you send again.';
 const MUSA = waiting(8, 'Musa', 'Idris', 'Ngozi');
 async function remindOne(name: string) {
-  await user().click(within(rowOf(name)).getByRole('button', { name: /Send a reminder to/ }));
+  await user().click(within(rowOf(name)).getByRole('button', { name: /^Send reminder to / }));
   return screen.getByRole('alertdialog');
 }
 
@@ -87,9 +87,7 @@ describe('Thank-you videos: the Waiting tab', () => {
     await screen.findByRole('table');
     await user().click(screen.getByRole('tab', { name: 'All' }));
     await screen.findByText('Zainab M.');
-    expect(
-      within(rowOf('Zainab M.')).getByRole('button', { name: 'Send a reminder to Zainab M.' }),
-    );
+    expect(within(rowOf('Zainab M.')).getByRole('button', { name: 'Send reminder to Zainab M.' }));
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 });
@@ -259,7 +257,7 @@ describe('Thank-you videos: an outcome nobody knows', () => {
       h.POST.mockReturnValue(new Promise(() => {}));
       await waitingTab();
       const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await u.click(within(rowOf('Zainab M.')).getByRole('button', { name: /Send a reminder to/ }));
+      await u.click(within(rowOf('Zainab M.')).getByRole('button', { name: /^Send reminder to / }));
       const d = screen.getByRole('alertdialog');
       await u.click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
       await act(() => vi.advanceTimersByTimeAsync(90_000));
@@ -389,7 +387,7 @@ describe('Thank-you videos: checks and focus', () => {
     await screen.findByText('Reminder sent to 1 mentee');
     await waitFor(() =>
       expect(document.activeElement).toBe(
-        within(rowOf('Zainab M.')).getByRole('button', { name: 'Send a reminder to Zainab M.' }),
+        within(rowOf('Zainab M.')).getByRole('button', { name: 'Send reminder to Zainab M.' }),
       ),
     );
   });

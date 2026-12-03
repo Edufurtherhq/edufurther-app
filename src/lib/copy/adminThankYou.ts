@@ -60,7 +60,8 @@ export const THANK_YOU_TABLE = {
   /** That link failed another way. */
   openFailed: 'We couldn’t open that video. Try the link again in a moment.',
   remind: 'Send reminder',
-  remindName: (mentee: string) => `Send a reminder to ${mentee}`,
+  /** Starts with the visible "Send reminder" so voice control matches it (WCAG 2.5.3). */
+  remindName: (mentee: string) => `Send reminder to ${mentee}`,
   select: (mentee: string) => `Select ${mentee}`,
   selectAll: 'Select all mentees waiting',
   /** The bulk bar's action. */
