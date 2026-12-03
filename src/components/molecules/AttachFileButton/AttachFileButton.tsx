@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, useRef } from 'react';
+import { HiddenFileInput } from '@/components/atoms/HiddenFileInput/HiddenFileInput';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { cx } from '@/lib/utils/cx';
 import { UPLOAD_ACCEPT } from '@/lib/utils/files';
@@ -44,19 +45,7 @@ export const AttachFileButton = forwardRef<HTMLButtonElement, AttachFileButtonPr
             if (!disabled) input.current?.click();
           }}
         />
-        <input
-          ref={input}
-          type="file"
-          accept={UPLOAD_ACCEPT}
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (file) onFile(file);
-          }}
-        />
+        <HiddenFileInput ref={input} accept={UPLOAD_ACCEPT} onFile={onFile} />
       </>
     );
   },

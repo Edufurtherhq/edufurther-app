@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import { HiddenFileInput } from '@/components/atoms/HiddenFileInput/HiddenFileInput';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { RowMenu } from '@/components/molecules/RowMenu/RowMenu';
 import { cx } from '@/lib/utils/cx';
@@ -115,15 +116,18 @@ export function PhotoPicker({
     setHovered(false);
     setFocusIn(false);
   };
-  const onPicked = (e: { target: HTMLInputElement }) => {
-    const f = e.target.files?.[0];
-    // The same file can be picked again after an error.
-    e.target.value = '';
+  const onPickedFile = (f: File | undefined) => {
     // Any pick ends "Photo removed.", so it can't come back after a failed
     // upload is dismissed (review of PR 135).
     if (f) closeRemoved();
     if (f && !busy) picked.current = true;
     pick(f);
+  };
+  const onPicked = (e: { target: HTMLInputElement }) => {
+    const f = e.target.files?.[0];
+    // The same file can be picked again after an error.
+    e.target.value = '';
+    onPickedFile(f);
   };
   const showRemoved = removedNote && !hasPhoto && !busy && !error;
   const held = hovered || focusIn;
@@ -193,15 +197,12 @@ export function PhotoPicker({
             />
           </span>
           {/* The picker "Upload a new photo" opens: reached through the menu only. */}
-          <input
+          <HiddenFileInput
             ref={input}
             id={inputId}
-            type="file"
             accept={accept}
-            tabIndex={-1}
-            aria-hidden
             className={styles.input}
-            onChange={onPicked}
+            onFile={onPickedFile}
           />
         </>
       ) : (
