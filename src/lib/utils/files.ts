@@ -40,27 +40,27 @@ export function pickedFileProblem(file: File): 'tooBig' | 'wrongType' | null {
 }
 
 /**
- * A thank-you video (decision 372): MP4, MOV or WebM. `video/*` in the picker,
- * so a phone offers its camera and its library; the type is checked here.
+ * A thank-you video (decision 372): any video. `video/*` in the picker, so a
+ * phone offers its camera and its library. The host (Mux) decides what it can
+ * read; a file it can't is dropped there and the invite stays open.
  */
 export const VIDEO_ACCEPT = 'video/*';
-export const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
+/** For a file the picker reports no type for: the common video extensions. */
+const VIDEO_NAME = /\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/i;
 
 /**
- * The client's first look at a picked video. `seconds` is what the file's
- * metadata said (null: it couldn't be read, so it is let through and the
- * server decides); `maxSeconds` is the server's own limit, never the copy's.
+ * The client's first look at a picked video: `notVideo` only for a file that
+ * isn't video at all. `seconds` is what the file's metadata said (null: it
+ * couldn't be read, so it is let through and the server decides); `maxSeconds`
+ * is the server's own limit, never the copy's.
  */
 export function pickedVideoProblem(
   file: File,
   seconds: number | null,
   maxSeconds: number,
 ): 'notVideo' | 'tooLong' | null {
-  // Some pickers report no type; the name decides then.
-  const typed = file.type
-    ? (VIDEO_TYPES as readonly string[]).includes(file.type)
-    : /\.(mp4|mov|webm)$/i.test(file.name);
-  if (!typed) return 'notVideo';
+  const video = file.type ? file.type.startsWith('video/') : VIDEO_NAME.test(file.name);
+  if (!video) return 'notVideo';
   if (seconds !== null && seconds > maxSeconds) return 'tooLong';
   return null;
 }

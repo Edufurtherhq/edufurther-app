@@ -1,7 +1,7 @@
 /**
  * Error Page.dc.html copy (Routing and errors handoff): one page for every
  * screen. Built: notFound (404), serverError (500) and expired (a link that
- * only works for a while: the thank-you video upload). noAccess, offline and
+ * only works for a while; the screen may word its own line). noAccess, offline and
  * maintenance join here when a screen needs them.
  *
  * One change from the design, logged in PR (small-design-fixes rule): the 500
@@ -26,7 +26,8 @@ export const ERROR_PAGE = {
   expired: {
     code: 'Link expired',
     title: 'This link has expired or isn’t valid',
-    body: 'Thank-you video links only work for a short time.',
+    /** Generic; a screen passes its own line (ErrorPage `body`). */
+    body: 'This link only works for a short time.',
     /** Then the support address. */
     help: 'Think that’s a mistake?',
   },

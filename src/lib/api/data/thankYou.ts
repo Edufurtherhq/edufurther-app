@@ -48,7 +48,7 @@ export function toThankYouInvite(w: WireThankYouInvite): ThankYouInvite {
 
 /** What went wrong, as the page words it. Never the server's or the host's text. */
 export type ThankYouProblem =
-  /** Every 404: unknown, expired or used up. One page for all of them. */
+  /** Every 404: an admin withdrew the link, it expired, or the account was deleted. One page for all. */
   | { kind: 'expired' }
   /** 409 `/problems/video-already-received`. */
   | { kind: 'alreadyReceived' }
@@ -114,9 +114,11 @@ export type ThankYouRemote = {
 };
 
 /**
- * The invite behind a link. `poll`: ask again every 3 s (after an upload,
- * until the host has it); the page decides when to stop. The answer is kept
- * in memory for this tab only and dropped a minute after the page goes.
+ * The invite behind a link. `poll`: ask again every 3 s while it is still
+ * `invited` (after an upload, until the host's asset-ready webhook moves it);
+ * it stops by itself on an error or any other status, and the page decides
+ * when to give up. The answer is kept in memory for this tab only and dropped
+ * a minute after the page goes.
  */
 export function useThankYouInvite(
   token: string | null,
@@ -127,7 +129,10 @@ export function useThankYouInvite(
     queryKey: keys.thankYou.invite(token ?? ''),
     enabled,
     gcTime: 60_000,
-    refetchInterval: poll ? THANK_YOU_POLL_MS : false,
+    refetchInterval: (q: { state: { status: string; data?: ThankYouInvite } }) =>
+      poll && q.state.status !== 'error' && q.state.data?.status === 'invited'
+        ? THANK_YOU_POLL_MS
+        : false,
     // A phone that switched to the camera app or the mail app keeps asking.
     refetchIntervalInBackground: poll,
     refetchOnWindowFocus: false,

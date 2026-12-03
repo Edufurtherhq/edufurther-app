@@ -81,6 +81,8 @@ export const THANK_YOU_COPY = {
     body: (mentor: string | null) =>
       `We got your video. Our team watches every video before sharing it with ${mentorOr(mentor)}.`,
   },
+  /** The expired page's line (ErrorPage expired, `body`). */
+  expired: 'Thank-you video links only work for a short time.',
   already: {
     title: 'We already have your video',
     body: (mentor: string | null) =>

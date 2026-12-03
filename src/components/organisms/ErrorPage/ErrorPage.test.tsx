@@ -45,14 +45,28 @@ describe('ErrorPage (Error Page.dc.html)', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'This link has expired or isn’t valid' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Thank-you video links only work for a short time.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('This link only works for a short time.')).toBeInTheDocument();
     expect(screen.getByText(/Think that’s a mistake\?/)).toHaveTextContent(
       'Think that’s a mistake? support@edufurther.org',
     );
     expect(container.querySelector('img')).toHaveAttribute('src', '/illustrations/inbox.svg');
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('a screen may word its own title and body; the code and help line stay', () => {
+    render(
+      <ErrorPage
+        type="expired"
+        actions={null}
+        title="That link has run out"
+        body="Thank-you video links only work for a short time."
+      />,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'That link has run out' })).toBeVisible();
+    expect(screen.getByText('Thank-you video links only work for a short time.')).toBeVisible();
+    expect(screen.queryByText('This link only works for a short time.')).toBeNull();
+    expect(screen.getByText('Link expired')).toBeVisible();
+    expect(screen.getByText(/Think that’s a mistake\?/)).toBeVisible();
   });
 
   it('standalone: the logo bar above, only when given', () => {

@@ -1,4 +1,4 @@
-import { putVideo, VideoUploadError } from './directUpload';
+import { putVideo, STALL_MS, VideoUploadError } from './directUpload';
 
 /** A stand-in XMLHttpRequest the test drives by hand. */
 class FakeXhr {
@@ -39,6 +39,57 @@ afterEach(() => {
 });
 
 const file = new Blob(['video']);
+
+describe('putVideo: a stalled upload', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('no progress for a minute: aborted and rejected as network, not as a cancel', async () => {
+    vi.useFakeTimers();
+    const p = putVideo('https://host.test/u/1', file, vi.fn());
+    const caught = p.catch((x: unknown) => x);
+    const x = FakeXhr.last;
+    vi.advanceTimersByTime(STALL_MS - 1000);
+    x.progress(1, 10);
+    vi.advanceTimersByTime(STALL_MS - 1000);
+    // Still going: each progress event resets the watch.
+    x.progress(2, 10);
+    vi.advanceTimersByTime(STALL_MS);
+    const e = (await caught) as VideoUploadError;
+    expect(e.reason).toBe('network');
+    expect(e.name).not.toBe('AbortError');
+  });
+
+  it('a finished upload leaves no watch behind', async () => {
+    vi.useFakeTimers();
+    const p = putVideo('https://host.test/u/1', file, vi.fn());
+    FakeXhr.last.status = 200;
+    FakeXhr.last.onload?.();
+    await expect(p).resolves.toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('putVideo: only to a secure host', () => {
+  it('an http: URL on another origin is refused before anything is sent', async () => {
+    FakeXhr.last = undefined as unknown as FakeXhr;
+    await expect(putVideo('http://host.test/u/1', file, vi.fn())).rejects.toMatchObject({
+      reason: 'refused',
+    });
+    expect(FakeXhr.last).toBeUndefined();
+  });
+
+  it('our own origin is allowed (the phase A mock), https anywhere', async () => {
+    const own = putVideo(`${window.location.origin}/api/mock/video-upload/t`, file, vi.fn());
+    expect(FakeXhr.last.url).toBe(`${window.location.origin}/api/mock/video-upload/t`);
+    FakeXhr.last.status = 200;
+    FakeXhr.last.onload?.();
+    await expect(own).resolves.toBeUndefined();
+  });
+
+  it('a URL that doesn’t parse is refused', async () => {
+    await expect(putVideo('not a url', file, vi.fn())).rejects.toMatchObject({ reason: 'refused' });
+  });
+});
 
 describe('putVideo: one PUT of the whole file', () => {
   it('PUTs the file to the URL, reports whole percents, and resolves on 2xx', async () => {

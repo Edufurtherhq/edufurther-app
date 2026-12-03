@@ -12,7 +12,11 @@ describe('readVideoDuration: the length from the file’s own metadata', () => {
     const real = document.createElement.bind(document);
     vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
       const el = real(tag);
-      if (tag === 'video') made.push(el as HTMLVideoElement);
+      if (tag === 'video') {
+        // jsdom has no media loading.
+        vi.spyOn(el as HTMLVideoElement, 'load').mockImplementation(() => {});
+        made.push(el as HTMLVideoElement);
+      }
       return el;
     });
   });
@@ -34,6 +38,9 @@ describe('readVideoDuration: the length from the file’s own metadata', () => {
     loaded(48.2);
     await expect(p).resolves.toBe(48.2);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local/1');
+    // Unloaded, so the browser lets go of the file's decoder at once.
+    expect(made[0]!.hasAttribute('src')).toBe(false);
+    expect(made[0]!.load).toHaveBeenCalled();
   });
 
   it('a length the browser reports as Infinity is unknown', async () => {

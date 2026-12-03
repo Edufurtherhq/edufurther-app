@@ -11,6 +11,9 @@ export type ErrorPageProps = {
   type: ErrorPageType;
   /** The page's actions (buttons or links), main first; the caller knows where Home is. Null: none (expired). */
   actions: ReactNode;
+  /** The screen's own words, in place of the type's (e.g. which link expired). */
+  title?: string;
+  body?: string;
   /** serverError: the reference support can look up (null: none to quote). */
   reference?: string | null;
   /**
@@ -36,6 +39,8 @@ export function ErrorPage({
   reference = null,
   header,
   landmark = false,
+  title,
+  body,
 }: ErrorPageProps) {
   const copy = ERROR_PAGE[type];
   const email = supportEmail();
@@ -47,8 +52,8 @@ export function ErrorPage({
         illustration={ART[type]}
         size={140}
         headingLevel={1}
-        title={copy.title}
-        description={copy.body}
+        title={title ?? copy.title}
+        description={body ?? copy.body}
       />
       {actions && <div className={styles.actions}>{actions}</div>}
       <p className={styles.help}>

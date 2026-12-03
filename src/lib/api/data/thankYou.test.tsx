@@ -155,6 +155,38 @@ describe('useThankYouInvite', () => {
   });
 });
 
+describe('useThankYouInvite polling stops by itself', () => {
+  afterEach(() => vi.useRealTimers());
+  async function settle(ms: number) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  }
+
+  it('once the invite is no longer invited', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    get.mockResolvedValue(resp(200, { ...wire, status: 'uploaded' }));
+    const { result } = renderHook(() => useThankYouInvite('tok-1', { poll: true }), { wrapper });
+    await waitFor(() => expect(result.current.data?.status).toBe('uploaded'));
+    const calls = get.mock.calls.length;
+    await settle(9000);
+    expect(get.mock.calls.length).toBe(calls);
+  });
+
+  it('a 404 while polling stops polling', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    get.mockResolvedValue(resp(200, wire));
+    const { result } = renderHook(() => useThankYouInvite('tok-1', { poll: true }), { wrapper });
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    get.mockResolvedValue(resp(404, undefined));
+    await settle(3000);
+    await waitFor(() => expect(result.current.problem).toEqual({ kind: 'expired' }));
+    const calls = get.mock.calls.length;
+    await settle(12_000);
+    expect(get.mock.calls.length).toBe(calls);
+  });
+});
+
 describe('sendThankYouVideo', () => {
   const file = new File(['v'], 'a.mp4', { type: 'video/mp4' });
 

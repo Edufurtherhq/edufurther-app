@@ -24,6 +24,12 @@ export function readVideoDuration(
       video.onloadedmetadata = null;
       video.onerror = null;
       video.removeAttribute('src');
+      // Unloads it, so the browser lets go of the file now, not at garbage collection.
+      try {
+        video.load();
+      } catch {
+        // Nothing to unload.
+      }
       URL.revokeObjectURL(url);
       resolve(seconds);
     };
