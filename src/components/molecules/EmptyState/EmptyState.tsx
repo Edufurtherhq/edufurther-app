@@ -54,6 +54,8 @@ type EmptyStateProps = Art & {
    * EmptyState's H6 and 16px tertiary line.
    */
   variant?: 'page' | 'card';
+  /** The icon disc's colours: action blue (default) or success green (a thing done: the thank-you video sent). */
+  tone?: 'action' | 'success';
 };
 
 /** DS EmptyState: vertical, centred, illustration + copy + actions. Art is decorative. */
@@ -68,12 +70,13 @@ export function EmptyState({
   onTint = false,
   fullWidthActions = false,
   variant = 'page',
+  tone = 'action',
 }: EmptyStateProps) {
   const H = `h${headingLevel}` as const;
   return (
     <div className={cx(styles.state, variant === 'card' && styles.card)}>
       {icon ? (
-        <span className={styles.icon}>
+        <span className={cx(styles.icon, tone === 'success' && styles.success)}>
           <Icon name={icon} size={28} />
         </span>
       ) : (

@@ -286,6 +286,18 @@ describe('page views and replay', () => {
     expect(vendor.setReplay).not.toHaveBeenCalledWith(false);
   });
 
+  it('never on a thank-you link, even after Accept; back on when the visitor moves on', async () => {
+    accepted();
+    env.path = '/thank-you/tyt_secret';
+    const { rerender } = render(<AnalyticsRoot />);
+    await waitFor(() => expect(vendor.setMode).toHaveBeenCalled());
+    await waitFor(() => expect(vendor.setReplay).toHaveBeenLastCalledWith(false));
+    expect(vendor.setReplay).not.toHaveBeenCalledWith(true);
+    env.path = '/explore';
+    rerender(<AnalyticsRoot />);
+    await waitFor(() => expect(vendor.setReplay).toHaveBeenLastCalledWith(true));
+  });
+
   it('never while cookieless', async () => {
     env.path = '/onboarding';
     render(<AnalyticsRoot />);

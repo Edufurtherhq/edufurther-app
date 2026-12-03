@@ -21,6 +21,12 @@
   box-shadow: 0 0 0 var(--space-2) var(--modal-icon-ring);
   color: var(--modal-icon-ink);
 }
+/* tone success: ModalShell's success disc (Thank You Video.dc.html's done check). */
+.icon.success {
+  background: var(--modal-icon-success-bg);
+  box-shadow: 0 0 0 var(--space-2) var(--modal-icon-success-ring);
+  color: var(--modal-icon-success-ink);
+}
 .copy {
   display: flex;
   flex-direction: column;

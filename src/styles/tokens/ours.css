@@ -41,6 +41,12 @@
   --photo-tag-border: var(--white);
   /* Top-of-photo gradient start (Design decisions §8: 45% ink-900 → 0 over the top 45%). */
   --photo-scrim: rgba(16, 25, 40, 0.45);
+  /* A video preview's controls (Thank You Video.dc.html): the play disc's white
+     wash and the duration chip's ink-900 at 72%. The ring and shadow are ours:
+     ink-900 at 56% keeps the disc and its glyph 3:1 on a bright first frame. */
+  --video-play-fill: rgba(255, 255, 255, 0.16);
+  --video-play-ring: rgba(16, 25, 40, 0.56);
+  --video-chip-fill: rgba(16, 25, 40, 0.72);
 
   /* Preview as user bar (AppShell.dc.html "View as user (admin)"): white
      at low alpha on --ink-900, read off the design's literals. */

@@ -5,6 +5,7 @@ import type { WireThankYouInvite } from '@/lib/api/data/pendingThankYou';
  * token per state the page draws; any other token is a 404 (expired).
  *
  *   ty-demo      invited: Chiamaka thanks Mariam, with a profile link and a send-by date
+ *   ty-demo-*    a fresh ty-demo of its own (any suffix), for running the flow again
  *   ty-plain     invited: no names, no profile link, no date
  *   ty-slow      invited: the upload is taken, but the host never finishes (slow copy)
  *   ty-uploaded  uploaded already ("We already have your video")
@@ -58,8 +59,11 @@ export const MOCK_PROCESSING_MS = 4000;
 const RESET_MS = 10 * 60_000;
 const uploadedAt = new Map<string, number>();
 
+const inviteFor = (token: string): WireThankYouInvite | undefined =>
+  INVITES[token] ?? (token.startsWith('ty-demo-') ? DEMO : undefined);
+
 export function mockThankYouInvite(token: string, now = Date.now()): WireThankYouInvite | null {
-  const invite = INVITES[token];
+  const invite = inviteFor(token);
   if (!invite) return null;
   const at = uploadedAt.get(token);
   if (at !== undefined && now - at > RESET_MS) uploadedAt.delete(token);
@@ -79,7 +83,7 @@ export function mockThankYouStart(token: string): MockStart | null {
 
 /** The PUT arrived (the mock upload target, keyed by the token: the mock's are not secret). */
 export function mockThankYouUploaded(token: string, now = Date.now()): boolean {
-  if (!INVITES[token]) return false;
+  if (!inviteFor(token)) return false;
   uploadedAt.set(token, now);
   return true;
 }
