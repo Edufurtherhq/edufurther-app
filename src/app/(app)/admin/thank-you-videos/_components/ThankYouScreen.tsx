@@ -12,12 +12,13 @@ import { ConfirmDialog } from '@/components/templates/ConfirmDialog/ConfirmDialo
 import {
   isHostFailed,
   isNotReviewable,
-  isRemindersOff,
   isVideoGone,
-  RemindTimeout,
+  remindFailure,
+  RemindStopped,
   useThankYouAction,
   useThankYouPlayback,
   useThankYouRemind,
+  REMIND_BATCH,
   useThankYouVideo,
   useThankYouVideos,
   type ThankYouTab,
@@ -100,7 +101,8 @@ export function ThankYouScreen() {
   // rows as they were when it opened, so the refetch after a send can't redraw it.
   const [checked, setChecked] = useState<string[]>([]);
   const [reminding, setReminding] = useState<{ rows: ThankYouVideo[]; bulk: boolean } | null>(null);
-  const [remindError, setRemindError] = useState<string | null>(null);
+  const [remindError, setRemindError] = useState<{ text: string; locked: boolean } | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
   const regionRef = useRef<HTMLDivElement>(null);
 
   // Closed (a button, a decision or Back): no row kept, so Forward shows the
@@ -128,7 +130,10 @@ export function ThankYouScreen() {
   // The review's clip; not while the delete confirm stands in for it.
   const playback = useThankYouPlayback(adminId, open?.hasClip && !deleting ? open.id : null);
   const act = useThankYouAction(adminId);
-  const sender = useThankYouRemind(adminId);
+  // Progress shows only once a list needs more than one batch.
+  const sender = useThankYouRemind(adminId, (done, total) =>
+    setProgress(total > REMIND_BATCH ? THANK_YOU_REMIND.progress(done, total) : null),
+  );
   const pending = act.isPending ? (act.variables?.action ?? null) : null;
 
   const toList = () => {
@@ -210,10 +215,11 @@ export function ThankYouScreen() {
     setReminding({ rows: picked, bulk });
   };
   const sendReminders = (ids: string[]) => {
-    if (sender.isPending || ids.length === 0 || !reminding) return;
+    if (sender.isPending || ids.length === 0 || !reminding || remindError?.locked) return;
     const asked = reminding.rows.map((r) => r.id);
     const { bulk } = reminding;
     setRemindError(null);
+    setProgress(null);
     sender.mutate(ids, {
       onSuccess: (result) => {
         setReminding(null);
@@ -223,14 +229,21 @@ export function ThankYouScreen() {
         // The bulk bar left with the checks: focus goes to the list, not the page.
         if (bulk) requestAnimationFrame(() => regionRef.current?.focus());
       },
-      onError: (e) =>
+      onError: (e) => {
+        const kind = remindFailure(e);
+        const went = e instanceof RemindStopped ? e.done.sent.length : 0;
         setRemindError(
-          isRemindersOff(e)
-            ? THANK_YOU_REMIND.off
-            : e instanceof RemindTimeout
-              ? THANK_YOU_REMIND.timeout
-              : ADMIN_ACTION_FAILED,
-        ),
+          kind === 'unknown'
+            ? {
+                text: went ? THANK_YOU_REMIND.partial(went) : THANK_YOU_REMIND.unknown,
+                locked: true,
+              }
+            : {
+                text: kind === 'off' ? THANK_YOU_REMIND.off : ADMIN_ACTION_FAILED,
+                locked: false,
+              },
+        );
+      },
     });
   };
   const tabItems = THANK_YOU_TABS.map((t) => ({ ...t, panelId: panelOf(t.value) }));
@@ -370,7 +383,9 @@ export function ThankYouScreen() {
         <RemindDialog
           rows={reminding.rows}
           pending={sender.isPending}
-          error={remindError}
+          error={remindError?.text ?? null}
+          locked={!!remindError?.locked}
+          progress={progress}
           onSend={sendReminders}
           onCancel={() => {
             setReminding(null);

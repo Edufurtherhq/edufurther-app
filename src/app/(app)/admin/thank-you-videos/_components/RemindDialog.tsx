@@ -9,7 +9,10 @@ import styles from './RemindDialog.module.css';
 
 const DAY_MS = 24 * 60 * 60_000;
 
-/** Reminded in the last day: the server skips them (`reminded_recently`), so the confirm does too. */
+/**
+ * Reminded in the last day: the server skips them (`reminded_recently`), so the
+ * confirm does too. A stamp ahead of our clock counts as recent: the safe side.
+ */
 export const remindedRecently = (v: ThankYouVideo, now = Date.now()) =>
   !!v.lastRemindedAt && now - Date.parse(v.lastRemindedAt) < DAY_MS;
 
@@ -18,6 +21,10 @@ type Props = {
   rows: ThankYouVideo[];
   pending: boolean;
   error: string | null;
+  /** The outcome is unknown: Send stays off, only Cancel and close are left. */
+  locked: boolean;
+  /** "Sending… 25 of 60 done." on a list long enough for batches; null otherwise. */
+  progress: string | null;
   /** The invites to send to: those not reminded in the last day. */
   onSend: (ids: string[]) => void;
   onCancel: () => void;
@@ -27,9 +34,10 @@ type Props = {
  * "Send a reminder to Zainab?" (Admin Thank-you videos.dc.html `remindOpen`,
  * the shared confirm): who gets it, who is skipped for a recent reminder, and
  * the email's words. While it sends (up to about a minute) it can't be closed
- * and says to keep the page open.
+ * and says to keep the page open. Once the outcome is unknown it stays open
+ * with Send off, so nobody sends twice before the list catches up.
  */
-export function RemindDialog({ rows, pending, error, onSend, onCancel }: Props) {
+export function RemindDialog({ rows, pending, error, locked, progress, onSend, onCancel }: Props) {
   // The clock when it opened: the split doesn't move while it is open.
   const [now] = useState(() => Date.now());
   const skipped = rows.filter((v) => remindedRecently(v, now));
@@ -40,7 +48,7 @@ export function RemindDialog({ rows, pending, error, onSend, onCancel }: Props) 
   const mentor = ex?.mentor || R.yourMentor;
   return (
     <ConfirmDialog
-      title={R.title(rows.length, rows[0]?.menteeFirst ?? '')}
+      title={R.title(to.length, to[0]?.menteeFirst ?? '')}
       body={R.body}
       icon="send"
       tone="default"
@@ -48,7 +56,7 @@ export function RemindDialog({ rows, pending, error, onSend, onCancel }: Props) 
       keepLabel={R.cancel}
       confirmLabel={to.length === 0 ? R.nobody : R.send(to.length)}
       pendingLabel={R.sending}
-      confirmDisabled={to.length === 0}
+      confirmDisabled={to.length === 0 || locked}
       onKeep={onCancel}
       onConfirm={() => onSend(to.map((v) => v.id))}
       pending={pending}
@@ -70,7 +78,7 @@ export function RemindDialog({ rows, pending, error, onSend, onCancel }: Props) 
             words live in Emailit, and where it should point is the owner's call. */}
       </div>
       <p role="status" className={styles.busy}>
-        {pending ? R.busy : ''}
+        {pending ? (progress ?? R.busy) : ''}
       </p>
     </ConfirmDialog>
   );

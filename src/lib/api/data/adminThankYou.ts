@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { personInitials, shortName } from '@/lib/utils/person';
 import { within } from '@/lib/utils/within';
@@ -252,22 +252,48 @@ export type { RemindSkipReason };
 export type RemindResult = { sent: string[]; skipped: { id: string; reason: RemindSkipReason }[] };
 
 /**
- * The server sends each reminder before it answers, which can take about a
- * minute for a long list. Past this the outcome is unknown (the request isn't
- * called back): the list is refetched, and its "Reminded" dates say who got one.
+ * The server sends each reminder before it answers (about 1 to 1.5 s an
+ * invite). Past this a batch's outcome is unknown (the request isn't called
+ * back): the list's `last_reminded_at` is the truth, and the server stamps each
+ * invite before sending, so a retry can't send twice.
  */
 export const REMIND_TIMEOUT_MS = 90_000;
+/** Invites per request, so one stays well inside the timeout. Sent one batch after another. */
+export const REMIND_BATCH = 25;
+/** After an unknown outcome the lists refetch now and once more this much later. */
+export const REMIND_CATCH_UP_MS = 60_000;
 
 /** 503 `/problems/reminders-unavailable`: switched off, or the campaign isn't set up. */
-export const isRemindersOff = (e: unknown) => e instanceof ApiError && e.status === 503;
+export const isRemindersOff = (e: unknown) =>
+  e instanceof ApiError &&
+  e.status === 503 &&
+  !!e.type?.endsWith('/problems/reminders-unavailable');
 
 /** No answer within REMIND_TIMEOUT_MS. */
 export class RemindTimeout extends Error {}
 
-async function remind(ids: string[]): Promise<RemindResult> {
-  // Preview as user: the admin calls skip the preview middleware, so this
-  // write refuses itself, as the review's do.
-  if (isPreviewing()) throw new ApiError(403, undefined, '/problems/read-only-view-as');
+/** A later batch failed: `done` is what the earlier batches answered. No later batch was sent. */
+export class RemindStopped extends Error {
+  constructor(
+    readonly done: RemindResult,
+    readonly cause: unknown,
+  ) {
+    super('Reminders stopped part way');
+  }
+}
+
+/**
+ * How a send failed. off: reminders are switched off. failed: refused (4xx or
+ * 500), nothing changed. unknown: anything else (a timeout, a gateway, the
+ * network, a batch after others went out); some may have gone out.
+ */
+export function remindFailure(e: unknown): 'off' | 'failed' | 'unknown' {
+  if (isRemindersOff(e)) return 'off';
+  if (e instanceof ApiError && e.status >= 400 && e.status <= 500) return 'failed';
+  return 'unknown';
+}
+
+async function remindBatch(ids: string[]): Promise<RemindResult> {
   const reply = await within(
     REMIND_TIMEOUT_MS,
     pending.POST(`${BASE}/remind`, { body: { invite_ids: ids } }),
@@ -275,21 +301,59 @@ async function remind(ids: string[]): Promise<RemindResult> {
   if (!reply) throw new RemindTimeout();
   const { data, error, response } = reply;
   if (!response.ok || !data) throw apiError(response.status, error, response);
-  const out = data as WireRemindResult;
+  const out = data as Partial<WireRemindResult>;
   return {
-    sent: out.sent,
-    skipped: out.skipped.map((s) => ({ id: s.invite_id, reason: s.reason })),
+    sent: out.sent ?? [],
+    skipped: (out.skipped ?? []).map((s) => ({ id: s.invite_id, reason: s.reason })),
   };
 }
 
+type Progress = (done: number, total: number) => void;
+
+async function remind(ids: string[], progress?: Progress): Promise<RemindResult> {
+  // Preview as user: the admin calls skip the preview middleware, so this
+  // write refuses itself, before any request, as the review's do.
+  if (isPreviewing()) throw new ApiError(403, undefined, '/problems/read-only-view-as');
+  const done: RemindResult = { sent: [], skipped: [] };
+  for (let at = 0; at < ids.length; at += REMIND_BATCH) {
+    progress?.(at, ids.length);
+    try {
+      const out = await remindBatch(ids.slice(at, at + REMIND_BATCH));
+      done.sent.push(...out.sent);
+      done.skipped.push(...out.skipped);
+    } catch (e) {
+      // The first batch failing is that failure; a later one leaves earlier sends behind.
+      throw at === 0 ? e : new RemindStopped(done, e);
+    }
+  }
+  progress?.(ids.length, ids.length);
+  return done;
+}
+
 /**
- * POST /admin/thank-you-videos/remind for one or more waiting invites. Every
- * tab refetches once it settles, so each row's "Reminded" date is the server's.
+ * POST /admin/thank-you-videos/remind for one or more waiting invites, 25 a
+ * request. Every tab refetches once it settles, so each row's "Reminded" date
+ * is the server's; after an unknown outcome, once more a minute later.
  */
-export function useThankYouRemind(adminId: string | null) {
+export function useThankYouRemind(adminId: string | null, onProgress?: Progress) {
   const qc = useQueryClient();
+  const progress = useRef(onProgress);
+  useEffect(() => {
+    progress.current = onProgress;
+  });
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(later.current), []);
+  const lists = keys.admin.thankYouLists(me(adminId));
   return useMutation({
-    mutationFn: (ids: string[]) => remind(ids),
-    onSettled: () => qc.invalidateQueries({ queryKey: keys.admin.thankYouLists(me(adminId)) }),
+    mutationFn: (ids: string[]) => remind(ids, (d, t) => progress.current?.(d, t)),
+    onError: (e) => {
+      if (remindFailure(e) !== 'unknown') return;
+      clearTimeout(later.current);
+      later.current = setTimeout(
+        () => void qc.invalidateQueries({ queryKey: lists }),
+        REMIND_CATCH_UP_MS,
+      );
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: lists }),
   });
 }

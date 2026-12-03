@@ -134,10 +134,29 @@ export const REMIND_SKIP_WHY: Record<RemindSkipReason, string> = {
   send_unknown: 'We’re not sure the email went out, so we won’t send another yet.',
 };
 
+const be = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The same reasons, counted and short: "2 turned off these emails." */
+const SKIP_COUNT: Record<RemindSkipReason, (n: number) => string> = {
+  not_found: (n) => `${be(n, 'is', 'are')} no longer on the list.`,
+  not_invited: (n) => `${n} already sent a video.`,
+  expired: (n) => `${be(n, 'link', 'links')} expired.`,
+  reminded_recently: (n) => `${n} reminded recently or due a reminder soon.`,
+  opted_out: (n) => `${n} turned off these emails.`,
+  no_contact: (n) => `${be(n, 'has', 'have')} no email address.`,
+  send_failed: (n) => `${n} didn’t send.`,
+  send_unknown: (n) => `${n} may not have gone out.`,
+};
+
 /** The reminder's confirm (design `remindOpen`, Modal kind="confirm"). */
 export const THANK_YOU_REMIND = {
+  /** Named by who will get it; with nobody to send to, it says so. */
   title: (count: number, first: string) =>
-    count === 1 && first ? `Send a reminder to ${first}?` : `Send a reminder to ${people(count)}?`,
+    count === 0
+      ? 'Nobody to remind'
+      : count === 1 && first
+        ? `Send a reminder to ${first}?`
+        : `Send a reminder to ${people(count)}?`,
   body: 'Anyone who sends a video before this goes out won’t get it.',
   /** Those reminded in the last day, who the server will skip (design `remindSkipText`). */
   skipping: (names: string[]) =>
@@ -155,9 +174,16 @@ export const THANK_YOU_REMIND = {
   sending: 'Sending…',
   /** Said while the request is out: it can take about a minute. */
   busy: 'Sending can take up to a minute. Keep this page open.',
+  /** A long list, in batches: how far it has got. */
+  progress: (done: number, total: number) =>
+    `Sending… ${done} of ${total} done. This can take a few minutes. Keep this page open.`,
   off: 'Reminders are switched off right now, so nothing was sent.',
-  timeout:
-    'We didn’t hear back in time. Some reminders may have gone out, so check the list before you send again.',
+  /** No answer, or one we can't read: some may have gone out. */
+  unknown:
+    'We couldn’t confirm whether the reminders went out. Check the list in a minute before you send again.',
+  /** A later batch failed after earlier ones went out. */
+  partial: (sent: number) =>
+    `Sent to ${people(sent)}. We couldn’t confirm the rest. Check the list before you send again.`,
 } as const;
 
 /**
@@ -166,13 +192,21 @@ export const THANK_YOU_REMIND = {
  * "Reminded" dates show who got one.
  */
 export function remindOutcome(r: RemindResult): { text: string; tone: 'success' | 'error' } {
-  const reasons = new Set(r.skipped.map((s) => s.reason));
-  const why = reasons.size === 1 ? ` ${REMIND_SKIP_WHY[[...reasons][0]!]}` : '';
-  if (r.sent.length === 0)
-    return {
-      text: `${r.skipped.length > 1 ? 'No reminders sent.' : 'No reminder sent.'}${why}`,
-      tone: 'error',
-    };
+  const counts = new Map<RemindSkipReason, number>();
+  for (const { reason } of r.skipped) counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  // A reason we don't know yet adds nothing rather than "undefined".
+  const known = [...counts].filter(([reason]) => reason in SKIP_COUNT);
+  const why = counts.size === 1 && known.length === 1 ? ` ${REMIND_SKIP_WHY[known[0]![0]]}` : '';
+  if (r.sent.length === 0) {
+    const none = r.skipped.length > 1 ? 'No reminders sent.' : 'No reminder sent.';
+    if (counts.size <= 1) return { text: `${none}${why}`, tone: 'error' };
+    // Mixed: the biggest one or two groups.
+    const groups = known
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([reason, n]) => SKIP_COUNT[reason](n));
+    return { text: [none, ...groups].join(' '), tone: 'error' };
+  }
   const sent = `Reminder sent to ${people(r.sent.length)}`;
   if (r.skipped.length === 0) return { text: sent, tone: 'success' };
   return { text: `${sent}. ${r.skipped.length} skipped.${why}`, tone: 'success' };

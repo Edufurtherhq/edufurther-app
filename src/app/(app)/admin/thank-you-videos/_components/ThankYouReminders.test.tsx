@@ -18,6 +18,7 @@ vi.mock('@/lib/api/data/previewStore', async (orig) => ({
 }));
 
 const { ThankYouScreen } = await import('./ThankYouScreen');
+const { remindedRecently } = await import('./RemindDialog');
 
 const HOUR = 60 * 60_000;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -42,11 +43,15 @@ const listCalls = () => h.GET.mock.calls.length;
 const user = () => userEvent.setup();
 const rowOf = (name: string) => screen.getByText(name).closest('[role="row"]') as HTMLElement;
 async function waitingTab() {
-  renderScreen(<ThankYouScreen />);
+  const r = renderScreen(<ThankYouScreen />);
   await screen.findByRole('table');
   await user().click(screen.getByRole('tab', { name: 'Waiting for video' }));
   await screen.findByText('Zainab M.');
+  return r;
 }
+const UNKNOWN =
+  'We couldn’t confirm whether the reminders went out. Check the list in a minute before you send again.';
+const MUSA = waiting(8, 'Musa', 'Idris', 'Ngozi');
 async function remindOne(name: string) {
   await user().click(within(rowOf(name)).getByRole('button', { name: /Send a reminder to/ }));
   return screen.getByRole('alertdialog');
@@ -136,6 +141,8 @@ describe('Thank-you videos: sending reminders', () => {
     await user().click(screen.getByRole('checkbox', { name: 'Select Kemi O.' }));
     await user().click(screen.getByRole('button', { name: 'Send reminder to 2 mentees' }));
     const d = screen.getByRole('alertdialog');
+    // Titled by who will get it.
+    expect(within(d).getByRole('heading', { name: 'Send a reminder to Zainab?' }));
     expect(d).toHaveTextContent(
       'Kemi was reminded in the last day, so we’ll skip them. Automatic reminders count too.',
     );
@@ -148,6 +155,7 @@ describe('Thank-you videos: sending reminders', () => {
     serve();
     await waitingTab();
     const d = await remindOne('Kemi O.');
+    expect(within(d).getByRole('heading', { name: 'Nobody to remind' }));
     const send = within(d).getByRole('button', { name: 'Nobody to remind' });
     await user().click(send);
     expect(h.POST).not.toHaveBeenCalled();
@@ -240,5 +248,214 @@ describe('Thank-you videos: sending reminders', () => {
       await within(d).findByText('That didn’t go through. Nothing changed, try again.'),
     ).toBeInTheDocument();
     expect(h.POST).not.toHaveBeenCalled();
+  });
+});
+
+describe('Thank-you videos: an outcome nobody knows', () => {
+  it('no answer in time: says so, Send stays off, only Cancel is left', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      serve();
+      h.POST.mockReturnValue(new Promise(() => {}));
+      await waitingTab();
+      const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await u.click(within(rowOf('Zainab M.')).getByRole('button', { name: /Send a reminder to/ }));
+      const d = screen.getByRole('alertdialog');
+      await u.click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
+      await act(() => vi.advanceTimersByTimeAsync(90_000));
+      expect(await within(d).findByText(UNKNOWN)).toBeInTheDocument();
+      expect(within(d).getByRole('button', { name: 'Send to 1 mentee' })).toBeDisabled();
+      expect(within(d).getByRole('button', { name: 'Cancel' })).toBeEnabled();
+      expect(posts()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    ['a 502', () => h.POST.mockResolvedValue(res({}, 502))],
+    ['a 503 that isn’t reminders-unavailable', () => h.POST.mockResolvedValue(res({}, 503))],
+    ['a network failure', () => h.POST.mockRejectedValue(new TypeError('Failed to fetch'))],
+  ])('%s: outcome unknown, never “nothing changed”, Send off', async (_n, answer) => {
+    serve();
+    answer();
+    await waitingTab();
+    const d = await remindOne('Zainab M.');
+    await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
+    expect(await within(d).findByText(UNKNOWN)).toBeInTheDocument();
+    expect(d).not.toHaveTextContent('Nothing changed');
+    expect(within(d).getByRole('button', { name: 'Send to 1 mentee' })).toBeDisabled();
+  });
+});
+
+describe('Thank-you videos: reminder results in words', () => {
+  async function sendAll(n: number) {
+    await user().click(screen.getByRole('checkbox', { name: 'Select all mentees waiting' }));
+    await user().click(screen.getByRole('button', { name: `Send reminder to ${n} mentees` }));
+    await user().click(screen.getByRole('button', { name: `Send to ${n} mentees` }));
+  }
+
+  it('send_unknown says the email may not have gone out', async () => {
+    serve();
+    h.POST.mockResolvedValue(sent([], [{ invite_id: V(4), reason: 'send_unknown' }]));
+    await waitingTab();
+    const d = await remindOne('Zainab M.');
+    await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
+    expect(
+      await screen.findByText(
+        'No reminder sent. We’re not sure the email went out, so we won’t send another yet.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('a reason we don’t know adds nothing, never “undefined”', async () => {
+    serve();
+    h.POST.mockResolvedValue(sent([], [{ invite_id: V(4), reason: 'mystery' }]));
+    await waitingTab();
+    const d = await remindOne('Zainab M.');
+    await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
+    expect(await screen.findByText('No reminder sent.')).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('undefined');
+  });
+
+  it('nothing sent for mixed reasons: the biggest groups, counted', async () => {
+    serve([ZAINAB, AMA, MUSA]);
+    h.POST.mockResolvedValue(
+      sent(
+        [],
+        [
+          { invite_id: V(4), reason: 'opted_out' },
+          { invite_id: V(7), reason: 'expired' },
+          { invite_id: V(8), reason: 'opted_out' },
+        ],
+      ),
+    );
+    await waitingTab();
+    await sendAll(3);
+    expect(
+      await screen.findByText('No reminders sent. 2 turned off these emails. 1 link expired.'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('Thank-you videos: checks and focus', () => {
+  it('a tab change clears the checks', async () => {
+    serve();
+    await waitingTab();
+    await user().click(screen.getByRole('checkbox', { name: 'Select Zainab M.' }));
+    await user().click(screen.getByRole('tab', { name: 'All' }));
+    await user().click(screen.getByRole('tab', { name: 'Waiting for video' }));
+    await screen.findByText('Zainab M.');
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
+  });
+
+  it('a checked row that leaves the list is not sent', async () => {
+    serve([ZAINAB, AMA]);
+    h.POST.mockResolvedValue(sent([V(7)]));
+    const { qc } = await waitingTab();
+    await user().click(screen.getByRole('checkbox', { name: 'Select Zainab M.' }));
+    await user().click(screen.getByRole('checkbox', { name: 'Select Ama K.' }));
+    serve([AMA]);
+    await act(() => qc.invalidateQueries());
+    await waitFor(() => expect(screen.queryByText('Zainab M.')).toBeNull());
+    await user().click(screen.getByRole('button', { name: 'Send reminder to 1 mentee' }));
+    await user().click(screen.getByRole('button', { name: 'Send to 1 mentee' }));
+    await screen.findByText('Reminder sent to 1 mentee');
+    expect(posts()[0]![1]).toEqual({ body: { invite_ids: [V(7)] } });
+  });
+
+  it('select all is no longer part-ticked once every row is ticked', async () => {
+    serve();
+    await waitingTab();
+    const all = screen.getByRole('checkbox', {
+      name: 'Select all mentees waiting',
+    }) as HTMLInputElement;
+    for (const n of ['Zainab M.', 'Kemi O.']) {
+      await user().click(screen.getByRole('checkbox', { name: `Select ${n}` }));
+      expect(all.indeterminate).toBe(true);
+    }
+    await user().click(screen.getByRole('checkbox', { name: 'Select Ama K.' }));
+    expect(all.indeterminate).toBe(false);
+    expect(all).toBeChecked();
+  });
+
+  it('after one row’s send, focus is back on its Send reminder', async () => {
+    serve();
+    h.POST.mockResolvedValue(sent([V(4)]));
+    await waitingTab();
+    const d = await remindOne('Zainab M.');
+    await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
+    await screen.findByText('Reminder sent to 1 mentee');
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(rowOf('Zainab M.')).getByRole('button', { name: 'Send a reminder to Zainab M.' }),
+      ),
+    );
+  });
+
+  it('after a bulk send, focus lands on the list', async () => {
+    serve([ZAINAB, AMA]);
+    h.POST.mockResolvedValue(sent([V(4), V(7)]));
+    await waitingTab();
+    await user().click(screen.getByRole('checkbox', { name: 'Select all mentees waiting' }));
+    await user().click(screen.getByRole('button', { name: 'Send reminder to 2 mentees' }));
+    await user().click(screen.getByRole('button', { name: 'Send to 2 mentees' }));
+    await screen.findByText('Reminder sent to 2 mentees');
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tabpanel')));
+  });
+});
+
+describe('remindedRecently', () => {
+  const at = (stamp: string | null) => ({ lastRemindedAt: stamp }) as never;
+  const now = Date.parse('2026-12-03T12:00:00Z');
+  it('inside a day is recent; a day or more is not', () => {
+    expect(remindedRecently(at('2026-12-03T00:00:00Z'), now)).toBe(true);
+    expect(remindedRecently(at('2026-12-02T12:00:00Z'), now)).toBe(false);
+    expect(remindedRecently(at(null), now)).toBe(false);
+  });
+  it('a stamp ahead of our clock counts as recent (the safe side); one we can’t read does not', () => {
+    expect(remindedRecently(at('2026-12-04T12:00:00Z'), now)).toBe(true);
+    expect(remindedRecently(at('not a date'), now)).toBe(false);
+  });
+});
+
+describe('Thank-you videos: a long list goes in batches', () => {
+  const MANY = Array.from({ length: 30 }, (_, i) => waiting(10 + i, `Mentee${i}`, 'Bee', 'Ada'));
+  const ok = (_p: string, init: { body: { invite_ids: string[] } }) =>
+    Promise.resolve(sent(init.body.invite_ids));
+  async function sendMany() {
+    serve(MANY);
+    renderScreen(<ThankYouScreen />);
+    await screen.findByRole('table');
+    await user().click(screen.getByRole('tab', { name: 'Waiting for video' }));
+    await screen.findByText('Mentee0 B.');
+    await user().click(screen.getByRole('checkbox', { name: 'Select all mentees waiting' }));
+    await user().click(screen.getByRole('button', { name: 'Send reminder to 30 mentees' }));
+    const d = screen.getByRole('alertdialog');
+    await user().click(within(d).getByRole('button', { name: 'Send to 30 mentees' }));
+    return d;
+  }
+
+  it('the busy line counts the batches done', async () => {
+    let second: (v: unknown) => void = () => {};
+    h.POST.mockImplementationOnce(ok).mockReturnValueOnce(new Promise((r) => (second = r)));
+    const d = await sendMany();
+    expect(await within(d).findByText(/Sending… 25 of 30 done\./)).toBeInTheDocument();
+    await act(async () => second(sent(MANY.slice(25).map((r) => r.id))));
+    expect(await screen.findByText('Reminder sent to 30 mentees')).toBeInTheDocument();
+    expect(posts()).toHaveLength(2);
+  });
+
+  it('a failed batch stops the rest and says how many went out', async () => {
+    h.POST.mockImplementationOnce(ok).mockResolvedValueOnce(res({}, 502));
+    const d = await sendMany();
+    expect(
+      await within(d).findByText(
+        'Sent to 25 mentees. We couldn’t confirm the rest. Check the list before you send again.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(d).getByRole('button', { name: 'Send to 30 mentees' })).toBeDisabled();
+    expect(posts()).toHaveLength(2);
   });
 });

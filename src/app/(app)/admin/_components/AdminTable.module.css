@@ -45,7 +45,8 @@
 .static:hover {
   background: var(--surface-card);
 }
-.checked {
+.checked,
+.checked.static:hover {
   background: var(--ink-50);
 }
 /* The row whose dialog is open (Thank-you videos `r.bg`). */
