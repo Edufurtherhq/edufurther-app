@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, type ButtonVariant } from '@/components/atoms/Button/Button';
 import { Textarea } from '@/components/atoms/Input/Input';
 import { Spinner } from '@/components/atoms/Spinner/Spinner';
+import { confirmClose } from '@/components/molecules/ConfirmActions/ConfirmActions';
 import { FormField } from '@/components/molecules/FormField/FormField';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
@@ -15,10 +16,20 @@ import {
 import { THANK_YOU_REVIEW as C } from '@/lib/copy/adminThankYou';
 import styles from './ReviewDialog.module.css';
 
+/** The clip on its way (its token, then the player's code), named for a screen reader. */
+function ClipLoading() {
+  return (
+    <span role="status" className={styles.loading}>
+      <Spinner size={32} />
+      <span className="sr-only">{C.player.loading}</span>
+    </span>
+  );
+}
+
 /** Mux's player is a few hundred kB: loaded when a dialog first shows a clip, never with the list. */
 const VideoPlayer = lazyPart(
   () => import('@/lib/vendor/mux/VideoPlayer').then((m) => m.VideoPlayer),
-  { onDemand: true, loading: () => <Spinner size={32} /> },
+  { onDemand: true, loading: () => <ClipLoading /> },
 );
 
 export type ReviewAction = 'approve' | 'reject' | 'withdraw';
@@ -116,10 +127,20 @@ export function ReviewDialog({
           ? []
           : [remove];
 
+  // ×, Escape: nothing while a decision is on its way, so its answer is seen here.
+  const closing = confirmClose(busy, onClose);
   const failed = playerFailed || playback.failed;
   const clip = pinned;
   return (
-    <ModalShell title={title} subtitle={subtitle} size="md" onClose={onClose} closeDisabled={busy}>
+    <ModalShell
+      title={title}
+      subtitle={subtitle}
+      size="md"
+      onClose={closing.onClose}
+      closeDisabled={closing.closeDisabled}
+      // Someone's video and its signed link: never in a session replay.
+      noReplay
+    >
       <div className={styles.body}>
         {/* A deleted video has no clip left to show (the design draws the frame for every row). */}
         {video.hasClip && (
@@ -145,10 +166,7 @@ export function ReviewDialog({
                 className={styles.player}
               />
             ) : (
-              <span role="status" className={styles.loading}>
-                <Spinner size={32} />
-                <span className="sr-only">{C.player.loading}</span>
-              </span>
+              <ClipLoading />
             )}
           </div>
         )}

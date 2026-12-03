@@ -55,3 +55,7 @@ export function safeDecode(raw: string): string | null {
     return null;
   }
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** A user or record id as the API mints them (a slug never has this shape). */
+export const isUuid = (s: string) => UUID.test(s);

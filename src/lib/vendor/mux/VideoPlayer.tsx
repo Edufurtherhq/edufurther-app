@@ -1,13 +1,12 @@
 'use client';
 
+// First: the player logs its token on a failure, and mux-embed keeps the
+// console it finds when it loads (redactConsole says what is covered).
+import './installRedaction';
 import { useEffect } from 'react';
 import MuxPlayer from '@mux/mux-player-react';
 import { cx } from '@/lib/utils/cx';
-import { redactConsoleTokens } from './redactConsole';
 import styles from './VideoPlayer.module.css';
-
-// From the moment the player code is here: it logs its token on a failure.
-if (typeof window !== 'undefined') redactConsoleTokens();
 
 type Props = {
   playbackId: string;

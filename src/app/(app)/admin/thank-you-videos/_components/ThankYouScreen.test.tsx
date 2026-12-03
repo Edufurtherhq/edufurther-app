@@ -50,11 +50,14 @@ vi.mock('@/lib/vendor/mux/VideoPlayer', () => ({
   ),
 }));
 
-const { ThankYouScreen } = await import('./ThankYouScreen');
+const { ThankYouScreen, videoIdFrom } = await import('./ThankYouScreen');
+
+/** Invite ids are UUIDs; the address opens nothing else. */
+const V = (n: number) => `0a1b2c3d-0000-4000-8000-00000000000${n}`;
 
 const TOKEN = 'eyJ.secret-playback-token';
 const wire = (over: Partial<WireAdminThankYouVideo>): WireAdminThankYouVideo => ({
-  id: 'v1',
+  id: V(1),
   campaign: 'thank-you-2026',
   status: 'uploaded',
   mentee_first_name: 'Chiamaka',
@@ -75,10 +78,10 @@ const wire = (over: Partial<WireAdminThankYouVideo>): WireAdminThankYouVideo => 
 });
 const BY_STATUS: Record<string, WireAdminThankYouVideo[]> = {
   uploaded: [wire({})],
-  approved: [wire({ id: 'v2', status: 'approved', mentee_first_name: 'Ngozi' })],
+  approved: [wire({ id: V(2), status: 'approved', mentee_first_name: 'Ngozi' })],
   rejected: [
     wire({
-      id: 'v3',
+      id: V(3),
       status: 'rejected',
       mentee_first_name: 'Bolu',
       review_reason: 'The sound is too quiet to hear.',
@@ -86,7 +89,7 @@ const BY_STATUS: Record<string, WireAdminThankYouVideo[]> = {
   ],
   invited: [
     wire({
-      id: 'v4',
+      id: V(4),
       status: 'invited',
       mentee_first_name: 'Zainab',
       mentee_last_name: 'Musa',
@@ -96,7 +99,7 @@ const BY_STATUS: Record<string, WireAdminThankYouVideo[]> = {
     }),
   ],
   withdrawn: [
-    wire({ id: 'v5', status: 'withdrawn', mentee_first_name: 'Halima', has_clip: false }),
+    wire({ id: V(5), status: 'withdrawn', mentee_first_name: 'Halima', has_clip: false }),
   ],
 };
 
@@ -275,7 +278,7 @@ describe('Thank-you videos: the list', () => {
   it('Show more loads the next page into the same table', async () => {
     serve((status) =>
       h.GET.mock.calls.filter(([, i]) => i.params.query?.cursor).length
-        ? res({ data: [wire({ id: 'v9', mentee_first_name: 'Efua' })], next_cursor: null })
+        ? res({ data: [wire({ id: V(9), mentee_first_name: 'Efua' })], next_cursor: null })
         : res({ data: BY_STATUS[status ?? 'uploaded'], next_cursor: '20' }),
     );
     renderScreen(<ThankYouScreen />);
@@ -302,7 +305,7 @@ describe('Thank-you videos: the review', () => {
     const before = listCalls();
     await user().click(within(d).getByRole('button', { name: 'Approve video' }));
     expect(h.POST).toHaveBeenCalledWith('/api/v1/admin/thank-you-videos/{invite_id}/approve', {
-      params: { path: { invite_id: 'v1' } },
+      params: { path: { invite_id: V(1) } },
     });
     expect(await screen.findByText('Video approved')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -327,7 +330,7 @@ describe('Thank-you videos: the review', () => {
     expect(within(d).getByRole('textbox')).toHaveValue('');
     await user().click(within(d).getByRole('button', { name: 'Reject video' }));
     expect(h.POST).toHaveBeenCalledWith('/api/v1/admin/thank-you-videos/{invite_id}/reject', {
-      params: { path: { invite_id: 'v1' } },
+      params: { path: { invite_id: V(1) } },
     });
     expect(await screen.findByText('Video rejected')).toBeInTheDocument();
   });
@@ -429,7 +432,7 @@ describe('Thank-you videos: the review', () => {
     await user().click(within(again).getByRole('button', { name: 'Delete video' }));
     expect(await screen.findByText('Video deleted')).toBeInTheDocument();
     expect(h.POST).toHaveBeenLastCalledWith('/api/v1/admin/thank-you-videos/{invite_id}/withdraw', {
-      params: { path: { invite_id: 'v1' } },
+      params: { path: { invite_id: V(1) } },
     });
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
@@ -467,8 +470,8 @@ describe('Thank-you videos: the address', () => {
     serve();
     renderScreen(<ThankYouScreen />);
     const d = await openFirst();
-    expect(pushQuery).toHaveBeenCalledWith('/admin/thank-you-videos/v1');
-    expect(h.path).toBe('/admin/thank-you-videos/v1');
+    expect(pushQuery).toHaveBeenCalledWith(`/admin/thank-you-videos/${V(1)}`);
+    expect(h.path).toBe(`/admin/thank-you-videos/${V(1)}`);
     // From the list: the row it has, no single-row fetch.
     expect(h.GET.mock.calls.some(([p]) => p === '/api/v1/admin/thank-you-videos/{invite_id}')).toBe(
       false,
@@ -498,14 +501,14 @@ describe('Thank-you videos: the address', () => {
   });
 
   it('a deep link opens that video, fetched on its own, even from another tab; closing replaces the address', async () => {
-    h.path = '/admin/thank-you-videos/v3';
+    h.path = `/admin/thank-you-videos/${V(3)}`;
     serve();
     renderScreen(<ThankYouScreen />);
     const d = await screen.findByRole('dialog');
     expect(within(d).getByRole('heading', { name: 'Bolu O. to Ada' })).toBeInTheDocument();
     expect(within(d).getByText('The sound is too quiet to hear.')).toBeInTheDocument();
     expect(h.GET).toHaveBeenCalledWith('/api/v1/admin/thank-you-videos/{invite_id}', {
-      params: { path: { invite_id: 'v3' } },
+      params: { path: { invite_id: V(3) } },
       signal: expect.any(AbortSignal),
     });
     await user().click(within(d).getByRole('button', { name: 'Close' }));
@@ -516,7 +519,7 @@ describe('Thank-you videos: the address', () => {
   });
 
   it('a deep link to a video that isn’t there says so over the list, no error page', async () => {
-    h.path = '/admin/thank-you-videos/nope';
+    h.path = `/admin/thank-you-videos/${V(7)}`;
     serve();
     renderScreen(<ThankYouScreen />);
     expect(
@@ -525,5 +528,92 @@ describe('Thank-you videos: the address', () => {
     expect(replaceQuery).toHaveBeenCalledWith('/admin/thank-you-videos');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(await screen.findByRole('table')).toBeInTheDocument();
+  });
+});
+
+describe('Thank-you videos: kept out of a session replay', () => {
+  it('the review and its clip sit in a blocked subtree; so does the delete confirm', async () => {
+    serve();
+    renderScreen(<ThankYouScreen />);
+    const d = await openFirst();
+    // The dialog portals out of the admin layout's wrapper: its root blocks itself.
+    expect(d.parentElement).toHaveAttribute('data-no-replay', '');
+    expect((await within(d).findByTestId('player')).closest('[data-no-replay]')).not.toBeNull();
+    await user().click(within(d).getByRole('button', { name: 'Delete video' }));
+    expect(screen.getByRole('alertdialog').closest('[data-no-replay]')).not.toBeNull();
+  });
+});
+
+describe('Thank-you videos: closing while busy', () => {
+  it('Escape while Approve is on its way keeps the review open; a failure then shows in it', async () => {
+    serve();
+    let answer: (v: unknown) => void = () => {};
+    h.POST.mockReturnValue(new Promise((r) => (answer = r)));
+    renderScreen(<ThankYouScreen />);
+    const d = await openFirst();
+    await user().click(within(d).getByRole('button', { name: 'Approve video' }));
+    await user().keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBe(d);
+    expect(h.path).toBe(`/admin/thank-you-videos/${V(1)}`);
+    await act(async () => answer(res(null, 500)));
+    expect(
+      await within(d).findByText('That didn’t go through. Nothing changed, try again.'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('Thank-you videos: Forward after a decision', () => {
+  it('reopens the video as it is now, not as it was before Approve', async () => {
+    let approved = false;
+    serve();
+    const base = h.GET.getMockImplementation()!;
+    h.GET.mockImplementation(async (path: string, init: never) => {
+      const status = (init as { params: { query?: { status?: string } } }).params.query?.status;
+      if (approved && path === '/api/v1/admin/thank-you-videos' && status === 'uploaded')
+        return res({ data: [], next_cursor: null });
+      if (approved && path === '/api/v1/admin/thank-you-videos/{invite_id}')
+        return res(wire({ status: 'approved' }));
+      return base(path, init);
+    });
+    h.POST.mockImplementation(async () => {
+      approved = true;
+      return res(wire({ status: 'approved' }));
+    });
+    renderScreen(<ThankYouScreen />);
+    const d = await openFirst();
+    await user().click(within(d).getByRole('button', { name: 'Approve video' }));
+    await screen.findByText('Video approved');
+    await screen.findByRole('heading', { name: 'Nothing to review' });
+    // The browser's Forward: the same address again.
+    act(() => go(`/admin/thank-you-videos/${V(1)}`));
+    const again = await screen.findByRole('dialog');
+    expect(await within(again).findByText(/^Approved · /)).toBeInTheDocument();
+    expect(within(again).queryByRole('button', { name: 'Approve video' })).toBeNull();
+    expect(within(again).getByRole('button', { name: 'Delete video' })).toBeInTheDocument();
+  });
+});
+
+describe('Thank-you videos: only an invite id opens a review', () => {
+  it('videoIdFrom reads a UUID and nothing else', () => {
+    expect(videoIdFrom(`/admin/thank-you-videos/${V(1)}`)).toBe(V(1));
+    expect(videoIdFrom(`/admin/thank-you-videos/${V(1).toUpperCase()}`)).toBe(V(1).toUpperCase());
+    expect(videoIdFrom('/admin/thank-you-videos')).toBeNull();
+    expect(videoIdFrom('/admin/thank-you-videos/nope')).toBeNull();
+    expect(videoIdFrom('/admin/thank-you-videos/%E0%A4%A')).toBeNull();
+    expect(videoIdFrom(`/admin/thank-you-videos/${V(1)}/x`)).toBeNull();
+    expect(videoIdFrom(`/admin/thank-you-videos/${V(1)}x`)).toBeNull();
+  });
+
+  it('a link that isn’t an id: not found, with no fetch for it', async () => {
+    h.path = '/admin/thank-you-videos/nope';
+    serve();
+    renderScreen(<ThankYouScreen />);
+    expect(
+      await screen.findByText('We couldn’t find that video. It may have been deleted.'),
+    ).toBeInTheDocument();
+    expect(replaceQuery).toHaveBeenCalledWith('/admin/thank-you-videos');
+    expect(h.GET.mock.calls.some(([p]) => p === '/api/v1/admin/thank-you-videos/{invite_id}')).toBe(
+      false,
+    );
   });
 });

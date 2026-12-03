@@ -22,6 +22,7 @@ import {
 } from '@/lib/api/data/adminThankYou';
 import { viewStatus } from '@/lib/api/data/queryStatus';
 import { pushQuery, replaceQuery } from '@/lib/utils/replaceQuery';
+import { isUuid, safeDecode } from '@/lib/utils/text';
 import { useViewer } from '@/lib/api/data/viewer';
 import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
 import {
@@ -41,15 +42,16 @@ import { nameOf, videoLine, VideoTable } from './VideoTable';
 import styles from './ThankYouScreen.module.css';
 
 const BASE = '/admin/thank-you-videos';
-/** /admin/thank-you-videos/{id}: the review open (a link from the team's emails, or a row). */
+const inReview = (pathname: string | null) => !!pathname?.startsWith(`${BASE}/`);
+/**
+ * /admin/thank-you-videos/{id}: the review open (a link from the team's emails,
+ * or a row). Only an invite id (a UUID) is one; anything else is not found and
+ * never fetched.
+ */
 export function videoIdFrom(pathname: string | null): string | null {
-  const rest = pathname?.startsWith(`${BASE}/`) ? pathname.slice(BASE.length + 1) : '';
-  if (!rest || rest.includes('/')) return null;
-  try {
-    return decodeURIComponent(rest);
-  } catch {
-    return null;
-  }
+  if (!inReview(pathname)) return null;
+  const id = safeDecode(pathname!.slice(BASE.length + 1));
+  return id && isUuid(id) ? id : null;
 }
 
 const panelOf = (t: ThankYouTab) => `thank-you-${t}`;
@@ -74,7 +76,8 @@ export function ThankYouScreen() {
 
   const [tab, setTabState] = useState<ThankYouTab>('review');
   // The address says which review is open; the row clicked saves a fetch.
-  const pathId = videoIdFrom(usePathname());
+  const pathname = usePathname();
+  const pathId = videoIdFrom(pathname);
   const [picked, setPicked] = useState<ThankYouVideo | null>(null);
   // Opened from a row, the entry is ours: closing steps Back to the list.
   const pushed = useRef(false);
@@ -86,17 +89,28 @@ export function ThankYouScreen() {
   const [toast, setToast] = useTimedToast<Toast>();
   const regionRef = useRef<HTMLDivElement>(null);
 
+  // Closed (a button, a decision or Back): no row kept, so Forward shows the
+  // video as it is now, not as it was when it was opened.
+  const [seenPath, setSeenPath] = useState(pathId);
+  if (seenPath !== pathId) {
+    setSeenPath(pathId);
+    if (!pathId) {
+      setPicked(null);
+      setSettled(false);
+    }
+  }
+
   const list = useThankYouVideos(adminId, tab);
+  // The list's copy is the freshest; the row that opened it covers the moment
+  // an action moves it out of this tab.
   const known = pathId
-    ? picked?.id === pathId
-      ? picked
-      : (list.rows?.find((r) => r.id === pathId) ?? null)
+    ? (list.rows?.find((r) => r.id === pathId) ?? (picked?.id === pathId ? picked : null))
     : null;
   // A deep link to a row this tab hasn't got: fetch that one.
   const single = useThankYouVideo(adminId, pathId && !known ? pathId : null);
   const open = pathId ? (known ?? single.data ?? null) : null;
   // Keep the row that opened it: an action can move it out of this tab mid-review.
-  if (open && picked !== open && picked?.id !== open.id) setPicked(open);
+  if (open && picked !== open) setPicked(open);
   // The review's clip; not while the delete confirm stands in for it.
   const playback = useThankYouPlayback(adminId, open?.hasClip && !deleting ? open.id : null);
   const act = useThankYouAction(adminId);
@@ -131,14 +145,16 @@ export function ThankYouScreen() {
     if (!pathId) pushed.current = false;
   }, [pathId]);
 
-  // A link to a video that isn't there (404), or that didn't load: say so over the list.
-  const linkFailed = pathId !== null && !known && single.isError;
+  // A link to a video that isn't there (not an id, or a 404), or that didn't
+  // load: say so over the list.
+  const notAnId = inReview(pathname) && !pathId;
+  const linkFailed = notAnId || (pathId !== null && !known && single.isError);
   useEffect(() => {
     if (!linkFailed) return;
-    const text = isVideoGone(single.error) ? T.gone : T.openFailed;
+    const text = notAnId || isVideoGone(single.error) ? T.gone : T.openFailed;
     setToast((t) => ({ text, stamp: (t?.stamp ?? 0) + 1, tone: 'error' }));
     replaceQuery(BASE);
-  }, [linkFailed, single.error, setToast]);
+  }, [linkFailed, notAnId, single.error, setToast]);
 
   const run = (action: ReviewAction, reason?: string) => {
     if (!open || act.isPending) return;
@@ -149,6 +165,8 @@ export function ThankYouScreen() {
       {
         onSuccess: () => {
           close();
+          setPicked(null);
+          setSettled(false);
           setToast((t) => ({ text: TOAST[action], stamp: (t?.stamp ?? 0) + 1, tone: 'success' }));
           // The row may have left this tab: focus lands on the list, not the page.
           requestAnimationFrame(() => regionRef.current?.focus());
@@ -264,6 +282,7 @@ export function ThankYouScreen() {
           onConfirm={() => run('withdraw')}
           pending={pending === 'withdraw'}
           error={deleteError}
+          noReplay
         />
       )}
       <Snackbar message={toast?.text ?? null} stamp={toast?.stamp} tone={toast?.tone} />

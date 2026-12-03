@@ -1,12 +1,17 @@
 import { render } from '@testing-library/react';
 
-const h = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
-vi.mock('@mux/mux-player-react', () => ({
-  default: (p: Record<string, unknown>) => {
-    h.props.push(p);
-    return <div data-testid="mux" />;
-  },
-}));
+const h = vi.hoisted(() => ({ props: [] as Record<string, unknown>[], coveredFirst: false }));
+vi.mock('@mux/mux-player-react', async () => {
+  // mux-embed keeps a console of its own when it loads: ours must be in place by then.
+  const { isRedacting } = await import('./redactConsole');
+  h.coveredFirst = isRedacting();
+  return {
+    default: (p: Record<string, unknown>) => {
+      h.props.push(p);
+      return <div data-testid="mux" />;
+    },
+  };
+});
 
 const { VideoPlayer } = await import('./VideoPlayer');
 
@@ -15,6 +20,10 @@ beforeEach(() => {
 });
 
 describe('VideoPlayer (Mux)', () => {
+  it('loading this module covers the console before the player code loads', () => {
+    expect(h.coveredFirst).toBe(true);
+  });
+
   it('plays the signed id with Mux Data and its cookies off, no poster, no autoplay', () => {
     const onError = vi.fn();
     render(<VideoPlayer playbackId="abc123" token="jwt" onError={onError} />);

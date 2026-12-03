@@ -9,6 +9,7 @@ import { THANK_YOU_STATUS, THANK_YOU_TABLE as T } from '@/lib/copy/adminThankYou
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import { adminTable as t } from '../../_components/AdminTable';
+import styles from './VideoTable.module.css';
 
 /** The status pill's colour (design `STAT`): blue to review, green, red, grey. */
 const PILL: Record<ThankYouStatus, Parameters<typeof Tag>[0]['tone']> = {
@@ -111,7 +112,7 @@ export function VideoTable({ rows, zone, openId, onOpen, footer }: Props) {
                 </Tag>
               </div>
               {/* PR 4 (reminders) puts a waiting row's "Send reminder" here. */}
-              <span aria-hidden className={t.chevron}>
+              <span aria-hidden className={cx(t.chevron, styles.chevron)}>
                 {opens && <Icon name="chevron_right" size={20} />}
               </span>
             </div>

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import type { Viewer } from '@/types/mentor';
 
@@ -60,5 +62,22 @@ describe('the /admin gate (Admin PRD, Access)', () => {
     h.viewer = member({ isAdmin: true, adminRole: 'super_admin' });
     page();
     expect(screen.getByText('Admin page')).toBeInTheDocument();
+  });
+});
+
+describe('admin dialogs and drawers stay out of a session replay', () => {
+  // They portal to <body>, outside this layout's block: each one asks for its own.
+  it('every ModalShell, ConfirmDialog and SideDrawer under admin/ sets noReplay', () => {
+    const dir = join(process.cwd(), 'src/app/(app)/admin');
+    const files = (readdirSync(dir, { recursive: true }) as string[]).filter(
+      (f) => f.endsWith('.tsx') && !/\.(test|stories)\.tsx$/.test(f),
+    );
+    // The opening tag, `=>` in its props included.
+    const OPEN = /<(ModalShell|ConfirmDialog|SideDrawer)\b(?:=>|[^>])*>/g;
+    const tags = files.flatMap((f) =>
+      [...readFileSync(join(dir, f), 'utf8').matchAll(OPEN)].map((m) => [f, m[0]] as const),
+    );
+    expect(tags.length).toBeGreaterThanOrEqual(8);
+    expect(tags.filter(([, tag]) => !/\bnoReplay\b/.test(tag)).map(([f]) => f)).toEqual([]);
   });
 });

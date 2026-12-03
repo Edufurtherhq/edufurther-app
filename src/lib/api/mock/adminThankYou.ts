@@ -13,10 +13,18 @@ type WireAdminThankYouVideo = S['AdminThankYouVideoRead'];
  * globalThis so a decision survives a reload until the server restarts.
  *
  * Playback answers a `mock-` id the player wrapper (lib/vendor/mux) draws as a
- * still frame, never a call to the video host. `ty-fail` plays as a failure,
- * so "Reload video" can be seen; `ty-host` refuses its delete with the host's
- * 502; `ty-taken` was reviewed by someone else (409).
+ * still frame, never a call to the video host. FAIL plays as a failure, so
+ * "Reload video" can be seen; HOST refuses its delete with the host's 502;
+ * TAKEN was reviewed by someone else (409). Ids are UUIDs, as the API's are:
+ * the review's address opens nothing else.
  */
+export const mockThankYouId = (n: number) =>
+  `7e3a5c10-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
+export const MOCK_THANK_YOU = {
+  taken: mockThankYouId(2),
+  fail: mockThankYouId(3),
+  host: mockThankYouId(4),
+};
 
 const MENTOR = '7f9c1a52-0000-4000-8000-0000000000';
 type Seed = [
@@ -29,12 +37,12 @@ type Seed = [
   reason?: string,
 ];
 const SEED: Seed[] = [
-  ['ty-1', 'Chiamaka Okafor', 'Ada', '2026-12-02', 48, 'uploaded'],
-  ['ty-taken', 'Tunde Bakare', 'Mariam', '2026-12-02', 55, 'uploaded'],
-  ['ty-fail', 'Efua Asante', 'Kwame', '2026-12-01', 31, 'uploaded'],
-  ['ty-host', 'Ngozi Eze', 'Ifeoma', '2026-11-30', 59, 'approved'],
+  [mockThankYouId(1), 'Chiamaka Okafor', 'Ada', '2026-12-02', 48, 'uploaded'],
+  [MOCK_THANK_YOU.taken, 'Tunde Bakare', 'Mariam', '2026-12-02', 55, 'uploaded'],
+  [MOCK_THANK_YOU.fail, 'Efua Asante', 'Kwame', '2026-12-01', 31, 'uploaded'],
+  [MOCK_THANK_YOU.host, 'Ngozi Eze', 'Ifeoma', '2026-11-30', 59, 'approved'],
   [
-    'ty-5',
+    mockThankYouId(5),
     'Bolu Adebayo',
     'Chidi',
     '2026-11-29',
@@ -42,11 +50,11 @@ const SEED: Seed[] = [
     'rejected',
     'The sound is too quiet to hear.',
   ],
-  ['ty-6', 'Zainab Musa', 'Yusuf', '2026-11-28', 0, 'invited'],
-  ['ty-7', 'Kemi Ojo', 'Ada', '2026-11-28', 0, 'invited'],
-  ['ty-8', 'Ama Kufuor', 'Tunde', '2026-11-27', 0, 'invited'],
-  ['ty-9', 'Musa Idris', 'Ngozi', '2026-11-27', 0, 'invited'],
-  ['ty-10', 'Halima Bello', 'Seun', '2026-11-20', 38, 'withdrawn'],
+  [mockThankYouId(6), 'Zainab Musa', 'Yusuf', '2026-11-28', 0, 'invited'],
+  [mockThankYouId(7), 'Kemi Ojo', 'Ada', '2026-11-28', 0, 'invited'],
+  [mockThankYouId(8), 'Ama Kufuor', 'Tunde', '2026-11-27', 0, 'invited'],
+  [mockThankYouId(9), 'Musa Idris', 'Ngozi', '2026-11-27', 0, 'invited'],
+  [mockThankYouId(10), 'Halima Bello', 'Seun', '2026-11-20', 38, 'withdrawn'],
 ];
 
 function seed(): WireAdminThankYouVideo[] {
@@ -119,7 +127,7 @@ export function thankYouPlayback(id: string): WireAdminThankYouPlayback | null {
   const row = find(id);
   if (!row || !row.has_clip) return null;
   return {
-    playback_id: id === 'ty-fail' ? 'mock-fail' : `mock-${id}`,
+    playback_id: id === MOCK_THANK_YOU.fail ? 'mock-fail' : `mock-${id}`,
     token: `mock-token-${id}`,
     expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
   };
@@ -127,7 +135,7 @@ export function thankYouPlayback(id: string): WireAdminThankYouPlayback | null {
 
 const NOT_REVIEWABLE = { type: '/problems/video-not-reviewable', title: 'Not reviewable' };
 
-/** Approve or reject: only a clip that's there; `ty-taken` is reviewed elsewhere first. */
+/** Approve or reject: only a clip that's there; TAKEN is reviewed elsewhere first. */
 export function reviewThankYou(
   id: string,
   verdict: 'approved' | 'rejected',
@@ -135,7 +143,7 @@ export function reviewThankYou(
 ): MockResult<WireAdminThankYouVideo, 200> {
   const row = find(id);
   if (!row) return { ok: false, status: 404, problem: {} };
-  if (id === 'ty-taken' && row.status === 'uploaded') {
+  if (id === MOCK_THANK_YOU.taken && row.status === 'uploaded') {
     Object.assign(row, {
       status: 'approved',
       reviewed_by: 'admin-2',
@@ -155,11 +163,11 @@ export function reviewThankYou(
   return { ok: true, status: 200, body: row };
 }
 
-/** Delete at the host, then mark withdrawn; idempotent. `ty-host` is the host's 502. */
+/** Delete at the host, then mark withdrawn; idempotent. HOST is the host's 502. */
 export function withdrawThankYou(id: string): MockResult<WireAdminThankYouVideo, 200> {
   const row = find(id);
   if (!row) return { ok: false, status: 404, problem: {} };
-  if (id === 'ty-host' && row.status !== 'withdrawn')
+  if (id === MOCK_THANK_YOU.host && row.status !== 'withdrawn')
     return { ok: false, status: 502, problem: { title: 'Bad gateway' } };
   if (row.status !== 'withdrawn')
     Object.assign(row, {

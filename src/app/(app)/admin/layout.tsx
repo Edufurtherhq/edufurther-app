@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { RoleLoading } from '@/app/_shell/RoleRedirect';
 import { useViewer } from '@/lib/api/data/viewer';
+import { NO_REPLAY_ATTR } from '@/lib/vendor/analytics';
 import styles from './layout.module.css';
 
 /**
@@ -15,9 +16,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const viewer = useViewer();
   if (viewer.kind === 'loading') return <RoleLoading />;
   if (viewer.kind !== 'member' || !viewer.isAdmin) notFound();
-  // Other members' details: never in a session replay.
+  // Other members' details: never in a session replay. Dialogs and drawers
+  // portal out of this wrapper, so each admin one sets `noReplay` too.
   return (
-    <div className={styles.page} data-no-replay="">
+    <div className={styles.page} {...{ [NO_REPLAY_ATTR]: '' }}>
       {children}
     </div>
   );
