@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { shortName } from '@/lib/utils/person';
 import type { Remote } from '@/types/mentor';
 import { apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
@@ -25,13 +26,12 @@ const MAX_PAGES = 25;
 /**
  * The attribution line: first name + initial exactly as the public page shows
  * it (the surname is never exposed), "Deleted user" when the author is gone, and
- * the session type appended when the review records one. Mirrors `toReview`'s author naming.
+ * the session type appended when the review records one. Named by `shortName`, as `toReview` is.
  */
 function quoteBy(r: OwnReviewRead): string {
   const first = r.author_first_name?.trim() || '';
-  const last = r.author_last_initial?.trim().slice(0, 1).toUpperCase() || '';
   const deleted = r.author_deleted || !first;
-  const name = deleted ? 'Deleted user' : last ? `${first} ${last}.` : first;
+  const name = deleted ? 'Deleted user' : shortName(first, r.author_last_initial);
   const topic = r.session_type?.name ? ` · ${r.session_type.name}` : '';
   return `${name}${topic}`;
 }
