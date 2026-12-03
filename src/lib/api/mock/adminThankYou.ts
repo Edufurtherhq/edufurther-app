@@ -1,15 +1,11 @@
 import type { components } from '@/lib/api/generated/schema';
-import type {
-  RemindSkipReason,
-  WireAdminThankYouVideo,
-  WireRemindResult,
-} from '@/lib/api/data/pendingAdminThankYou';
 import type { MockResult } from './respond';
 
 type S = components['schemas'];
-type WireAdminThankYouPage = Omit<S['Page_AdminThankYouVideoRead_'], 'data'> & {
-  data: WireAdminThankYouVideo[];
-};
+type WireAdminThankYouVideo = S['AdminThankYouVideoRead'];
+type WireAdminThankYouPage = S['Page_AdminThankYouVideoRead_'];
+type WireRemindResult = S['ThankYouRemindRead'];
+type RemindSkipReason = S['RemindSkip'];
 type WireAdminThankYouPlayback = S['AdminThankYouPlaybackRead'];
 type WireAdminThankYouStatus = S['ThankYouInviteStatus'];
 
@@ -230,8 +226,7 @@ export function remindThankYou(ids: string[]): {
 } {
   const body: WireRemindResult = { sent: [], skipped: [] };
   const off = ids.includes(MOCK_REMIND.off);
-  const skip = (invite_id: string, reason: RemindSkipReason) =>
-    body.skipped.push({ invite_id, reason });
+  const skip = (id: string, reason: RemindSkipReason) => body.skipped.push({ id, reason });
   if (off) return { off, slow: false, body };
   const now = Date.now();
   for (const id of ids) {

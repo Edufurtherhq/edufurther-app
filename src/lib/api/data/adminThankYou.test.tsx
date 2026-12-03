@@ -62,6 +62,7 @@ const wire = (over: Partial<WireAdminThankYouVideo> = {}): WireAdminThankYouVide
   reviewed_by: null,
   reviewed_at: null,
   review_reason: null,
+  last_reminded_at: null,
   ...over,
 });
 
@@ -340,9 +341,7 @@ describe('useThankYouAction', () => {
 
 describe('useThankYouRemind', () => {
   it('sends the ids; maps sent and skipped; every tab refetches', async () => {
-    POST.mockResolvedValue(
-      okRes({ sent: ['v1'], skipped: [{ invite_id: 'v2', reason: 'opted_out' }] }),
-    );
+    POST.mockResolvedValue(okRes({ sent: ['v1'], skipped: [{ id: 'v2', reason: 'opted_out' }] }));
     const { qc, wrapper } = setup();
     const spy = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useThankYouRemind('a1'), { wrapper });
@@ -431,7 +430,7 @@ describe('useThankYouRemind', () => {
       POST.mockImplementation(async (_p: string, init: { body: { invite_ids: string[] } }) =>
         okRes({
           sent: init.body.invite_ids.slice(1),
-          skipped: [{ invite_id: init.body.invite_ids[0], reason: 'opted_out' }],
+          skipped: [{ id: init.body.invite_ids[0], reason: 'opted_out' }],
         }),
       );
 

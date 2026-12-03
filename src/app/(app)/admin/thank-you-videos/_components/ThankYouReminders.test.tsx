@@ -34,7 +34,7 @@ function serve(rows = [ZAINAB, KEMI, AMA]) {
     }),
   );
 }
-const sent = (ids: string[], skipped: { invite_id: string; reason: string }[] = []) =>
+const sent = (ids: string[], skipped: { id: string; reason: string }[] = []) =>
   res({ sent: ids, skipped });
 const posts = () =>
   h.POST.mock.calls.filter(([p]) => p === '/api/v1/admin/thank-you-videos/remind');
@@ -161,7 +161,7 @@ describe('Thank-you videos: sending reminders', () => {
 
   it('sent and skipped for one reason: the toast counts both and says why', async () => {
     serve([ZAINAB, AMA]);
-    h.POST.mockResolvedValue(sent([V(4)], [{ invite_id: V(7), reason: 'opted_out' }]));
+    h.POST.mockResolvedValue(sent([V(4)], [{ id: V(7), reason: 'opted_out' }]));
     await waitingTab();
     await user().click(screen.getByRole('checkbox', { name: 'Select all mentees waiting' }));
     await user().click(screen.getByRole('button', { name: 'Send reminder to 2 mentees' }));
@@ -179,8 +179,8 @@ describe('Thank-you videos: sending reminders', () => {
       sent(
         [V(4)],
         [
-          { invite_id: V(7), reason: 'no_contact' },
-          { invite_id: V(8), reason: 'expired' },
+          { id: V(7), reason: 'no_contact' },
+          { id: V(8), reason: 'expired' },
         ],
       ),
     );
@@ -193,7 +193,7 @@ describe('Thank-you videos: sending reminders', () => {
 
   it('none sent: the server’s reason, in our words', async () => {
     serve();
-    h.POST.mockResolvedValue(sent([], [{ invite_id: V(4), reason: 'reminded_recently' }]));
+    h.POST.mockResolvedValue(sent([], [{ id: V(4), reason: 'reminded_recently' }]));
     await waitingTab();
     const d = await remindOne('Zainab M.');
     await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
@@ -295,7 +295,7 @@ describe('Thank-you videos: reminder results in words', () => {
 
   it('send_unknown says the email may not have gone out', async () => {
     serve();
-    h.POST.mockResolvedValue(sent([], [{ invite_id: V(4), reason: 'send_unknown' }]));
+    h.POST.mockResolvedValue(sent([], [{ id: V(4), reason: 'send_unknown' }]));
     await waitingTab();
     const d = await remindOne('Zainab M.');
     await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
@@ -308,7 +308,7 @@ describe('Thank-you videos: reminder results in words', () => {
 
   it('a reason we don’t know adds nothing, never “undefined”', async () => {
     serve();
-    h.POST.mockResolvedValue(sent([], [{ invite_id: V(4), reason: 'mystery' }]));
+    h.POST.mockResolvedValue(sent([], [{ id: V(4), reason: 'mystery' }]));
     await waitingTab();
     const d = await remindOne('Zainab M.');
     await user().click(within(d).getByRole('button', { name: 'Send to 1 mentee' }));
@@ -322,9 +322,9 @@ describe('Thank-you videos: reminder results in words', () => {
       sent(
         [],
         [
-          { invite_id: V(4), reason: 'opted_out' },
-          { invite_id: V(7), reason: 'expired' },
-          { invite_id: V(8), reason: 'opted_out' },
+          { id: V(4), reason: 'opted_out' },
+          { id: V(7), reason: 'expired' },
+          { id: V(8), reason: 'opted_out' },
         ],
       ),
     );

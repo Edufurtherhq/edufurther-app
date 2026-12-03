@@ -1,12 +1,14 @@
-import type { WireThankYouInvite } from '@/lib/api/data/pendingThankYou';
+import type { components } from '@/lib/api/generated/schema';
+
+type WireThankYouInvite = components['schemas']['ThankYouInviteRead'];
 
 /**
- * MOCK of the thank-you video invites (decision 372). PENDING BACKEND. One
+ * MOCK of the thank-you video invites (decision 372). One
  * token per state the page draws; any other token is a 404 (expired).
  *
  *   ty-demo      invited: Chiamaka thanks Mariam, with a profile link and a send-by date
  *   ty-demo-*    a fresh ty-demo of its own (any suffix), for running the flow again
- *   ty-plain     invited: no names, no profile link, no date
+ *   ty-plain     invited: no names, no profile link (the date is always sent)
  *   ty-slow      invited: the upload is taken, but the host never finishes (slow copy)
  *   ty-uploaded  uploaded already ("We already have your video")
  *   ty-approved  approved (the same screen)
@@ -31,6 +33,8 @@ const PLAIN: WireThankYouInvite = {
   mentor_first_name: null,
   status: 'invited',
   max_seconds: 90,
+  mentor_slug: null,
+  send_by: '2026-12-20',
 };
 
 const INVITES: Record<string, WireThankYouInvite> = {
