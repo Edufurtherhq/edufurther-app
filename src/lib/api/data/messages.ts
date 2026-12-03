@@ -105,7 +105,7 @@ export function toChatRow(r: WireChatRow): ChatRow {
 }
 
 export function toChats(w: WireChats): Chats {
-  return { rows: w.data.map(toChatRow), totalUnread: Math.max(0, w.total_unread) };
+  return { rows: w.data.map(toChatRow), unreadChats: Math.max(0, w.unread_chats) };
 }
 
 export function toMessageFile(f: WireMessageFile): MessageFile {
@@ -219,11 +219,12 @@ export function useChats(active = true): ChatsRemote {
 }
 
 /**
- * GET /me/messages/unread: the nav badge, every 30 s app-wide. `active` is the
+ * GET /me/messages/unread: the nav badge, every 30 s app-wide. It counts chats
+ * with at least one unread message, not messages (owner). `active` is the
  * caller's say (a member, with Messages on); a failure shows no badge rather
  * than an error, because the badge is a hint.
  */
-export function useUnreadTotal(active: boolean): number | null {
+export function useUnreadChats(active: boolean): number | null {
   const { me } = useMe();
   const query = useQuery({
     queryKey: keys.messages.unread(me ?? 'none'),
@@ -231,7 +232,7 @@ export function useUnreadTotal(active: boolean): number | null {
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET('/api/v1/me/messages/unread', { signal });
       if (!response.ok || !data) throw new ApiError(response.status);
-      return Math.max(0, data.total);
+      return Math.max(0, data.chats);
     },
     refetchInterval: LIST_POLL_MS,
     retry: retryOnce,

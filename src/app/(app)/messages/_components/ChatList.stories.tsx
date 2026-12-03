@@ -79,7 +79,7 @@ const meta: Meta<typeof ChatList> = {
     onQ: fn(),
     filter: 'all',
     onFilter: fn(),
-    totalUnread: 2,
+    unreadChats: 2,
     noRows: null,
     onSelect: fn(),
     onSettings: fn(),
@@ -98,7 +98,7 @@ type Story = StoryObj<typeof ChatList>;
 
 export const Default: Story = {};
 export const NothingUnread: Story = {
-  args: { rows: [], filter: 'unread', totalUnread: 0, noRows: 'unread' },
+  args: { rows: [], filter: 'unread', unreadChats: 0, noRows: 'unread' },
 };
 export const NoSearchMatch: Story = { args: { rows: [], q: 'zzz', noRows: 'search' } };
 export const Loading: Story = { render: () => <ChatListSkeleton /> };

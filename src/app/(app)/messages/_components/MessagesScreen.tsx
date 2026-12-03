@@ -212,7 +212,7 @@ export function MessagesScreen() {
         onQ={setQ}
         filter={filter}
         onFilter={setFilter}
-        totalUnread={chats.data?.totalUnread ?? 0}
+        unreadChats={chats.data?.unreadChats ?? 0}
         noRows={noRowsKind(shown.length, q, filter)}
         onSelect={open}
         onSettings={() => setDialog('settings')}

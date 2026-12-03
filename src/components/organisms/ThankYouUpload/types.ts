@@ -1,3 +1,5 @@
+import type { ThankYouRefusal } from '@/lib/api/data/thankYou';
+
 /** Who the thank-you is from and to, as the invite says (null: not given). */
 export type ThankYouPeople = {
   mentee: string | null;
@@ -25,7 +27,8 @@ export type SendProblem =
 
 export type ThankYouStep =
   | { kind: 'loading' }
-  | { kind: 'ask' }
+  /** `refusal`: the host refused the last clip; said above the pick button. */
+  | { kind: 'ask'; refusal?: ThankYouRefusal | null }
   | {
       kind: 'review';
       video: PickedVideo;

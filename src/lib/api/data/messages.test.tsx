@@ -13,6 +13,7 @@ import {
   useChats,
   useMarkRead,
   useThread,
+  useUnreadChats,
   reloadMessages,
 } from './messages';
 import type { WireChatPerson, WireMessage, WireThread } from './messages';
@@ -167,9 +168,16 @@ describe('mappers', () => {
       data: [{ person: person(), last: null, unread: -1, next_booking: null }],
       next_cursor: null,
       total_unread: 0,
+      unread_chats: -1,
     });
     expect(chats.rows[0]!.unread).toBe(0);
-    expect(chats.totalUnread).toBe(0);
+    expect(chats.unreadChats).toBe(0);
+  });
+
+  it('the Unread filter counts chats, not messages', () => {
+    const row = { person: person(), last: null, unread: 4, next_booking: null };
+    const chats = toChats({ data: [row], next_cursor: null, total_unread: 4, unread_chats: 1 });
+    expect(chats.unreadChats).toBe(1);
   });
 });
 
@@ -254,9 +262,27 @@ describe('useChats', () => {
     GET.mockReturnValueOnce(new Promise((r) => (answer = r)));
     const { result } = renderHook(() => useChats(true), { wrapper });
     await waitFor(() => expect(result.current.refreshing).toBe(true));
-    answer({ data: { data: [], next_cursor: null, total_unread: 0 }, response: res(200) });
+    answer({
+      data: { data: [], next_cursor: null, total_unread: 0, unread_chats: 0 },
+      response: res(200),
+    });
     await waitFor(() => expect(result.current.refreshing).toBe(false));
-    expect(result.current.data).toEqual({ rows: [], totalUnread: 0 });
+    expect(result.current.data).toEqual({ rows: [], unreadChats: 0 });
+  });
+});
+
+describe('useUnreadChats (the nav badge)', () => {
+  it('counts chats with an unread message, not messages', async () => {
+    GET.mockResolvedValueOnce({ data: { total: 7, chats: 2 }, response: res(200) });
+    const { result } = renderHook(() => useUnreadChats(true), { wrapper });
+    await waitFor(() => expect(result.current).toBe(2));
+    expect(GET).toHaveBeenCalledWith('/api/v1/me/messages/unread', expect.anything());
+  });
+
+  it('asks nothing when not active', () => {
+    const { result } = renderHook(() => useUnreadChats(false), { wrapper });
+    expect(result.current).toBeNull();
+    expect(GET).not.toHaveBeenCalled();
   });
 });
 
@@ -599,7 +625,7 @@ describe('the outbox: message_sent (PRD 30)', () => {
     qc.setQueryData([...THREAD, 'status'], toThreadLike());
     await send();
     qc.removeQueries({ queryKey: THREAD });
-    qc.setQueryData(['messages', 'me-1', 'chats'], { rows: [], totalUnread: 0 });
+    qc.setQueryData(['messages', 'me-1', 'chats'], { rows: [], unreadChats: 0 });
     await send();
     expect(sent().map((p) => p.is_first_in_conversation)).toEqual([true, true]);
   });

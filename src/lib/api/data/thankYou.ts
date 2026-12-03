@@ -17,6 +17,8 @@ import type { components } from '@/lib/api/generated/schema';
 
 type WireThankYouInvite = components['schemas']['ThankYouInviteRead'];
 export type ThankYouStatus = components['schemas']['ThankYouInviteStatus'];
+/** Why the host refused the last clip (it was deleted; the invite stays `invited`). */
+export type ThankYouRefusal = 'tooLong' | 'failed';
 
 export type ThankYouInvite = {
   menteeFirstName: string | null;
@@ -28,6 +30,8 @@ export type ThankYouInvite = {
   mentorSlug: string | null;
   /** YYYY-MM-DD; null until the backend sends it. */
   sendBy: string | null;
+  /** The last clip was refused; null again once a new upload starts. */
+  refusal: ThankYouRefusal | null;
 };
 
 const blankToNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
@@ -40,7 +44,14 @@ export function toThankYouInvite(w: WireThankYouInvite): ThankYouInvite {
     maxSeconds: w.max_seconds,
     mentorSlug: blankToNull(w.mentor_slug),
     sendBy: blankToNull(w.send_by),
+    refusal: toRefusal(w.upload_refusal),
   };
+}
+
+/** A reason this build doesn't know still means the clip was refused: worded as `failed`. */
+function toRefusal(r: WireThankYouInvite['upload_refusal']): ThankYouRefusal | null {
+  if (!r) return null;
+  return r === 'too_long' ? 'tooLong' : 'failed';
 }
 
 /** What went wrong, as the page words it. Never the server's or the host's text. */
@@ -98,9 +109,9 @@ export type ThankYouRemote = {
 /**
  * The invite behind a link. `poll`: ask again every 3 s while it is still
  * `invited` (after an upload, until the host's asset-ready webhook moves it);
- * it stops by itself on an error or any other status, and the page decides
- * when to give up. The answer is kept in memory for this tab only and dropped
- * a minute after the page goes.
+ * it stops by itself on an error, any other status or a refused clip
+ * (`refusal`), and the page decides when to give up. The answer is kept in
+ * memory for this tab only and dropped a minute after the page goes.
  */
 export function useThankYouInvite(
   token: string | null,
@@ -112,7 +123,10 @@ export function useThankYouInvite(
     enabled,
     gcTime: 60_000,
     refetchInterval: (q: { state: { status: string; data?: ThankYouInvite } }) =>
-      poll && q.state.status !== 'error' && q.state.data?.status === 'invited'
+      poll &&
+      q.state.status !== 'error' &&
+      q.state.data?.status === 'invited' &&
+      !q.state.data.refusal
         ? THANK_YOU_POLL_MS
         : false,
     // A phone that switched to the camera app or the mail app keeps asking.
@@ -150,7 +164,9 @@ export type SendVideo = {
  * Send the video: ask for an upload URL with the consent (POST …/upload),
  * then PUT the file to the host. The URL lives only inside this call. Rejects
  * with what `thankYouProblem` reads. Settled with a success, the invite is
- * asked again at once, so the page's polling starts from a fresh answer.
+ * asked again at once, so the page's polling starts from a fresh answer; the
+ * server cleared any earlier refusal when this upload started, so the cache
+ * drops it first (a failed re-read must not show the old refusal as new).
  */
 export async function sendThankYouVideo(
   token: string,
@@ -174,6 +190,10 @@ export function useSendThankYouVideo(token: string) {
     mutationFn: (v: SendVideo) => sendThankYouVideo(token, v),
     retry: false,
     networkMode: 'always',
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.thankYou.invite(token) }),
+    onSuccess: () => {
+      const key = keys.thankYou.invite(token);
+      qc.setQueryData<ThankYouInvite>(key, (d) => (d ? { ...d, refusal: null } : d));
+      return qc.invalidateQueries({ queryKey: key });
+    },
   });
 }

@@ -43,8 +43,8 @@ function sendProblem(p: ThankYouProblem): SendProblem | null {
 /**
  * `/thank-you/{token}`: the only place that fetches. Reads the invite, holds
  * the picked file (its preview URL minted here and revoked on every change and
- * on leaving), sends it, then polls until the host has it. The token and the
- * upload URL never reach the screen, a log or analytics.
+ * on leaving), sends it, then polls until the host has it or refuses it. The
+ * token and the upload URL never reach the screen, a log or analytics.
  */
 export function ThankYouScreen({ token }: { token: string }) {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -63,6 +63,13 @@ export function ThankYouScreen({ token }: { token: string }) {
   const processing = phase === 'processing';
   const invite = useThankYouInvite(token, { poll: processing && !pollOver });
   const send = useSendThankYouVideo(token);
+  // The host refused the clip (and deleted it): polling has stopped, and the
+  // page goes back to asking, with the reason above the pick button. Set while
+  // rendering, so the processing screen never shows a refused clip.
+  if (processing && invite.data?.refusal) {
+    setPhase('idle');
+    setPicked(null);
+  }
   const abort = useRef<AbortController | null>(null);
   const pickId = useRef(0);
   // Read from async callbacks: a length or a send answer that lands after the
@@ -235,7 +242,7 @@ export function ThankYouScreen({ token }: { token: string }) {
     step = { kind: 'already' };
   else if (picked && phase === 'uploading') step = { kind: 'uploading', video: picked, pct };
   else if (picked) step = { kind: 'review', video: picked, consent, consentMissing, problem };
-  else step = { kind: 'ask' };
+  else step = { kind: 'ask', refusal: data.refusal };
 
   return (
     <LogoFrame variant="landing">

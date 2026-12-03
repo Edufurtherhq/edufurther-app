@@ -11,6 +11,8 @@ import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { Notice } from '@/components/molecules/Notice/Notice';
+import type { ThankYouRefusal } from '@/lib/api/data/thankYou';
 import { supportEmail } from '@/lib/config/support';
 import { THANK_YOU_COPY as COPY } from '@/lib/copy/thankYou';
 import { cx } from '@/lib/utils/cx';
@@ -37,6 +39,8 @@ export type ThankYouUploadProps = {
 
 /** Said at these points while the bytes leave, not every percent. */
 const MILESTONES = [25, 50, 75, 100];
+/** The live region's ids for a refusal: apart from the milestones', so each is said once. */
+const REFUSAL_SAID: Record<ThankYouRefusal, number> = { tooLong: -1, failed: -2 };
 
 /**
  * The thank-you video upload's screens (Thank You Video.dc.html), the page's
@@ -71,7 +75,14 @@ export function ThankYouUpload({
 
   const pct = step.kind === 'uploading' ? step.pct : null;
   const reached = pct === null ? null : [...MILESTONES].reverse().find((m) => pct >= m);
-  const said = reached ? { text: COPY.uploading.milestone(reached), id: reached } : null;
+  const refusal = step.kind === 'ask' ? (step.refusal ?? null) : null;
+  // A refusal is said politely through the always-present region: the title
+  // takes focus (a step change), then this, then Tab reaches the button.
+  const said = refusal
+    ? { text: refusalText(refusal), id: REFUSAL_SAID[refusal] }
+    : reached
+      ? { text: COPY.uploading.milestone(reached), id: reached }
+      : null;
 
   return (
     <main id="main" className={styles.main} data-screen-label="Thank-you video">
@@ -79,7 +90,7 @@ export function ThankYouUpload({
         <LiveRegion message={said} />
         <HiddenFileInput ref={picker} accept={VIDEO_ACCEPT} onFile={onFile} />
         {step.kind === 'loading' && <Loading />}
-        {step.kind === 'ask' && <Ask people={people} onPick={pick} />}
+        {step.kind === 'ask' && <Ask people={people} refusal={refusal} onPick={pick} />}
         {(step.kind === 'review' || step.kind === 'uploading') && (
           <Review
             step={step}
@@ -119,7 +130,19 @@ function Loading() {
   );
 }
 
-function Ask({ people, onPick }: { people: ThankYouPeople; onPick: () => void }) {
+function refusalText(r: ThankYouRefusal): string {
+  return `${COPY.refused[r].title} ${COPY.refused[r].body}`;
+}
+
+function Ask({
+  people,
+  refusal,
+  onPick,
+}: {
+  people: ThankYouPeople;
+  refusal: ThankYouRefusal | null;
+  onPick: () => void;
+}) {
   return (
     <div className={styles.step}>
       <div className={styles.intro}>
@@ -137,7 +160,17 @@ function Ask({ people, onPick }: { people: ThankYouPeople; onPick: () => void })
         </ul>
       </section>
       <div className={styles.stack3}>
-        <Button size="large" fullWidth onClick={onPick}>
+        {refusal && (
+          <Notice id="ty-refusal" tone="danger" title={COPY.refused[refusal].title} live={false}>
+            {COPY.refused[refusal].body}
+          </Notice>
+        )}
+        <Button
+          size="large"
+          fullWidth
+          onClick={onPick}
+          aria-describedby={refusal ? 'ty-refusal' : undefined}
+        >
           {COPY.ask.pick}
         </Button>
         <p className={cx(styles.note, styles.deskOnly)}>{COPY.ask.desktopHint}</p>

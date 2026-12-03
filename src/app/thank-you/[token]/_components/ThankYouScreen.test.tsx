@@ -228,6 +228,70 @@ describe('/thank-you/{token}', () => {
     expect(get.mock.calls.length).toBe(calls);
   });
 
+  it.each([
+    ['too_long', 'That video is too long.'],
+    ['failed', 'We couldn’t use that video.'],
+  ])(
+    'a refused clip (%s): polling stops, the reason replaces processing, and a new pick works',
+    async (refusal, title) => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      get.mockResolvedValue(invite());
+      post.mockResolvedValue(ok({ upload_url: 'https://host.test/u/1' }));
+      put.mockResolvedValue(undefined);
+      open();
+      await pick();
+      await userEvent.click(await screen.findByRole('checkbox'));
+      await userEvent.click(screen.getByRole('button', { name: 'Send my video' }));
+      expect(await screen.findByText('This usually takes less than a minute.')).toBeVisible();
+      get.mockResolvedValue(invite({ upload_refusal: refusal }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3000);
+      });
+      expect(await screen.findByText(title)).toBeVisible();
+      expect(screen.queryByText('This usually takes less than a minute.')).toBeNull();
+      expect(screen.getByRole('heading', { name: 'Say thank you to Mariam' })).toHaveFocus();
+      // The old clip's preview is let go.
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local/1');
+      const calls = get.mock.calls.length;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      expect(get.mock.calls.length).toBe(calls);
+      // Never the slow copy for a refused clip.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS);
+      });
+      expect(screen.queryByText(/This is taking longer than usual\./)).toBeNull();
+      await pick();
+      expect(await screen.findByRole('heading', { name: 'Ready to send?' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Send my video' })).toBeVisible();
+    },
+  );
+
+  it('reopening the link after a refusal: the reason above the button, which still works', async () => {
+    get.mockResolvedValue(invite({ upload_refusal: 'too_long' }));
+    open();
+    const button = await screen.findByRole('button', { name: 'Record or choose a video' });
+    expect(screen.getByText('That video is too long.')).toBeVisible();
+    expect(button).toHaveAccessibleDescription(/^That video is too long\./);
+    await pick();
+    expect(await screen.findByRole('heading', { name: 'Ready to send?' })).toBeVisible();
+    expect(screen.queryByText('That video is too long.')).toBeNull();
+  });
+
+  it('sending again after a refusal: processing, not the old refusal', async () => {
+    get.mockResolvedValue(invite({ upload_refusal: 'failed' }));
+    post.mockResolvedValue(ok({ upload_url: 'https://host.test/u/1' }));
+    put.mockResolvedValue(undefined);
+    open();
+    await pick();
+    await userEvent.click(await screen.findByRole('checkbox'));
+    get.mockResolvedValue(invite());
+    await userEvent.click(screen.getByRole('button', { name: 'Send my video' }));
+    expect(await screen.findByText('This usually takes less than a minute.')).toBeVisible();
+    expect(screen.queryByText('We couldn’t use that video.')).toBeNull();
+  });
+
   it('Cancel upload: back to the review, nothing said wrong', async () => {
     get.mockResolvedValue(invite());
     post.mockResolvedValue(ok({ upload_url: 'https://host.test/u/1' }));
