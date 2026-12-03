@@ -13,10 +13,12 @@ import {
   scrubUrl,
 } from '@/lib/analytics/scrub';
 import { POSTHOG_ERRORS_LIVE } from '@/lib/config/analytics';
-import { analyticsHalted, type VendorAnalytics, type VendorMode } from './analytics';
-
-/** Marks a part of the page replay never records (intake answers, message dialogs). */
-export const NO_REPLAY_ATTR = 'data-no-replay';
+import {
+  NO_REPLAY_ATTR,
+  analyticsHalted,
+  type VendorAnalytics,
+  type VendorMode,
+} from './analytics';
 
 type ExceptionFrame = Record<string, unknown>;
 type ExceptionEntry = {

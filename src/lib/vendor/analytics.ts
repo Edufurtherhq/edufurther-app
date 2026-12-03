@@ -19,6 +19,13 @@ import type { Sink } from '@/lib/analytics/track';
  * wrapper live in ./posthogSetup, loaded with PostHog itself.
  */
 
+/**
+ * Marks a part of the page replay never records (intake answers, message
+ * dialogs). Here, not in ./posthogSetup, so a dialog can set it without
+ * pulling PostHog's setup into the first JavaScript.
+ */
+export const NO_REPLAY_ATTR = 'data-no-replay';
+
 export type VendorMode = 'cookieless' | 'identified';
 
 export type VendorAnalytics = {
