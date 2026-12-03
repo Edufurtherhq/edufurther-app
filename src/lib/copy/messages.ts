@@ -31,8 +31,6 @@ export const LIST_COPY = {
   tryAgain: 'Try again',
   /** The busy list, for screen readers. */
   loading: 'Loading your messages',
-  /** The nav badge's meaning, read after "Messages". */
-  navCount: (n: number) => (n === 1 ? '1 unread message' : `${n} unread messages`),
 } as const;
 
 /** What `/messages` says to a guest (ours: a guest never reaches it from the nav). */

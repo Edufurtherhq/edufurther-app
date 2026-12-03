@@ -1,5 +1,3 @@
-import Image from 'next/image';
-
 const SRC = {
   /** The wordmark, pre-sized to 630px wide: 3x the widest place it is drawn (210). */
   full: '/brand/edufurther-logo-630.png',
@@ -13,6 +11,7 @@ type BrandLogoProps = {
   height: number;
   /** "EduFurther" when the logo stands alone; empty inside a link that names itself. */
   alt?: string;
+  /** Above the fold: fetched first and never lazy. */
   priority?: boolean;
   className?: string;
 };
@@ -21,8 +20,24 @@ type BrandLogoProps = {
  * The EduFurther logo, one place for every frame. Served as-is, never through
  * the image optimizer: each width the optimizer makes is a billed Vercel
  * transformation, and a pre-sized PNG needs none (owner's Vercel cost rules,
- * 2026-11-07).
+ * 2026-11-07). A plain <img>, not next/image: with nothing to optimise, its
+ * runtime only added JS to every page's first load (twice, root and app shell).
+ * width and height stay set so the box is reserved before the PNG arrives.
  */
-export function BrandLogo({ variant = 'full', alt = '', ...rest }: BrandLogoProps) {
-  return <Image src={SRC[variant]} alt={alt} unoptimized {...rest} />;
+export function BrandLogo({
+  variant = 'full',
+  alt = '',
+  priority = false,
+  ...rest
+}: BrandLogoProps) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- pre-sized PNG served as-is; next/image would add only its runtime
+    <img
+      src={SRC[variant]}
+      alt={alt}
+      decoding="async"
+      {...(priority ? { fetchPriority: 'high', loading: 'eager' } : { loading: 'lazy' })}
+      {...rest}
+    />
+  );
 }
