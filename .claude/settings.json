@@ -8,6 +8,9 @@
     "If you already had a settings.json, this arrived as settings.json.new —",
     "merge the hooks block into yours; an unmerged .new file enforces nothing."
   ],
+  "skillOverrides": {
+    "ship-local": "off"
+  },
   "hooks": {
     "PostToolUse": [
       {
