@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { personInitials, shortName } from '@/lib/utils/person';
 import { ApiError, apiError, retryOnce } from './errors';
@@ -116,6 +117,16 @@ export function useThankYouVideos(adminId: string | null, tab: ThankYouTab) {
     enabled: adminId !== null,
     retry: retryOnce,
   });
+  // A cursor the server no longer takes (422: stale, or not one it issued)
+  // can't be retried: the tab starts again from page 1, as preview.ts does.
+  const qc = useQueryClient();
+  const staleCursor =
+    query.isFetchNextPageError && query.error instanceof ApiError && query.error.status === 422;
+  const key = keys.admin.thankYouList(me(adminId), status ?? 'all');
+  useEffect(() => {
+    if (staleCursor) void qc.resetQueries({ queryKey: key, exact: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is rebuilt each render
+  }, [staleCursor, qc]);
   return {
     query,
     rows: query.data?.pages.flatMap((p) => p.rows),

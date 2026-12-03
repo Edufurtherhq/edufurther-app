@@ -156,7 +156,6 @@
 }
 .chevron {
   display: flex;
-  justify-self: end;
   color: var(--ink-500);
 }
 /* A footer inside the card (Show more). */

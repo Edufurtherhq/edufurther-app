@@ -130,6 +130,20 @@ describe('useThankYouVideos', () => {
     expect(result.current.more.hasMore).toBe(false);
   });
 
+  it('a cursor the server no longer takes (422) starts the list again from page 1', async () => {
+    GET.mockResolvedValueOnce(okRes({ data: [wire()], next_cursor: 'stale' }))
+      .mockResolvedValueOnce(failRes(422))
+      .mockResolvedValueOnce(okRes({ data: [wire({ id: 'v3' })], next_cursor: null }));
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useThankYouVideos('a1', 'review'), { wrapper });
+    await waitFor(() => expect(result.current.more.hasMore).toBe(true));
+    act(() => result.current.more.loadMore());
+    await waitFor(() => expect(result.current.rows?.map((r) => r.id)).toEqual(['v3']));
+    expect(GET).toHaveBeenCalledTimes(3);
+    expect(GET.mock.calls[2]![1].params.query).toEqual({ limit: 20, status: 'uploaded' });
+    expect(result.current.more.loadMoreFailed).toBe(false);
+  });
+
   it('no admin yet: no call', () => {
     const { wrapper } = setup();
     renderHook(() => useThankYouVideos(null, 'review'), { wrapper });
