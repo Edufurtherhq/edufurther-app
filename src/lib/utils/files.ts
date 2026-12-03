@@ -40,6 +40,32 @@ export function pickedFileProblem(file: File): 'tooBig' | 'wrongType' | null {
 }
 
 /**
+ * A thank-you video (decision 372): any video. `video/*` in the picker, so a
+ * phone offers its camera and its library. The host (Mux) decides what it can
+ * read; a file it can't is dropped there and the invite stays open.
+ */
+export const VIDEO_ACCEPT = 'video/*';
+/** For a file the picker reports no type for: the common video extensions. */
+const VIDEO_NAME = /\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/i;
+
+/**
+ * The client's first look at a picked video: `notVideo` only for a file that
+ * isn't video at all. `seconds` is what the file's metadata said (null: it
+ * couldn't be read, so it is let through and the server decides); `maxSeconds`
+ * is the server's own limit, never the copy's.
+ */
+export function pickedVideoProblem(
+  file: File,
+  seconds: number | null,
+  maxSeconds: number,
+): 'notVideo' | 'tooLong' | null {
+  const video = file.type ? file.type.startsWith('video/') : VIDEO_NAME.test(file.name);
+  if (!video) return 'notVideo';
+  if (seconds !== null && seconds > maxSeconds) return 'tooLong';
+  return null;
+}
+
+/**
  * The glyph for a file chip or card. The designs draw only `picture_as_pdf`;
  * a Word file gets the plain document one, so a .docx never reads as a PDF.
  */

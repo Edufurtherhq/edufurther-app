@@ -4,12 +4,16 @@ import { ERROR_PAGE, type ErrorPageType } from '@/lib/copy/errorPage';
 import { supportEmail } from '@/lib/config/support';
 import styles from './ErrorPage.module.css';
 
-const ART = { notFound: 'search-results', serverError: 'forms' } as const;
+/** expired: the empty inbox (Thank You Video.dc.html draws a link_off disc; the page's art is ours). */
+const ART = { notFound: 'search-results', serverError: 'forms', expired: 'inbox' } as const;
 
 export type ErrorPageProps = {
   type: ErrorPageType;
-  /** The page's actions (buttons or links), main first; the caller knows where Home is. */
+  /** The page's actions (buttons or links), main first; the caller knows where Home is. Null: none (expired). */
   actions: ReactNode;
+  /** The screen's own words, in place of the type's (e.g. which link expired). */
+  title?: string;
+  body?: string;
   /** serverError: the reference support can look up (null: none to quote). */
   reference?: string | null;
   /**
@@ -35,6 +39,8 @@ export function ErrorPage({
   reference = null,
   header,
   landmark = false,
+  title,
+  body,
 }: ErrorPageProps) {
   const copy = ERROR_PAGE[type];
   const email = supportEmail();
@@ -46,10 +52,10 @@ export function ErrorPage({
         illustration={ART[type]}
         size={140}
         headingLevel={1}
-        title={copy.title}
-        description={copy.body}
+        title={title ?? copy.title}
+        description={body ?? copy.body}
       />
-      <div className={styles.actions}>{actions}</div>
+      {actions && <div className={styles.actions}>{actions}</div>}
       <p className={styles.help}>
         {copy.help} <a href={`mailto:${email}`}>{email}</a>
         {type === 'serverError' ? ERROR_PAGE.after(reference) : ''}

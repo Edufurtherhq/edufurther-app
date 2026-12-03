@@ -265,4 +265,12 @@ export const keys = {
       ['messages', me, 'thread', withId, 'status'] as const,
     settings: (me: string) => ['messages', me, 'settings'] as const,
   },
+  /**
+   * A thank-you video invite (GET /thank-you-videos/invites/{token}): public,
+   * the token is the credential. It lives in this tab's memory only (the
+   * query cache is never persisted) and is dropped soon after the page goes.
+   */
+  thankYou: {
+    invite: (token: string) => ['thank-you', 'invite', token] as const,
+  },
 };
