@@ -23,6 +23,12 @@ describe('the thank-you invite mock', () => {
     expect(mockThankYouInvite('ty-demo', t + MOCK_PROCESSING_MS)?.status).toBe('uploaded');
   });
 
+  it('ty-demo-<suffix> is a fresh ty-demo of its own', () => {
+    mockThankYouUploaded('ty-demo-a', 0);
+    expect(mockThankYouInvite('ty-demo-a', MOCK_PROCESSING_MS)?.status).toBe('uploaded');
+    expect(mockThankYouInvite('ty-demo-b', MOCK_PROCESSING_MS)?.status).toBe('invited');
+  });
+
   it('ty-slow never finishes processing', () => {
     mockThankYouUploaded('ty-slow', 0);
     expect(mockThankYouInvite('ty-slow', MOCK_PROCESSING_MS * 10)?.status).toBe('invited');

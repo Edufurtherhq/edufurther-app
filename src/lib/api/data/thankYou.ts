@@ -110,6 +110,8 @@ export type ThankYouRemote = {
   data: ThankYouInvite | null;
   isLoading: boolean;
   problem: ThankYouProblem | null;
+  /** Asking again (Try again pressed, or a poll in flight). */
+  retrying: boolean;
   retry: () => void;
 };
 
@@ -151,6 +153,7 @@ export function useThankYouInvite(
     data: query.data ?? null,
     isLoading: enabled && query.isPending,
     problem: query.error ? thankYouProblem(query.error) : null,
+    retrying: query.isFetching,
     retry: () => void query.refetch(),
   };
 }

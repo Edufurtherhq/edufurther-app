@@ -71,6 +71,20 @@ describe('the PostHog seam', () => {
     });
   });
 
+  it('every address a recording takes is scrubbed at the recorder (its own URL mask)', () => {
+    const mask = vendorConfig('/ingest').session_recording!.maskCapturedNetworkRequestFn!;
+    const o = window.location.origin;
+    expect(mask({ name: `${o}/thank-you/tyt_secret?x=1` } as never)).toMatchObject({
+      name: `${o}/thank-you/[token]`,
+    });
+    expect(mask({ name: `${o}/invite/abc` } as never)).toMatchObject({
+      name: `${o}/invite/[code]`,
+    });
+    expect(mask({ name: 'https://stream.mux.com/up/secret?sig=1' } as never)).toMatchObject({
+      name: 'https://stream.mux.com',
+    });
+  });
+
   it('cookieless: captures, never identifies, never records', async () => {
     const v = await loadAnalytics('k', '/ingest');
     v.sink.capture('$pageview', { route: '/explore' });
@@ -162,5 +176,29 @@ describe('the PostHog seam', () => {
     });
     expect(beforeSend(null)).toBeNull();
     expect(vendorConfig('/ingest').before_send).toBe(beforeSend);
+  });
+
+  it('before_send scrubs the addresses inside a replay batch ($snapshot meta and page events)', () => {
+    const o = window.location.origin;
+    const e = {
+      uuid: '1',
+      event: '$snapshot',
+      properties: {
+        $session_id: 's',
+        $snapshot_data: [
+          { type: 4, data: { href: `${o}/thank-you/tyt_secret`, width: 390, height: 800 } },
+          { type: 5, data: { tag: '$url_changed', payload: { href: `${o}/invite/abc?q=1` } } },
+          { type: 5, data: { tag: '$pageview', payload: { href: `${o}/thank-you/tyt_secret` } } },
+          { type: 2, data: 'compressed', cv: '2024-10' },
+        ],
+      },
+    } as unknown as CaptureResult;
+    const out = beforeSend(e)!;
+    const data = out.properties.$snapshot_data as Array<{ data: Record<string, unknown> }>;
+    expect(data[0]!.data).toEqual({ href: `${o}/thank-you/[token]`, width: 390, height: 800 });
+    expect(data[1]!.data.payload).toEqual({ href: `${o}/invite/[code]` });
+    expect(data[2]!.data.payload).toEqual({ href: `${o}/thank-you/[token]` });
+    expect(data[3]).toEqual({ type: 2, data: 'compressed', cv: '2024-10' });
+    expect(JSON.stringify(out)).not.toContain('tyt_secret');
   });
 });

@@ -1,6 +1,6 @@
 /**
  * A pathname as its route template (`/mentors/ada-l` → `/mentors/[handle]`),
- * so a handle, an id or an invite code never leaves the browser in an event
+ * so a handle, an id, an invite code or a thank-you token never leaves the browser in an event
  * (PRD 30, Privacy). The list mirrors `src/app`'s pages; route.test.ts fails
  * when a page is added without it. Anything not listed is `(other)`: an
  * unknown path could carry anything someone typed.
@@ -36,11 +36,23 @@ const ROUTES = [
   '/settings',
   '/settings/[tab]',
   '/signup',
+  '/thank-you/[token]',
 ] as const;
 
 export const ROUTE_TEMPLATES: readonly string[] = ROUTES;
 
 export const OTHER_ROUTE = '(other)';
+
+/**
+ * Routes never recorded, even after Accept: the address itself is a
+ * credential (a thank-you link uploads to someone's invite).
+ */
+const NO_REPLAY: ReadonlySet<string> = new Set(['/thank-you/[token]']);
+
+/** Whether session replay may run on this address. */
+export function replayAllowedOn(pathname: string): boolean {
+  return !NO_REPLAY.has(routeTemplate(pathname));
+}
 
 const split = (p: string) => p.split('/').filter(Boolean);
 const TEMPLATES = ROUTES.map((t) => ({ template: t, parts: split(t) }));

@@ -1,6 +1,12 @@
 import type { CaptureResult, PostHog, PostHogConfig } from 'posthog-js';
 import type { PersonProperties } from '@/lib/analytics/events';
-import { scrubErrorType, scrubFrameFile, scrubProperties, scrubText } from '@/lib/analytics/scrub';
+import {
+  scrubErrorType,
+  scrubFrameFile,
+  scrubProperties,
+  scrubText,
+  scrubUrl,
+} from '@/lib/analytics/scrub';
 import { POSTHOG_ERRORS_LIVE } from '@/lib/config/analytics';
 import type { Sink } from '@/lib/analytics/track';
 
@@ -101,10 +107,36 @@ export function setAnalyticsHalted(on: boolean): void {
   halted = on;
 }
 
+type ReplayEvent = { type?: unknown; data?: unknown };
+
+/**
+ * A replay batch's addresses: rrweb's Meta event (type 4) carries the page's
+ * href, and PostHog's own page events (custom, type 5) carry one in their
+ * payload. The recorder's URL mask already scrubs them at source
+ * (maskCapturedNetworkRequestFn); this is the second lock, at the door.
+ * Compressed events (FullSnapshot, mutations) are strings and pass as they are.
+ */
+function scrubSnapshotData(data: unknown): unknown {
+  if (!Array.isArray(data)) return data;
+  return (data as ReplayEvent[]).map((e) => {
+    if (!e || typeof e !== 'object' || !e.data || typeof e.data !== 'object') return e;
+    const d = e.data as Record<string, unknown>;
+    if (e.type === 4 && typeof d.href === 'string') {
+      return { ...e, data: { ...d, href: scrubUrl(d.href) } };
+    }
+    const payload = d.payload as Record<string, unknown> | undefined;
+    if (e.type === 5 && payload && typeof payload.href === 'string') {
+      return { ...e, data: { ...d, payload: { ...payload, href: scrubUrl(payload.href) } } };
+    }
+    return e;
+  });
+}
+
 /** Every address property scrubbed before it leaves (no query string, no invite code). */
 export function beforeSend(event: CaptureResult | null): CaptureResult | null {
   if (!event || halted) return null;
   const props = scrubProperties(event.properties ?? {});
+  if (event.event === '$snapshot') props.$snapshot_data = scrubSnapshotData(props.$snapshot_data);
   return {
     ...event,
     properties: event.event === '$exception' ? scrubException(props) : props,
@@ -167,6 +199,10 @@ export function vendorConfig(apiHost: string): Partial<PostHogConfig> {
       blockSelector: `[${NO_REPLAY_ATTR}]`,
       recordHeaders: false,
       recordBody: false,
+      // posthog-js runs every address the recorder keeps through this (the
+      // page's href in each Meta event, $url_changed, $pageview), so a link's
+      // code or token never enters a recording, on any route.
+      maskCapturedNetworkRequestFn: (req) => ({ ...req, name: scrubUrl(req.name) }),
     },
     before_send: beforeSend,
   };

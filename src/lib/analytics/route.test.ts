@@ -27,6 +27,7 @@ describe('routeTemplate', () => {
     expect(routeTemplate('/mentors/ada-lovelace')).toBe('/mentors/[handle]');
     expect(routeTemplate('/sessions/3f2a9c1e-77aa-4bb0-9f00-0a1b2c3d4e5f')).toBe('/sessions/[id]');
     expect(routeTemplate('/invite/AB12CD')).toBe('/invite/[code]');
+    expect(routeTemplate('/thank-you/tyt_9f2kQ7xLm3Pz8RwV5nB1cD4e')).toBe('/thank-you/[token]');
     expect(routeTemplate('/session-types/st-9/edit')).toBe('/session-types/[id]/edit');
     expect(routeTemplate('/admin/emails/welcome')).toBe('/admin/emails/[key]');
     expect(routeTemplate('/settings/notifications')).toBe('/settings/[tab]');
