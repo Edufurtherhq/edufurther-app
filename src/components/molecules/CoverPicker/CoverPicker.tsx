@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { HiddenFileInput } from '@/components/atoms/HiddenFileInput/HiddenFileInput';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { SwitchRow } from '@/components/molecules/SwitchRow/SwitchRow';
 import { COVER_KEYS, coverVars, type CoverKey } from '@/lib/utils/cover';
@@ -250,18 +251,11 @@ export function CoverPicker(props: CoverPickerProps) {
               {props.imageError}
             </p>
           )}
-          <input
+          <HiddenFileInput
             ref={fileRef}
-            type="file"
             accept={props.accept}
             className={styles.file}
-            tabIndex={-1}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              // Clear it, so choosing the same file again still fires.
-              e.target.value = '';
-              if (f) props.onFile(f);
-            }}
+            onFile={props.onFile}
           />
         </div>
       )}
