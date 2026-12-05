@@ -234,6 +234,8 @@ export const THANK_YOU_GIFT = {
   noAccounts: 'Their accounts were deleted, so there’s nobody to give credits to.',
   /** Why Give is off after an unsure gift, until the list has checked again. */
   checking: 'We’re checking whether the last gift went through. Try again in a minute.',
+  tooMany: (max: number) =>
+    `You can give to up to ${max} mentees at a time. Clear some and try again.`,
   title: (count: number, first: string) =>
     count === 0
       ? 'Nobody to give credits to'

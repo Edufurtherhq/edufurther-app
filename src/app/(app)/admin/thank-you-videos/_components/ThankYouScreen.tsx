@@ -27,6 +27,7 @@ import {
 } from '@/lib/api/data/adminThankYou';
 import { isGrantUnsure, isNobodyGranted, useAddCredits } from '@/lib/api/data/adminCredits';
 import { viewStatus } from '@/lib/api/data/queryStatus';
+import { ADMIN_GRANT_RECIPIENTS_MAX } from '@/lib/config/adminCredits';
 import { THANK_YOU_GIFT_CREDITS } from '@/lib/config/adminThankYou';
 import { resetsOnFor } from '@/lib/utils/credits';
 import { pushQuery, replaceQuery } from '@/lib/utils/replaceQuery';
@@ -337,8 +338,15 @@ export function ThankYouScreen() {
   const checkedRows = rows.filter((r) => liveChecked.includes(r.id));
   // The bulk gift counts mentees it can give to, as its confirm will.
   const giftable = giftRows(checkedRows).filter((v) => v.menteeId !== null).length;
+  // One grant names at most ADMIN_GRANT_RECIPIENTS_MAX people; more would be refused.
   const giftOff =
-    giftable > 0 ? null : checkedRows.some((v) => v.menteeId !== null) ? G.checking : G.noAccounts;
+    giftable > ADMIN_GRANT_RECIPIENTS_MAX
+      ? G.tooMany(ADMIN_GRANT_RECIPIENTS_MAX)
+      : giftable > 0
+        ? null
+        : checkedRows.some((v) => v.menteeId !== null)
+          ? G.checking
+          : G.noAccounts;
   const tabItems = THANK_YOU_TABS.map((t) => ({ ...t, panelId: panelOf(t.value) }));
   const empty = THANK_YOU_EMPTY[tab];
 
