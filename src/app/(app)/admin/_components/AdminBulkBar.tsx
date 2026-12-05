@@ -12,11 +12,14 @@ export function AdminBulkBar({
   actionLabel,
   onClear,
   onAction,
+  actionOff,
 }: {
   count: number;
   actionLabel: string;
   onClear: () => void;
   onAction: () => void;
+  /** Why the action is off for the rows checked; it stays focusable and says so. */
+  actionOff?: string | null;
 }) {
   return (
     <div role="region" aria-label={B.region} className={styles.bar}>
@@ -24,7 +27,12 @@ export function AdminBulkBar({
       <Button variant="text" size="small" onClick={onClear}>
         {B.clear}
       </Button>
-      <Button size="small" onClick={onAction}>
+      <Button
+        size="small"
+        unavailable={!!actionOff}
+        title={actionOff ?? undefined}
+        onClick={onAction}
+      >
         {actionLabel}
       </Button>
     </div>

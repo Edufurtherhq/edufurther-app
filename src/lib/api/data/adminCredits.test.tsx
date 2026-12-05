@@ -6,6 +6,8 @@ import {
   toAdminMentee,
   toCreditEntry,
   toMenteeBalance,
+  isNobodyGranted,
+  NobodyGranted,
   useAddCredits,
   useAdminMentees,
   useCreditLog,
@@ -277,7 +279,7 @@ describe('useAddCredits', () => {
     POST.mockResolvedValue(okRes({ granted: [ID], unresolved: [], quantity: 2 }));
     const spy = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useAddCredits(), { wrapper });
-    await act(() => result.current.mutateAsync({ menteeId: ID, quantity: 2, note: 'Goodwill' }));
+    await act(() => result.current.mutateAsync({ userIds: [ID], quantity: 2, note: 'Goodwill' }));
     expect(POST).toHaveBeenCalledWith('/api/v1/admin/credits', {
       params: { header: { 'Idempotency-Key': expect.any(String) } },
       body: { user_ids: [ID], quantity: 2, note: 'Goodwill' },
@@ -285,19 +287,46 @@ describe('useAddCredits', () => {
     expect(spy).toHaveBeenCalledWith({ queryKey: ['admin'] });
   });
 
+  it('many mentees in one request: who got them, and who the server couldn’t find', async () => {
+    const GONE = '00000000-0000-4000-8000-0000000000ff';
+    POST.mockResolvedValue(okRes({ granted: [ID], unresolved: [GONE], quantity: 3 }));
+    const spy = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useAddCredits(), { wrapper });
+    const out = await act(() =>
+      result.current.mutateAsync({ userIds: [ID, GONE], quantity: 3, note: 'Thank-you video' }),
+    );
+    expect(out).toEqual({ granted: [ID], unresolved: [GONE] });
+    expect(POST).toHaveBeenCalledWith('/api/v1/admin/credits', {
+      params: { header: { 'Idempotency-Key': expect.any(String) } },
+      body: { user_ids: [ID, GONE], quantity: 3, note: 'Thank-you video' },
+    });
+    // The admin keys: balances, the log and the thank-you lists all sit under it.
+    expect(spy).toHaveBeenCalledWith({ queryKey: ['admin'] });
+  });
+
   it('a mentee left unresolved is a failure', async () => {
     POST.mockResolvedValue(okRes({ granted: [], unresolved: [ID], quantity: 1 }));
     const { result } = renderHook(() => useAddCredits(), { wrapper });
     await expect(
-      act(() => result.current.mutateAsync({ menteeId: ID, quantity: 1, note: null })),
-    ).rejects.toBeInstanceOf(ApiError);
+      act(() => result.current.mutateAsync({ userIds: [ID], quantity: 1, note: null })),
+    ).rejects.toBeInstanceOf(NobodyGranted);
+  });
+
+  it('a 404 from the server itself is not “nobody granted”', async () => {
+    POST.mockResolvedValue(failRes(404));
+    const { result } = renderHook(() => useAddCredits(), { wrapper });
+    const e = await result.current
+      .mutateAsync({ userIds: [ID], quantity: 1, note: null })
+      .catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(isNobodyGranted(e)).toBe(false);
   });
 
   it('a lost answer re-sends the same key; a new request gets a new one', async () => {
     POST.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     POST.mockResolvedValue(okRes({ granted: [ID], unresolved: [], quantity: 1 }));
     const { result } = renderHook(() => useAddCredits(), { wrapper });
-    const req = { menteeId: ID, quantity: 1, note: null };
+    const req = { userIds: [ID], quantity: 1, note: null };
     await act(async () => {
       await result.current.mutateAsync(req).catch(() => {});
     });
@@ -318,7 +347,7 @@ describe('useAddCredits', () => {
     POST.mockResolvedValueOnce(failRes(status));
     POST.mockResolvedValue(okRes({ granted: [ID], unresolved: [], quantity: 1 }));
     const { result } = renderHook(() => useAddCredits(), { wrapper });
-    const req = { menteeId: ID, quantity: 1, note: null };
+    const req = { userIds: [ID], quantity: 1, note: null };
     await act(async () => {
       await result.current.mutateAsync(req).catch(() => {});
     });

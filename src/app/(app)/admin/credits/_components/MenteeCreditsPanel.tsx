@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { LoadMore } from '@/components/molecules/LoadMore/LoadMore';
 import type { AdminMentee, CreditEntry } from '@/lib/api/data/adminCredits';
 import { CREDITS_STATES, PANEL_COPY, signedChange } from '@/lib/copy/adminCredits';
+import { ADMIN_GRANT_MAX } from '@/lib/config/adminCredits';
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import { personInitials } from '@/lib/utils/person';
@@ -16,8 +17,7 @@ import { CreditsError } from './CreditsError';
 import styles from './MenteeCreditsPanel.module.css';
 
 export const MIN_CREDITS = 1;
-/** The API's cap is the monthly allowance (founder: 3). */
-export const MAX_CREDITS = 3;
+export const MAX_CREDITS = ADMIN_GRANT_MAX;
 
 /** Avatar, name and "{email} · {short id}": the panel's head row. */
 export function MenteeHeader({ name, mentee }: { name: string; mentee: AdminMentee | null }) {

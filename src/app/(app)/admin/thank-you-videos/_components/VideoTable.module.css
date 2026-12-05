@@ -2,8 +2,11 @@
 .chevron {
   justify-self: end;
 }
-/* A waiting row's "Send reminder", at the right edge of the 150px track. */
+/* A row's button ("Send reminder", "Give 3 credits"), at the right edge of the
+   150px track; above an approved row's stretched button, so it never opens the review. */
 .end {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
 }
@@ -13,7 +16,7 @@
   .check {
     display: none;
   }
-  .remindable [role='row'] {
+  .actionable [role='row'] {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }

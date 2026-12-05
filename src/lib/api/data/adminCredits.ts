@@ -250,20 +250,45 @@ export function useCreditRules(adminId: string | null) {
   };
 }
 
-export type AddCredits = { menteeId: string; quantity: number; note: string | null };
+export type AddCredits = { userIds: string[]; quantity: number; note: string | null };
+/** Who got them, and who the server couldn't find (deleted since they were picked). */
+export type CreditGrant = { granted: string[]; unresolved: string[] };
 
 /**
- * `POST /admin/credits` for one mentee, 1–3 credits, the reason as the note.
- * One Idempotency-Key per attempt: pressing Add again after a timeout re-sends
- * it, so a grant that landed unseen isn't given twice. Resolves once the
- * admin reads have refetched, so the toast and the new balance arrive together.
+ * The grant answered, but gave nobody anything: every account asked for was
+ * gone. A 404 to the Credits page, which asks for one mentee; a refusal, so
+ * the next press is a new attempt.
+ */
+export class NobodyGranted extends ApiError {
+  constructor() {
+    super(404);
+  }
+}
+export const isNobodyGranted = (e: unknown) => e instanceof NobodyGranted;
+
+/**
+ * The grant may have landed: no answer, a 5xx, or 409 (that key is still in
+ * flight). The same request again re-sends its key, so it can't grant twice.
+ * Anything else was refused outright, and the next press is a new attempt.
+ */
+export const isGrantUnsure = (e: unknown) =>
+  !(e instanceof ApiError) || e.status >= 500 || e.status === 409;
+
+/**
+ * `POST /admin/credits`: up to ADMIN_GRANT_MAX credits each, to one mentee
+ * (the Credits page) or many (Thank-you videos), the reason as the note.
+ * One Idempotency-Key per attempt: pressing again after a timeout re-sends
+ * it, so a grant that landed unseen isn't given twice. Nobody granted (all
+ * of them unresolved) is NobodyGranted: nothing landed. Resolves once the admin
+ * reads (balances, the log, the thank-you lists) have refetched, so the toast
+ * and the new figures arrive together.
  */
 export function useAddCredits() {
   const queryClient = useQueryClient();
   const attempt = useRef<{ key: string; body: string } | null>(null);
   return useMutation({
-    mutationFn: async ({ menteeId, quantity, note }: AddCredits) => {
-      const body = { user_ids: [menteeId], quantity, note };
+    mutationFn: async ({ userIds, quantity, note }: AddCredits): Promise<CreditGrant> => {
+      const body = { user_ids: userIds, quantity, note };
       attempt.current = keyForAttempt(attempt.current, JSON.stringify(body), () =>
         crypto.randomUUID(),
       );
@@ -272,19 +297,16 @@ export function useAddCredits() {
         body,
       });
       if (!data) throw apiError(response.status, error, response);
-      // Named in `unresolved` (deleted since it was picked): nothing landed.
-      if (!data.granted.includes(menteeId)) throw new ApiError(404);
-      return data;
+      if (data.granted.length === 0) throw new NobodyGranted();
+      return { granted: data.granted, unresolved: data.unresolved };
     },
     onSuccess: async () => {
       attempt.current = null;
       await queryClient.invalidateQueries({ queryKey: keys.admin.all });
     },
     onError: (e) => {
-      // Refused outright: the next press is a new attempt. A lost answer keeps the
-      // key, and so does 409 (this key is still in flight): a new key could grant twice.
-      if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 409)
-        attempt.current = null;
+      // A new key after a refusal; an unsure one keeps it, or a new key could grant twice.
+      if (!isGrantUnsure(e)) attempt.current = null;
       void queryClient.invalidateQueries({ queryKey: keys.admin.all });
     },
   });
