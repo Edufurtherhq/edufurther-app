@@ -24,15 +24,21 @@ import {
   type ThankYouTab,
   type ThankYouVideo,
 } from '@/lib/api/data/adminThankYou';
+import { isGrantUnsure, isNobodyGranted, useAddCredits } from '@/lib/api/data/adminCredits';
 import { viewStatus } from '@/lib/api/data/queryStatus';
+import { THANK_YOU_GIFT_CREDITS } from '@/lib/config/adminThankYou';
+import { resetsOnFor } from '@/lib/utils/credits';
 import { pushQuery, replaceQuery } from '@/lib/utils/replaceQuery';
 import { isUuid, safeDecode } from '@/lib/utils/text';
 import { useViewer } from '@/lib/api/data/viewer';
 import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
 import {
+  giftOutcome,
   remindOutcome,
   THANK_YOU_DELETE as D,
   THANK_YOU_EMPTY,
+  THANK_YOU_GIFT as G,
+  THANK_YOU_GIFT_NOTE,
   THANK_YOU_REMIND,
   THANK_YOU_REVIEW as R,
   THANK_YOU_STATUS,
@@ -45,6 +51,7 @@ import { AdminBulkBar } from '../../_components/AdminBulkBar';
 import { AdminLoadError } from '../../_components/AdminLoadError';
 import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
 import { toggleAllIds, toggleId } from '../../_components/RowChecks';
+import { PickedConfirm } from './PickedConfirm';
 import { RemindDialog } from './RemindDialog';
 import { ReviewDialog, type ReviewAction } from './ReviewDialog';
 import { nameOf, videoLine, VideoTable } from './VideoTable';
@@ -76,7 +83,8 @@ type Toast = { text: string; stamp: number; tone: 'success' | 'error' };
  * /admin/thank-you-videos (decision 372; Admin Thank-you videos.dc.html).
  * The only place on the page that calls the hooks. A video row opens the
  * review; a waiting row opens nothing, and its action is "Send reminder"
- * (one row, or the Waiting tab's checks through the bulk bar).
+ * (one row, or the Waiting tab's checks through the bulk bar). An approved
+ * row's action is "Give 3 credits" to its mentee, the same two ways.
  */
 export function ThankYouScreen() {
   const viewer = useViewer();
@@ -103,6 +111,9 @@ export function ThankYouScreen() {
   const [reminding, setReminding] = useState<{ rows: ThankYouVideo[]; bulk: boolean } | null>(null);
   const [remindError, setRemindError] = useState<{ text: string; locked: boolean } | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
+  // The approved rows a credit gift is for, as they were when its confirm opened.
+  const [giving, setGiving] = useState<{ rows: ThankYouVideo[]; bulk: boolean } | null>(null);
+  const [giftError, setGiftError] = useState<string | null>(null);
   const regionRef = useRef<HTMLDivElement>(null);
 
   // Closed (a button, a decision or Back): no row kept, so Forward shows the
@@ -134,6 +145,7 @@ export function ThankYouScreen() {
   const sender = useThankYouRemind(adminId, (done, total) =>
     setProgress(total > REMIND_BATCH ? THANK_YOU_REMIND.progress(done, total) : null),
   );
+  const giver = useAddCredits();
   const pending = act.isPending ? (act.variables?.action ?? null) : null;
 
   const toList = () => {
@@ -207,6 +219,7 @@ export function ThankYouScreen() {
   const status = viewStatus(list.query);
   const rows = list.rows ?? [];
   const waitingTab = tab === 'waiting';
+  const approvedTab = tab === 'approved';
   // Only rows still on the list count: one that left (a video came in) drops out.
   const liveChecked = checked.filter((id) => rows.some((r) => r.id === id));
 
@@ -246,6 +259,49 @@ export function ThankYouScreen() {
       },
     });
   };
+  const openGift = (picked: ThankYouVideo[], bulk: boolean) => {
+    // One gift per mentee, however many of their videos are picked.
+    const seen = new Set<string>();
+    const once = picked.filter((v) => {
+      if (v.menteeId === null) return true;
+      if (seen.has(v.menteeId)) return false;
+      seen.add(v.menteeId);
+      return true;
+    });
+    setGiftError(null);
+    setGiving({ rows: once, bulk });
+  };
+  const giveCredits = (to: ThankYouVideo[]) => {
+    if (giver.isPending || to.length === 0 || !giving) return;
+    const { rows: asked, bulk } = giving;
+    const nameOfAccount = (id: string) => {
+      const v = to.find((r) => r.menteeId === id);
+      return nameOf(v?.menteeFirst || v?.mentee || '');
+    };
+    setGiftError(null);
+    giver.mutate(
+      {
+        userIds: to.map((v) => v.menteeId!),
+        quantity: THANK_YOU_GIFT_CREDITS,
+        note: THANK_YOU_GIFT_NOTE,
+      },
+      {
+        onSuccess: ({ granted, unresolved }) => {
+          setGiving(null);
+          setChecked((c) => c.filter((id) => !asked.some((r) => r.id === id)));
+          const text = giftOutcome(granted.map(nameOfAccount), unresolved.map(nameOfAccount));
+          setToast((t) => ({ text, tone: 'success', stamp: (t?.stamp ?? 0) + 1 }));
+          // The bulk bar left with the checks: focus goes to the list, not the page.
+          if (bulk) requestAnimationFrame(() => regionRef.current?.focus());
+        },
+        onError: (e) =>
+          setGiftError(
+            isNobodyGranted(e) ? G.none : isGrantUnsure(e) ? G.unknown : ADMIN_ACTION_FAILED,
+          ),
+      },
+    );
+  };
+  const selectable = waitingTab || approvedTab;
   const tabItems = THANK_YOU_TABS.map((t) => ({ ...t, panelId: panelOf(t.value) }));
   const empty = THANK_YOU_EMPTY[tab];
 
@@ -253,20 +309,19 @@ export function ThankYouScreen() {
     <div className={styles.screen}>
       <PageHeader {...ADMIN_PAGES.thankYou} />
       <Tabs items={tabItems} value={tab} onChange={setTab} label={THANK_YOU_TABS_LABEL} />
-      {waitingTab && liveChecked.length > 0 && (
+      {selectable && liveChecked.length > 0 && (
         <AdminBulkBar
           count={liveChecked.length}
-          actionLabel={T.remindAll(liveChecked.length)}
+          actionLabel={waitingTab ? T.remindAll(liveChecked.length) : G.giveAll(liveChecked.length)}
           onClear={() => {
             setChecked([]);
             requestAnimationFrame(() => regionRef.current?.focus());
           }}
-          onAction={() =>
-            openRemind(
-              rows.filter((r) => liveChecked.includes(r.id)),
-              true,
-            )
-          }
+          onAction={() => {
+            const picked = rows.filter((r) => liveChecked.includes(r.id));
+            if (waitingTab) openRemind(picked, true);
+            else openGift(picked, true);
+          }}
         />
       )}
       <div
@@ -308,10 +363,12 @@ export function ThankYouScreen() {
               openId={open?.id ?? null}
               onOpen={openReview}
               onRemind={(v) => openRemind([v], false)}
+              onGive={(v) => openGift([v], false)}
               thirdColumn={waitingTab ? T.columns.lastReminder : undefined}
               select={
-                waitingTab
+                selectable
                   ? {
+                      allLabel: waitingTab ? T.selectAll : T.selectAllApproved,
                       checked: liveChecked,
                       onToggle: (id) => setChecked((c) => toggleId(c, id)),
                       onToggleAll: () =>
@@ -390,6 +447,22 @@ export function ThankYouScreen() {
           onCancel={() => {
             setReminding(null);
             setRemindError(null);
+          }}
+        />
+      )}
+      {giving && (
+        <PickedConfirm
+          rows={giving.rows}
+          skip={(v) => v.menteeId === null}
+          copy={G}
+          body={G.body(resetsOnFor(null))}
+          icon="toll"
+          pending={giver.isPending}
+          error={giftError}
+          onConfirm={giveCredits}
+          onCancel={() => {
+            setGiving(null);
+            setGiftError(null);
           }}
         />
       )}

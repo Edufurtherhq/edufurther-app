@@ -25,6 +25,10 @@ type WireAdminThankYouStatus = S['ThankYouInviteStatus'];
  * `reminded_recently`). Each other skip reason has a mentee of its own (SKIP),
  * Lola's send takes 20 seconds, and any send that includes Ife answers 503
  * (reminders switched off).
+ *
+ * Credit gifts (Approved): Ngozi and Emeka are the credits mock's own mentees,
+ * so a gift lands in their history; the rest name accounts that mock doesn't
+ * know (the grant's `unresolved`), and Peace's account was deleted (no id).
  */
 export const mockThankYouId = (n: number) =>
   `7e3a5c10-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
@@ -72,7 +76,20 @@ const SEED: Seed[] = [
   [mockThankYouId(17), 'Grace Obi', 'Yusuf', '2026-11-23', 0, 'invited'],
   [mockThankYouId(18), 'Lola Badmus', 'Tunde', '2026-11-23', 0, 'invited'],
   [mockThankYouId(19), 'Ife Nwankwo', 'Ngozi', '2026-11-22', 0, 'invited'],
+  [mockThankYouId(20), 'Emeka Nwosu', 'Kunle', '2026-11-21', 52, 'approved'],
+  [mockThankYouId(21), 'Peace Danjuma', 'Ada', '2026-11-21', 40, 'approved'],
 ];
+
+/** Mentee accounts: the credits mock's where it has them, none for a deleted one. */
+const MENTEE_ID: Record<string, string | null> = {
+  [MOCK_THANK_YOU.host]: 'a0b1c2d3-2099-4999-8e0f-1a2b3c4d2099',
+  [mockThankYouId(20)]: 'e5f6a7b8-2027-4277-9d8c-7b6a5f4e2027',
+  [mockThankYouId(21)]: null,
+};
+const menteeIdOf = (id: string, i: number) =>
+  id in MENTEE_ID
+    ? (MENTEE_ID[id] ?? null)
+    : `5e1d0000-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`;
 
 /** Reminder skips the server decides, one mentee each (Musa: an automatic one is due). */
 const SKIP: Record<string, RemindSkipReason> = {
@@ -102,6 +119,7 @@ function seed(): WireAdminThankYouVideo[] {
       status,
       mentee_first_name: first ?? null,
       mentee_last_name: last ?? null,
+      mentee_id: menteeIdOf(id, i),
       mentor_id: `${MENTOR}${String(i).padStart(2, '0')}`,
       mentor_first_name: mentor,
       mentor_last_name: 'Mentor',

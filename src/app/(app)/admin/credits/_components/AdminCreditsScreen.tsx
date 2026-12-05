@@ -77,7 +77,7 @@ export function AdminCreditsScreen() {
     if (!mentee) return;
     const n = amount;
     add.mutate(
-      { menteeId: mentee.id, quantity: n, note: reason || null },
+      { userIds: [mentee.id], quantity: n, note: reason || null },
       {
         onSuccess: () => {
           setToast({ text: addedToast(n, mentee.name), ok: true, stamp: Date.now() });

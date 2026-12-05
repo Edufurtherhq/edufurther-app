@@ -9,7 +9,9 @@ import type {
   ThankYouStatus,
   ThankYouTab,
 } from '@/lib/api/data/adminThankYou';
+import { THANK_YOU_GIFT_CREDITS } from '@/lib/config/adminThankYou';
 import { plural } from './admin';
+import { CONFIRM_COPY } from './adminCredits';
 
 const people = (n: number) => plural(n, 'mentee');
 
@@ -64,6 +66,7 @@ export const THANK_YOU_TABLE = {
   remindName: (mentee: string) => `Send reminder to ${mentee}`,
   select: (mentee: string) => `Select ${mentee}`,
   selectAll: 'Select all mentees waiting',
+  selectAllApproved: 'Select all approved videos',
   /** The bulk bar's action. */
   remindAll: (n: number) => `Send reminder to ${people(n)}`,
   more: 'Show more',
@@ -170,9 +173,9 @@ export const THANK_YOU_REMIND = {
   someone: 'there',
   yourMentor: 'your mentor',
   cancel: 'Cancel',
-  send: (n: number) => `Send to ${people(n)}`,
+  confirm: (n: number) => `Send to ${people(n)}`,
   nobody: 'Nobody to remind',
-  sending: 'Sending…',
+  pending: 'Sending…',
   /** Said while the request is out: it can take about a minute. */
   busy: 'Sending can take up to a minute. Keep this page open.',
   /** A long list, in batches: how far it has got. */
@@ -211,4 +214,51 @@ export function remindOutcome(r: RemindResult): { text: string; tone: 'success' 
   const sent = `Reminder sent to ${people(r.sent.length)}`;
   if (r.skipped.length === 0) return { text: sent, tone: 'success' };
   return { text: `${sent}. ${r.skipped.length} skipped.${why}`, tone: 'success' };
+}
+
+const gift = plural(THANK_YOU_GIFT_CREDITS, 'credit');
+
+/** Saved as each grant's note, so the Credits history reads "Added by admin · Thank-you video". */
+export const THANK_YOU_GIFT_NOTE = 'Thank-you video';
+
+/** Credits for the mentees of approved videos (owner, 2026-12-05): a row's button or the bulk bar. */
+export const THANK_YOU_GIFT = {
+  give: `Give ${gift}`,
+  /** Starts with the visible "Give 3 credits" so voice control matches it (WCAG 2.5.3). */
+  giveName: (mentee: string) => `Give ${gift} to ${mentee}`,
+  /** The bulk bar's action. */
+  giveAll: (n: number) => `Give ${gift} to ${people(n)}`,
+  /** Why a row's button is off. */
+  noAccount: 'Their account was deleted, so there’s nobody to give credits to.',
+  title: (count: number, first: string) =>
+    count === 0
+      ? 'Nobody to give credits to'
+      : count === 1 && first
+        ? `Give ${gift} to ${first}?`
+        : `Give ${gift} to ${people(count)}?`,
+  /** The Credits page's words: added credits reset with the rest on the 1st. */
+  body: (resetsOn: string) => CONFIRM_COPY.body(THANK_YOU_GIFT_CREDITS, resetsOn),
+  /** Picked rows whose account was deleted. */
+  skipping: (names: string[]) =>
+    `Skipping ${names.length}: ${names.length === 1 ? 'their account was' : 'their accounts were'} deleted.`,
+  cancel: CONFIRM_COPY.keep,
+  confirm: (n: number) => `Give to ${people(n)}`,
+  nobody: 'Nobody to give to',
+  pending: 'Giving…',
+  /** Every account picked is gone (the grant found none): nothing was given. */
+  none: 'We couldn’t find any of their accounts, so no credits were given.',
+  /** No answer, or a 5xx: retrying re-sends the same request, which can't give twice. */
+  unknown: 'We couldn’t confirm the credits went through. Try again; nobody gets them twice.',
+} as const;
+
+/**
+ * The toast after a gift: "Chiamaka got 3 credits." or "12 mentees got 3
+ * credits.", naming anyone whose account the server couldn't find.
+ */
+export function giftOutcome(granted: string[], unresolved: string[]): string {
+  const who = granted.length === 1 && granted[0] ? granted[0] : people(granted.length);
+  const done = `${who} got ${gift}.`;
+  if (unresolved.length === 0) return done;
+  const accounts = unresolved.length === 1 ? 'an account' : 'accounts';
+  return `${done} We couldn’t find ${accounts} for ${unresolved.join(', ')}, so they got none.`;
 }

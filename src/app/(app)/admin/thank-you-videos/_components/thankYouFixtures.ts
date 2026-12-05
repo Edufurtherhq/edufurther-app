@@ -2,6 +2,8 @@ import type { WireAdminThankYouVideo } from '@/lib/api/data/adminThankYou';
 
 /** The Thank-you videos tests' shared rows. Invite ids are UUIDs; the address opens nothing else. */
 export const V = (n: number) => `0a1b2c3d-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
+/** Row n's mentee account. */
+export const U = (n: number) => `5e1d0000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
 
 export const wire = (over: Partial<WireAdminThankYouVideo>): WireAdminThankYouVideo => ({
   id: V(1),
@@ -9,6 +11,7 @@ export const wire = (over: Partial<WireAdminThankYouVideo>): WireAdminThankYouVi
   status: 'uploaded',
   mentee_first_name: 'Chiamaka',
   mentee_last_name: 'Okafor',
+  mentee_id: U(1),
   mentor_id: 'm1',
   mentor_first_name: 'Ada',
   mentor_last_name: 'Eze',
@@ -29,11 +32,24 @@ export const wire = (over: Partial<WireAdminThankYouVideo>): WireAdminThankYouVi
 export const waiting = (n: number, first: string, last: string, mentor: string, over = {}) =>
   wire({
     id: V(n),
+    mentee_id: U(n),
     status: 'invited',
     mentee_first_name: first,
     mentee_last_name: last,
     mentor_first_name: mentor,
     has_clip: false,
     duration_seconds: null,
+    ...over,
+  });
+
+/** An approved video; `mentee_id: null` is a deleted account. */
+export const approved = (n: number, first: string, last: string, mentor: string, over = {}) =>
+  wire({
+    id: V(n),
+    mentee_id: U(n),
+    status: 'approved',
+    mentee_first_name: first,
+    mentee_last_name: last,
+    mentor_first_name: mentor,
     ...over,
   });

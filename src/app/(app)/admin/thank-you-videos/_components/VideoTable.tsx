@@ -6,7 +6,11 @@ import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import type { ThankYouStatus, ThankYouVideo } from '@/lib/api/data/adminThankYou';
-import { THANK_YOU_STATUS, THANK_YOU_TABLE as T } from '@/lib/copy/adminThankYou';
+import {
+  THANK_YOU_GIFT as G,
+  THANK_YOU_STATUS,
+  THANK_YOU_TABLE as T,
+} from '@/lib/copy/adminThankYou';
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import { adminTable as t } from '../../_components/AdminTable';
@@ -23,12 +27,13 @@ const PILL: Record<ThankYouStatus, Parameters<typeof Tag>[0]['tone']> = {
 };
 
 /**
- * Desktop columns (design `grid`): a checkbox track on the Waiting tab, and
- * the last track widens to 150px where waiting rows carry "Send reminder".
+ * Desktop columns (design `grid`): a checkbox track on the Waiting and
+ * Approved tabs, and the last track widens to 150px where rows carry a
+ * button ("Send reminder", "Give 3 credits").
  */
 const COLUMNS = 'minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr)';
-const columns = (selectable: boolean, remindable: boolean) =>
-  `${selectable ? 'var(--touch-target-min) ' : ''}${COLUMNS} ${remindable ? '150px' : '24px'}`;
+const columns = (selectable: boolean, actionable: boolean) =>
+  `${selectable ? 'var(--touch-target-min) ' : ''}${COLUMNS} ${actionable ? '150px' : '24px'}`;
 
 /** A waiting invite opens nothing (design `waiting`); every other row opens the review. */
 export const opensReview = (v: ThankYouVideo) => v.status !== 'invited';
@@ -50,14 +55,18 @@ type Props = {
   onOpen: (v: ThankYouVideo) => void;
   /** Inside the card, under the rows (Show more). */
   footer?: ReactNode;
-  /** The Waiting tab: a checkbox per row and select all over the rows loaded. */
+  /** The Waiting and Approved tabs: a checkbox per row and select all over the rows loaded. */
   select?: {
+    /** Select all's name: "Select all mentees waiting". */
+    allLabel: string;
     checked: readonly string[];
     onToggle: (id: string) => void;
     onToggleAll: () => void;
   };
   /** A waiting row's "Send reminder"; absent, waiting rows have no control. */
   onRemind?: (v: ThankYouVideo) => void;
+  /** An approved row's "Give 3 credits"; off, with the reason, when the account is gone. */
+  onGive?: (v: ThankYouVideo) => void;
   /** The third column's header: "Last reminder" on the Waiting tab. */
   thirdColumn?: string;
 };
@@ -66,7 +75,8 @@ type Props = {
  * The videos table (Admin Thank-you videos.dc.html list), on the shared
  * admin table: Mentee with initials, Mentor, Video, Status. A row with a
  * video is opened by its name, a real button stretched over the row; a
- * waiting row opens nothing, and its one control is "Send reminder". Phones
+ * waiting row opens nothing, and its one control is "Send reminder"; an
+ * approved row's "Give 3 credits" sits above the stretched button. Phones
  * keep the name, "To {mentor} · {video}" and the button, with no checkboxes
  * (design `showCheck` is desktop only).
  */
@@ -78,17 +88,21 @@ export function VideoTable({
   footer,
   select,
   onRemind,
+  onGive,
   thirdColumn,
 }: Props) {
   const C = T.columns;
-  const remindable = !!onRemind && rows.some((v) => !opensReview(v));
+  // A row's one button: a reminder while waiting, credits once approved.
+  const actionOf = (v: ThankYouVideo) =>
+    !opensReview(v) ? onRemind : v.status === 'approved' ? onGive : undefined;
+  const actionable = rows.some((v) => !!actionOf(v));
   const picked = select ? rows.filter((r) => select.checked.includes(r.id)).length : 0;
   return (
     <div
       role="table"
       aria-label={T.label}
-      className={cx(t.card, remindable && styles.remindable)}
-      style={{ '--cols': columns(!!select, remindable) } as CSSProperties}
+      className={cx(t.card, actionable && styles.actionable)}
+      style={{ '--cols': columns(!!select, actionable) } as CSSProperties}
     >
       <div role="rowgroup">
         <div role="row" className={t.head}>
@@ -96,7 +110,7 @@ export function VideoTable({
             <SelectAllCheck
               total={rows.length}
               picked={picked}
-              label={T.selectAll}
+              label={select.allLabel}
               onToggle={select.onToggleAll}
             />
           )}
@@ -114,6 +128,8 @@ export function VideoTable({
           const mentor = nameOf(v.mentor);
           const line = videoLine(v, zone);
           const isChecked = !!select?.checked.includes(v.id);
+          const act = actionOf(v);
+          const gone = opens && v.menteeId === null;
           return (
             <div
               key={v.id}
@@ -163,16 +179,18 @@ export function VideoTable({
                   {THANK_YOU_STATUS[v.status]}
                 </Tag>
               </div>
-              {!opens && onRemind ? (
+              {act ? (
                 <span role="cell" className={styles.end}>
                   <Button
                     variant="secondary-outlined"
                     size="small"
-                    aria-label={T.remindName(mentee)}
+                    aria-label={opens ? G.giveName(mentee) : T.remindName(mentee)}
                     aria-haspopup="dialog"
-                    onClick={() => onRemind(v)}
+                    unavailable={gone}
+                    title={gone ? G.noAccount : undefined}
+                    onClick={() => act(v)}
                   >
-                    {T.remind}
+                    {opens ? G.give : T.remind}
                   </Button>
                 </span>
               ) : (

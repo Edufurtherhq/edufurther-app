@@ -50,6 +50,7 @@ const wire = (over: Partial<WireAdminThankYouVideo> = {}): WireAdminThankYouVide
   status: 'uploaded',
   mentee_first_name: 'Chiamaka',
   mentee_last_name: 'Okafor',
+  mentee_id: 'u1',
   mentor_id: 'm1',
   mentor_first_name: 'Ada',
   mentor_last_name: 'Eze',
@@ -86,6 +87,7 @@ describe('toThankYouVideo', () => {
       status: 'uploaded',
       mentee: 'Chiamaka O.',
       menteeFirst: 'Chiamaka',
+      menteeId: 'u1',
       menteeInitials: 'CO',
       mentor: 'Ada',
       hasClip: true,
@@ -105,6 +107,9 @@ describe('toThankYouVideo', () => {
     expect(
       toThankYouVideo(wire({ mentee_first_name: null, mentor_first_name: null })),
     ).toMatchObject({ mentee: '', mentor: '' });
+  });
+  it('a deleted mentee account has no id: there is nobody to give credits to', () => {
+    expect(toThankYouVideo(wire({ mentee_id: null })).menteeId).toBeNull();
   });
   it('clipLength: minutes unpadded, seconds padded, null without one', () => {
     expect(clipLength(5)).toBe('0:05');

@@ -36,6 +36,8 @@ export type ThankYouVideo = {
   mentee: string;
   /** "Chiamaka", for the reminder's confirm and email preview; '' when the API has none. */
   menteeFirst: string;
+  /** Their account, for a credit gift; null once it is deleted (nobody to give to). */
+  menteeId: string | null;
   menteeInitials: string;
   /** The mentor's first name ("Ada"); '' when the API has none. */
   mentor: string;
@@ -63,6 +65,7 @@ export function toThankYouVideo(w: WireVideo): ThankYouVideo {
     status: w.status,
     mentee: shortName(w.mentee_first_name, w.mentee_last_name),
     menteeFirst: w.mentee_first_name?.trim() ?? '',
+    menteeId: w.mentee_id ?? null,
     menteeInitials: personInitials(w.mentee_first_name, w.mentee_last_name),
     mentor: w.mentor_first_name?.trim() ?? '',
     // The server says whether there is a clip; a deleted one never plays.
