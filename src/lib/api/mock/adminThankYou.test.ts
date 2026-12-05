@@ -18,6 +18,13 @@ const post = (body?: string) =>
   new Request('http://x/', { method: 'POST', ...(body === undefined ? {} : { body }) });
 
 describe('mock thank-you videos', () => {
+  it('approved rows carry their mentee’s account; Peace’s was deleted (none)', () => {
+    const rows = thankYouPage('approved', '50', null)!.data;
+    expect(rows.find((r) => r.id === MOCK_THANK_YOU.host)!.mentee_id).toBe(
+      'a0b1c2d3-2099-4999-8e0f-1a2b3c4d2099',
+    );
+    expect(rows.find((r) => r.id === ty(21))!.mentee_id).toBeNull();
+  });
   it('pages one status by offset cursor; a bad status, limit or cursor is a 422', () => {
     const first = thankYouPage('invited', '2', null)!;
     expect(first.data.map((r) => r.status)).toEqual(['invited', 'invited']);

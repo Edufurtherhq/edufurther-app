@@ -1,3 +1,5 @@
+import { ADMIN_GRANT_MAX } from './adminCredits';
+
 /**
  * Admin Thank-you videos (`/admin/thank-you-videos` and its admin nav item,
  * decision 372) ships behind one flag until the backend routes are in the
@@ -8,3 +10,9 @@
  * then a link to a video outside the open tab says "couldn't find that video".
  */
 export const ADMIN_THANK_YOU_LIVE = process.env.NEXT_PUBLIC_ADMIN_THANK_YOU_ENABLED === 'true';
+
+/**
+ * What the mentee of each approved video is given (owner, 2026-12-05): a
+ * month's worth, the most one grant may give.
+ */
+export const THANK_YOU_GIFT_CREDITS = ADMIN_GRANT_MAX;
