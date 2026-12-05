@@ -6,6 +6,8 @@ import {
   toAdminMentee,
   toCreditEntry,
   toMenteeBalance,
+  isNobodyGranted,
+  NobodyGranted,
   useAddCredits,
   useAdminMentees,
   useCreditLog,
@@ -307,7 +309,17 @@ describe('useAddCredits', () => {
     const { result } = renderHook(() => useAddCredits(), { wrapper });
     await expect(
       act(() => result.current.mutateAsync({ userIds: [ID], quantity: 1, note: null })),
-    ).rejects.toBeInstanceOf(ApiError);
+    ).rejects.toBeInstanceOf(NobodyGranted);
+  });
+
+  it('a 404 from the server itself is not “nobody granted”', async () => {
+    POST.mockResolvedValue(failRes(404));
+    const { result } = renderHook(() => useAddCredits(), { wrapper });
+    const e = await result.current
+      .mutateAsync({ userIds: [ID], quantity: 1, note: null })
+      .catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(isNobodyGranted(e)).toBe(false);
   });
 
   it('a lost answer re-sends the same key; a new request gets a new one', async () => {

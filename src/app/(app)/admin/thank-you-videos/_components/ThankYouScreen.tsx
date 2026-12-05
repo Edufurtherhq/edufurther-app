@@ -19,6 +19,7 @@ import {
   useThankYouPlayback,
   useThankYouRemind,
   REMIND_BATCH,
+  REMIND_CATCH_UP_MS,
   useThankYouVideo,
   useThankYouVideos,
   type ThankYouTab,
@@ -77,7 +78,7 @@ const TOAST: Record<ReviewAction, string> = {
   withdraw: THANK_YOU_TOAST.deleted,
 };
 
-type Toast = { text: string; stamp: number; tone: 'success' | 'error' };
+type Toast = { text: string; stamp: number; tone?: 'success' | 'error' };
 
 /**
  * /admin/thank-you-videos (decision 372; Admin Thank-you videos.dc.html).
@@ -111,9 +112,17 @@ export function ThankYouScreen() {
   const [reminding, setReminding] = useState<{ rows: ThankYouVideo[]; bulk: boolean } | null>(null);
   const [remindError, setRemindError] = useState<{ text: string; locked: boolean } | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
-  // The approved rows a credit gift is for, as they were when its confirm opened.
-  const [giving, setGiving] = useState<{ rows: ThankYouVideo[]; bulk: boolean } | null>(null);
-  const [giftError, setGiftError] = useState<string | null>(null);
+  // A credit gift's confirm: every row picked (their checks clear after), and
+  // the rows it is for, one per mentee, as they were when it opened.
+  const [giving, setGiving] = useState<{
+    picked: ThankYouVideo[];
+    rows: ThankYouVideo[];
+    bulk: boolean;
+  } | null>(null);
+  const [giftError, setGiftError] = useState<{ text: string; locked: boolean } | null>(null);
+  // Mentees whose gift's outcome is unknown: no Give for them until the list
+  // has checked again, so a changed pick can't grant twice under a new key.
+  const [held, setHeld] = useState<string[]>([]);
   const regionRef = useRef<HTMLDivElement>(null);
 
   // Closed (a button, a decision or Back): no row kept, so Forward shows the
@@ -172,6 +181,17 @@ export function ThankYouScreen() {
     setError(null);
     setSettled(false);
   };
+
+  // A minute after an unsure gift, the list is read again and Give comes back.
+  const refetchList = list.query.refetch;
+  useEffect(() => {
+    if (held.length === 0) return;
+    const timer = setTimeout(
+      () => void refetchList().finally(() => setHeld([])),
+      REMIND_CATCH_UP_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [held, refetchList]);
 
   // Back (the browser's) closed it: the next close has no entry of ours to pop.
   useEffect(() => {
@@ -259,49 +279,66 @@ export function ThankYouScreen() {
       },
     });
   };
-  const openGift = (picked: ThankYouVideo[], bulk: boolean) => {
-    // One gift per mentee, however many of their videos are picked.
+  /** Why a row's Give is off: a deleted account, or a gift still being checked. */
+  const giveOff = (v: ThankYouVideo) =>
+    v.menteeId === null ? G.noAccount : held.includes(v.menteeId) ? G.checking : null;
+  /** The rows a gift is for: one per mentee, none being checked; deleted accounts stay, to be named. */
+  const giftRows = (picked: ThankYouVideo[]) => {
     const seen = new Set<string>();
-    const once = picked.filter((v) => {
+    return picked.filter((v) => {
       if (v.menteeId === null) return true;
-      if (seen.has(v.menteeId)) return false;
+      if (seen.has(v.menteeId) || held.includes(v.menteeId)) return false;
       seen.add(v.menteeId);
       return true;
     });
+  };
+  const openGift = (picked: ThankYouVideo[], bulk: boolean) => {
     setGiftError(null);
-    setGiving({ rows: once, bulk });
+    setGiving({ picked, rows: giftRows(picked), bulk });
   };
   const giveCredits = (to: ThankYouVideo[]) => {
-    if (giver.isPending || to.length === 0 || !giving) return;
-    const { rows: asked, bulk } = giving;
+    if (giver.isPending || to.length === 0 || !giving || giftError?.locked) return;
+    const { picked, bulk } = giving;
+    const accounts = to.map((v) => v.menteeId!);
     const nameOfAccount = (id: string) => {
       const v = to.find((r) => r.menteeId === id);
       return nameOf(v?.menteeFirst || v?.mentee || '');
     };
     setGiftError(null);
     giver.mutate(
-      {
-        userIds: to.map((v) => v.menteeId!),
-        quantity: THANK_YOU_GIFT_CREDITS,
-        note: THANK_YOU_GIFT_NOTE,
-      },
+      { userIds: accounts, quantity: THANK_YOU_GIFT_CREDITS, note: THANK_YOU_GIFT_NOTE },
       {
         onSuccess: ({ granted, unresolved }) => {
           setGiving(null);
-          setChecked((c) => c.filter((id) => !asked.some((r) => r.id === id)));
-          const text = giftOutcome(granted.map(nameOfAccount), unresolved.map(nameOfAccount));
-          setToast((t) => ({ text, tone: 'success', stamp: (t?.stamp ?? 0) + 1 }));
+          // Every row picked, a mentee's second video too: none is left to give again.
+          setChecked((c) => c.filter((id) => !picked.some((r) => r.id === id)));
+          const { text, tone } = giftOutcome(
+            granted.map(nameOfAccount),
+            unresolved.map(nameOfAccount),
+          );
+          setToast((t) => ({ text, tone, stamp: (t?.stamp ?? 0) + 1 }));
           // The bulk bar left with the checks: focus goes to the list, not the page.
           if (bulk) requestAnimationFrame(() => regionRef.current?.focus());
         },
-        onError: (e) =>
-          setGiftError(
-            isNobodyGranted(e) ? G.none : isGrantUnsure(e) ? G.unknown : ADMIN_ACTION_FAILED,
-          ),
+        onError: (e) => {
+          if (isGrantUnsure(e)) {
+            setGiftError({ text: G.unknown, locked: true });
+            setHeld((h) => [...new Set([...h, ...accounts])]);
+          } else
+            setGiftError({
+              text: isNobodyGranted(e) ? G.none : ADMIN_ACTION_FAILED,
+              locked: false,
+            });
+        },
       },
     );
   };
   const selectable = waitingTab || approvedTab;
+  const checkedRows = rows.filter((r) => liveChecked.includes(r.id));
+  // The bulk gift counts mentees it can give to, as its confirm will.
+  const giftable = giftRows(checkedRows).filter((v) => v.menteeId !== null).length;
+  const giftOff =
+    giftable > 0 ? null : checkedRows.some((v) => v.menteeId !== null) ? G.checking : G.noAccounts;
   const tabItems = THANK_YOU_TABS.map((t) => ({ ...t, panelId: panelOf(t.value) }));
   const empty = THANK_YOU_EMPTY[tab];
 
@@ -312,15 +349,21 @@ export function ThankYouScreen() {
       {selectable && liveChecked.length > 0 && (
         <AdminBulkBar
           count={liveChecked.length}
-          actionLabel={waitingTab ? T.remindAll(liveChecked.length) : G.giveAll(liveChecked.length)}
+          actionLabel={
+            waitingTab
+              ? T.remindAll(liveChecked.length)
+              : giftable > 0
+                ? G.giveAll(giftable)
+                : G.give
+          }
+          actionOff={waitingTab ? null : giftOff}
           onClear={() => {
             setChecked([]);
             requestAnimationFrame(() => regionRef.current?.focus());
           }}
           onAction={() => {
-            const picked = rows.filter((r) => liveChecked.includes(r.id));
-            if (waitingTab) openRemind(picked, true);
-            else openGift(picked, true);
+            if (waitingTab) openRemind(checkedRows, true);
+            else openGift(checkedRows, true);
           }}
         />
       )}
@@ -364,6 +407,7 @@ export function ThankYouScreen() {
               onOpen={openReview}
               onRemind={(v) => openRemind([v], false)}
               onGive={(v) => openGift([v], false)}
+              giveOff={giveOff}
               thirdColumn={waitingTab ? T.columns.lastReminder : undefined}
               select={
                 selectable
@@ -458,7 +502,8 @@ export function ThankYouScreen() {
           body={G.body(resetsOnFor(null))}
           icon="toll"
           pending={giver.isPending}
-          error={giftError}
+          error={giftError?.text ?? null}
+          locked={!!giftError?.locked}
           onConfirm={giveCredits}
           onCancel={() => {
             setGiving(null);

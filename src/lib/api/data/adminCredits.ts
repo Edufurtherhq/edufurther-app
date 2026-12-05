@@ -254,8 +254,17 @@ export type AddCredits = { userIds: string[]; quantity: number; note: string | n
 /** Who got them, and who the server couldn't find (deleted since they were picked). */
 export type CreditGrant = { granted: string[]; unresolved: string[] };
 
-/** Every account asked for was gone (the hook's 404): nothing landed. */
-export const isNobodyGranted = (e: unknown) => e instanceof ApiError && e.status === 404;
+/**
+ * The grant answered, but gave nobody anything: every account asked for was
+ * gone. A 404 to the Credits page, which asks for one mentee; a refusal, so
+ * the next press is a new attempt.
+ */
+export class NobodyGranted extends ApiError {
+  constructor() {
+    super(404);
+  }
+}
+export const isNobodyGranted = (e: unknown) => e instanceof NobodyGranted;
 
 /**
  * The grant may have landed: no answer, a 5xx, or 409 (that key is still in
@@ -270,7 +279,7 @@ export const isGrantUnsure = (e: unknown) =>
  * (the Credits page) or many (Thank-you videos), the reason as the note.
  * One Idempotency-Key per attempt: pressing again after a timeout re-sends
  * it, so a grant that landed unseen isn't given twice. Nobody granted (all
- * of them unresolved) is a 404: nothing landed. Resolves once the admin
+ * of them unresolved) is NobodyGranted: nothing landed. Resolves once the admin
  * reads (balances, the log, the thank-you lists) have refetched, so the toast
  * and the new figures arrive together.
  */
@@ -288,7 +297,7 @@ export function useAddCredits() {
         body,
       });
       if (!data) throw apiError(response.status, error, response);
-      if (data.granted.length === 0) throw new ApiError(404);
+      if (data.granted.length === 0) throw new NobodyGranted();
       return { granted: data.granted, unresolved: data.unresolved };
     },
     onSuccess: async () => {

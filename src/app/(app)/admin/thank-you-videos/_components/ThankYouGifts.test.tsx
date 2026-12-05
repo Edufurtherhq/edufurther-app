@@ -8,6 +8,11 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/admin/thank-you-videos'
 vi.mock('@/lib/utils/replaceQuery', () => ({ pushQuery: vi.fn(), replaceQuery: vi.fn() }));
 vi.mock('@/lib/api/data/http', () => ({ api: { GET: h.GET, POST: h.POST } }));
 vi.mock('@/lib/api/data/viewer', () => ({ useViewer: () => admin() }));
+// The list's check after an unsure gift, in a test's time rather than a minute.
+vi.mock('@/lib/api/data/adminThankYou', async (orig) => ({
+  ...(await orig<object>()),
+  REMIND_CATCH_UP_MS: 1500,
+}));
 
 const { ThankYouScreen } = await import('./ThankYouScreen');
 
@@ -105,7 +110,8 @@ describe('Thank-you videos: giving credits', () => {
     h.POST.mockResolvedValue(granted([U(1), U(2)]));
     await approvedTab();
     await user().click(screen.getByRole('checkbox', { name: 'Select all approved videos' }));
-    await user().click(screen.getByRole('button', { name: 'Give 3 credits to 3 mentees' }));
+    // The bar counts mentees it can give to, as the confirm does.
+    await user().click(screen.getByRole('button', { name: 'Give 3 credits to 2 mentees' }));
     const d = screen.getByRole('alertdialog');
     expect(within(d).getByRole('heading', { name: 'Give 3 credits to 2 mentees?' }));
     expect(d).toHaveTextContent('Skipping 1: their account was deleted.');
@@ -118,14 +124,18 @@ describe('Thank-you videos: giving credits', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tabpanel')));
   });
 
-  it('only deleted accounts picked: nobody to give to, nothing sent', async () => {
+  it('only deleted accounts checked: the bar’s action is off and says why', async () => {
     serve();
     await approvedTab();
     await user().click(screen.getByRole('checkbox', { name: 'Select Peace D.' }));
-    await user().click(screen.getByRole('button', { name: 'Give 3 credits to 1 mentee' }));
-    const d = screen.getByRole('alertdialog');
-    expect(within(d).getByRole('heading', { name: 'Nobody to give credits to' }));
-    expect(within(d).getByRole('button', { name: 'Nobody to give to' })).toBeDisabled();
+    const bar = screen.getByRole('region', { name: 'Bulk actions' });
+    const off = within(bar).getByRole('button', { name: 'Give 3 credits' });
+    expect(off).toHaveAttribute('aria-disabled', 'true');
+    expect(off).toHaveAccessibleDescription(
+      'Their accounts were deleted, so there’s nobody to give credits to.',
+    );
+    await user().click(off);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(grants()).toHaveLength(0);
   });
 
@@ -134,12 +144,16 @@ describe('Thank-you videos: giving credits', () => {
     h.POST.mockResolvedValue(granted([U(1), U(2)]));
     await approvedTab();
     await user().click(screen.getByRole('checkbox', { name: 'Select all approved videos' }));
-    await user().click(screen.getByRole('button', { name: 'Give 3 credits to 3 mentees' }));
+    await user().click(screen.getByRole('button', { name: 'Give 3 credits to 2 mentees' }));
     const d = screen.getByRole('alertdialog');
     expect(within(d).getByRole('heading', { name: 'Give 3 credits to 2 mentees?' }));
     await user().click(within(d).getByRole('button', { name: 'Give to 2 mentees' }));
     await screen.findByText('2 mentees got 3 credits.');
     expect(bodyOf(0)).toMatchObject({ user_ids: [U(1), U(2)] });
+    // Her second video's check clears too: nothing is left to give her again.
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
+    expect(grants()).toHaveLength(1);
   });
 
   it('an account the server couldn’t find is named in the toast', async () => {
@@ -150,10 +164,30 @@ describe('Thank-you videos: giving credits', () => {
     await user().click(screen.getByRole('checkbox', { name: 'Select Tunde B.' }));
     await user().click(screen.getByRole('button', { name: 'Give 3 credits to 2 mentees' }));
     await user().click(screen.getByRole('button', { name: 'Give to 2 mentees' }));
+    const toast = await screen.findByText(
+      'Chiamaka got 3 credits. We couldn’t find an account for Tunde, so they got none.',
+    );
+    // Not the whole job: no success tick.
+    expect(toast).not.toHaveTextContent('check_circle');
+  });
+
+  it('a full gift toasts with the success tick', async () => {
+    serve();
+    h.POST.mockResolvedValue(granted([U(1)]));
+    await approvedTab();
+    const d = await giveOne('Chiamaka O.');
+    await user().click(within(d).getByRole('button', { name: 'Give to 1 mentee' }));
+    expect(await screen.findByText('Chiamaka got 3 credits.')).toHaveTextContent('check_circle');
+  });
+
+  it('a 404 from the server itself is the plain failure, not “nobody found”', async () => {
+    serve();
+    h.POST.mockResolvedValue(res({}, 404));
+    await approvedTab();
+    const d = await giveOne('Chiamaka O.');
+    await user().click(within(d).getByRole('button', { name: 'Give to 1 mentee' }));
     expect(
-      await screen.findByText(
-        'Chiamaka got 3 credits. We couldn’t find an account for Tunde, so they got none.',
-      ),
+      await within(d).findByText('That didn’t go through. Nothing changed, try again.'),
     ).toBeInTheDocument();
   });
 
@@ -185,21 +219,41 @@ describe('Thank-you videos: giving credits', () => {
     expect(keyOf(1)).not.toBe(keyOf(0));
   });
 
-  it('no answer: unsure, and trying again re-sends the same key', async () => {
+  it('no answer: locked, Give off for them until the list checks again', async () => {
     serve();
     h.POST.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    h.POST.mockResolvedValue(granted([U(1)]));
     await approvedTab();
-    const d = await giveOne('Chiamaka O.');
-    await user().click(within(d).getByRole('button', { name: 'Give to 1 mentee' }));
+    await user().click(screen.getByRole('checkbox', { name: 'Select Chiamaka O.' }));
+    await user().click(screen.getByRole('checkbox', { name: 'Select Tunde B.' }));
+    await user().click(screen.getByRole('button', { name: 'Give 3 credits to 2 mentees' }));
+    const d = screen.getByRole('alertdialog');
+    await user().click(within(d).getByRole('button', { name: 'Give to 2 mentees' }));
     expect(
       await within(d).findByText(
-        'We couldn’t confirm the credits went through. Try again; nobody gets them twice.',
+        'We couldn’t confirm the credits went through. We’re checking the list. Look at their credit history in a minute before you give again.',
       ),
     ).toBeInTheDocument();
-    await user().click(within(d).getByRole('button', { name: 'Give to 1 mentee' }));
-    await screen.findByText('Chiamaka got 3 credits.');
-    expect(keyOf(1)).toBe(keyOf(0));
+    const again = within(d).getByRole('button', { name: 'Give to 2 mentees' });
+    expect(again).toBeDisabled();
+    await user().click(again);
+    expect(grants()).toHaveLength(1);
+    await user().click(within(d).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    // A changed pick can't re-grant under a new key: their Give is off, row and bar.
+    const CHECKING = 'We’re checking whether the last gift went through. Try again in a minute.';
+    const row = within(rowOf('Chiamaka O.')).getByRole('button', {
+      name: 'Give 3 credits to Chiamaka O.',
+    });
+    expect(row).toHaveAttribute('aria-disabled', 'true');
+    expect(row).toHaveAccessibleDescription(CHECKING);
+    await user().click(screen.getByRole('checkbox', { name: 'Select Tunde B.' }));
+    const bar = within(screen.getByRole('region', { name: 'Bulk actions' })).getByRole('button', {
+      name: 'Give 3 credits',
+    });
+    expect(bar).toHaveAttribute('aria-disabled', 'true');
+    expect(bar).toHaveAccessibleDescription(CHECKING);
+    // Once the list has been read again, Give is back.
+    await waitFor(() => expect(row).not.toHaveAttribute('aria-disabled'), { timeout: 6000 });
   });
 });
 

@@ -230,6 +230,10 @@ export const THANK_YOU_GIFT = {
   giveAll: (n: number) => `Give ${gift} to ${people(n)}`,
   /** Why a row's button is off. */
   noAccount: 'Their account was deleted, so there’s nobody to give credits to.',
+  /** Why the bulk bar's action is off: every row checked has a deleted account. */
+  noAccounts: 'Their accounts were deleted, so there’s nobody to give credits to.',
+  /** Why Give is off after an unsure gift, until the list has checked again. */
+  checking: 'We’re checking whether the last gift went through. Try again in a minute.',
   title: (count: number, first: string) =>
     count === 0
       ? 'Nobody to give credits to'
@@ -247,18 +251,25 @@ export const THANK_YOU_GIFT = {
   pending: 'Giving…',
   /** Every account picked is gone (the grant found none): nothing was given. */
   none: 'We couldn’t find any of their accounts, so no credits were given.',
-  /** No answer, or a 5xx: retrying re-sends the same request, which can't give twice. */
-  unknown: 'We couldn’t confirm the credits went through. Try again; nobody gets them twice.',
+  /** No answer, a 5xx or 409: some may have landed, so Give stays off for now. */
+  unknown:
+    'We couldn’t confirm the credits went through. We’re checking the list. Look at their credit history in a minute before you give again.',
 } as const;
 
 /**
  * The toast after a gift: "Chiamaka got 3 credits." or "12 mentees got 3
- * credits.", naming anyone whose account the server couldn't find.
+ * credits.", naming anyone whose account the server couldn't find. Like
+ * remindOutcome, a toast that isn't the whole job done isn't a success.
  */
-export function giftOutcome(granted: string[], unresolved: string[]): string {
+export function giftOutcome(
+  granted: string[],
+  unresolved: string[],
+): { text: string; tone?: 'success' } {
   const who = granted.length === 1 && granted[0] ? granted[0] : people(granted.length);
   const done = `${who} got ${gift}.`;
-  if (unresolved.length === 0) return done;
+  if (unresolved.length === 0) return { text: done, tone: 'success' };
   const accounts = unresolved.length === 1 ? 'an account' : 'accounts';
-  return `${done} We couldn’t find ${accounts} for ${unresolved.join(', ')}, so they got none.`;
+  return {
+    text: `${done} We couldn’t find ${accounts} for ${unresolved.join(', ')}, so they got none.`,
+  };
 }

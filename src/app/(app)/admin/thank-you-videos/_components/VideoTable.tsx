@@ -65,8 +65,10 @@ type Props = {
   };
   /** A waiting row's "Send reminder"; absent, waiting rows have no control. */
   onRemind?: (v: ThankYouVideo) => void;
-  /** An approved row's "Give 3 credits"; off, with the reason, when the account is gone. */
+  /** An approved row's "Give 3 credits". */
   onGive?: (v: ThankYouVideo) => void;
+  /** Why a row's "Give 3 credits" is off (a deleted account, a gift being checked); null when on. */
+  giveOff?: (v: ThankYouVideo) => string | null;
   /** The third column's header: "Last reminder" on the Waiting tab. */
   thirdColumn?: string;
 };
@@ -89,6 +91,7 @@ export function VideoTable({
   select,
   onRemind,
   onGive,
+  giveOff,
   thirdColumn,
 }: Props) {
   const C = T.columns;
@@ -129,7 +132,7 @@ export function VideoTable({
           const line = videoLine(v, zone);
           const isChecked = !!select?.checked.includes(v.id);
           const act = actionOf(v);
-          const gone = opens && v.menteeId === null;
+          const off = (opens && giveOff?.(v)) || null;
           return (
             <div
               key={v.id}
@@ -186,8 +189,8 @@ export function VideoTable({
                     size="small"
                     aria-label={opens ? G.giveName(mentee) : T.remindName(mentee)}
                     aria-haspopup="dialog"
-                    unavailable={gone}
-                    title={gone ? G.noAccount : undefined}
+                    unavailable={!!off}
+                    title={off ?? undefined}
                     onClick={() => act(v)}
                   >
                     {opens ? G.give : T.remind}
