@@ -1,0 +1,156 @@
+import 'server-only';
+import sanitizeHtml from 'sanitize-html';
+import type { HelpBodyBlock } from '@/types/help';
+
+/**
+ * ProductLift bodies are wysiwyg HTML written on another site: everything is
+ * sanitised here, on the server, against an allowlist, before a page renders
+ * it. sanitize-html (htmlparser2, no DOM) runs on the server only, so it adds
+ * nothing to any browser bundle.
+ *
+ * Kept: headings, paragraphs, line breaks, lists, links (https, mailto, or a
+ * path on this site), https images, code, bold and italic. Everything else is
+ * dropped: scripts, styles, iframes, forms and their contents, every class,
+ * style, id and event attribute, and any other scheme (javascript:, data:,
+ * http:, protocol-relative //).
+ */
+const OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: [
+    'h2',
+    'h3',
+    'h4',
+    'p',
+    'br',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'img',
+    'code',
+    'pre',
+    'strong',
+    'em',
+  ],
+  allowedAttributes: {
+    a: ['href', 'rel', 'target'],
+    img: ['src', 'alt', 'width', 'height', 'loading', 'decoding'],
+  },
+  allowedSchemes: [],
+  allowedSchemesByTag: { a: ['https', 'mailto'], img: ['https'] },
+  allowedSchemesAppliedToAttributes: ['href', 'src'],
+  allowProtocolRelative: false,
+  disallowedTagsMode: 'discard',
+  // Their text goes too, not only the tags.
+  nonTextTags: ['script', 'style', 'textarea', 'option', 'noscript', 'iframe', 'object', 'embed'],
+  transformTags: {
+    // One page title (the article's own h1): its headings start at h2.
+    h1: 'h2',
+    h5: 'h4',
+    h6: 'h4',
+    b: 'strong',
+    i: 'em',
+    a: (tagName, attribs): sanitizeHtml.Tag => {
+      const href = attribs.href?.trim() ?? '';
+      if (!href) return { tagName, attribs: {} };
+      // A path on this site or an email stays in the tab; anything else opens a new
+      // one, without giving that page a handle on ours.
+      if ((href.startsWith('/') && !href.startsWith('//')) || /^mailto:/i.test(href))
+        return { tagName, attribs: { href } };
+      return { tagName, attribs: { href, target: '_blank', rel: 'noopener noreferrer' } };
+    },
+    img: (tagName, attribs) => ({
+      tagName,
+      attribs: { ...attribs, loading: 'lazy', decoding: 'async', alt: attribs.alt ?? '' },
+    }),
+  },
+  // An image whose src was dropped would be an empty box.
+  exclusiveFilter: (frame) => frame.tag === 'img' && !frame.attribs.src,
+};
+
+/** A link whose href was dropped would be a dead control: keep its text, lose the link. */
+function unwrapDeadLinks(html: string): string {
+  return html.replace(/<a(?:\s+(?:target|rel)="[^"]*")*>([\s\S]*?)<\/a>/g, '$1');
+}
+
+/** Sanitised HTML, as one string. */
+export function sanitiseHtml(html: string): string {
+  return unwrapDeadLinks(sanitizeHtml(html, OPTIONS)).trim();
+}
+
+/**
+ * A Mux playback URL: stream.mux.com/{id}(.m3u8) or player.mux.com/{id}. A
+ * playback id is letters and digits only.
+ */
+const MUX =
+  /^https:\/\/(?:stream|player)\.mux\.com\/([A-Za-z0-9]{10,64})(?:\.m3u8)?(?:[?#][^\s"<]*)?$/;
+
+export function muxPlaybackId(url: string): string | null {
+  return MUX.exec(url.trim())?.[1] ?? null;
+}
+
+/** A paragraph holding only a link (as a link, or as bare text). */
+const LONE_LINK_P = /<p>\s*(?:<a href="([^"]+)"[^>]*>[\s\S]*?<\/a>|(https:\/\/[^\s<"]+))\s*<\/p>/g;
+
+const decodeAttr = (s: string) => s.replace(/&amp;/g, '&');
+
+/**
+ * An article body: sanitised HTML, cut at every Mux link that sits on a line
+ * of its own, which becomes a video block the page's player renders.
+ */
+export function toBodyBlocks(html: string): HelpBodyBlock[] {
+  const clean = sanitiseHtml(html);
+  const blocks: HelpBodyBlock[] = [];
+  let last = 0;
+  const push = (part: string) => {
+    const t = part.trim();
+    if (t) blocks.push({ kind: 'html', html: t });
+  };
+  for (const m of clean.matchAll(LONE_LINK_P)) {
+    const id = muxPlaybackId(decodeAttr(m[1] ?? m[2] ?? ''));
+    if (!id) continue;
+    push(clean.slice(last, m.index));
+    blocks.push({ kind: 'video', playbackId: id });
+    last = m.index + m[0].length;
+  }
+  push(clean.slice(last));
+  return blocks;
+}
+
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
+
+function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, e: string) => {
+    if (e[0] === '#') {
+      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : whole;
+    }
+    return ENTITIES[e.toLowerCase()] ?? whole;
+  });
+}
+
+/**
+ * Plain text, for excerpts and comments: paragraphs and line breaks become
+ * newlines, every tag goes, entities are decoded. The page renders it as
+ * text (React escapes it), never as HTML.
+ */
+export function toPlainText(html: string): string {
+  const withBreaks = html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|h[1-6])>/gi, '\n');
+  const text = sanitizeHtml(withBreaks, {
+    allowedTags: [],
+    allowedAttributes: {},
+    nonTextTags: ['script', 'style', 'textarea', 'option', 'noscript', 'iframe'],
+  });
+  return decodeEntities(text)
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}

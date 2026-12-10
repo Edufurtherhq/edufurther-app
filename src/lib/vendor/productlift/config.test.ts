@@ -1,0 +1,144 @@
+// @vitest-environment node
+import {
+  HELP_SECTIONS,
+  HELP_SECTION_ORDER,
+  REQUEST_STATUS_LABEL,
+  ROLE_TAGS,
+  STAGING_TEST_SECTION_ID,
+  changelogTag,
+  forAudience,
+  includeDrafts,
+  newRequestSectionId,
+  requestCategory,
+  requestStatus,
+  requestVisible,
+  requestWritable,
+  roadmapLane,
+  roleTags,
+} from './config';
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe('status mapping: our words, never ProductLift’s', () => {
+  it('feature requests', () => {
+    expect(requestStatus(33667)).toBe('review');
+    expect(requestStatus(33668)).toBe('review');
+    expect(requestStatus(34189)).toBe('planned');
+    expect(requestStatus(34190)).toBe('progress');
+    expect(requestStatus(34191)).toBe('progress');
+    expect(requestStatus(34192)).toBe('shipped');
+    // A status added in ProductLift later reads as under review until mapped.
+    expect(requestStatus(1)).toBe('review');
+    expect(requestStatus(null)).toBe('review');
+    expect(REQUEST_STATUS_LABEL).toEqual({
+      review: 'Under review',
+      planned: 'Planned',
+      progress: 'In progress',
+      shipped: 'Shipped',
+      notnow: 'Not now',
+    });
+  });
+
+  it('categories: Bug and Feature only', () => {
+    expect(requestCategory([20558])).toBe('bug');
+    expect(requestCategory([20561, 20559])).toBe('feature');
+    expect(requestCategory([20560])).toBeNull();
+    expect(requestCategory([20561])).toBeNull();
+    expect(requestCategory([])).toBeNull();
+  });
+
+  it('changelog: Added → New, Improved, Fixed', () => {
+    expect(changelogTag(34285)).toBe('new');
+    expect(changelogTag(34287)).toBe('improved');
+    expect(changelogTag(34286)).toBe('fixed');
+    expect(changelogTag(null)).toBe('new');
+  });
+
+  it('roadmap lanes', () => {
+    expect([34189, 34190, 34191, 34192, 1].map(roadmapLane)).toEqual([
+      'planned',
+      'progress',
+      'progress',
+      'shipped',
+      null,
+    ]);
+  });
+});
+
+describe('help sections', () => {
+  it('17 sections, ids 26321..26337 in design order, each with an icon and audience', () => {
+    expect(HELP_SECTION_ORDER).toEqual(Array.from({ length: 17 }, (_, i) => 26321 + i));
+    expect(HELP_SECTION_ORDER.map((id) => HELP_SECTIONS[id]!.slug)).toEqual([
+      'start',
+      'home',
+      'settings',
+      'page',
+      'find',
+      'types',
+      'cal',
+      'video',
+      'book',
+      'sessions',
+      'messages',
+      'credits',
+      'apply',
+      'account',
+      'guide',
+      'policies',
+      'trouble',
+    ]);
+    expect(HELP_SECTIONS[26324]).toEqual({ slug: 'page', icon: 'badge', audience: 'mentor' });
+    expect(HELP_SECTIONS[26332]).toEqual({ slug: 'credits', icon: 'toll', audience: 'mentee' });
+  });
+
+  it('audience', () => {
+    expect(forAudience('both', 'mentee')).toBe(true);
+    expect(forAudience('mentor', 'mentor')).toBe(true);
+    expect(forAudience('mentor', 'mentee')).toBe(false);
+  });
+
+  it('role tags: the role’s own and both', () => {
+    expect(roleTags('mentee')).toEqual([ROLE_TAGS.mentee, ROLE_TAGS.both]);
+    expect(roleTags('mentor')).toEqual([ROLE_TAGS.mentor, ROLE_TAGS.both]);
+  });
+});
+
+describe('drafts', () => {
+  it('only "true" reads drafts', () => {
+    for (const v of ['', 'false', '1', 'TRUE']) {
+      vi.stubEnv('PRODUCTLIFT_INCLUDE_DRAFTS', v);
+      expect(includeDrafts(), v).toBe(false);
+    }
+    vi.stubEnv('PRODUCTLIFT_INCLUDE_DRAFTS', 'true');
+    expect(includeDrafts()).toBe(true);
+  });
+});
+
+describe('the staging rule (preview and development share the production portal)', () => {
+  it('production: everything but the staging section; writes never target it', () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(requestVisible(null)).toBe(true);
+    expect(requestVisible(123)).toBe(true);
+    expect(requestVisible(STAGING_TEST_SECTION_ID)).toBe(false);
+    expect(requestWritable(null)).toBe(true);
+    expect(requestWritable(STAGING_TEST_SECTION_ID)).toBe(false);
+    expect(newRequestSectionId()).toBeNull();
+  });
+
+  it.each(['preview', 'development', ''])(
+    'VERCEL_ENV=%j: the staging section only, for reads, new requests, votes and comments',
+    (env) => {
+      vi.stubEnv('VERCEL_ENV', env);
+      expect(requestVisible(STAGING_TEST_SECTION_ID)).toBe(true);
+      expect(requestVisible(null)).toBe(false);
+      expect(requestVisible(123)).toBe(false);
+      expect(requestWritable(STAGING_TEST_SECTION_ID)).toBe(true);
+      expect(requestWritable(null)).toBe(false);
+      expect(newRequestSectionId()).toBe(STAGING_TEST_SECTION_ID);
+    },
+  );
+
+  it('the section is 26338', () => {
+    expect(STAGING_TEST_SECTION_ID).toBe(26338);
+  });
+});
