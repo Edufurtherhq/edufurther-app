@@ -172,7 +172,12 @@ export function samplePortal(): Portal {
       art('aUntag1', 'Untagged sign in', 26321, []),
       art('aHidden1', 'Join a session', 26330, [both]),
       // Feature requests: real ones, staging ones, one held for moderation, roadmap items.
-      { ...ask('rReal1', 'WhatsApp reminders', 33667, 41, '11-12'), categories: [20559] },
+      {
+        ...ask('rReal1', 'WhatsApp reminders', 33667, 41, '11-12'),
+        categories: [20559],
+        // A member-written body: the image must not reach the page.
+        description: '<p>WhatsApp reminders<img src="https://evil.test/pixel.png"></p>',
+      },
       { ...ask('rReal2', 'Dark mode', 33668, 17, '11-19'), categories: [20561] },
       { ...ask('rStage1', 'Staging test request', 33667, 2, '12-09'), ...STAGING },
       { ...ask('rStage2', 'Older staging request', 33667, 5, '12-01'), ...STAGING },

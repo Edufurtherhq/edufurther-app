@@ -169,10 +169,14 @@ export async function getHelpArticle(key: string, role: HelpRole): Promise<HelpA
   };
 }
 
-/** Help search: ProductLift's relevance order, kept to the articles this role sees. */
+/**
+ * Help search: ProductLift's relevance order, kept to the articles this role
+ * sees. It asks for ProductLift's most (100), filters by role, then keeps
+ * SEARCH_LIMIT, so other roles' stronger matches never crowd out this role's.
+ */
 export async function searchHelp(query: string, role: HelpRole): Promise<HelpSearch> {
   const [keys, index] = await Promise.all([
-    searchPosts({ query, tabId: BOARDS.help.id, limit: SEARCH_LIMIT }, SEARCH_CACHE),
+    searchPosts({ query, tabId: BOARDS.help.id, limit: SEARCH_FETCH }, SEARCH_CACHE),
     getHelpIndex(role),
   ]);
   const byKey = new Map(index.sections.flatMap((s) => s.articles).map((a) => [a.key, a]));
@@ -180,8 +184,11 @@ export async function searchHelp(query: string, role: HelpRole): Promise<HelpSea
     const a = byKey.get(k);
     return a ? [a] : [];
   });
-  return { query, results };
+  return { query, results: results.slice(0, SEARCH_LIMIT) };
 }
+
+/** ProductLift's search page maximum (openapi.json: limit 1–100). */
+const SEARCH_FETCH = 100;
 
 // ---- Feature requests ---------------------------------------------------------------
 
@@ -275,7 +282,7 @@ export async function getFeatureRequest(key: string): Promise<FeatureRequestDeta
   if (!requestShown(post)) throw new ProductLiftError('not_found', 404);
   const comments = await listComments(key, REQUESTS_CACHE);
   return {
-    request: { ...toRequest(post), body: toBodyBlocks(post.description) },
+    request: { ...toRequest(post), body: toBodyBlocks(post.description, 'member') },
     comments: comments
       .filter((c) => c.moderation === null || c.moderation === 'approved')
       .map(toComment)

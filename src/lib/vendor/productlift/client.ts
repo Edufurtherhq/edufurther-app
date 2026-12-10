@@ -237,28 +237,41 @@ export type ListPostsQuery = {
 export const MAX_PAGES = 5;
 const PAGE = 100;
 
-/** GET /posts, every page up to MAX_PAGES. */
-export async function listPosts(q: ListPostsQuery, cache: ReadCache): Promise<PlPost[]> {
-  const out: PlPost[] = [];
-  for (let page = 0; page < Math.min(q.maxPages ?? MAX_PAGES, MAX_PAGES); page++) {
-    const body = await plGet<Obj>(
-      '/posts',
-      {
-        tab: q.tab,
-        section: q.section,
-        tag_id: q.tagId,
-        order_by: q.orderBy,
-        order_direction: q.direction,
-        limit: PAGE,
-        skip: page * PAGE,
-      },
-      cache,
-    );
-    const rows = parseList(body, toPost);
-    out.push(...rows);
-    if (obj(body).hasMore !== true || rows.length === 0) break;
+/**
+ * Every page of a list, up to `maxPages`: `limit`/`skip`, while the answer
+ * says `hasMore`. Comments and sections document no paging and answer whole,
+ * so for them this is one read; should they ever page, nothing is cut off.
+ * Rows are kept once by `id`, in case an endpoint ignores `skip`.
+ */
+async function readAll<T>(
+  path: string,
+  query: Query,
+  parse: (raw: unknown) => T | null,
+  id: (row: T) => string,
+  cache: ReadCache,
+  maxPages = MAX_PAGES,
+): Promise<T[]> {
+  const out = new Map<string, T>();
+  for (let page = 0; page < Math.min(maxPages, MAX_PAGES); page++) {
+    const body = await plGet<Obj>(path, { ...query, limit: PAGE, skip: page * PAGE }, cache);
+    const rows = parseList(body, parse);
+    const before = out.size;
+    for (const row of rows) if (!out.has(id(row))) out.set(id(row), row);
+    if (obj(body).hasMore !== true || out.size === before) break;
   }
-  return out;
+  return [...out.values()];
+}
+
+/** GET /posts, every page up to MAX_PAGES. */
+export function listPosts(q: ListPostsQuery, cache: ReadCache): Promise<PlPost[]> {
+  const query = {
+    tab: q.tab,
+    section: q.section,
+    tag_id: q.tagId,
+    order_by: q.orderBy,
+    order_direction: q.direction,
+  };
+  return readAll('/posts', query, toPost, (p) => p.key, cache, q.maxPages);
 }
 
 /** GET /posts/{key}. The key goes in the path, so only ProductLift's key shape passes. */
@@ -294,12 +307,10 @@ export async function searchPosts(
 /** GET /posts/{key}/comments, replies included (parent_id). */
 export async function listComments(key: string, cache: ReadCache): Promise<PlComment[]> {
   if (!isPostKey(key)) throw new ProductLiftError('not_found', 404);
-  const body = await plGet<Obj>(`/posts/${encodeURIComponent(key)}/comments`, {}, cache);
-  return parseList(body, toComment);
+  return readAll(`/posts/${encodeURIComponent(key)}/comments`, {}, toComment, (c) => c.id, cache);
 }
 
 /** GET /sections?tab_id= */
-export async function listSections(tabId: number, cache: ReadCache): Promise<PlSection[]> {
-  const body = await plGet<Obj>('/sections', { tab_id: tabId }, cache);
-  return parseList(body, toSection);
+export function listSections(tabId: number, cache: ReadCache): Promise<PlSection[]> {
+  return readAll('/sections', { tab_id: tabId }, toSection, (s) => String(s.id), cache);
 }

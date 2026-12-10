@@ -262,6 +262,8 @@ describe('GET /api/help/search', () => {
     const s = calls.find((c) => c.url.pathname.endsWith('/posts/search'))!;
     expect(s.url.searchParams.get('tab_id')).toBe('22376');
     expect(s.url.searchParams.get('q')).toBe('sign');
+    // Other roles' matches must not crowd this role's out of the cut.
+    expect(s.url.searchParams.get('limit')).toBe('100');
   });
 
   it('a mentee does not find a mentor article', async () => {

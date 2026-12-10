@@ -73,9 +73,21 @@ function unwrapDeadLinks(html: string): string {
   return html.replace(/<a(?:\s+(?:target|rel)="[^"]*")*>([\s\S]*?)<\/a>/g, '$1');
 }
 
+/**
+ * Who wrote it. `team`: help articles and the changelog. `member`: a feature
+ * request a member posted, so no images: an image on another host would tell
+ * its author who opened the request (IP, browser).
+ */
+export type Author = 'team' | 'member';
+
+const MEMBER_OPTIONS: sanitizeHtml.IOptions = {
+  ...OPTIONS,
+  allowedTags: (OPTIONS.allowedTags as string[]).filter((t) => t !== 'img'),
+};
+
 /** Sanitised HTML, as one string. */
-export function sanitiseHtml(html: string): string {
-  return unwrapDeadLinks(sanitizeHtml(html, OPTIONS)).trim();
+export function sanitiseHtml(html: string, author: Author = 'team'): string {
+  return unwrapDeadLinks(sanitizeHtml(html, author === 'member' ? MEMBER_OPTIONS : OPTIONS)).trim();
 }
 
 /**
@@ -98,8 +110,8 @@ const decodeAttr = (s: string) => s.replace(/&amp;/g, '&');
  * An article body: sanitised HTML, cut at every Mux link that sits on a line
  * of its own, which becomes a video block the page's player renders.
  */
-export function toBodyBlocks(html: string): HelpBodyBlock[] {
-  const clean = sanitiseHtml(html);
+export function toBodyBlocks(html: string, author: Author = 'team'): HelpBodyBlock[] {
+  const clean = sanitiseHtml(html, author);
   const blocks: HelpBodyBlock[] = [];
   let last = 0;
   const push = (part: string) => {

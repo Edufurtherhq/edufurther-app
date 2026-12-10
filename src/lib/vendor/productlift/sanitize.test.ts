@@ -39,6 +39,16 @@ describe('sanitiseHtml: the allowlist', () => {
       '<img src="https://cdn.test/a.png" loading="lazy" decoding="async" alt="" />',
     );
   });
+
+  it('member-written HTML carries no images (a pixel would tell its author who looked)', () => {
+    const html = '<p>a<img src="https://evil.test/p.png"></p><a href="https://x.test">x</a>';
+    expect(sanitiseHtml(html, 'member')).toBe(
+      '<p>a</p><a href="https://x.test" target="_blank" rel="noopener noreferrer">x</a>',
+    );
+    expect(toBodyBlocks(html, 'member')).toEqual([
+      { kind: 'html', html: sanitiseHtml(html, 'member') },
+    ]);
+  });
 });
 
 describe('sanitiseHtml: XSS', () => {

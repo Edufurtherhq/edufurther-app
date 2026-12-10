@@ -95,8 +95,9 @@ describe('plGet', () => {
 
 describe('listPosts', () => {
   it('reads every page while hasMore, up to MAX_PAGES', async () => {
+    let n = 0;
     fetchMock.mockImplementation(async () =>
-      json({ data: [{ id: 'k1', title: 'T' }], hasMore: true }),
+      json({ data: [{ id: `k${++n}`, title: 'T' }], hasMore: true }),
     );
     const posts = await listPosts(
       { tab: 'feedback', orderBy: 'votes_count', direction: 'desc' },
@@ -116,6 +117,12 @@ describe('listPosts', () => {
     fetchMock.mockImplementation(async () => json({ data: [{ id: 'k1' }], hasMore: true }));
     expect(await listPosts({ tab: 'x', maxPages: 1 }, CACHE)).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops when a page adds nothing new (an endpoint that ignores skip)', async () => {
+    fetchMock.mockImplementation(async () => json({ data: [{ id: 'k1' }], hasMore: true }));
+    expect(await listPosts({ tab: 'x' }, CACHE)).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('passes section and tag filters', async () => {
@@ -194,6 +201,19 @@ describe('the other reads', () => {
       'a',
     ]);
     expect(lastUrl().searchParams.get('q')).toBe('dark mode');
+    expect(lastUrl().searchParams.get('tab_id')).toBe('22376');
+  });
+
+  it('listComments and listSections read every page while hasMore', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ data: [{ id: 1, comment: 'a' }], hasMore: true }))
+      .mockResolvedValueOnce(json({ data: [{ id: 2, comment: 'b' }], hasMore: false }));
+    expect((await listComments('abc', CACHE)).map((c) => c.id)).toEqual(['1', '2']);
+    expect(lastUrl().searchParams.get('skip')).toBe('100');
+    fetchMock
+      .mockResolvedValueOnce(json({ data: [{ id: 26321, title: 'A' }], hasMore: true }))
+      .mockResolvedValueOnce(json({ data: [{ id: 26322, title: 'B' }] }));
+    expect((await listSections(22376, CACHE)).map((s) => s.id)).toEqual([26321, 26322]);
     expect(lastUrl().searchParams.get('tab_id')).toBe('22376');
   });
 
