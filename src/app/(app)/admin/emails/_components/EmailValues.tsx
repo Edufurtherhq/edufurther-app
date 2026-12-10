@@ -7,7 +7,7 @@ import { SearchField } from '@/components/molecules/SearchField/SearchField';
 import type { EmailValue } from '@/lib/api/data/adminEmails';
 import { EMAIL_VALUES as C } from '@/lib/copy/adminEmails';
 import { cx } from '@/lib/utils/cx';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { filterValues } from './emailFilters';
 import styles from './EmailValues.module.css';
 
@@ -53,7 +53,7 @@ export function EmailValues({ values, status, onRetry, retrying }: Props) {
         <p className={styles.note}>{C.note}</p>
       </div>
       {status === 'error' ? (
-        <AdminLoadError
+        <LoadError
           framed
           illustration="inbox"
           headingLevel={2}

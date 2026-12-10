@@ -1,4 +1,4 @@
-/* Admin.dc.html list states: skelRows (the error is AdminLoadError). */
+/* Admin.dc.html list states: skelRows (the error is LoadError). */
 .skelRow {
   display: flex;
   align-items: center;

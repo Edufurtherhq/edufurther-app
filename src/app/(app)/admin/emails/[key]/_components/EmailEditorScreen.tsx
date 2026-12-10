@@ -8,7 +8,7 @@ import { ApiError } from '@/lib/api/data/errors';
 import { viewStatus } from '@/lib/api/data/queryStatus';
 import { useViewer } from '@/lib/api/data/viewer';
 import { EMAIL_EDITOR as C } from '@/lib/copy/adminEmails';
-import { AdminLoadError } from '../../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { EmailEditor } from './EmailEditor';
 import styles from './EmailEditorScreen.module.css';
 
@@ -53,7 +53,7 @@ export function EmailEditorScreen({ emailKey }: { emailKey: string }) {
         />
       </div>
     ) : (
-      <AdminLoadError
+      <LoadError
         framed
         illustration="inbox"
         headingLevel={1}

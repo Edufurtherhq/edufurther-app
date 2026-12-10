@@ -1,0 +1,143 @@
+/* HelpArticle.dc.html. */
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+}
+.lead {
+  margin: 0;
+  font-size: var(--text-p-md);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+
+/* Video: a 16:9 frame on ink-900, the length and CC tags bottom left. */
+.figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--ink-900);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button.frame {
+  cursor: pointer;
+}
+button.frame:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+.frame > :not(.disc, .tags) {
+  width: 100%;
+  height: 100%;
+}
+.disc {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background: var(--video-play-fill);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tags {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+}
+.tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--video-chip-fill);
+  color: var(--white);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+}
+.caption {
+  font-size: var(--text-p-xs);
+  color: var(--ink-600);
+}
+
+/* Was this helpful? */
+.helpful {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: var(--border-hairline) solid var(--ink-200);
+}
+.helpful:focus {
+  outline: none;
+}
+.ask {
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+}
+.answer {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+.check {
+  color: var(--green-600);
+}
+
+/* Related: a list, each link at least 44px tall. */
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.relatedTitle {
+  font-size: var(--text-p-md);
+  font-weight: var(--weight-semibold);
+}
+.relatedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.relatedList > li {
+  display: flex;
+  min-height: var(--touch-target-min);
+}
+.relatedLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target-min);
+  font-size: var(--text-p-sm);
+  text-align: left;
+  color: var(--blue-500);
+  text-decoration: none;
+}
+.relatedLink:hover {
+  color: var(--blue-700);
+}
+.relatedLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

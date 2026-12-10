@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { ANALYTICS_STATES } from '@/lib/copy/adminAnalytics';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import styles from './TabState.module.css';
 
 /**
@@ -40,7 +40,7 @@ export function TabState({
   }
   if (status === 'error') {
     return (
-      <AdminLoadError
+      <LoadError
         framed
         illustration="dashboard"
         headingLevel={2}

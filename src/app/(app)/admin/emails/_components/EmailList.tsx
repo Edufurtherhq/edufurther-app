@@ -12,7 +12,7 @@ import { SearchField } from '@/components/molecules/SearchField/SearchField';
 import { groupEmails, type EmailSummary } from '@/lib/api/data/adminEmails';
 import { EMAIL_FILTERS as F, EMAIL_LIST as C, EMAIL_STATUS, goesTo } from '@/lib/copy/adminEmails';
 import { formatShortDate } from '@/lib/utils/format';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { filterEmails, filtersActive, NO_EMAIL_FILTERS, type EmailFilters } from './emailFilters';
 import styles from './EmailList.module.css';
 
@@ -125,7 +125,7 @@ export function EmailList({ emails, status, onRetry, retrying, timeZone }: Props
     return (
       <>
         {bar}
-        <AdminLoadError
+        <LoadError
           framed
           illustration="inbox"
           headingLevel={2}

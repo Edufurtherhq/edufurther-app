@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { CREDITS_STATES } from '@/lib/copy/adminCredits';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import styles from './CreditsStates.module.css';
 
 /**
@@ -15,7 +15,7 @@ export function CreditsError({
   framed?: boolean;
 }) {
   return (
-    <AdminLoadError
+    <LoadError
       title={CREDITS_STATES.errorTitle}
       body={CREDITS_STATES.errorBody}
       retryLabel={CREDITS_STATES.retry}

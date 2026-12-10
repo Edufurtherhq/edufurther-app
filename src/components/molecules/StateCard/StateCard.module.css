@@ -1,0 +1,24 @@
+/* Admin.dc.html listError and Help.dc.html's state cards: the state, then its buttons. */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.framed {
+  padding: var(--space-8) var(--space-5);
+  border: var(--border-hairline) solid var(--ink-200);
+  background: var(--surface-card);
+}
+.xl {
+  border-radius: var(--radius-xl);
+}
+.xxl {
+  border-radius: var(--radius-2xl);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}

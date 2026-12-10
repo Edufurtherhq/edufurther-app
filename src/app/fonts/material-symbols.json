@@ -11,6 +11,7 @@
     "arrow_downward",
     "arrow_forward",
     "arrow_upward",
+    "article",
     "attach_file",
     "auto_awesome",
     "badge",
@@ -73,6 +74,7 @@
     "home_pin",
     "hourglass_top",
     "how_to_reg",
+    "how_to_vote",
     "inbox",
     "info",
     "ios_share",
@@ -110,6 +112,7 @@
     "photo_camera",
     "picture_as_pdf",
     "play_arrow",
+    "play_circle",
     "power",
     "preview",
     "progress_activity",
@@ -170,5 +173,5 @@
     "work",
     "workspace_premium"
   ],
-  "sha256": "eb25df37d2ce3489c7668993caf927e9671cd2e4f4ea3e18d4a89dc4c14856c7"
+  "sha256": "452c987e979a1855e119ea1458d675a592566210a4a5a520f594c8d439e67503"
 }
