@@ -332,21 +332,22 @@ describe('GET /api/help/requests/{key} (production)', () => {
     expect(body.request.body).toEqual([{ kind: 'html', html: '<p>WhatsApp reminders</p>' }]);
     expect(body.writable).toBe(true);
     // The rejected comment is gone; names are cut to a first name and initial.
+    const at = (d: string) => `2026-${d}T10:00:00.000000Z`;
     expect(body.comments).toEqual([
       {
         id: '1',
         author: 'Kemi O.',
         team: false,
-        body: 'I miss emails sometimes.',
-        createdAt: '2026-11-10T10:00:00.000000Z',
+        body: 'I miss emails.',
+        createdAt: at('11-10'),
         parentId: null,
       },
       {
         id: '2',
         author: 'EduFurther team',
         team: true,
-        body: "Thanks, everyone. We've moved this to Planned.",
-        createdAt: '2026-11-14T10:00:00.000000Z',
+        body: "Thanks. We've moved this to Planned.",
+        createdAt: at('11-14'),
         parentId: null,
       },
     ]);
@@ -379,18 +380,11 @@ describe('GET /api/help/whats-new', () => {
     expect(body.lanes[0]!.items.map((i) => i.key)).toEqual(['mDoing1', 'mReview1']);
     expect(body.lanes[1]!.items.map((i) => i.key)).toEqual(['mPlan1']);
     // The five most recently shipped.
-    expect(body.lanes[2]!.items.map((i) => i.key)).toEqual([
-      'mDone6',
-      'mDone5',
-      'mDone4',
-      'mDone3',
-      'mDone2',
-    ]);
-    for (const c of calls)
-      expect((c.init as { next?: unknown }).next).toEqual({
-        revalidate: 300,
-        tags: ['whats-new'],
-      });
+    expect(body.lanes[2]!.items.map((i) => i.key).join()).toBe(
+      'mDone6,mDone5,mDone4,mDone3,mDone2',
+    );
+    const cache = { revalidate: 300, tags: ['whats-new'] };
+    for (const c of calls) expect((c.init as { next?: unknown }).next).toEqual(cache);
   });
 
   it('a draft update shows only where drafts are read', async () => {
