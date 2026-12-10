@@ -174,15 +174,16 @@ export function requestVisible(sectionId: number | null): boolean {
 
 /**
  * Votes and comments: allowed only where the request is visible under the
- * staging rule. Outside production that is the staging section alone, so a
- * write to a real member's request is refused (403) before it reaches
- * ProductLift; production never writes to the staging section.
+ * staging rule. Outside production that is the staging section alone; the
+ * write routes (help PR 3) answer 403 for any other post before reaching
+ * ProductLift. Production never writes to the staging section. Read here for
+ * the detail's `writable`.
  */
 export function requestWritable(sectionId: number | null): boolean {
   return requestVisible(sectionId);
 }
 
-/** The section a new request is created in: the staging one outside production, none in it. */
+/** The section a new request goes in (the create route, help PR 3): staging outside production. */
 export function newRequestSectionId(): number | null {
   return isProductionEnv() ? null : STAGING_TEST_SECTION_ID;
 }

@@ -8,8 +8,8 @@ import type { HelpBodyBlock } from '@/types/help';
  * it. sanitize-html (htmlparser2, no DOM) runs on the server only, so it adds
  * nothing to any browser bundle.
  *
- * Kept: headings, paragraphs, line breaks, lists, links (https, mailto, or a
- * path on this site), https images, code, bold and italic. Everything else is
+ * Kept: headings, paragraphs, line breaks, lists, links (https, mailto, a
+ * path on this site, or an anchor), https images, code, bold and italic. Everything else is
  * dropped: scripts, styles, iframes, forms and their contents, every class,
  * style, id and event attribute, and any other scheme (javascript:, data:,
  * http:, protocol-relative //).
@@ -51,12 +51,13 @@ const OPTIONS: sanitizeHtml.IOptions = {
     i: 'em',
     a: (tagName, attribs): sanitizeHtml.Tag => {
       const href = attribs.href?.trim() ?? '';
-      if (!href) return { tagName, attribs: {} };
-      // A path on this site or an email stays in the tab; anything else opens a new
-      // one, without giving that page a handle on ours.
-      if ((href.startsWith('/') && !href.startsWith('//')) || /^mailto:/i.test(href))
-        return { tagName, attribs: { href } };
-      return { tagName, attribs: { href, target: '_blank', rel: 'noopener noreferrer' } };
+      // A path on this site, an anchor on the page or an email stays in the tab;
+      // an https link opens a new one, without giving that page a handle on ours.
+      if (/^(\/(?![/\\])|#|mailto:)/i.test(href)) return { tagName, attribs: { href } };
+      if (/^https:/i.test(href))
+        return { tagName, attribs: { href, target: '_blank', rel: 'noopener noreferrer' } };
+      // Anything else (none, a bare relative path, another scheme) is no link.
+      return { tagName, attribs: {} };
     },
     img: (tagName, attribs) => ({
       tagName,

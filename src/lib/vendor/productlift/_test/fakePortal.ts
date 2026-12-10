@@ -16,7 +16,8 @@ export type FakePost = {
   status_id?: number;
   tags?: string[];
   categories?: number[];
-  is_published?: boolean;
+  /** null: the field left out, as a list might. */
+  is_published?: boolean | null;
   moderation_status?: string | null;
   votes_count?: number;
   views_count?: number;
@@ -46,6 +47,8 @@ export type Portal = {
   comments: Record<string, FakeComment[]>;
   /** Answer every request with this status instead. */
   failWith?: { status: number; headers?: Record<string, string> };
+  /** Lists return tags too (the real ones do not), and ignore `tag_id`. */
+  listTags?: boolean;
 };
 
 const TAB_SLUGS: Record<string, number> = Object.fromEntries(
@@ -63,7 +66,7 @@ function full(p: FakePost) {
     status: { id: p.status_id ?? 0, name: 'ProductLift name', tab_id: p.tab_id },
     categories: (p.categories ?? []).map((id) => ({ id, name: 'Category' })),
     tags: (p.tags ?? []).map((id) => ({ id, name: 'tag' })),
-    is_published: p.is_published ?? true,
+    is_published: p.is_published === null ? undefined : (p.is_published ?? true),
     moderation_status: p.moderation_status === undefined ? 'approved' : p.moderation_status,
   };
 }
@@ -91,10 +94,11 @@ export function portalFetch(portal: Portal) {
         (p) =>
           p.tab_id === TAB_SLUGS[q.get('tab') ?? ''] &&
           (section === null || String(p.section_id) === section) &&
-          (tag === null || (p.tags ?? []).includes(tag)),
+          (tag === null || portal.listTags || (p.tags ?? []).includes(tag)),
       );
       // What a list row carries: no tags.
-      const data = rows.slice(skip, skip + limit).map((p) => ({ ...full(p), tags: undefined }));
+      const page = rows.slice(skip, skip + limit).map(full);
+      const data = portal.listTags ? page : page.map((p) => ({ ...p, tags: undefined }));
       return json({ data, hasMore: skip + limit < rows.length, total: rows.length });
     }
     if (path === '/posts/search') {

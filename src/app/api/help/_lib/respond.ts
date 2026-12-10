@@ -50,7 +50,9 @@ export async function gate(request: NextRequest): Promise<NextResponse | null> {
 
 /**
  * Runs a read and turns a failure into a status: ProductLift's 404 → 404,
- * its rate limit → 503 with Retry-After, anything else → 502.
+ * its rate limit → 503 with Retry-After, anything else → 502. Rate limits and
+ * failures go to the server log by kind and status only: never a URL or a
+ * header, which would carry the key or a member's search.
  */
 export async function run<T>(read: () => Promise<T>): Promise<NextResponse> {
   try {
@@ -59,8 +61,11 @@ export async function run<T>(read: () => Promise<T>): Promise<NextResponse> {
     if (e instanceof ProductLiftError) {
       if (e.kind === 'not_found') return fail(404);
       if (e.kind === 'not_configured') return fail(503);
+      console.error(`[help] ProductLift ${e.kind}`, e.status ?? '');
       if (e.kind === 'rate_limited') return fail(503, e.retryAfter ?? 60);
+      return fail(502);
     }
+    console.error('[help] read failed', e instanceof Error ? e.name : typeof e);
     return fail(502);
   }
 }

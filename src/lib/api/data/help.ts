@@ -13,6 +13,7 @@ import type {
   WhatsNew,
 } from '@/types/help';
 import { ApiError, normaliseError, retryOnce } from './errors';
+import { HELP_SEARCH_MIN } from '@/lib/config/help';
 import { keys } from './keys';
 
 /**
@@ -21,11 +22,16 @@ import { keys } from './keys';
  * component reaches the routes or the vendor module.
  */
 
-/** Help search starts at two characters, as the route does. */
-export const HELP_SEARCH_MIN = 2;
-
 /** The server caches ProductLift for minutes; refetching sooner shows nothing new. */
 const STALE_MS = 60 * 1000;
+
+/**
+ * A 503 with Retry-After is ProductLift's rate limit: asking again at once
+ * would spend another of the portal's requests, so only other failures get
+ * the one extra try.
+ */
+const retry = (count: number, error: unknown) =>
+  !(error instanceof ApiError && error.retryAfter !== undefined) && retryOnce(count, error);
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(url, { credentials: 'same-origin', signal });
@@ -47,7 +53,7 @@ function useHelpQuery<T>(queryKey: readonly unknown[], url: string, enabled: boo
     enabled,
     queryFn: ({ signal }) => getJson<T>(url, signal),
     staleTime: STALE_MS,
-    retry: retryOnce,
+    retry,
   });
   return {
     data: query.data ?? null,
@@ -78,8 +84,10 @@ export function useHelpArticle(key: string, role: HelpRole | null): Remote<HelpA
 }
 
 /**
- * Help search. Pass the debounced query: under two characters nothing is
- * asked. The result count (`results.length`) is what analytics records.
+ * Help search. Pass the query debounced by at least 300 ms: every new term
+ * is a ProductLift request, and the portal allows 60 a minute for everyone.
+ * Under two characters nothing is asked. The result count
+ * (`results.length`) is what analytics records.
  */
 export function useHelpSearch(q: string, role: HelpRole | null): Remote<HelpSearch> {
   const query = q.trim().replace(/\s+/g, ' ');

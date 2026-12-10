@@ -64,15 +64,22 @@ describe('the help hooks call this app’s own routes', () => {
     expect(result.current.data).toBeNull();
   });
 
-  it('not configured or rate-limited (503): a server error, tried once more, then retry() asks again', async () => {
+  it('rate-limited (503 + Retry-After): a server error, not asked again at once; retry() asks', async () => {
     fetchMock.mockImplementation(
       async () => new Response('{}', { status: 503, headers: { 'retry-after': '30' } }),
     );
     const { result } = renderHook(() => useWhatsNew(), { wrapper });
+    await waitFor(() => expect(result.current.error?.kind).toBe('server'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    result.current.retry();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
+  it('any other server error is tried once more', async () => {
+    fetchMock.mockImplementation(async () => new Response('{}', { status: 502 }));
+    const { result } = renderHook(() => useWhatsNew(), { wrapper });
     await waitFor(() => expect(result.current.error?.kind).toBe('server'), { timeout: 5000 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    result.current.retry();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
   });
 
   it('loading while it asks', () => {

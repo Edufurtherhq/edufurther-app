@@ -56,9 +56,7 @@ export const SEARCH_CACHE: ReadCache = { revalidate: 60, tags: ['help'] };
 export const REQUESTS_CACHE: ReadCache = { revalidate: 60, tags: ['requests'] };
 export const WHATS_NEW_CACHE: ReadCache = { revalidate: 300, tags: ['whats-new'] };
 
-/** Search: what a member may type, and how many results come back. */
-export const SEARCH_MIN = 2;
-export const SEARCH_MAX = 100;
+/** Search: how many results come back (what a member may type: HELP_SEARCH_MIN/MAX). */
 export const SEARCH_LIMIT = 20;
 
 /** What's new keeps this many updates. */
@@ -71,11 +69,19 @@ function excerpt(post: PlPost): string {
   return text.length > EXCERPT_MAX ? `${text.slice(0, EXCERPT_MAX - 1).trimEnd()}…` : text;
 }
 
-/** Published, or a draft where drafts are read (dev/preview); and not held for moderation. */
-function shown(post: PlPost): boolean {
-  if (post.published === false && !includeDrafts()) return false;
+/**
+ * Published, or a draft where drafts are read (dev/preview); and not held for
+ * moderation. `strict` (articles and the changelog, which the team drafts
+ * unpublished): a post that doesn't say whether it is published is hidden
+ * where drafts aren't read, so a list that leaves the field out never shows
+ * a draft in production. Requests are members' own posts, never drafts.
+ */
+function shown(post: PlPost, strict = false): boolean {
+  if (!includeDrafts() && (post.published === false || (strict && post.published === null)))
+    return false;
   return post.moderation === null || post.moderation === 'approved';
 }
+const shownStrict = (post: PlPost) => shown(post, true);
 
 // ---- Help centre ----------------------------------------------------------------
 
@@ -92,18 +98,25 @@ async function sectionsFor(role: HelpRole) {
 
 /**
  * Articles carry a role tag (mentee, mentor or both). Lists don't return
- * tags, so the list is read once per tag that shows to this role; an
- * article with no role tag is not shown yet.
+ * tags, so the list is read once per tag that shows to this role (ProductLift
+ * filters by `tag_id`); an article with no role tag is not shown yet. If a
+ * list ever returns tags, every row must carry one of this role's, so a list
+ * that ignored `tag_id` still never shows another role's article.
  */
 async function articlesFor(role: HelpRole): Promise<PlPost[]> {
+  const mine = roleTags(role);
   const lists = await Promise.all(
-    roleTags(role).map((tagId) =>
+    mine.map((tagId) =>
       listPosts({ tab: BOARDS.help.slug, tagId, orderBy: 'title', direction: 'asc' }, HELP_CACHE),
     ),
   );
   const seen = new Map<string, PlPost>();
   for (const post of lists.flat()) if (!seen.has(post.key)) seen.set(post.key, post);
-  return [...seen.values()].filter(shown).sort((a, b) => a.title.localeCompare(b.title, 'en'));
+  const posts = [...seen.values()];
+  const withTags = posts.some((p) => p.tags.length > 0);
+  return posts
+    .filter((p) => shownStrict(p) && (!withTags || mine.some((t) => p.tags.includes(t))))
+    .sort((a, b) => a.title.localeCompare(b.title, 'en'));
 }
 
 function toSummary(post: PlPost): HelpArticleSummary | null {
@@ -143,7 +156,7 @@ export async function getHelpArticle(key: string, role: HelpRole): Promise<HelpA
   const [post, sections] = await Promise.all([getPost(key, HELP_CACHE), sectionsFor(role)]);
   const section = sections.find((s) => s.id === post.sectionId);
   const tagged = roleTags(role).some((t) => post.tags.includes(t));
-  if (post.tabId !== BOARDS.help.id || !shown(post) || !section || !tagged)
+  if (post.tabId !== BOARDS.help.id || !shownStrict(post) || !section || !tagged)
     throw new ProductLiftError('not_found', 404);
   return {
     key: post.key,
@@ -289,7 +302,7 @@ export async function getWhatsNew(): Promise<WhatsNew> {
   ]);
   const shipped = (p: PlPost) => p.statusChangedAt ?? p.createdAt;
   const updates: WhatsNewUpdate[] = changelog
-    .filter(shown)
+    .filter(shownStrict)
     .sort((a, b) => time(shipped(b)) - time(shipped(a)))
     .slice(0, WHATS_NEW_UPDATES)
     .map((p) => {

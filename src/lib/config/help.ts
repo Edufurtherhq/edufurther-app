@@ -10,6 +10,10 @@ export function helpEnabled(): boolean {
   return process.env.NEXT_PUBLIC_HELP_ENABLED === 'true';
 }
 
+/** Help search: what a member may type (the hook and the route share it). */
+export const HELP_SEARCH_MIN = 2;
+export const HELP_SEARCH_MAX = 100;
+
 export const TEAM_EMAIL_SUBJECT = 'Help with EduFurther';
 
 export const TEAM_EMAIL_BODY = [

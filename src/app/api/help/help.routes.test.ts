@@ -170,6 +170,31 @@ describe('GET /api/help/sections', () => {
     expect((await sections(req('/api/help/sections'))).status).toBe(400);
     expect((await sections(req('/api/help/sections?role=admin'))).status).toBe(400);
   });
+
+  it('a list that ignored tag_id but carries tags still never shows a mentor article to a mentee', async () => {
+    portal.listTags = true;
+    const body = (await (
+      await sections(req('/api/help/sections?role=mentee'))
+    ).json()) as HelpIndex;
+    const keys = body.sections.flatMap((s) => s.articles.map((a) => a.key));
+    expect(keys).toEqual(['aBoth1', 'aMentee1']);
+  });
+
+  it('a list row that leaves out is_published: hidden in production, shown where drafts are read', async () => {
+    portal.posts.push({
+      ...portal.posts[0]!,
+      id: 'aNoFlag1',
+      title: 'No flag',
+      is_published: null,
+    });
+    const keys = async () =>
+      (
+        (await (await sections(req('/api/help/sections?role=mentee'))).json()) as HelpIndex
+      ).sections[0]!.articles.map((a) => a.key);
+    expect(await keys()).not.toContain('aNoFlag1');
+    vi.stubEnv('PRODUCTLIFT_INCLUDE_DRAFTS', 'true');
+    expect(await keys()).toContain('aNoFlag1');
+  });
 });
 
 describe('GET /api/help/articles/{key}', () => {

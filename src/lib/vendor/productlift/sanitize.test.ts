@@ -26,6 +26,12 @@ describe('sanitiseHtml: the allowlist', () => {
       '<a href="mailto:support@edufurther.org">m</a>',
     );
     expect(sanitiseHtml('<a href="/settings">s</a>')).toBe('<a href="/settings">s</a>');
+    expect(sanitiseHtml('<a href="#steps">s</a>')).toBe('<a href="#steps">s</a>');
+  });
+
+  it('a bare relative path is no link', () => {
+    expect(sanitiseHtml('<a href="faq">f</a>')).toBe('f');
+    expect(sanitiseHtml('<a href="/\\evil.test">e</a>')).toBe('e');
   });
 
   it('https images, lazy, with an alt', () => {
