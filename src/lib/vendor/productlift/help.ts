@@ -47,10 +47,7 @@ import {
 } from './config';
 import { toBodyBlocks, toPlainText } from './sanitize';
 
-/**
- * ProductLift → our Help model. Each read names its cache window: articles
- * change when the team edits them, requests when members vote.
- */
+// Cache windows: articles change when the team edits them, requests when members vote.
 export const HELP_CACHE: ReadCache = { revalidate: 300, tags: ['help'] };
 export const SEARCH_CACHE: ReadCache = { revalidate: 60, tags: ['help'] };
 export const REQUESTS_CACHE: ReadCache = { revalidate: 60, tags: ['requests'] };
@@ -70,11 +67,8 @@ function excerpt(post: PlPost): string {
 }
 
 /**
- * Published, or a draft where drafts are read (dev/preview); and not held for
- * moderation. `strict` (articles and the changelog, which the team drafts
- * unpublished): a post that doesn't say whether it is published is hidden
- * where drafts aren't read, so a list that leaves the field out never shows
- * a draft in production. Requests are members' own posts, never drafts.
+ * Published (or drafts are read), and not held for moderation. `strict` (team-drafted
+ * posts): no is_published field also counts as a draft, so production fails closed.
  */
 function shown(post: PlPost, strict = false): boolean {
   if (!includeDrafts() && (post.published === false || (strict && post.published === null)))
@@ -97,11 +91,8 @@ async function sectionsFor(role: HelpRole) {
 }
 
 /**
- * Articles carry a role tag (mentee, mentor or both). Lists don't return
- * tags, so the list is read once per tag that shows to this role (ProductLift
- * filters by `tag_id`); an article with no role tag is not shown yet. If a
- * list ever returns tags, every row must carry one of this role's, so a list
- * that ignored `tag_id` still never shows another role's article.
+ * Lists don't return tags, so the list is read once per role tag (`tag_id`). If rows
+ * ever carry tags, each must carry one of this role's: an ignored `tag_id` fails closed.
  */
 async function articlesFor(role: HelpRole): Promise<PlPost[]> {
   const mine = roleTags(role);
@@ -147,11 +138,7 @@ export async function getHelpIndex(role: HelpRole): Promise<HelpIndex> {
   return { role, sections: out };
 }
 
-/**
- * One article, for this role only: on the help board, shown here (drafts
- * rule), in a section this role sees, and tagged for this role or both.
- * Anything else is "not found", so nothing says an article exists elsewhere.
- */
+/** One article for this role only; anything else is "not found", revealing nothing. */
 export async function getHelpArticle(key: string, role: HelpRole): Promise<HelpArticle> {
   const [post, sections] = await Promise.all([getPost(key, HELP_CACHE), sectionsFor(role)]);
   const section = sections.find((s) => s.id === post.sectionId);
@@ -170,9 +157,8 @@ export async function getHelpArticle(key: string, role: HelpRole): Promise<HelpA
 }
 
 /**
- * Help search: ProductLift's relevance order, kept to the articles this role
- * sees. It asks for ProductLift's most (100), filters by role, then keeps
- * SEARCH_LIMIT, so other roles' stronger matches never crowd out this role's.
+ * ProductLift's relevance order, kept to this role's articles. Filter before the cut,
+ * so other roles' stronger matches never crowd this role's out.
  */
 export async function searchHelp(query: string, role: HelpRole): Promise<HelpSearch> {
   const [keys, index] = await Promise.all([
@@ -221,11 +207,7 @@ function requestShown(post: PlPost): boolean {
 
 const time = (iso: string | null) => (iso ? Date.parse(iso) || 0 : 0);
 
-/**
- * Feature requests: the Feedback board, and in production the Roadmap board
- * too (a request the team plans moves there, and still shows as Planned or
- * In progress). Outside production only the staging section is read.
- */
+/** Feedback, plus Roadmap in production (planned requests move there); else staging only. */
 export async function getFeatureRequests(sort: FeatureRequestSort): Promise<FeatureRequestList> {
   const prod = isProductionEnv();
   const order = sort === 'top' ? 'votes_count' : 'created_at';

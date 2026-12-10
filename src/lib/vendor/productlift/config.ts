@@ -8,11 +8,7 @@ import type {
   WhatsNewTag,
 } from '@/types/help';
 
-/**
- * ProductLift ids → our model, in one place (help build plan, ids verified on
- * the portal 2026-12-10). Board, status and category names in ProductLift are
- * never shown to members: every label they see is ours, from here.
- */
+/** ProductLift ids → our model (verified 2026-12-10). Members only ever see our labels. */
 
 /** Boards: the id the posts carry, and the slug GET /posts filters on (`tab`). */
 export const BOARDS = {
@@ -23,10 +19,8 @@ export const BOARDS = {
 } as const;
 
 /**
- * The hidden "Staging test" section on the Feedback board
- * (is_hidden_for_users). Preview and development share the production portal
- * and their key can write, so they only ever see and touch this section;
- * production never shows it and never writes to it. See `requestVisible`.
+ * The hidden "Staging test" Feedback section. Preview/development share the production
+ * portal with a key that writes, so they only touch this; production never does.
  */
 export const STAGING_TEST_SECTION_ID = 26338;
 
@@ -152,20 +146,12 @@ export function isProductionEnv(): boolean {
   return process.env.VERCEL_ENV === 'production';
 }
 
-/**
- * Unpublished posts (articles drafted for review) show only where
- * PRODUCTLIFT_INCLUDE_DRAFTS is "true": development and preview. Production
- * reads published posts only.
- */
+/** Drafts show only where PRODUCTLIFT_INCLUDE_DRAFTS is "true" (dev/preview). */
 export function includeDrafts(): boolean {
   return process.env.PRODUCTLIFT_INCLUDE_DRAFTS === 'true';
 }
 
-/**
- * The staging rule for Feature requests. Production shows everything but the
- * staging section; every other environment (preview, development, local,
- * tests) shows that section only, since they share the production portal.
- */
+/** The staging rule: production shows all but the staging section; elsewhere, only it. */
 export function requestVisible(sectionId: number | null): boolean {
   return isProductionEnv()
     ? sectionId !== STAGING_TEST_SECTION_ID
@@ -173,11 +159,8 @@ export function requestVisible(sectionId: number | null): boolean {
 }
 
 /**
- * Votes and comments: allowed only where the request is visible under the
- * staging rule. Outside production that is the staging section alone; the
- * write routes (help PR 3) answer 403 for any other post before reaching
- * ProductLift. Production never writes to the staging section. Read here for
- * the detail's `writable`.
+ * Votes and comments follow the staging rule: the write routes (help PR 3) answer 403
+ * for any other post before reaching ProductLift. Also the detail's `writable`.
  */
 export function requestWritable(sectionId: number | null): boolean {
   return requestVisible(sectionId);

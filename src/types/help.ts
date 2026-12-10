@@ -1,9 +1,4 @@
-/**
- * Help, Feature requests and What's new: the shapes our /api/help routes
- * answer with (lib/vendor/productlift maps ProductLift onto them). Nothing
- * here names a ProductLift board, status or id: members only ever see our own
- * words (lib/vendor/productlift/config).
- */
+/** What /api/help answers with. No ProductLift names or ids: members see our words. */
 
 /** Whose help a viewer sees. Admins read as the role they use the app as. */
 export type HelpRole = 'mentee' | 'mentor';
@@ -31,10 +26,7 @@ export type HelpSectionSlug =
   | 'policies'
   | 'trouble';
 
-/**
- * One piece of an article body. HTML is already sanitised on the server
- * against the allowlist; a Mux link on a line of its own becomes a video.
- */
+/** Article body: server-sanitised HTML; a Mux link on its own line becomes a video. */
 export type HelpBodyBlock = { kind: 'html'; html: string } | { kind: 'video'; playbackId: string };
 
 export type HelpArticleSummary = {
