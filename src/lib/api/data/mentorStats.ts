@@ -96,6 +96,11 @@ export type WindowStats = {
   currentStreak: number;
   current: StatBlock;
   previous: StatBlock;
+  /**
+   * The UTC calendar month now is in (`this_month`, backend #782): the KPI
+   * cards' "+N this month". Null when an older backend leaves it out.
+   */
+  thisMonth: StatBlock | null;
 };
 
 /**
@@ -162,6 +167,7 @@ export function useMentorStats(userId: string | null, q: StatsQuery): Remote<Win
         currentStreak: data.current_streak ?? 0,
         current: block(data.current),
         previous: block(data.previous),
+        thisMonth: data.this_month ? block(data.this_month) : null,
       };
     },
   });

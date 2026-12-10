@@ -1,5 +1,7 @@
 import type { KpiTrend } from '@/components/molecules/KpiCard/KpiCard';
 import type { MenteeStats } from '@/lib/api/data/menteeHome';
+import { formatCount } from '@/lib/utils/format';
+import { minutesInfo, monthTrend } from '@/lib/utils/kpiMonth';
 
 export type Kpi = {
   key: string;
@@ -14,11 +16,6 @@ export type Kpi = {
   link?: { label: string; href: string };
 };
 
-/** "9", "9.5": hours without a trailing .0. */
-export function formatHours(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1);
-}
-
 const str = (n: number | null) => (n == null ? null : String(n));
 
 /** Where "View missed" goes: Bookings History with the Missed filter on (#415). */
@@ -27,38 +24,17 @@ export const MISSED_HREF = '/bookings?tab=history&filter=missed';
 /**
  * The four progress tiles for a returning mentee, from /me/mentee-stats.
  *
- * Trends read "+N this month" as drawn, from the UTC calendar month the
- * backend sends (`thisMonth`, #549). A response without it (an older backend)
- * falls back to the 30-day window's own count ("N in the last 30 days").
- * Never a current-vs-previous delta: a decline would read as a discouraging
- * negative.
- * Window lengths are read from the response, never hard-coded.
+ * Trends read "+N this month" from the UTC calendar month the backend sends
+ * (`thisMonth`), through the same helper as Mentor Home: no line when it is
+ * missing or 0, never a current vs previous delta. Time is in minutes, as on
+ * Mentor Home (owner, 2026-12-10).
  */
 export function returningKpis(s: MenteeStats): Kpi[] {
-  const win = s.windowDays;
   const month = s.thisMonth;
   // Gate each trend on its all-time value being known too: a null value renders
   // "No data yet", and a trend under it would contradict the same card.
-  const sessionsN = month ? month.sessions : s.current.sessions;
-  const sessionsTrend: KpiTrend | undefined =
-    s.sessionsHeld != null && sessionsN > 0
-      ? {
-          text: month ? `+${sessionsN} this month` : `${sessionsN} in the last ${win} days`,
-          icon: 'trending_up',
-          tone: 'positive',
-        }
-      : undefined;
-  const hoursN = month ? month.hours : s.current.hours;
-  const hoursTrend: KpiTrend | undefined =
-    s.hoursOfGuidance != null && hoursN > 0
-      ? {
-          text: month
-            ? `+${formatHours(hoursN)} hrs this month`
-            : `${formatHours(hoursN)} hrs in the last ${win} days`,
-          icon: 'trending_up',
-          tone: 'positive',
-        }
-      : undefined;
+  const sessionsTrend = s.sessionsHeld != null ? monthTrend(month?.sessions) : undefined;
+  const minutesTrend = s.minutesOfGuidance != null ? monthTrend(month?.minutes, 'min') : undefined;
   const missedWin = s.missedWindowDays;
   const missed = s.missedSessions;
   const missedInfo = `Sessions your mentor joined and you didn’t, in the last ${missedWin} days.`;
@@ -99,12 +75,15 @@ export function returningKpis(s: MenteeStats): Kpi[] {
       info: 'Mentors you’ve completed at least one session with',
     },
     {
-      key: 'hours',
-      label: 'Hours of guidance',
-      value: s.hoursOfGuidance == null ? null : formatHours(s.hoursOfGuidance),
-      unit: 'hrs',
-      info: 'Total length of your completed sessions',
-      trend: hoursTrend,
+      key: 'time',
+      label: 'Mentoring time',
+      value: s.minutesOfGuidance == null ? null : formatCount(s.minutesOfGuidance),
+      unit: 'min',
+      info:
+        s.minutesOfGuidance == null
+          ? 'Total length of your completed sessions'
+          : `Total length of your completed sessions. ${minutesInfo(s.minutesOfGuidance)}`,
+      trend: minutesTrend,
     },
     missedTile,
   ];

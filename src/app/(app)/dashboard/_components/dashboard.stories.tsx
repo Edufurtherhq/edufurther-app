@@ -195,6 +195,7 @@ function SeededQuality({
       currentStreak: 6,
       current: qualityBlock(current),
       previous: qualityBlock({ attendanceRate: 70 }),
+      thisMonth: null,
     };
     qc.setQueryData(keys.mentorStats.window('u1', 90), stats);
     qc.setQueryData(keys.myReviews.quote('u1'), qualityQuote);

@@ -4,6 +4,7 @@ import type { KpiTrend } from '@/components/molecules/KpiCard/KpiCard';
 import type { Booking } from '@/types/booking';
 import type { AppError, Remote } from '@/types/mentor';
 import { formatCount, formatRating, MINUS } from '@/lib/utils/format';
+import { minutesInfo, monthTrend } from '@/lib/utils/kpiMonth';
 import { useUpcomingBookings } from './bookings';
 import { useCalendarConnection } from './calendarConnection';
 import { useMentorStats, type StatBlock } from './mentorStats';
@@ -212,10 +213,6 @@ export type KpiInputs = {
 
 export function deriveKpis(i: KpiInputs): Kpi[] {
   const hasReviews = i.reviewCount > 0;
-  // The figure stays in minutes (exact); the ⓘ carries the rough hour
-  // equivalent, so the card reads clean but the familiar unit is a tap away.
-  const hrs = i.mentoringMinutes / 60;
-  const hoursText = hrs.toLocaleString('en-US', { maximumFractionDigits: 1 });
   return [
     {
       key: 'sessions',
@@ -230,9 +227,8 @@ export function deriveKpis(i: KpiInputs): Kpi[] {
       label: 'Mentoring time',
       value: formatCount(i.mentoringMinutes),
       unit: 'min',
-      // Singular off the displayed figure, not the raw float: 59 min rounds to
-      // "1" and must read "1 hour", never "1 hours".
-      info: `≈ ${hoursText} ${hoursText === '1' ? 'hour' : 'hours'} in total, shown in minutes for precision`,
+      // The figure stays in minutes (exact); the ⓘ carries the rough hours.
+      info: minutesInfo(i.mentoringMinutes),
     },
     {
       key: 'mentees',
@@ -250,21 +246,6 @@ export function deriveKpis(i: KpiInputs): Kpi[] {
       info: 'Average of mentee reviews after completed sessions',
     },
   ];
-}
-
-/**
- * A signed count or duration delta as a KPI trend line. `unit` is placed before
- * the period ("+120 min this month"); omit it for a bare count ("+1 this
- * month"). A flat delta reads "No change …" with no arrow — the design's
- * neutral note — so the card never shows a meaningless "+0".
- */
-function countTrend(delta: number, period: string, unit?: string): KpiTrend {
-  if (delta === 0) return { text: `No change ${period}`, tone: 'neutral' };
-  const magnitude = Math.abs(delta).toLocaleString('en-US');
-  const body = unit ? `${magnitude} ${unit} ${period}` : `${magnitude} ${period}`;
-  return delta > 0
-    ? { text: `+${body}`, icon: 'trending_up', tone: 'positive' }
-    : { text: `${MINUS}${body}`, icon: 'trending_down', tone: 'negative' };
 }
 
 /**
@@ -302,8 +283,8 @@ function ratingTrend(
 
 /** The windowed stat blocks the KPI trends are derived from (primitives only). */
 export type KpiTrendInputs = {
-  /** 30-day current/previous — sessions, mentoring time, mentees ("this month"). */
-  monthly: { current: StatBlock; previous: StatBlock } | null;
+  /** The calendar month (`this_month`) — sessions, mentoring time, mentees ("+N this month"). */
+  thisMonth: StatBlock | null;
   /** 90-day current/previous — average rating ("this quarter"). */
   quarterly: { current: StatBlock; previous: StatBlock } | null;
 };
@@ -317,12 +298,15 @@ export type KpiTrendInputs = {
  */
 export function deriveKpiTrends(i: KpiTrendInputs): Record<string, KpiTrend> {
   const trends: Record<string, KpiTrend> = {};
-  if (i.monthly) {
-    const { current: c, previous: p } = i.monthly;
-    trends.sessions = countTrend(c.completedSessions - p.completedSessions, 'this month');
-    trends.time = countTrend(c.mentoringMinutes - p.mentoringMinutes, 'this month', 'min');
-    trends.mentees = countTrend(c.menteesMentored - p.menteesMentored, 'this month');
-  }
+  // "+N this month" from the calendar month, or no line at all (monthTrend):
+  // never the old 30-day delta, whose 0 showed a steady mentor "No change".
+  const m = i.thisMonth;
+  const add = (key: string, trend: KpiTrend | undefined) => {
+    if (trend) trends[key] = trend;
+  };
+  add('sessions', monthTrend(m?.completedSessions));
+  add('time', monthTrend(m?.mentoringMinutes, 'min'));
+  add('mentees', monthTrend(m?.menteesMentored));
   if (i.quarterly) {
     const rating = ratingTrend(i.quarterly.current, i.quarterly.previous, 'this quarter');
     if (rating) trends.rating = rating;
@@ -435,9 +419,7 @@ export function useMentorDashboard(
   // blip never holds up or blanks the figures above: a missing window just
   // means no trend line yet (KpiCard renders the value without one).
   const trends = deriveKpiTrends({
-    monthly: monthly.data
-      ? { current: monthly.data.current, previous: monthly.data.previous }
-      : null,
+    thisMonth: monthly.data?.thisMonth ?? null,
     quarterly: quarterly.data
       ? { current: quarterly.data.current, previous: quarterly.data.previous }
       : null,

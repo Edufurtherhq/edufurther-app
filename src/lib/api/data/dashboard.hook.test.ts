@@ -65,9 +65,18 @@ const statBlock = (over: Partial<StatBlock> = {}): StatBlock => ({
   averageRating: null,
   ...over,
 });
-const windowStats = (current: Partial<StatBlock>, previous: Partial<StatBlock>): StatsRet =>
+const windowStats = (
+  current: Partial<StatBlock>,
+  previous: Partial<StatBlock>,
+  thisMonth: Partial<StatBlock> | null = null,
+): StatsRet =>
   ({
-    data: { windowDays: 30, current: statBlock(current), previous: statBlock(previous) },
+    data: {
+      windowDays: 30,
+      current: statBlock(current),
+      previous: statBlock(previous),
+      thisMonth: thisMonth ? statBlock(thisMonth) : null,
+    },
     isLoading: false,
     error: null,
     retry: () => {},
@@ -192,7 +201,8 @@ describe('useMentorDashboard', () => {
       cal(),
       upc(),
       {
-        monthly: windowStats({ completedSessions: 4 }, { completedSessions: 3 }),
+        // "+N this month" is the calendar month's own count (this_month).
+        monthly: windowStats({}, {}, { completedSessions: 1 }),
         quarterly: noStats,
       },
     ).current;
@@ -224,7 +234,7 @@ describe('useMentorDashboard', () => {
     expect(kpi(r, 'rating')?.trendPending).toBeUndefined();
 
     const done = run(active, cal(), upc(), {
-      monthly: windowStats({ completedSessions: 4 }, { completedSessions: 3 }),
+      monthly: windowStats({}, {}, { completedSessions: 1 }),
       quarterly: loading,
     });
     expect(kpi(done, 'sessions')?.trendPending).toBeUndefined();
