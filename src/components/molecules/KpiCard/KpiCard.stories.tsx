@@ -19,21 +19,21 @@ export const KpiCards: Story = {
       <KpiCard
         label="Sessions held"
         value="12"
-        trend={{ text: '2 in the last 30 days', icon: 'trending_up', tone: 'positive' }}
+        trend={{ text: '+2 this month', icon: 'trending_up', tone: 'positive' }}
       />
       <KpiCard label="Mentors met" value="8" link={{ label: 'View mentors', onClick: fn() }} />
       <KpiCard
-        label="Hours of guidance"
-        value="9"
-        unit="hrs"
-        trend={{ text: '1.5 hrs in the last 30 days', icon: 'trending_up', tone: 'positive' }}
+        label="Mentoring time"
+        value="540"
+        unit="min"
+        trend={{ text: '+90 min this month', icon: 'trending_up', tone: 'positive' }}
       />
       <KpiCard
         label="Missed sessions"
         value="0"
         trend={{ text: 'None in the last 90 days', icon: 'check_circle', tone: 'positive' }}
       />
-      <KpiCard label="Hours of guidance" value={null} />
+      <KpiCard label="Mentoring time" value={null} />
       <KpiCard
         label="Missed · 90 days"
         value="1"

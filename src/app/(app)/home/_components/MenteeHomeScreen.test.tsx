@@ -249,13 +249,10 @@ const booking = (over: Partial<Booking> = {}): Booking => ({
 const STATS: MenteeStats = {
   sessionsHeld: 12,
   mentorsMet: 8,
-  hoursOfGuidance: 9,
+  minutesOfGuidance: 540,
   missedSessions: 0,
   missedWindowDays: 90,
-  windowDays: 30,
-  current: { sessions: 2, hours: 1.5 },
-  previous: { sessions: 1, hours: 0.75 },
-  thisMonth: null,
+  thisMonth: { sessions: 2, minutes: 90 },
   sessionsAttended: null,
 };
 
@@ -320,7 +317,7 @@ describe('MenteeHomeScreen', () => {
     expect(screen.getByRole('heading', { name: /Welcome back, Damilola/ })).toBeInTheDocument();
     // Within the card: the next session (120h out) can fall on the 12th, and
     // its date badge would read "12" too.
-    const sessionsCard = screen.getByText('2 in the last 30 days').parentElement!;
+    const sessionsCard = screen.getByText('+2 this month').parentElement!;
     expect(within(sessionsCard).getByText('Sessions held')).toBeInTheDocument();
     expect(within(sessionsCard).getByText('12')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Next session' })).toBeInTheDocument();

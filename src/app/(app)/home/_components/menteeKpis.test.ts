@@ -4,43 +4,25 @@ import { MISSED_HREF, returningKpis } from './menteeKpis';
 const stats = (over: Partial<MenteeStats> = {}): MenteeStats => ({
   sessionsHeld: 12,
   mentorsMet: 8,
-  hoursOfGuidance: 9,
+  minutesOfGuidance: 540,
   missedSessions: 0,
   missedWindowDays: 90,
-  windowDays: 30,
-  current: { sessions: 2, hours: 1.5 },
-  previous: { sessions: 1, hours: 0.75 },
   thisMonth: null,
   sessionsAttended: null,
   ...over,
 });
 
 describe('returningKpis', () => {
-  it('shows the recent-window trend and formats hours', () => {
+  it('shows time in minutes, as on Mentor Home (owner, 2026-12-10)', () => {
     const k = returningKpis(stats());
-    expect(k[0]).toMatchObject({
-      label: 'Sessions held',
-      value: '12',
-      trend: { text: '2 in the last 30 days', icon: 'trending_up', tone: 'positive' },
-    });
-    expect(k[2]).toMatchObject({
-      value: '9',
-      unit: 'hrs',
-      trend: { text: '1.5 hrs in the last 30 days', tone: 'positive' },
-    });
+    expect(k[2]).toMatchObject({ key: 'time', label: 'Mentoring time', value: '540', unit: 'min' });
+    expect(k[2]!.info).toContain('≈ 9 hours in total');
   });
 
-  it('omits the trend when the recent window is empty', () => {
-    const k = returningKpis(stats({ current: { sessions: 0, hours: 0 } }));
+  it('no calendar month from the backend: no trend line, never "No change"', () => {
+    const k = returningKpis(stats({ thisMonth: null }));
     expect(k[0]!.trend).toBeUndefined();
     expect(k[2]!.trend).toBeUndefined();
-  });
-
-  it('reads the window length from the data (not hard-coded)', () => {
-    const k = returningKpis(stats({ windowDays: 7, missedWindowDays: 60, missedSessions: 0 }));
-    expect(k[0]!.trend?.text).toBe('2 in the last 7 days');
-    expect(k[3]!.trend?.text).toBe('None in 60 days');
-    expect(k[3]!.info).toContain('in the last 60 days');
   });
 
   it('mentors met has no trend: the screen adds "View mentors" in its place', () => {
@@ -53,17 +35,17 @@ describe('returningKpis', () => {
     expect(returningKpis(stats()).map((k) => k.info)).toEqual([
       'Sessions you and your mentor both joined',
       'Mentors you’ve completed at least one session with',
-      'Total length of your completed sessions',
+      'Total length of your completed sessions. ≈ 9 hours in total, shown in minutes for precision',
       'Sessions your mentor joined and you didn’t, in the last 90 days.',
     ]);
   });
 
   it('reads "+N this month" when the backend sends the calendar month', () => {
-    const k = returningKpis(stats({ thisMonth: { sessions: 2, hours: 1.5 } }));
+    const k = returningKpis(stats({ thisMonth: { sessions: 2, minutes: 90 } }));
     expect(k[0]!.trend?.text).toBe('+2 this month');
-    expect(k[2]!.trend?.text).toBe('+1.5 hrs this month');
+    expect(k[2]!.trend?.text).toBe('+90 min this month');
     // A quiet month shows no trend, never "+0".
-    const quiet = returningKpis(stats({ thisMonth: { sessions: 0, hours: 0 } }));
+    const quiet = returningKpis(stats({ thisMonth: { sessions: 0, minutes: 0 } }));
     expect(quiet[0]!.trend).toBeUndefined();
     expect(quiet[2]!.trend).toBeUndefined();
   });
@@ -93,10 +75,15 @@ describe('returningKpis', () => {
   });
 
   it('a null figure stays null ("No data yet"), with no activity trend over it', () => {
-    // current still has activity (2 sessions, 1.5 hrs), but with the all-time
-    // value unknown a trend beneath "No data yet" would contradict the card.
+    // The month still has activity, but with the all-time value unknown a
+    // trend beneath "No data yet" would contradict the card.
     const k = returningKpis(
-      stats({ sessionsHeld: null, hoursOfGuidance: null, missedSessions: null }),
+      stats({
+        sessionsHeld: null,
+        minutesOfGuidance: null,
+        missedSessions: null,
+        thisMonth: { sessions: 2, minutes: 90 },
+      }),
     );
     expect(k[0]!.value).toBeNull();
     expect(k[0]!.trend).toBeUndefined();

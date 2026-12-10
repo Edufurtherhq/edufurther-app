@@ -158,59 +158,53 @@ const stat = (over: Partial<StatBlock> = {}): StatBlock => ({ ...statBase, ...ov
 describe('deriveKpiTrends', () => {
   const MINUS = '−'; // the real minus sign, not a hyphen
 
-  it('a 30-day gain reads "+N this month"/"+N min this month" with an up arrow', () => {
+  it('"+N this month" comes from the calendar month (this_month), with an up arrow', () => {
     const t = deriveKpiTrends({
-      monthly: {
-        current: stat({ completedSessions: 4, mentoringMinutes: 240, menteesMentored: 3 }),
-        previous: stat({ completedSessions: 3, mentoringMinutes: 180, menteesMentored: 3 }),
-      },
+      thisMonth: stat({ completedSessions: 16, mentoringMinutes: 960, menteesMentored: 5 }),
       quarterly: null,
     });
-    expect(t.sessions).toEqual({ text: '+1 this month', icon: 'trending_up', tone: 'positive' });
-    // Mentoring time's delta is phrased in minutes, matching the value's unit.
-    expect(t.time).toEqual({ text: '+60 min this month', icon: 'trending_up', tone: 'positive' });
-    // A flat metric reads "No change" with no arrow, never "+0".
-    expect(t.mentees).toEqual({ text: 'No change this month', tone: 'neutral' });
+    expect(t.sessions).toEqual({ text: '+16 this month', icon: 'trending_up', tone: 'positive' });
+    expect(t.time).toEqual({ text: '+960 min this month', icon: 'trending_up', tone: 'positive' });
+    expect(t.mentees).toEqual({ text: '+5 this month', icon: 'trending_up', tone: 'positive' });
     // No quarterly window supplied → no rating trend.
     expect(t.rating).toBeUndefined();
   });
 
-  it('a 30-day drop uses the real minus sign (U+2212) and a down arrow', () => {
+  it('a steady mentor never reads "No change this month" (owner, 2026-12-10)', () => {
+    // The old rule compared two equal 30-day windows: 16 and 16 read "No change".
     const t = deriveKpiTrends({
-      monthly: {
-        current: stat({ completedSessions: 2, mentoringMinutes: 60 }),
-        previous: stat({ completedSessions: 3, mentoringMinutes: 180 }),
-      },
+      thisMonth: stat({ completedSessions: 16, mentoringMinutes: 960, menteesMentored: 4 }),
       quarterly: null,
     });
-    expect(t.sessions).toEqual({
-      text: `${MINUS}1 this month`,
-      icon: 'trending_down',
-      tone: 'negative',
-    });
-    expect(t.sessions!.text).toContain('−');
-    expect(t.sessions!.text).not.toContain('-'); // a hyphen would be wrong
-    expect(t.time).toEqual({
-      text: `${MINUS}120 min this month`,
-      icon: 'trending_down',
-      tone: 'negative',
-    });
+    expect(
+      Object.values(t)
+        .map((x) => x.text)
+        .join(' '),
+    ).not.toMatch(/No change/);
   });
 
-  it('separates thousands in a large minute delta', () => {
+  it('a figure of 0 this month shows no line, never "+0" or "No change"', () => {
     const t = deriveKpiTrends({
-      monthly: {
-        current: stat({ mentoringMinutes: 1500 }),
-        previous: stat({ mentoringMinutes: 180 }),
-      },
+      thisMonth: stat({ completedSessions: 0, mentoringMinutes: 0, menteesMentored: 0 }),
       quarterly: null,
     });
+    expect(t.sessions).toBeUndefined();
+    expect(t.time).toBeUndefined();
+    expect(t.mentees).toBeUndefined();
+  });
+
+  it('no this_month (an older backend) shows no line', () => {
+    expect(deriveKpiTrends({ thisMonth: null, quarterly: null })).toEqual({});
+  });
+
+  it('separates thousands in a large month of minutes', () => {
+    const t = deriveKpiTrends({ thisMonth: stat({ mentoringMinutes: 1320 }), quarterly: null });
     expect(t.time?.text).toBe('+1,320 min this month');
   });
 
   it('a rating rise reads "N reviews · +0.X this quarter", N from the window', () => {
     const t = deriveKpiTrends({
-      monthly: null,
+      thisMonth: null,
       quarterly: {
         current: stat({ reviewCount: 14, averageRating: 4.8 }),
         previous: stat({ reviewCount: 11, averageRating: 4.6 }),
@@ -225,7 +219,7 @@ describe('deriveKpiTrends', () => {
 
   it('a rating fall reads with the minus sign and a down arrow', () => {
     const t = deriveKpiTrends({
-      monthly: null,
+      thisMonth: null,
       quarterly: {
         current: stat({ reviewCount: 3, averageRating: 4.1 }),
         previous: stat({ reviewCount: 2, averageRating: 4.5 }),
@@ -240,7 +234,7 @@ describe('deriveKpiTrends', () => {
 
   it('one review is singular, and with no previous rating shows the count with the period', () => {
     const t = deriveKpiTrends({
-      monthly: null,
+      thisMonth: null,
       quarterly: {
         current: stat({ reviewCount: 1, averageRating: 5 }),
         previous: stat({ reviewCount: 0, averageRating: null }),
@@ -251,7 +245,7 @@ describe('deriveKpiTrends', () => {
 
   it('no reviews in the window → no rating trend at all (the value shows "No data yet")', () => {
     const t = deriveKpiTrends({
-      monthly: null,
+      thisMonth: null,
       quarterly: {
         current: stat({ reviewCount: 0, averageRating: null }),
         previous: stat({ reviewCount: 5, averageRating: 4.5 }),
@@ -262,7 +256,7 @@ describe('deriveKpiTrends', () => {
 
   it('a rating unchanged at one decimal reads "No change this quarter", no arrow', () => {
     const t = deriveKpiTrends({
-      monthly: null,
+      thisMonth: null,
       quarterly: {
         // 4.84 − 4.80 rounds to 0.0 at the shown precision.
         current: stat({ reviewCount: 9, averageRating: 4.84 }),
@@ -273,7 +267,7 @@ describe('deriveKpiTrends', () => {
   });
 
   it('no windows loaded yet → no trends (cards render their value alone)', () => {
-    expect(deriveKpiTrends({ monthly: null, quarterly: null })).toEqual({});
+    expect(deriveKpiTrends({ thisMonth: null, quarterly: null })).toEqual({});
   });
 });
 

@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 
 describe('useMenteeStats', () => {
-  it('maps the figures and both windows, minutes to hours', async () => {
+  it('maps the figures, time kept in minutes', async () => {
     get.mockResolvedValue(
       resp(200, {
         sessions_held: 12,
@@ -52,19 +52,16 @@ describe('useMenteeStats', () => {
     expect(result.current.data).toEqual({
       sessionsHeld: 12,
       mentorsMet: 8,
-      hoursOfGuidance: 9,
+      minutesOfGuidance: 540,
       missedSessions: 0,
       missedWindowDays: 90,
-      windowDays: 30,
-      current: { sessions: 2, hours: 1.5 },
-      previous: { sessions: 1, hours: 0.75 },
       thisMonth: null,
       sessionsAttended: null,
     });
     expect(result.current.error).toBeNull();
   });
 
-  it('reads the calendar month when the backend sends it (PENDING BACKEND this_month)', async () => {
+  it('reads the calendar month when the backend sends it', async () => {
     get.mockResolvedValue(
       resp(200, {
         sessions_held: 3,
@@ -76,7 +73,7 @@ describe('useMenteeStats', () => {
     );
     const { result } = renderHook(() => useMenteeStats('me', true), { wrapper });
     await waitFor(() => expect(result.current.data).not.toBeNull());
-    expect(result.current.data?.thisMonth).toEqual({ sessions: 2, hours: 1.5 });
+    expect(result.current.data?.thisMonth).toEqual({ sessions: 2, minutes: 90 });
     // The invite unlock's count, a mentor no-show included (backend #548).
     expect(result.current.data?.sessionsAttended).toBe(4);
   });
@@ -92,10 +89,9 @@ describe('useMenteeStats', () => {
     const { result } = renderHook(() => useMenteeStats('me', true), { wrapper });
     await waitFor(() => expect(result.current.data).not.toBeNull());
     expect(result.current.data?.sessionsHeld).toBeNull();
-    expect(result.current.data?.hoursOfGuidance).toBeNull();
+    expect(result.current.data?.minutesOfGuidance).toBeNull();
     expect(result.current.data?.mentorsMet).toBe(8);
-    // Windows are always sent.
-    expect(result.current.data?.current).toEqual({ sessions: 0, hours: 0 });
+    expect(result.current.data?.thisMonth).toBeNull();
   });
 
   it('surfaces a non-200 as an error', async () => {

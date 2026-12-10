@@ -56,6 +56,7 @@ const windowStats = (
   currentStreak: 5,
   current: block(current),
   previous: block({ attendanceRate: 90, ...previous }),
+  thisMonth: null,
   ...over,
 });
 
