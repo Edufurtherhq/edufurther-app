@@ -209,6 +209,43 @@ describe('who a write is made as', () => {
     expect(portal.votes.rStage1).toEqual(['11111111-1111-4111-8111-111111111111']);
   });
 
+  it('a kept user the portal no longer has (deleted): looked up again, made anew, each write goes through once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // Kept from an earlier write, then deleted on the portal.
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
+    const old = portal.users['ada@example.com']!.id;
+    delete portal.users['ada@example.com'];
+    portal.votes.rStage1 = [];
+
+    const made = await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Dark mode', ...PICK }),
+    );
+    expect(made.status).toBe(201);
+    const fresh = portal.users['ada@example.com']!.id;
+    expect(fresh).not.toBe(old);
+    expect(portal.votes[portal.posts.at(-1)!.id]).toEqual([fresh]);
+
+    // Deleted again: a vote and a comment recover the same way.
+    delete portal.users['ada@example.com'];
+    expect(
+      (await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1')))
+        .status,
+    ).toBe(200);
+    delete portal.users['ada@example.com'];
+    expect(
+      (
+        await comment(
+          send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 'Yes please' }),
+          params('rStage1'),
+        )
+      ).status,
+    ).toBe(201);
+    expect(warn).toHaveBeenCalledTimes(3);
+    // The member's lookup was dropped each time, so the next one isn't the stale answer.
+    expect(h.revalidated.filter((t) => t === 'member:sub-1').length).toBeGreaterThanOrEqual(3);
+    warn.mockRestore();
+  });
+
   it('a member with no saved name is never named from their email', async () => {
     h.name = null;
     await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
