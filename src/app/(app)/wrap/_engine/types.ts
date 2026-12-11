@@ -97,3 +97,34 @@ export function defineScene<L extends object, V>(def: SceneDef<L, V>): SceneEntr
 
 /** A design's scenes by key (one registry per design_version). */
 export type SceneRegistry<L> = Readonly<Record<string, SceneEntry<L>>>;
+
+/**
+ * What the letter needs from the sound layer (lib/wrap/sound). A port, so the
+ * shell renders and tests without audio, and the sound pack can change
+ * without touching a scene.
+ */
+export type SoundPort = {
+  /** Sound is on (the speaker button's pressed state). */
+  on: boolean;
+  /** The speaker button: on/off, remembered for this browser session. */
+  toggle: () => void;
+  /** The first tap (opening the envelope, a tap on the letter) unlocks audio. */
+  firstTap: () => void;
+  play: (cue: string, opts?: { n?: number; dur?: number }) => void;
+  music: (on: boolean) => void;
+  /** 0 quiet bed (rating, goals, letter), 1 full. */
+  intensity: (level: 0 | 1) => void;
+  /** The cues a scene's timeline crossed between two frames. */
+  sceneCues: (sceneKey: string, from: number, to: number) => { cue: string; opts?: { n?: number; dur?: number } }[];
+};
+
+/** Silent: the letter before sound is wired, Storybook and tests. */
+export const SILENT: SoundPort = {
+  on: false,
+  toggle: () => {},
+  firstTap: () => {},
+  play: () => {},
+  music: () => {},
+  intensity: () => {},
+  sceneCues: () => [],
+};
