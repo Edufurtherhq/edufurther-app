@@ -21,6 +21,7 @@ const ROUTES = [
   '/explore',
   '/help',
   '/help/articles/[key]',
+  '/help/whats-new',
   '/home',
   '/integrations',
   '/invite/[code]',
