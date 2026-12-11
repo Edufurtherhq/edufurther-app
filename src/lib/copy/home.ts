@@ -20,7 +20,8 @@ export const INVITE_COPY = {
   // in the credits card's words.
   title: 'Earn up to 3 credits a month',
   body: 'Invite a friend who’s on this journey with you. Once they finish their profile, you get 1 more credit a month, up to 3.',
-  friendJoined: 'Your friend joined. Attend your first session to get 1 more credit a month.',
+  friendJoined:
+    'Your friend joined, so you get 1 more credit a month. Attend your first session to get another.',
   unlocked:
     'Think of someone you’d love to walk this path with. Give them a free first session with a mentor who’s been where they want to go.',
 } as const;

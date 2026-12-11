@@ -62,7 +62,7 @@ describe('InviteModal', () => {
     renderModal();
     const dialog = screen.getByRole('dialog', { name: 'Invite a friend' });
     expect(dialog).toHaveAccessibleDescription(
-      'Get 1 more credit a month once a friend you invite finishes their profile.',
+      'A friend who finishes their profile adds 1 credit a month. So does your first session.',
     );
   });
 

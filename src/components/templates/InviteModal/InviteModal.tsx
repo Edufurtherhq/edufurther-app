@@ -7,9 +7,9 @@ import { INVITE_LINK_SHARE } from '@/lib/copy/invite';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import styles from './InviteModal.module.css';
 
-// Decision 370: a friend who finishes their profile adds 1 credit a month, up to 3.
+// Decision 370: each step adds 1 credit a month on its own, up to 3.
 const SUBTITLE_LOCKED =
-  'Get 1 more credit a month once a friend you invite finishes their profile.';
+  'A friend who finishes their profile adds 1 credit a month. So does your first session.';
 const SUBTITLE_UNLOCKED =
   'Think of someone you’d love to walk this path with. Give them a free first session with a mentor who’s been where they want to go.';
 

@@ -168,7 +168,7 @@ describe('MenteeNewView', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Your friend joined. Attend your first session to get 1 more credit a month.',
+        'Your friend joined, so you get 1 more credit a month. Attend your first session to get another.',
       ),
     ).toBeInTheDocument();
   });
