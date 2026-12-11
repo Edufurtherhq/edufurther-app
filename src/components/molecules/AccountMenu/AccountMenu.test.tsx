@@ -93,9 +93,23 @@ describe('AccountMenu', () => {
     ];
     const open = async () => {
       render(<AccountMenu avatar={{ initials: 'E', cover: 'lilac' }} items={items} />);
-      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu, new update' }));
       return screen.getByRole('menuitem', { name: 'Help, new update' });
     };
+
+    it('the dot shows on the avatar too, so it is seen with the menu shut (owner 2026-12-11)', () => {
+      const { rerender } = render(
+        <AccountMenu avatar={{ initials: 'E', cover: 'lilac' }} items={items} />,
+      );
+      expect(screen.getByRole('button', { name: 'Account menu, new update' })).toBeInTheDocument();
+      rerender(
+        <AccountMenu
+          avatar={{ initials: 'E', cover: 'lilac' }}
+          items={items.map((i) => ({ ...i, dot: false }))}
+        />,
+      );
+      expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+    });
 
     it('Right arrow opens it on its first item; Left arrow closes it back to Help, the menu stays', async () => {
       const help = await open();
@@ -125,7 +139,7 @@ describe('AccountMenu', () => {
       expect(screen.getByRole('menu', { name: 'Account' })).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Account menu' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Account menu, new update' })).toHaveFocus();
     });
 
     it('a click toggles it; picking a page closes everything', async () => {

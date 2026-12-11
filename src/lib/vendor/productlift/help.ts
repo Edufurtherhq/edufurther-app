@@ -170,7 +170,7 @@ export async function getHelpArticle(key: string, role: HelpRole): Promise<HelpA
     title: post.title,
     section: section.cfg.slug,
     sectionTitle: section.title,
-    body: toBodyBlocks(post.description),
+    body: toBodyBlocks(post.description, 'team', role),
     updatedAt: post.updatedAt,
     draft: post.published === false,
   };

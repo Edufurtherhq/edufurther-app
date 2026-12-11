@@ -94,6 +94,9 @@ const SUB_CLOSE_MS = 300;
  * goes back to the group's row.
  */
 export function AccountMenu({ avatar, items, credits, narrow }: AccountMenuProps) {
+  // A dot inside the menu (What's new) shows on the avatar too, so it's seen
+  // without opening the menu (owner 2026-12-11).
+  const anyDot = items.some((i) => i.dot);
   const [open, setOpen] = useState(false);
   // The open submenu's group key; one at a time.
   const [sub, setSub] = useState<string | null>(null);
@@ -281,7 +284,7 @@ export function AccountMenu({ avatar, items, credits, narrow }: AccountMenuProps
         ref={buttonRef}
         type="button"
         className={styles.avatar}
-        aria-label="Account menu"
+        aria-label={newUpdateName('Account menu', anyDot)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -301,6 +304,7 @@ export function AccountMenu({ avatar, items, credits, narrow }: AccountMenuProps
           focus={avatar.focus}
           alt=""
         />
+        {anyDot && <NewDot className={styles.avatarDot} />}
       </button>
     </div>
   );

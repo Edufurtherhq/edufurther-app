@@ -1,6 +1,6 @@
 import 'server-only';
 import sanitizeHtml from 'sanitize-html';
-import type { HelpBodyBlock } from '@/types/help';
+import type { HelpBodyBlock, HelpRole } from '@/types/help';
 
 /**
  * ProductLift bodies are wysiwyg HTML written on another site: everything is
@@ -101,6 +101,16 @@ export function muxPlaybackId(url: string): string | null {
   return MUX.exec(url.trim())?.[1] ?? null;
 }
 
+/**
+ * Who a video is for, from `?role=mentor` or `?role=mentee` on its link: an
+ * article for both roles carries one clip filmed from each side, and each
+ * viewer sees their own (owner 2026-12-11). No role: everyone sees it.
+ */
+export function muxVideoRole(url: string): HelpRole | null {
+  const role = /[?&]role=(mentor|mentee)(?:[&#]|$)/.exec(url.trim())?.[1];
+  return role === 'mentor' || role === 'mentee' ? role : null;
+}
+
 /** A paragraph holding only a link (as a link, or as bare text). */
 const LONE_LINK_P = /<p>\s*(?:<a href="([^"]+)"[^>]*>[\s\S]*?<\/a>|(https:\/\/[^\s<"]+))\s*<\/p>/g;
 
@@ -108,9 +118,14 @@ const decodeAttr = (s: string) => s.replace(/&amp;/g, '&');
 
 /**
  * An article body: sanitised HTML, cut at every Mux link that sits on a line
- * of its own, which becomes a video block the page's player renders.
+ * of its own, which becomes a video block the page's player renders. Given a
+ * viewer's role, a video marked for the other role is left out.
  */
-export function toBodyBlocks(html: string, author: Author = 'team'): HelpBodyBlock[] {
+export function toBodyBlocks(
+  html: string,
+  author: Author = 'team',
+  viewer?: HelpRole,
+): HelpBodyBlock[] {
   const clean = sanitiseHtml(html, author);
   const blocks: HelpBodyBlock[] = [];
   let last = 0;
@@ -119,10 +134,12 @@ export function toBodyBlocks(html: string, author: Author = 'team'): HelpBodyBlo
     if (t) blocks.push({ kind: 'html', html: t });
   };
   for (const m of clean.matchAll(LONE_LINK_P)) {
-    const id = muxPlaybackId(decodeAttr(m[1] ?? m[2] ?? ''));
+    const url = decodeAttr(m[1] ?? m[2] ?? '');
+    const id = muxPlaybackId(url);
     if (!id) continue;
     push(clean.slice(last, m.index));
-    blocks.push({ kind: 'video', playbackId: id });
+    const role = muxVideoRole(url);
+    if (!viewer || !role || role === viewer) blocks.push({ kind: 'video', playbackId: id });
     last = m.index + m[0].length;
   }
   push(clean.slice(last));

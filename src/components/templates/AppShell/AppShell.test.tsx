@@ -278,7 +278,9 @@ describe('AppShell navigation', () => {
         <p>Page</p>
       </AppShell>,
     );
-    await userEvent.click(nav(1).getByRole('button', { name: 'More' }));
+    // Shut, More carries the dot (owner 2026-12-11); open, the Help row does.
+    await userEvent.click(nav(1).getByRole('button', { name: 'More, new update' }));
+    expect(nav(1).getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'true');
     const sheet = within(document.getElementById('more-sheet')!);
     const help = sheet.getByRole('button', { name: 'Help, new update' });
     expect(help).toHaveAttribute('aria-expanded', 'false');
