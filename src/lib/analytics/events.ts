@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema';
+import type { RequestArea, RequestType } from '@/lib/config/help';
 import type { TourTarget } from '@/lib/copy/whatsNew';
 
 type Schemas = components['schemas'];
@@ -176,8 +177,13 @@ export type AnalyticsEvents = {
   whats_new_viewed: { entry_point: WhatsNewEntry; role: TourRole; new_count: number };
 
   // Feature requests (/help/requests): do members tell us what they need, and vote instead of repeating it?
-  /** A request sent: whether it had details, and how many similar ones were on screen. */
-  feature_request_submitted: { has_details: boolean; similar_shown: number };
+  /** A request sent: whether it had details, how many similar ones were on screen, its type and area. */
+  feature_request_submitted: {
+    has_details: boolean;
+    similar_shown: number;
+    type: RequestType;
+    area: RequestArea;
+  };
   /** A vote cast or taken back, and where: the list, a request's page, or the form's similar ones. */
   feature_request_voted: { voted: boolean; source: 'list' | 'detail' | 'similar' };
   feature_request_commented: Record<string, never>;

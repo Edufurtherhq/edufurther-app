@@ -11,6 +11,8 @@ import type {
   FeatureRequestSimilar,
   FeatureRequestVote,
   FeatureRequestVotes,
+  HelpRole,
+  NewFeatureRequest,
 } from '@/types/help';
 import { normaliseError } from './errors';
 import { getJson, STALE_MS } from './help';
@@ -31,6 +33,10 @@ export const REQUEST_TITLE_MAX = 180;
 export const REQUEST_DETAILS_MAX = 2000;
 export const COMMENT_MIN = 3;
 export const COMMENT_MAX = 2000;
+
+/** `?role=`: whose requests a call is about (the routes refuse a write without it). */
+const withRole = (url: string, role: HelpRole | '') =>
+  `${url}${url.includes('?') ? '&' : '?'}${new URLSearchParams({ role }).toString()}`;
 
 /** A write to our /api/help routes, as JSON. */
 function send<T>(url: string, method: 'POST' | 'PUT' | 'DELETE', json?: unknown): Promise<T> {
@@ -54,10 +60,14 @@ const toMap = (voted: string[]): VoteMap => Object.fromEntries(voted.map((k) => 
  * their votes, one call that costs ProductLift nothing. On a request's page
  * (`check`) that one request is also checked against its voter list, so a
  * vote the record missed (cast on the portal) shows there. Their own votes
- * update both at once (useVoteRequest). Off until the member is known; a
- * failed read shows no votes, never an error.
+ * update both at once (useVoteRequest). Off until the member and their role
+ * are known; a failed read shows no votes, never an error.
  */
-export function useMyRequestVotes(check: string | null, enabled: boolean): ReadonlySet<string> {
+export function useMyRequestVotes(
+  check: string | null,
+  role: HelpRole | null,
+): ReadonlySet<string> {
+  const enabled = role !== null;
   const qc = useQueryClient();
   const { data = NO_VOTES } = useQuery({
     queryKey: keys.help.myVotes,
@@ -78,7 +88,7 @@ export function useMyRequestVotes(check: string | null, enabled: boolean): Reado
   const { data: checked } = useQuery({
     queryKey: keys.help.myVote(check ?? ''),
     queryFn: async ({ signal }) => {
-      const q = new URLSearchParams({ key: check! }).toString();
+      const q = new URLSearchParams({ key: check!, role: role! }).toString();
       const voted = (
         await getJson<FeatureRequestVotes>(`/api/help/requests/votes?${q}`, signal)
       ).keys.includes(check!);
@@ -95,16 +105,19 @@ export function useMyRequestVotes(check: string | null, enabled: boolean): Reado
   }, [data, check, checked]);
 }
 
-/** Requests like a title being typed. Pass it debounced: under 3 letters nothing is asked. */
-export function useSimilarRequests(title: string): Remote<FeatureRequest[]> {
+/**
+ * The role's requests like a title being typed. Pass it debounced: under 3
+ * letters, or with no role, nothing is asked.
+ */
+export function useSimilarRequests(title: string, role: HelpRole | null): Remote<FeatureRequest[]> {
   const q = title.trim().replace(/\s+/g, ' ');
-  const enabled = q.length >= SIMILAR_MIN;
+  const enabled = q.length >= SIMILAR_MIN && role !== null;
   const query = useQuery({
-    queryKey: keys.help.similar(q),
+    queryKey: keys.help.similar(q, role ?? ''),
     enabled,
     queryFn: ({ signal }) =>
       getJson<FeatureRequestSimilar>(
-        `/api/help/requests/similar?${new URLSearchParams({ q }).toString()}`,
+        `/api/help/requests/similar?${new URLSearchParams({ q, role: role! }).toString()}`,
         signal,
       ),
     select: (d) => d.requests,
@@ -127,7 +140,7 @@ function bumpVotes(qc: QueryClient, key: string, by: number) {
   qc.setQueriesData<FeatureRequestList>({ queryKey: keys.help.requestLists }, (l) =>
     l ? { ...l, requests: l.requests.map(bump) } : l,
   );
-  qc.setQueryData<FeatureRequestDetail>(keys.help.request(key), (d) =>
+  qc.setQueriesData<FeatureRequestDetail>({ queryKey: keys.help.requestAny(key) }, (d) =>
     d ? { ...d, request: { ...d.request, ...bump(d.request) } } : d,
   );
   qc.setQueriesData<FeatureRequestSimilar>({ queryKey: keys.help.similarAll }, (s) =>
@@ -149,20 +162,20 @@ const VOTE_MUTATION = ['help', 'vote'] as const;
  * and the vote are read again: an idempotent re-vote (already voted on
  * another tab) mustn't leave the optimistic +1 standing.
  */
-export function useVoteRequest() {
+export function useVoteRequest(role: HelpRole | null) {
   const qc = useQueryClient();
   return useMutation({
     mutationKey: VOTE_MUTATION,
     mutationFn: ({ key, voted }: { key: string; voted: boolean }) =>
       send<FeatureRequestVote>(
-        `/api/help/requests/${encodeURIComponent(key)}/vote`,
+        withRole(`/api/help/requests/${encodeURIComponent(key)}/vote`, role ?? ''),
         voted ? 'PUT' : 'DELETE',
       ),
     scope: { id: 'help-vote' },
     onMutate: async ({ key, voted }) => {
       // A read in flight would land over the change.
       await Promise.all(
-        [keys.help.requestLists, keys.help.request(key), keys.help.myVotes].map((queryKey) =>
+        [keys.help.requestLists, keys.help.requestAny(key), keys.help.myVotes].map((queryKey) =>
           qc.cancelQueries({ queryKey }),
         ),
       );
@@ -181,28 +194,25 @@ export function useVoteRequest() {
         predicate: (m) => (m.state.variables as { key?: string } | undefined)?.key === key,
       });
       if (sameRequest > 1) return;
-      for (const queryKey of [
-        keys.help.requestLists,
-        keys.help.request(key),
-        keys.help.myVote(key),
-      ])
-        void qc.invalidateQueries({ queryKey, exact: queryKey !== keys.help.requestLists });
+      void qc.invalidateQueries({ queryKey: keys.help.requestLists });
+      void qc.invalidateQueries({ queryKey: keys.help.requestAny(key) });
+      void qc.invalidateQueries({ queryKey: keys.help.myVote(key), exact: true });
     },
   });
 }
 
 /** A comment on a request: added to its detail once the server has it. */
-export function useAddComment(key: string) {
+export function useAddComment(key: string, role: HelpRole | null) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: string) =>
       send<FeatureRequestComment>(
-        `/api/help/requests/${encodeURIComponent(key)}/comments`,
+        withRole(`/api/help/requests/${encodeURIComponent(key)}/comments`, role ?? ''),
         'POST',
         { body },
       ),
     onSuccess: (comment) => {
-      qc.setQueryData<FeatureRequestDetail>(keys.help.request(key), (d) =>
+      qc.setQueriesData<FeatureRequestDetail>({ queryKey: keys.help.requestAny(key) }, (d) =>
         d
           ? {
               ...d,
@@ -232,17 +242,17 @@ export type CreatedRequest = FeatureRequest & { pending: boolean; voted: boolean
  * A new request, with the member's vote. Shown on top of Newest at once
  * (unless the team checks it first), then the lists are read again.
  */
-export function useCreateRequest() {
+export function useCreateRequest(role: HelpRole | null) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { title: string; details: string }) =>
-      send<CreatedRequest>('/api/help/requests', 'POST', input),
+    mutationFn: (input: NewFeatureRequest) =>
+      send<CreatedRequest>(withRole('/api/help/requests', role ?? ''), 'POST', input),
     onSuccess: (made) => {
       if (made.pending || !made.key)
         return void qc.invalidateQueries({ queryKey: keys.help.requestLists });
       const { pending: _p, voted, ...request } = made;
       if (voted) setVoted(qc, made.key, true);
-      qc.setQueryData<FeatureRequestList>(keys.help.requests('new'), (l) =>
+      qc.setQueryData<FeatureRequestList>(keys.help.requests('new', role ?? ''), (l) =>
         l ? { ...l, requests: [request, ...l.requests.filter((r) => r.key !== made.key)] } : l,
       );
       void qc.invalidateQueries({ queryKey: keys.help.requestLists, refetchType: 'inactive' });

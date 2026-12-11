@@ -121,7 +121,7 @@ export function RequestDetailView({
           <h1 className={styles.h1}>{r.title}</h1>
           <span className={styles.byline}>
             <Tag tone={r.statusTone}>{r.statusLabel}</Tag>
-            {[category, when].filter(Boolean).join(' · ')}
+            {[r.type, category, when].filter(Boolean).join(' · ')}
           </span>
         </div>
       </div>

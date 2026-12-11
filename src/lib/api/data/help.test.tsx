@@ -36,8 +36,16 @@ describe('the help hooks call this app’s own routes', () => {
       () => useHelpSearch('  sign   in ', 'mentee'),
       '/api/help/search?q=sign+in&role=mentee',
     ],
-    ['useFeatureRequests', () => useFeatureRequests('new'), '/api/help/requests?sort=new'],
-    ['useFeatureRequest', () => useFeatureRequest('rK1'), '/api/help/requests/rK1'],
+    [
+      'useFeatureRequests',
+      () => useFeatureRequests('new', 'mentor'),
+      '/api/help/requests?sort=new&role=mentor',
+    ],
+    [
+      'useFeatureRequest',
+      () => useFeatureRequest('rK1', 'mentee'),
+      '/api/help/requests/rK1?role=mentee',
+    ],
     ['useWhatsNew', () => useWhatsNew('mentor'), '/api/help/whats-new?role=mentor'],
   ])('%s', async (_, hook, url) => {
     const { result } = renderHook(hook, { wrapper });
@@ -52,7 +60,9 @@ describe('the help hooks call this app’s own routes', () => {
     renderHook(() => useHelpArticle('aB1', null), { wrapper });
     renderHook(() => useHelpArticle('', 'mentee'), { wrapper });
     renderHook(() => useHelpSearch(' a ', 'mentee'), { wrapper });
-    renderHook(() => useFeatureRequest(''), { wrapper });
+    renderHook(() => useFeatureRequest('', 'mentee'), { wrapper });
+    renderHook(() => useFeatureRequest('rK1', null), { wrapper });
+    renderHook(() => useFeatureRequests('top', null), { wrapper });
     renderHook(() => useWhatsNew(null), { wrapper });
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -93,7 +103,7 @@ describe('the help hooks call this app’s own routes', () => {
 
   it('loading while it asks', () => {
     fetchMock.mockImplementation(() => new Promise(() => {}));
-    const { result } = renderHook(() => useFeatureRequests('top'), { wrapper });
+    const { result } = renderHook(() => useFeatureRequests('top', 'mentee'), { wrapper });
     expect(result.current.isLoading).toBe(true);
   });
 });

@@ -11,6 +11,11 @@ export type WritePortal = Portal & {
   users: Record<string, { id: string; name: string; sso_uid?: string }>;
   /** Voter UUIDs per post key. */
   votes: Record<string, string[]>;
+  /**
+   * What PATCH /posts/{key} `tags` takes: names (openapi.json) or ids (its
+   * MCP notes). Anything else is left off, as an unknown tag would be.
+   */
+  tagsBy?: 'names' | 'ids';
 };
 
 const json = (body: unknown, status = 200) =>
@@ -85,6 +90,26 @@ export function writeFetch(portal: WritePortal) {
       };
       (portal.comments[comments[1]!] ??= []).push(c);
       return json({ data: { ...c, formatted_comment: b.comment } });
+    }
+    const one = /^\/posts\/([^/]+)$/.exec(path);
+    if (one && (method === 'PATCH' || method === 'DELETE')) {
+      const p = portal.posts.find((x) => x.id === one[1]);
+      if (!p) return json({ message: 'No query results' }, 404);
+      if (method === 'DELETE') {
+        portal.posts = portal.posts.filter((x) => x !== p);
+        return json([]);
+      }
+      const b = JSON.parse(String(init?.body)) as { tags?: string[] };
+      const known = portal.tags ?? {};
+      const byName = Object.fromEntries(Object.entries(known).map(([id, n]) => [n, id]));
+      if (b.tags)
+        p.tags = b.tags.flatMap((t) => {
+          const id = (portal.tagsBy ?? 'names') === 'names' ? byName[t] : known[t] ? t : undefined;
+          return id ? [id] : [];
+        });
+      return json({
+        data: { id: p.id, title: p.title, tags: (p.tags ?? []).map((id) => ({ id })) },
+      });
     }
     if (method === 'POST' && path === '/posts') {
       const f = init?.body as FormData;

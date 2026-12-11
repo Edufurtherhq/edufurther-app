@@ -85,6 +85,8 @@ export type FeatureRequest = {
   statusLabel: string;
   /** The status pill's colour (the `Tag` tone), from the one ProductLift config. */
   statusTone: StatusTone;
+  /** What kind of request (Bug, Improvement, New feature, Other), or null when none is set. */
+  type: string | null;
   /** The product area (Sessions, Bookings…), or null when none is set. */
   category: string | null;
   votes: number;
@@ -92,7 +94,7 @@ export type FeatureRequest = {
   createdAt: string | null;
 };
 
-/** GET /api/help/requests?sort=top|new */
+/** GET /api/help/requests?sort=top|new&role= — the role's requests only. */
 export type FeatureRequestList = { sort: FeatureRequestSort; requests: FeatureRequest[] };
 
 export type FeatureRequestComment = {
@@ -121,8 +123,8 @@ export type FeatureRequestVotes = { keys: string[] };
 /** GET /api/help/requests/similar?q= — requests like a title being typed, most votes first. */
 export type FeatureRequestSimilar = { query: string; requests: FeatureRequest[] };
 
-/** POST /api/help/requests — the member's new request (their vote counted). */
-export type NewFeatureRequest = { title: string; details: string };
+/** POST /api/help/requests?role= — the member's new request (their vote counted). */
+export type NewFeatureRequest = { title: string; details: string; type: string; area: string };
 
 /** PUT or DELETE /api/help/requests/{key}/vote — where the member's vote stands now. */
 export type FeatureRequestVote = { key: string; voted: boolean };

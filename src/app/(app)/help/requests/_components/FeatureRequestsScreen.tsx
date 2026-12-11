@@ -14,7 +14,7 @@ import { useHydrated } from '@/lib/utils/useHydrated';
 import type { FeatureRequestSort } from '@/types/help';
 import { useHelpPage } from '../../_components/useHelpPage';
 import { FeatureRequestsView } from './FeatureRequestsView';
-import { RequestFeatureForm } from './RequestFeatureForm';
+import { RequestFeatureForm, type RequestInput } from './RequestFeatureForm';
 import { useRequestActions, writeFailed } from './useRequestActions';
 import styles from './FeatureRequests.module.css';
 
@@ -30,17 +30,19 @@ export const requestHref = (key: string) => `/help/requests/${encodeURIComponent
 export function FeatureRequestsScreen({ startWithForm = false }: { startWithForm?: boolean }) {
   const { gate, role, contact, messaged } = useHelpPage('/help/requests');
   const [sort, setSort] = useState<FeatureRequestSort>('top');
-  const list = useFeatureRequests(sort);
+  // A guest's gate shows instead, so nothing is read for one.
+  const viewerRole = gate ? null : role;
+  const list = useFeatureRequests(sort, viewerRole);
 
   const [formOpen, setFormOpen] = useState(startWithForm);
   // The form is a portal into document.body: drawn once the page is in the browser.
   const hydrated = useHydrated();
   const [typed, setTyped] = useState('');
   const settled = useDebouncedValue(typed, SIMILAR_DEBOUNCE_MS);
-  const similar = useSimilarRequests(formOpen ? settled : '');
-  const create = useCreateRequest();
+  const similar = useSimilarRequests(formOpen ? settled : '', viewerRole);
+  const create = useCreateRequest(viewerRole);
 
-  const { voted, toggleVote, toast, say } = useRequestActions(null, !gate && role !== null);
+  const { voted, toggleVote, toast, say } = useRequestActions(null, viewerRole);
 
   const openForm = () => {
     setTyped('');
@@ -53,11 +55,13 @@ export function FeatureRequestsScreen({ startWithForm = false }: { startWithForm
       window.history.replaceState(null, '', '/help/requests');
   };
 
-  const send = async (input: { title: string; details: string }) => {
+  const send = async (input: RequestInput) => {
     try {
       const made = await create.mutateAsync(input);
       track('feature_request_submitted', {
         has_details: input.details !== '',
+        type: input.type,
+        area: input.area,
         similar_shown: similar.data?.length ?? 0,
       });
       closeForm();
@@ -100,8 +104,9 @@ export function FeatureRequestsScreen({ startWithForm = false }: { startWithForm
       {status !== 'loading' && (
         <HelpFooter current="requests" contact={contact} onMessage={() => messaged('footer')} />
       )}
-      {formOpen && hydrated && (
+      {formOpen && hydrated && role !== null && (
         <RequestFeatureForm
+          role={role}
           similar={similar.data ?? []}
           voted={voted}
           onVote={(r) => toggleVote(r, 'similar')}

@@ -59,8 +59,8 @@ const ALL: [string, (hd?: Headers_) => Promise<Response>][] = [
   ['sections', (hd) => sections(req('/api/help/sections?role=mentee', hd))],
   ['article', (hd) => article(req('/api/help/articles/aBoth1?role=mentee', hd), params('aBoth1'))],
   ['search', (hd) => search(req('/api/help/search?q=sign&role=mentee', hd))],
-  ['requests', (hd) => requests(req('/api/help/requests', hd))],
-  ['request', (hd) => request(req('/api/help/requests/rReal1', hd), params('rReal1'))],
+  ['requests', (hd) => requests(req('/api/help/requests?role=mentee', hd))],
+  ['request', (hd) => request(req('/api/help/requests/rReal1?role=mentee', hd), params('rReal1'))],
   ['whats-new', (hd) => whatsNew(req('/api/help/whats-new?role=mentee', hd))],
 ];
 describe('every /api/help route', () => {
@@ -311,8 +311,8 @@ describe('GET /api/help/search', () => {
 });
 
 describe('GET /api/help/requests (production)', () => {
-  it('most votes first: Feedback and Roadmap, our words, never the staging section', async () => {
-    const res = await requests(req('/api/help/requests?sort=top'));
+  it('most votes first: Feedback and Roadmap, the role’s only, our words, never staging', async () => {
+    const res = await requests(req('/api/help/requests?sort=top&role=mentee'));
     const body = (await res.json()) as FeatureRequestList;
     expect(body.sort).toBe('top');
     const keys = body.requests.map((r) => r.key);
@@ -321,12 +321,15 @@ describe('GET /api/help/requests (production)', () => {
     expect(keys).not.toContain('rStage2');
     // Held for moderation.
     expect(keys).not.toContain('rHeld1');
+    // Another role's (Feedback and Roadmap), and untagged ones: shown to nobody here.
+    for (const k of ['rMentor1', 'rUntag1', 'mMentor1', 'mUntag1']) expect(keys).not.toContain(k);
     expect(body.requests[0]).toMatchObject({
       status: 'review',
       statusLabel: 'Under review',
       statusTone: 'pending',
-      // Its area, not ProductLift's own Feature.
+      // Its area, not ProductLift's own Feature; its type from its tag.
       category: 'Sessions',
+      type: 'Bug',
       votes: 41,
     });
     expect(body.requests.find((r) => r.key === 'mPlan1')).toMatchObject({
@@ -334,18 +337,49 @@ describe('GET /api/help/requests (production)', () => {
       statusLabel: 'Planned',
       statusTone: 'progress',
     });
-    // Custom (20561) is not one of ours.
-    expect(body.requests.find((r) => r.key === 'rReal2')!.category).toBeNull();
+    // Custom (20561) is not one of ours, and it has no type.
+    expect(body.requests.find((r) => r.key === 'rReal2')).toMatchObject({
+      category: null,
+      type: null,
+    });
     expect(calls.map((c) => c.url.searchParams.get('section'))).not.toContain(
       String(STAGING_TEST_SECTION_ID),
     );
-    for (const c of calls)
+    for (const c of calls.filter((x) => x.url.pathname.endsWith('/posts')))
       expect((c.init as { next?: unknown }).next).toEqual({ revalidate: 60, tags: ['requests'] });
+  });
+
+  it('a mentor sees mentors’ requests and both, never a mentee’s', async () => {
+    const body = (await (
+      await requests(req('/api/help/requests?sort=top&role=mentor'))
+    ).json()) as FeatureRequestList;
+    const keys = body.requests.map((r) => r.key);
+    expect(keys).toContain('rMentor1');
+    expect(keys).toContain('mMentor1');
+    expect(keys).toContain('rReal2');
+    expect(keys).not.toContain('rReal1');
+    expect(keys).not.toContain('rUntag1');
+  });
+
+  it('no role → 400, nothing read', async () => {
+    expect((await requests(req('/api/help/requests?sort=top'))).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('lists that came back with tags must each carry one of the role’s (fail closed)', async () => {
+    portal.listTags = true;
+    const body = (await (
+      await requests(req('/api/help/requests?sort=top&role=mentee'))
+    ).json()) as FeatureRequestList;
+    const keys = body.requests.map((r) => r.key);
+    expect(keys).toContain('rReal1');
+    expect(keys).not.toContain('rMentor1');
+    expect(keys).not.toContain('rUntag1');
   });
 
   it('newest first', async () => {
     const body = (await (
-      await requests(req('/api/help/requests?sort=new'))
+      await requests(req('/api/help/requests?sort=new&role=mentee'))
     ).json()) as FeatureRequestList;
     const dates = body.requests.map((r) => Date.parse(r.createdAt ?? ''));
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
@@ -354,7 +388,7 @@ describe('GET /api/help/requests (production)', () => {
   });
 
   it('any other sort → 400', async () => {
-    expect((await requests(req('/api/help/requests?sort=hot'))).status).toBe(400);
+    expect((await requests(req('/api/help/requests?sort=hot&role=mentee'))).status).toBe(400);
   });
 });
 
@@ -362,23 +396,34 @@ describe('GET /api/help/requests (preview, development, local)', () => {
   beforeEach(() => vi.stubEnv('VERCEL_ENV', 'preview'));
 
   it('only the staging section, read from ProductLift by section, no Roadmap', async () => {
-    const body = (await (await requests(req('/api/help/requests'))).json()) as FeatureRequestList;
+    const body = (await (
+      await requests(req('/api/help/requests?role=mentee'))
+    ).json()) as FeatureRequestList;
     expect(body.requests.map((r) => r.key)).toEqual(['rStage2', 'rStage1']);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url.searchParams.get('section')).toBe(String(STAGING_TEST_SECTION_ID));
-    expect(calls[0]!.url.searchParams.get('tab')).toBe('feedback');
+    const lists = calls.filter((c) => c.url.pathname.endsWith('/posts'));
+    expect(lists.length).toBeGreaterThan(0);
+    for (const c of lists) {
+      expect(c.url.searchParams.get('section')).toBe(String(STAGING_TEST_SECTION_ID));
+      expect(c.url.searchParams.get('tab')).toBe('feedback');
+    }
   });
 
   it('with VERCEL_ENV unset (local, tests) too', async () => {
     vi.stubEnv('VERCEL_ENV', '');
-    const body = (await (await requests(req('/api/help/requests'))).json()) as FeatureRequestList;
+    const body = (await (
+      await requests(req('/api/help/requests?role=mentee'))
+    ).json()) as FeatureRequestList;
     expect(body.requests.map((r) => r.key)).toEqual(['rStage2', 'rStage1']);
   });
 
   it('a real member’s request is not found here, a staging one is, and is writable', async () => {
-    expect((await request(req('/api/help/requests/rReal1'), params('rReal1'))).status).toBe(404);
-    expect((await request(req('/api/help/requests/mPlan1'), params('mPlan1'))).status).toBe(404);
-    const res = await request(req('/api/help/requests/rStage1'), params('rStage1'));
+    expect(
+      (await request(req('/api/help/requests/rReal1?role=mentee'), params('rReal1'))).status,
+    ).toBe(404);
+    expect(
+      (await request(req('/api/help/requests/mPlan1?role=mentee'), params('mPlan1'))).status,
+    ).toBe(404);
+    const res = await request(req('/api/help/requests/rStage1?role=mentee'), params('rStage1'));
     const body = (await res.json()) as FeatureRequestDetail;
     expect(body.writable).toBe(true);
     expect(body.comments.map((c) => c.body)).toEqual(['Staging comment']);
@@ -387,9 +432,9 @@ describe('GET /api/help/requests (preview, development, local)', () => {
 
 describe('GET /api/help/requests/{key} (production)', () => {
   it('the request, its sanitised body and its comments as plain text, oldest first', async () => {
-    const res = await request(req('/api/help/requests/rReal1'), params('rReal1'));
+    const res = await request(req('/api/help/requests/rReal1?role=mentee'), params('rReal1'));
     const body = (await res.json()) as FeatureRequestDetail;
-    expect(body.request).toMatchObject({ key: 'rReal1', status: 'review', votes: 41 });
+    expect(body.request).toMatchObject({ key: 'rReal1', status: 'review', votes: 41, type: 'Bug' });
     expect(body.request.body).toEqual([{ kind: 'html', html: '<p>WhatsApp reminders</p>' }]);
     expect(body.writable).toBe(true);
     // The rejected comment is gone; names are cut to a first name and initial.
@@ -421,22 +466,27 @@ describe('GET /api/help/requests/{key} (production)', () => {
     ];
     const row = async () =>
       (
-        (await (await requests(req('/api/help/requests?sort=top'))).json()) as FeatureRequestList
+        (await (
+          await requests(req('/api/help/requests?sort=top&role=mentee'))
+        ).json()) as FeatureRequestList
       ).requests.find((r) => r.key === 'mPlan1')!.comments;
     expect(await row()).toBe(0);
-    const res = await request(req('/api/help/requests/mPlan1'), params('mPlan1'));
+    const res = await request(req('/api/help/requests/mPlan1?role=mentee'), params('mPlan1'));
     const detail = (await res.json()) as FeatureRequestDetail;
     expect(detail.request.comments).toBe(1);
     expect(detail.comments).toHaveLength(1);
-    // No comments read per row: the list asks ProductLift for lists only.
+    // No comments read per row: the list asks ProductLift for lists (and the tag names) only.
     calls.length = 0;
     expect(await row()).toBe(1);
-    expect(calls.every((c) => c.url.pathname.endsWith('/posts'))).toBe(true);
+    expect(calls.every((c) => /\/(posts|tags)$/.test(c.url.pathname))).toBe(true);
   });
 
-  it('a staging request, a help article or one held for moderation → 404', async () => {
-    for (const key of ['rStage1', 'aBoth1', 'rHeld1'])
-      expect((await request(req(`/api/help/requests/${key}`), params(key))).status, key).toBe(404);
+  it('a staging request, a help article, one held for moderation, or not this role’s → 404', async () => {
+    for (const key of ['rStage1', 'aBoth1', 'rHeld1', 'rMentor1', 'rUntag1', 'mMentor1', 'mUntag1'])
+      expect(
+        (await request(req(`/api/help/requests/${key}?role=mentee`), params(key))).status,
+        key,
+      ).toBe(404);
   });
 });
 
