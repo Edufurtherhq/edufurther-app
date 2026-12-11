@@ -1,3 +1,4 @@
+import type { HelpRole } from '@/types/help';
 import { supportMailto } from '@/lib/utils/mailto';
 
 /**
