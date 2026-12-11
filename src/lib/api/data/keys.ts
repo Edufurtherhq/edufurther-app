@@ -282,4 +282,17 @@ export const keys = {
   thankYou: {
     invite: (token: string) => ['thank-you', 'invite', token] as const,
   },
+  /**
+   * Help, Feature requests and What's new (app/api/help, from ProductLift).
+   * The same for every member of a role, nothing personal, so no viewer id.
+   */
+  help: {
+    all: ['help'] as const,
+    index: (role: string) => ['help', 'index', role] as const,
+    article: (key: string, role: string) => ['help', 'article', key, role] as const,
+    search: (q: string, role: string) => ['help', 'search', role, q] as const,
+    requests: (sort: string) => ['help', 'requests', 'list', sort] as const,
+    request: (key: string) => ['help', 'requests', 'detail', key] as const,
+    whatsNew: ['help', 'whats-new'] as const,
+  },
 };
