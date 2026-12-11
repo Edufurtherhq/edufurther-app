@@ -50,7 +50,7 @@ import {
   THANK_YOU_TOAST,
 } from '@/lib/copy/adminThankYou';
 import { AdminBulkBar } from '../../_components/AdminBulkBar';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
 import { toggleAllIds, toggleId } from '../../_components/RowChecks';
 import { PickedConfirm } from './PickedConfirm';
@@ -385,7 +385,7 @@ export function ThankYouScreen() {
       >
         {status === 'loading' && <AdminTableSkeleton label={T.loading} />}
         {status === 'error' && (
-          <AdminLoadError
+          <LoadError
             framed
             illustration="inbox"
             headingLevel={2}

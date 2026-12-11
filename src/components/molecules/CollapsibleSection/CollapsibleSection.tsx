@@ -18,6 +18,15 @@ type CollapsibleSectionProps = {
   defaultOpen?: boolean;
   /** Focusing the heading (a page sending the user to it) opens the section. */
   openOnFocus?: boolean;
+  /**
+   * Controlled: the caller owns whether it is open (an accordion where opening
+   * one closes the other, Help.dc.html Browse by topic). With it, defaultOpen
+   * is ignored and every open or close goes through onOpenChange.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** 3 under a page section's h2 (Help's topics); the design draws h2. */
+  headingLevel?: 2 | 3;
   /** Takes focus when a control that had it goes away (a page's save bar). */
   headingRef?: Ref<HTMLHeadingElement>;
   /** The section element (a caller that swaps it for another layout follows focus with it). */
@@ -38,6 +47,9 @@ export function CollapsibleSection({
   chipTone = 'neutral',
   defaultOpen = false,
   openOnFocus = false,
+  open: openProp,
+  onOpenChange,
+  headingLevel = 2,
   headingRef,
   ref,
   className,
@@ -47,18 +59,22 @@ export function CollapsibleSection({
   const [state, setState] = useState({ open: defaultOpen, from: defaultOpen });
   // Only ever opens by itself: closing mid-edit would hide the control in use.
   if (state.from !== defaultOpen) setState({ open: state.open || defaultOpen, from: defaultOpen });
-  const { open } = state;
+  const open = openProp ?? state.open;
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setState({ ...state, open: next });
+    onOpenChange?.(next);
+  };
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const showSummary = !open && !!summary;
 
   return (
     <section ref={ref} aria-labelledby={`${id}-title`} className={cx(styles.section, className)}>
-      <h2
+      <Heading
         ref={headingRef}
         tabIndex={-1}
         className={styles.heading}
         onFocus={(e) => {
-          if (openOnFocus && !open && e.target === e.currentTarget)
-            setState({ ...state, open: true });
+          if (openOnFocus && !open && e.target === e.currentTarget) setOpen(true);
         }}
       >
         <button
@@ -71,7 +87,7 @@ export function CollapsibleSection({
             undefined
           }
           className={styles.header}
-          onClick={() => setState({ ...state, open: !open })}
+          onClick={() => setOpen(!open)}
         >
           <span className={styles.text}>
             <span className={styles.titleRow}>
@@ -98,7 +114,7 @@ export function CollapsibleSection({
             className={cx(styles.chevron, open && styles.chevronOpen)}
           />
         </button>
-      </h2>
+      </Heading>
       <div id={`${id}-body`} hidden={!open} className={styles.body}>
         {children}
       </div>

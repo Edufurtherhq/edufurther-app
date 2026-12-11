@@ -93,4 +93,22 @@ describe('CollapsibleSection', () => {
     render(section({ chip: 'Fix hours', chipTone: 'danger' }));
     expect(screen.getByText('Fix hours')).toHaveClass('danger', 'rect');
   });
+
+  it('controlled: the caller decides, and a click only asks', async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(section({ open: false, onOpenChange }));
+    const header = screen.getByRole('button', { name: 'Weekly availability' });
+    await userEvent.click(header);
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    rerender(section({ open: true, onOpenChange }));
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(header);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('renders its title as an h3 when asked', () => {
+    render(section({ headingLevel: 3 }));
+    expect(screen.getByRole('heading', { level: 3, name: 'Weekly availability' })).toBeVisible();
+  });
 });

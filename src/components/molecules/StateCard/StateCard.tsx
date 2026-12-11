@@ -1,0 +1,88 @@
+import type { ReactNode } from 'react';
+import { Button } from '@/components/atoms/Button/Button';
+import { EmptyState, type Illustration } from '@/components/molecules/EmptyState/EmptyState';
+import { cx } from '@/lib/utils/cx';
+import styles from './StateCard.module.css';
+
+type StateCardProps = {
+  illustration: Illustration;
+  title: string;
+  body: ReactNode;
+  /** 1 when it is the whole page (an email that failed to load). */
+  headingLevel?: 1 | 2 | 3;
+  /** In its own card, where the list was. */
+  framed?: boolean;
+  /** The card's corners: Admin.dc.html `xl` (10px), Help.dc.html `2xl` (16px). */
+  radius?: 'xl' | '2xl';
+  /** Buttons under the state, in a row that wraps. */
+  actions?: ReactNode;
+};
+
+/**
+ * A list's empty, no-result or failed state: the EmptyState, then its buttons
+ * (Admin.dc.html `listError`, Help.dc.html's error, empty and no-result cards).
+ */
+export function StateCard({
+  illustration,
+  title,
+  body,
+  headingLevel = 3,
+  framed = false,
+  radius = 'xl',
+  actions,
+}: StateCardProps) {
+  return (
+    <div
+      className={cx(
+        styles.state,
+        framed && styles.framed,
+        framed && (radius === '2xl' ? styles.xxl : styles.xl),
+      )}
+    >
+      <EmptyState
+        illustration={illustration}
+        size={120}
+        headingLevel={headingLevel}
+        title={title}
+        description={body}
+      />
+      {actions && <div className={styles.actions}>{actions}</div>}
+    </div>
+  );
+}
+
+type LoadErrorProps = Omit<StateCardProps, 'illustration' | 'actions'> & {
+  retryLabel: string;
+  onRetry: () => void;
+  /** The retry is on its way: Try again shows busy. */
+  retrying?: boolean;
+  /** A second way on beside Try again (Help: Message the team). */
+  extra?: ReactNode;
+  /** Admin.dc.html draws `forms`; Admin Emails.dc.html and Help.dc.html `inbox`. */
+  illustration?: Illustration;
+};
+
+/** A read that failed, with Try again. One for every screen: admin lists, Help. */
+export function LoadError({
+  retryLabel,
+  onRetry,
+  retrying = false,
+  extra,
+  illustration = 'forms',
+  ...card
+}: LoadErrorProps) {
+  return (
+    <StateCard
+      {...card}
+      illustration={illustration}
+      actions={
+        <>
+          <Button size="medium" variant="secondary-outlined" busy={retrying} onClick={onRetry}>
+            {retryLabel}
+          </Button>
+          {extra}
+        </>
+      }
+    />
+  );
+}

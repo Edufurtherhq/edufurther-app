@@ -24,7 +24,7 @@ import {
 } from '@/lib/copy/adminAnalytics';
 import { formatRate } from '@/lib/utils/analytics';
 import { formatCount, formatDuration } from '@/lib/utils/format';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { BarRows, orNoData, Section } from './parts';
 import { steps } from './tabModels';
 import { TabState } from './TabState';
@@ -178,7 +178,7 @@ export function BehaviourTab({
       {down ? (
         // PostHog isn't answering: the admin failed-to-load state (owner,
         // 2026-11-12), in the section's place, with Try again for every read that failed.
-        <AdminLoadError
+        <LoadError
           framed
           illustration="dashboard"
           title={BEHAVIOUR.downTitle}
@@ -280,7 +280,7 @@ function FunnelBody({ name, query }: { name: FunnelName; query: TabQuery<Funnel>
   }
   if (query.status === 'error') {
     return (
-      <AdminLoadError
+      <LoadError
         illustration="dashboard"
         title={ANALYTICS_STATES.errorTitle}
         body={ANALYTICS_STATES.errorBody}
