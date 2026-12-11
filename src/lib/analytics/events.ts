@@ -44,7 +44,7 @@ export type TourReleaseId = `whats-new:${string}` | `welcome:${string}`;
 export type WhatsNewEntry = 'menu' | 'floating' | 'footer' | 'card' | 'direct';
 
 /** Where "Message the team" was pressed on a Help page. */
-export type HelpContactPlace = 'empty_search' | 'article' | 'footer';
+export type HelpContactPlace = 'empty_search' | 'article' | 'footer' | 'request_form';
 /**
  * Where Help was opened from: the rail's account menu, the phone More sheet,
  * the corner Help button, or a screen's "How this works" (`how_this_works`).
@@ -174,6 +174,13 @@ export type AnalyticsEvents = {
   // What's new page (/help/whats-new): is anyone reading the updates, and from where?
   /** Once a visit, when the updates have loaded: `new_count` were new for this person. */
   whats_new_viewed: { entry_point: WhatsNewEntry; role: TourRole; new_count: number };
+
+  // Feature requests (/help/requests): do members tell us what they need, and vote instead of repeating it?
+  /** A request sent: whether it had details, and how many similar ones were on screen. */
+  feature_request_submitted: { has_details: boolean; similar_shown: number };
+  /** A vote cast or taken back, and where: the list, a request's page, or the form's similar ones. */
+  feature_request_voted: { voted: boolean; source: 'list' | 'detail' | 'similar' };
+  feature_request_commented: Record<string, never>;
 
   /** Error rate by screen: the rate, never the message. */
   request_failed: { route: string; status_bucket: '4xx' | '5xx' | 'network'; kind: string };
