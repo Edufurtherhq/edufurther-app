@@ -213,6 +213,17 @@
   flex-direction: column;
   gap: var(--space-5);
 }
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+@media (max-width: 767px) {
+  .choices {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}
 .formError {
   font-size: var(--text-p-sm);
   color: var(--red-600);

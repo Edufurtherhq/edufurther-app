@@ -56,6 +56,10 @@ export const REQUEST_FORM_COPY = {
   vote: 'Vote',
   voted: 'Voted',
   notWorking: 'Something not working?',
+  typeLabel: 'Type',
+  areaLabel: 'Part of the app',
+  /** "App" is no one part in particular. */
+  areaName: (area: string) => (area === 'App' ? 'The whole app' : area),
   detailsLabel: 'Tell us more (optional)',
   detailsPlaceholder: 'What are you trying to do? What gets in the way?',
   privacy: 'Other members can see your request, your first name and your comments.',

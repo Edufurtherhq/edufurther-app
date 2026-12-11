@@ -291,12 +291,14 @@ export const keys = {
     index: (role: string) => ['help', 'index', role] as const,
     article: (key: string, role: string) => ['help', 'article', key, role] as const,
     search: (q: string, role: string) => ['help', 'search', role, q] as const,
-    requests: (sort: string) => ['help', 'requests', 'list', sort] as const,
-    request: (key: string) => ['help', 'requests', 'detail', key] as const,
+    requests: (sort: string, role: string) => ['help', 'requests', 'list', sort, role] as const,
+    request: (key: string, role: string) => ['help', 'requests', 'detail', key, role] as const,
+    /** One request's page for any role, for a write that changes its counts. */
+    requestAny: (key: string) => ['help', 'requests', 'detail', key] as const,
     whatsNew: (role: string) => ['help', 'whats-new', role] as const,
     /** Both sorts of the list, for a write that changes a count in each. */
     requestLists: ['help', 'requests', 'list'] as const,
-    similar: (q: string) => ['help', 'requests', 'similar', q] as const,
+    similar: (q: string, role: string) => ['help', 'requests', 'similar', role, q] as const,
     similarAll: ['help', 'requests', 'similar'] as const,
     /** The member's own votes: personal, dropped with the cache at sign-out. */
     myVotes: ['help', 'requests', 'votes'] as const,

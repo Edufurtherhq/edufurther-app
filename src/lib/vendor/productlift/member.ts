@@ -87,3 +87,25 @@ export async function memberKey(member: Member, create: boolean): Promise<string
   remember(member.id, made);
   return made;
 }
+
+/**
+ * A write as the member's ProductLift user. The kept id can name a user
+ * ProductLift no longer has (deleted on the portal; the lookup is kept for a
+ * day), and a write with it answers 404. Then the id is dropped, looked up
+ * again uncached (made if need be) and the write tried once more. A 404 with
+ * the same id is the write's own (say, the post is gone) and is passed on.
+ */
+export async function asMember<T>(member: Member, write: (user: string) => Promise<T>): Promise<T> {
+  const user = (await memberKey(member, true))!;
+  try {
+    return await write(user);
+  } catch (e) {
+    if (!(e instanceof ProductLiftError && e.kind === 'not_found')) throw e;
+    known.delete(member.id);
+    revalidateTag(`member:${member.id}`, { expire: 0 });
+    const fresh = (await memberKey(member, true))!;
+    if (fresh === user) throw e;
+    console.warn('[help] ProductLift user for a member was stale; looked up again');
+    return write(fresh);
+  }
+}

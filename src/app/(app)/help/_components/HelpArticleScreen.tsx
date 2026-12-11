@@ -28,7 +28,10 @@ export function HelpArticleScreen({ articleKey }: { articleKey: string }) {
   const data = useMemo<HelpArticleData | undefined>(
     () =>
       article.data
-        ? toArticleView(article.data, articleContext(index.data, articleKey))
+        ? toArticleView(
+            article.data,
+            articleContext(index.data, articleKey, article.data.relatedKeys),
+          )
         : undefined,
     [article.data, index.data, articleKey],
   );

@@ -27,13 +27,17 @@ const load = async () => {
 describe('HelpCorner (FloatingHelp menu, both roles)', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('mentees: Search help, Request a feature, then Talk to our team', async () => {
+  it('mentees: Search help, Message the team (email), Request a feature, then Talk to our team', async () => {
     const { helpCornerItems } = await load();
-    expect(helpCornerItems(member()).map((i) => [i.label, i.href])).toEqual([
-      ['Search help', '/help'],
-      ['Request a feature', '/help/requests'],
-      ['Talk to our team', 'https://cal.example/match'],
+    const items = helpCornerItems(member());
+    expect(items.map((i) => i.label)).toEqual([
+      'Search help',
+      'Message the team',
+      'Request a feature',
+      'Talk to our team',
     ]);
+    expect(items[1]!.href).toMatch(/^mailto:/);
+    expect(items[3]!.href).toBe('https://cal.example/match');
   });
 
   it('mentors: Message the team emails support in this tab (teamContact); no call', async () => {
@@ -46,11 +50,6 @@ describe('HelpCorner (FloatingHelp menu, both roles)', () => {
     ]);
     expect(items[1]).toMatchObject({ external: true, sameTab: true });
     expect(items[1]!.href).toMatch(/^mailto:/);
-  });
-
-  it('mentees: Message the team would be the call again, so the call is listed once', async () => {
-    const { helpCornerItems } = await load();
-    expect(helpCornerItems(member()).map((i) => i.label)).not.toContain('Message the team');
   });
 
   it('a pick records help_opened: where from, what, and the role', async () => {

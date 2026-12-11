@@ -169,8 +169,8 @@ describe('WhatsNewScreen', () => {
     expect(h.track).toHaveBeenCalledWith('help_contact_from_help', { where: 'footer' });
   });
 
-  it('a mentor’s Message the team is an email, a mentee’s the team call', () => {
-    h.viewer = member(true);
+  it.each([true, false])('Message the team emails support (mentor: %s)', (isMentor) => {
+    h.viewer = member(isMentor);
     render(<WhatsNewScreen />);
     const link = within(screen.getByRole('navigation', { name: 'More help' })).getByRole('link', {
       name: /Message the team/,

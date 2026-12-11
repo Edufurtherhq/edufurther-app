@@ -1,6 +1,6 @@
 'use client';
 
-import { teamCallUrl, useAppShell } from '@/app/_shell/useAppShell';
+import { useAppShell } from '@/app/_shell/useAppShell';
 import { track } from '@/lib/analytics/track';
 import type { HelpContactPlace } from '@/lib/analytics/events';
 import { viewerRole } from '@/lib/utils/access';
@@ -14,7 +14,7 @@ import { helpContact } from './helpContact';
 export function useHelpContact() {
   const { viewer, member } = useAppShell();
   const role = member ? viewerRole(member) : null;
-  const contact = helpContact(role ?? 'mentee', teamCallUrl(member));
+  const contact = helpContact();
   const messaged = (where: HelpContactPlace) => track('help_contact_from_help', { where });
   return { viewer, member, role, contact, messaged };
 }

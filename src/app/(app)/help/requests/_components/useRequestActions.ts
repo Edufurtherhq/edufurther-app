@@ -5,7 +5,7 @@ import { track } from '@/lib/analytics/track';
 import { normaliseError } from '@/lib/api/data/errors';
 import { useMyRequestVotes, useVoteRequest } from '@/lib/api/data/helpRequests';
 import { DAILY_LIMIT_REACHED, REQUESTS_COPY } from '@/lib/copy/helpRequests';
-import type { FeatureRequest } from '@/types/help';
+import type { FeatureRequest, HelpRole } from '@/types/help';
 
 export type RequestToast = { message: string; tone: 'success' | 'error'; stamp: number };
 
@@ -17,11 +17,11 @@ export function writeFailed(error: unknown, fallback: string): string {
 /**
  * What the list and a request's page share: this member's votes, the vote
  * toggle (on screen at once, put back with a toast if it fails), and the
- * outcome toast.
+ * outcome toast. Null role (loading, or a guest): no votes read.
  */
-export function useRequestActions(check: string | null, enabled: boolean) {
-  const voted = useMyRequestVotes(check, enabled);
-  const vote = useVoteRequest();
+export function useRequestActions(check: string | null, role: HelpRole | null) {
+  const voted = useMyRequestVotes(check, role);
+  const vote = useVoteRequest(role);
   const [toast, setToast] = useTimedToast<RequestToast>();
 
   const say = (message: string, tone: RequestToast['tone']) =>

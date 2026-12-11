@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { muxPlaybackId, muxVideoRole, sanitiseHtml, toBodyBlocks, toPlainText } from './sanitize';
+import {
+  muxPlaybackId,
+  muxVideoRole,
+  sanitiseHtml,
+  splitRelated,
+  toArticleBody,
+  toBodyBlocks,
+  toPlainText,
+} from './sanitize';
 
 describe('sanitiseHtml: the allowlist', () => {
   it('keeps headings, paragraphs, lists, code, bold and italic', () => {
@@ -192,6 +200,92 @@ describe('toBodyBlocks', () => {
 
   it('an empty body is no blocks', () => {
     expect(toBodyBlocks('<script>x</script>')).toEqual([]);
+  });
+});
+
+/** As the team writes it on ProductLift (The mentor promise, 2026-12-11). */
+const portal = (slug: string, key: string, title: string) =>
+  `<li><a href="https://edufurther.productlift.dev/p/${slug}-${key}">${title}</a></li>`;
+const RELATED_LIST =
+  '<h2>Related articles</h2><ul>' +
+  portal('community-guidelines', 'X4vAou', 'Community guidelines') +
+  portal('block-dates-or-take-a-break', 'iEO1Nr', 'Block dates or take a break') +
+  portal('accept-or-decline-a-booking-request', 'Uw9nOM', 'Accept or decline a booking request') +
+  '</ul>';
+
+describe('toArticleBody: the article’s own Related list (one Related, not two)', () => {
+  const BODY =
+    '<p>Mentees count on the time you offer.</p><h2>I promise to</h2><ol><li>Follow the ' +
+    '<a href="https://edufurther.productlift.dev/p/community-guidelines-X4vAou">Community ' +
+    'guidelines</a>.</li></ol>';
+
+  it('takes the trailing list out of the body and returns its keys in order', () => {
+    const { body, relatedKeys } = toArticleBody(BODY + RELATED_LIST);
+    expect(relatedKeys).toEqual(['X4vAou', 'iEO1Nr', 'Uw9nOM']);
+    expect(body).toEqual([{ kind: 'html', html: sanitiseHtml(BODY) }]);
+    // The in-body portal link still opens the article here.
+    expect(sanitiseHtml(BODY)).toContain('<a href="/help/articles/X4vAou">');
+  });
+
+  it('matches the heading whatever its level, case, colon or bold', () => {
+    for (const h of [
+      '<h3>related articles</h3>',
+      '<h1>Related Articles:</h1>',
+      '<h2><strong>Related</strong></h2>',
+      '<h4>Related&nbsp;articles</h4>',
+    ]) {
+      const html = `<p>x</p>${h}<ol>${portal('a', 'Abc123', 'A')}</ol>`;
+      expect(toArticleBody(html).relatedKeys).toEqual(['Abc123']);
+      expect(toArticleBody(html).body).toEqual([{ kind: 'html', html: '<p>x</p>' }]);
+    }
+  });
+
+  it('a repeated key counts once', () => {
+    const html = `<h2>Related articles</h2><ul>${portal('a', 'Abc123', 'A')}${portal('b', 'Abc123', 'A')}</ul>`;
+    expect(toArticleBody(html)).toEqual({ body: [], relatedKeys: ['Abc123'] });
+  });
+
+  it.each([
+    ['not the last heading', `${RELATED_LIST}<h2>Good to know</h2><p>x</p>`],
+    ['text after the list', `${RELATED_LIST}<p>More soon.</p>`],
+    ['another heading', RELATED_LIST.replace('Related articles', 'Good to know')],
+    [
+      'an outside link in the list',
+      RELATED_LIST.replace(
+        '</ul>',
+        '<li><a href="https://edufurther.org/terms">Terms</a></li></ul>',
+      ),
+    ],
+    [
+      'an item with text beside the link',
+      RELATED_LIST.replace('Community guidelines</a>', 'Community guidelines</a> first'),
+    ],
+    ['a heading with no list', '<p>x</p><h2>Related articles</h2>'],
+  ])('leaves the body as written: %s', (_name, html) => {
+    const { body, relatedKeys } = toArticleBody(html);
+    expect(relatedKeys).toEqual([]);
+    expect(body).toEqual(toBodyBlocks(html));
+  });
+
+  it('videos are still cut out of the rest, for the viewer’s role', () => {
+    const html =
+      '<p>https://stream.mux.com/AAAAAAAAAA1111111111?role=mentor</p>' +
+      '<p>https://stream.mux.com/BBBBBBBBBB2222222222</p>' +
+      RELATED_LIST;
+    expect(toArticleBody(html, 'mentee')).toEqual({
+      body: [{ kind: 'video', playbackId: 'BBBBBBBBBB2222222222' }],
+      relatedKeys: ['X4vAou', 'iEO1Nr', 'Uw9nOM'],
+    });
+  });
+
+  it('splitRelated works on sanitised HTML only (a raw portal link is not an article link)', () => {
+    expect(splitRelated(RELATED_LIST).keys).toEqual([]);
+  });
+
+  it('toBodyBlocks keeps the list (requests and other bodies are untouched)', () => {
+    expect(toBodyBlocks(RELATED_LIST)[0]).toMatchObject({
+      html: expect.stringContaining('Related articles'),
+    });
   });
 });
 

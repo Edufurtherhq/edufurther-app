@@ -106,12 +106,12 @@ export async function plGet<T>(path: string, query: Query, cache: ReadCache): Pr
 }
 
 /**
- * One write (POST, PUT, DELETE), never cached: JSON, or multipart form data
+ * One write (POST, PUT, PATCH, DELETE), never cached: JSON, or multipart form data
  * where ProductLift asks for it (POST /posts). Errors as `plGet`, plus
  * `rejected` for a 422, with ProductLift's message kept on `detail`.
  */
 export async function plSend<T>(
-  method: 'POST' | 'PUT' | 'DELETE',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   body?: Record<string, unknown> | FormData,
 ): Promise<T> {
@@ -373,6 +373,19 @@ export async function searchPosts(
 export async function listComments(key: string, cache: ReadCache): Promise<PlComment[]> {
   if (!isPostKey(key)) throw new ProductLiftError('not_found', 404);
   return readAll(`/posts/${encodeURIComponent(key)}/comments`, {}, toComment, (c) => c.id, cache);
+}
+
+/** GET /tags (every page): every tag on the portal, lower-cased name → id. */
+export async function listTags(cache: ReadCache): Promise<Map<string, string>> {
+  const toTag = (raw: unknown) => {
+    const r = obj(raw);
+    const [id, name] = [str(r.id), (str(r.tag) || str(r.name)).trim().toLowerCase()];
+    return id && name ? { id, name } : null;
+  };
+  const rows = await readAll('/tags', {}, toTag, (t) => t.id, cache);
+  const out = new Map<string, string>();
+  for (const { id, name } of rows) if (!out.has(name)) out.set(name, id);
+  return out;
 }
 
 /** GET /sections?tab_id= */

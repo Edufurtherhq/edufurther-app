@@ -9,6 +9,7 @@ export function request(over: Partial<FeatureRequest> = {}): FeatureRequest {
     status: 'review',
     statusLabel: 'Under review',
     statusTone: 'pending',
+    type: 'New feature',
     category: 'Sessions',
     votes: 17,
     comments: 2,

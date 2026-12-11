@@ -39,7 +39,7 @@ describe('RequestDetailView', () => {
     render(<RequestDetailView {...base} status="ready" data={detail()} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Remind me by WhatsApp' })).toBeVisible();
     expect(screen.getByText('Under review')).toBeVisible();
-    expect(screen.getByText('Sessions · Requested Nov 2')).toBeVisible();
+    expect(screen.getByText('New feature · Sessions · Requested Nov 2')).toBeVisible();
     expect(screen.getByText('Email is easy to miss.')).toBeVisible();
     expect(screen.getByRole('heading', { name: '2 comments' })).toBeVisible();
     const [member, team] = screen.getAllByRole('listitem');

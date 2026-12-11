@@ -31,13 +31,12 @@ export function helpCornerOn(pathname: string): boolean {
 /**
  * FloatingHelp's menu (FloatingHelp.dc.html `menuItems`), in the design's
  * order: Search help, Message the team, Request a feature, then Talk to our
- * team for mentees. "Message the team" goes where teamContact says. For a
- * mentee that is the team call, which "Talk to our team" already is, so
- * the menu lists that destination once.
+ * team for mentees. "Message the team" goes where teamContact says: the
+ * support email, for every member (owner, 2026-12-11).
  */
 export function helpCornerItems(member: Member | null): AccountMenuLeaf[] {
   const mentee = isMenteeSide(member);
-  const contact = teamContact(mentee ? 'mentee' : 'mentor');
+  const contact = teamContact();
   const requests = helpPage('requests');
   return [
     {
@@ -47,19 +46,15 @@ export function helpCornerItems(member: Member | null): AccountMenuLeaf[] {
       href: helpPage('help').href,
       onPick: helpOpened(member, 'search'),
     },
-    ...(contact.kind === 'email'
-      ? [
-          {
-            key: 'message',
-            label: 'Message the team',
-            icon: 'chat' as const,
-            href: contact.href,
-            external: true,
-            sameTab: true,
-            onPick: helpOpened(member, 'message'),
-          },
-        ]
-      : []),
+    {
+      key: 'message',
+      label: 'Message the team',
+      icon: 'chat' as const,
+      href: contact.href,
+      external: true,
+      sameTab: true,
+      onPick: helpOpened(member, 'message'),
+    },
     {
       key: 'request',
       label: 'Request a feature',

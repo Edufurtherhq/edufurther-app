@@ -15,10 +15,12 @@ import styles from './FeatureRequests.module.css';
 /** `/help/requests/{key}` (Feature requests.dc.html, a request's page). */
 export function RequestDetailScreen({ requestKey }: { requestKey: string }) {
   const { viewer, gate, role, contact, messaged } = useHelpPage(requestHref(requestKey));
-  const detail = useFeatureRequest(requestKey);
+  // A guest's gate shows instead, so nothing is read for one.
+  const viewerRole = gate ? null : role;
+  const detail = useFeatureRequest(requestKey, viewerRole);
   // The one request on screen: its vote state is all this page asks for.
-  const { voted, toggleVote, toast, say } = useRequestActions(requestKey, !gate && role !== null);
-  const comment = useAddComment(requestKey);
+  const { voted, toggleVote, toast, say } = useRequestActions(requestKey, viewerRole);
+  const comment = useAddComment(requestKey, viewerRole);
 
   const post = async (body: string) => {
     try {

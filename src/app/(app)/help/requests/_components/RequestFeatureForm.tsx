@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Input, Textarea } from '@/components/atoms/Input/Input';
+import { Select } from '@/components/atoms/Select/Select';
 import { FormField } from '@/components/molecules/FormField/FormField';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import {
@@ -12,12 +13,32 @@ import {
   REQUEST_TITLE_MIN,
 } from '@/lib/api/data/helpRequests';
 import { REQUESTS_COPY, REQUEST_FORM_COPY as C } from '@/lib/copy/helpRequests';
+import {
+  DEFAULT_REQUEST_AREA,
+  DEFAULT_REQUEST_TYPE,
+  REQUEST_AREAS_FOR,
+  REQUEST_TYPES,
+  type RequestArea,
+  type RequestType,
+} from '@/lib/config/help';
 import { HELP_COPY, type HelpContact } from '@/lib/copy/help';
 import { SAVE_COPY } from '@/lib/copy/settings';
-import type { FeatureRequest } from '@/types/help';
+import type { FeatureRequest, HelpRole } from '@/types/help';
 import styles from './FeatureRequests.module.css';
 
+/** What the form sends. */
+export type RequestInput = {
+  title: string;
+  details: string;
+  type: RequestType;
+  area: RequestArea;
+};
+
+const TYPE_OPTIONS = REQUEST_TYPES.map((t) => ({ value: t, label: t }));
+
 type RequestFeatureFormProps = {
+  /** The viewer's role: which parts of the app they can pick. */
+  role: HelpRole;
   /** Requests like the title so far (from 3 letters; at most 2). */
   similar: FeatureRequest[];
   /** Keys this member voted for. */
@@ -26,7 +47,7 @@ type RequestFeatureFormProps = {
   /** The title as typed, for the similar requests (the screen debounces it). */
   onTitleChange: (title: string) => void;
   /** Resolves true once sent (the screen then closes the form). */
-  onSubmit: (input: { title: string; details: string }) => Promise<boolean>;
+  onSubmit: (input: RequestInput) => Promise<boolean>;
   sending?: boolean;
   onClose: () => void;
   /** Where "Message the team" goes for this viewer. */
@@ -37,9 +58,11 @@ type RequestFeatureFormProps = {
 /**
  * Feature requests.dc.html "Request a feature": a centred form on desktop,
  * the whole screen on a phone. While the title is typed, requests like it
- * are offered to vote for instead; a bug goes to the team, not the board.
+ * are offered to vote for instead. Its type and the part of the app it is
+ * about start on "New feature" and "App" (owner, 2026-12-11).
  */
 export function RequestFeatureForm({
+  role,
   similar,
   voted,
   onVote,
@@ -54,6 +77,9 @@ export function RequestFeatureForm({
   const titleRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
+  const [type, setType] = useState<RequestType>(DEFAULT_REQUEST_TYPE);
+  const [area, setArea] = useState<RequestArea>(DEFAULT_REQUEST_AREA);
+  const areaOptions = REQUEST_AREAS_FOR[role].map((a) => ({ value: a, label: C.areaName(a) }));
   // Counts tries with a gap, so the form line is announced again each time.
   const [attempt, setAttempt] = useState(0);
   const missing = title.trim().length < REQUEST_TITLE_MIN;
@@ -67,7 +93,7 @@ export function RequestFeatureForm({
       titleRef.current?.focus();
       return;
     }
-    await onSubmit({ title: title.trim(), details: details.trim() });
+    await onSubmit({ title: title.trim(), details: details.trim(), type, area });
   };
 
   return (
@@ -130,6 +156,35 @@ export function RequestFeatureForm({
             </ul>
           </section>
         )}
+
+        <div className={styles.choices}>
+          <FormField label={C.typeLabel}>
+            {(control) => (
+              <Select
+                id={control.id}
+                options={TYPE_OPTIONS}
+                value={type}
+                density="xl"
+                text="sm"
+                required
+                onChange={(e) => setType(e.target.value as RequestType)}
+              />
+            )}
+          </FormField>
+          <FormField label={C.areaLabel}>
+            {(control) => (
+              <Select
+                id={control.id}
+                options={areaOptions}
+                value={area}
+                density="xl"
+                text="sm"
+                required
+                onChange={(e) => setArea(e.target.value as RequestArea)}
+              />
+            )}
+          </FormField>
+        </div>
 
         <p className={styles.notWorking}>
           {C.notWorking}

@@ -74,6 +74,15 @@ describe('FeatureRequestsScreen (/help/requests)', () => {
     );
   });
 
+  it('the viewer’s role’s requests: the list is asked for with it', async () => {
+    renderScreen();
+    await screen.findByRole('link', { name: /Remind me by WhatsApp/ });
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/help/requests?sort=top&role=mentee',
+      expect.anything(),
+    );
+  });
+
   it('the board, then the footer to the other Help pages', async () => {
     renderScreen();
     expect(screen.getByRole('heading', { level: 1, name: 'Feature requests' })).toBeVisible();
@@ -165,12 +174,12 @@ describe('FeatureRequestsScreen (/help/requests)', () => {
     expect(sent).toContainEqual({
       method: 'POST',
       path: '/api/help/requests',
-      body: { title: 'Reminders by SMS', details: '' },
+      body: { title: 'Reminders by SMS', details: '', type: 'New feature', area: 'App' },
     });
     expect(screen.getByRole('radio', { name: 'Newest' })).toBeChecked();
     expect(h.tracked).toContainEqual([
       'feature_request_submitted',
-      { has_details: false, similar_shown: 1 },
+      { has_details: false, similar_shown: 1, type: 'New feature', area: 'App' },
     ]);
   });
 

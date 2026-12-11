@@ -7,6 +7,7 @@ import type {
   StatusTone,
   WhatsNewTag,
 } from '@/types/help';
+import type { RequestArea, RequestType } from '@/lib/config/help';
 
 /** ProductLift ids → our model (verified 2026-12-10). Members only ever see our labels. */
 
@@ -57,26 +58,9 @@ export function requestStatus(statusId: number | null): FeatureRequestStatus {
 }
 
 /**
- * The product areas a request is about, as Feature requests.dc.html shows them
- * under each request (Sessions, Bookings, Explore, App), plus the app's other
- * areas.
- */
-export const REQUEST_AREAS = [
-  'Sessions',
-  'Bookings',
-  'Explore',
-  'Messages',
-  'Profile',
-  'Settings',
-  'Credits',
-  'App',
-] as const;
-export type RequestArea = (typeof REQUEST_AREAS)[number];
-
-/**
- * Feedback board categories → the area shown. Bug (20558), Feature (20559),
- * Custom (20561) and Integration (20560) stay in ProductLift and never show.
- * Categories are portal-wide (made 2026-12-10).
+ * Feedback board categories → the area shown (a request's one category: the
+ * API sets one per post, and PATCH replaces it, checked 2026-12-11).
+ * Categories are portal-wide.
  */
 export const REQUEST_AREA_IDS: Readonly<Record<number, RequestArea>> = {
   93334: 'Sessions',
@@ -87,7 +71,17 @@ export const REQUEST_AREA_IDS: Readonly<Record<number, RequestArea>> = {
   93339: 'Profile',
   93340: 'Settings',
   93341: 'Credits',
+  93350: 'Home',
+  93351: 'Calendar',
+  93352: 'Session types',
+  93353: 'Integrations',
 };
+
+/** The category a new request's area is saved as. */
+export function areaCategoryId(area: RequestArea): number {
+  const id = Object.entries(REQUEST_AREA_IDS).find(([, a]) => a === area)?.[0];
+  return Number(id);
+}
 
 /** A request's area, or null (none set, or only categories we don't show): no area line. */
 export function requestArea(
@@ -95,6 +89,35 @@ export function requestArea(
   areas: Readonly<Record<number, RequestArea>> = REQUEST_AREA_IDS,
 ): RequestArea | null {
   for (const id of categoryIds) if (areas[id]) return areas[id];
+  return null;
+}
+
+/**
+ * A request's type is saved as a tag (its one category holds the area), named
+ * as below in lower case, as ProductLift stores tag names. The ids are read
+ * from GET /tags, so a tag the team adds later needs no change here.
+ */
+export const REQUEST_TYPE_TAG: Readonly<Record<RequestType, string>> = {
+  Bug: 'bug',
+  Improvement: 'improvement',
+  'New feature': 'new feature',
+  Other: 'other',
+};
+
+/**
+ * The type categories the team may set on the portal (Custom 20561 and
+ * Integration 20560 stay ProductLift's own): read when a post has no type tag.
+ */
+export const REQUEST_TYPE_IDS: Readonly<Record<number, RequestType>> = {
+  20558: 'Bug',
+  93348: 'Improvement',
+  20559: 'New feature',
+  93349: 'Other',
+};
+
+/** A request's type from its categories, or null. */
+export function requestTypeOf(categoryIds: number[]): RequestType | null {
+  for (const id of categoryIds) if (REQUEST_TYPE_IDS[id]) return REQUEST_TYPE_IDS[id];
   return null;
 }
 
@@ -176,12 +199,16 @@ export function forAudience(audience: HelpAudience, role: HelpRole): boolean {
   return audience === 'both' || audience === role;
 }
 
-/** Role tags on each article (they come back on GET /posts/{key} only, not in lists). */
+/**
+ * Role tags on each article and feature request (they come back on GET
+ * /posts/{key} only, not in lists). Names as ProductLift stores them.
+ */
 export const ROLE_TAGS = {
   mentee: 'c3cf654c-7eac-4f1d-b70a-4e08e11ae465',
   mentor: '796792ad-b639-4dd4-b451-4c8852f31a0d',
   both: 'bff3a8b4-fb53-4f30-b845-2a96c88aa12d',
 } as const;
+export const ROLE_TAG_NAMES = { mentee: 'mentee', mentor: 'mentor', both: 'both' } as const;
 
 /** The tags that show an article to this role: its own, and "both". */
 export function roleTags(role: HelpRole): string[] {

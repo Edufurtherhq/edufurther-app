@@ -106,17 +106,30 @@ export function useHelpSearch(q: string, role: HelpRole | null): Remote<HelpSear
   );
 }
 
-/** Feature requests, most votes first (`top`) or newest first (`new`). */
-export function useFeatureRequests(sort: FeatureRequestSort): Remote<FeatureRequestList> {
-  return useHelpQuery(keys.help.requests(sort), `/api/help/requests?${qs({ sort })}`, true);
+/**
+ * The role's feature requests, most votes first (`top`) or newest first
+ * (`new`). Null role: wait.
+ */
+export function useFeatureRequests(
+  sort: FeatureRequestSort,
+  role: HelpRole | null,
+): Remote<FeatureRequestList> {
+  return useHelpQuery(
+    keys.help.requests(sort, role ?? ''),
+    `/api/help/requests?${qs({ sort, role: role ?? '' })}`,
+    role !== null,
+  );
 }
 
-/** One feature request with its comments. */
-export function useFeatureRequest(key: string): Remote<FeatureRequestDetail> {
+/** One feature request with its comments (404 → `notFound`: not there, or not this role's). */
+export function useFeatureRequest(
+  key: string,
+  role: HelpRole | null,
+): Remote<FeatureRequestDetail> {
   return useHelpQuery(
-    keys.help.request(key),
-    `/api/help/requests/${encodeURIComponent(key)}`,
-    key !== '',
+    keys.help.request(key, role ?? ''),
+    `/api/help/requests/${encodeURIComponent(key)}?${qs({ role: role ?? '' })}`,
+    role !== null && key !== '',
   );
 }
 
