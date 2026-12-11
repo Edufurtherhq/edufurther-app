@@ -54,7 +54,7 @@ describe('MenteeNewView', () => {
   it('ready: book your first session, worded with the goal, and Choose your mentor', async () => {
     const p = props({ profileDone: true, fields: fields(4) });
     render(<MenteeNewView {...p} />);
-    expect(screen.getByText('1 free session ready')).toBeInTheDocument();
+    expect(screen.getByText('1 credit ready')).toBeInTheDocument();
     expect(
       screen.getByText(
         'Your profile is complete. Pick a mentor who has already done what you’re aiming for: Master’s in Public Health, United Kingdom.',
@@ -69,7 +69,7 @@ describe('MenteeNewView', () => {
     // The kicker and the Getting started note both name it.
     expect(screen.getAllByText(/^Requested with Mariam · Thu, Oct 29, 6:00 pm$/i)).toHaveLength(2);
     expect(
-      screen.getByRole('heading', { name: 'Get 3 free sessions every month' }),
+      screen.getByRole('heading', { name: 'Earn up to 3 credits a month' }),
     ).toBeInTheDocument();
     expect(screen.getByText('edufurther.test/invite/damilola-7k2x')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy invite link' })).toBeInTheDocument();
@@ -88,9 +88,7 @@ describe('MenteeNewView', () => {
     const list = screen.getByRole('list');
     expect(screen.getByText('4 of 4 done')).toBeInTheDocument();
     expect(
-      within(list).getByText(
-        'Link shared · Starts when a friend joins and you attend your first session',
-      ),
+      within(list).getByText('Link shared · It counts once your friend finishes their profile'),
     ).toBeInTheDocument();
     expect(within(list).getByText(/^Requested with Mariam/)).toBeInTheDocument();
   });
@@ -148,11 +146,11 @@ describe('MenteeNewView', () => {
     ).not.toHaveAttribute('aria-current');
   });
 
-  it('no free session known: the ready card promises none', () => {
+  it('no credit count known: the ready card promises none', () => {
     render(
       <MenteeNewView {...props({ profileDone: true, fields: fields(4), freeSessions: null })} />,
     );
-    expect(screen.queryByText(/free sessions? ready/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/credits? ready/)).not.toBeInTheDocument();
     expect(screen.getByText('Your next step')).toBeInTheDocument();
   });
 
@@ -170,7 +168,7 @@ describe('MenteeNewView', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Your friend joined. Attend your first session to get 3 free sessions every month.',
+        'Your friend joined. Attend your first session to get 1 more credit a month.',
       ),
     ).toBeInTheDocument();
   });

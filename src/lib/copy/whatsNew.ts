@@ -175,7 +175,7 @@ export const MIGRATION_2026_11: TourRelease = {
           },
           {
             icon: 'toll',
-            title: 'Free sessions every month',
+            title: 'Earn credits every month',
             meta: 'Your credits refill each month.',
           },
         ],
@@ -196,7 +196,7 @@ export const MIGRATION_2026_11: TourRelease = {
         {
           target: 'credits-pill',
           badge: { label: 'Changed', tone: 'orange' },
-          title: 'Free sessions every month',
+          title: 'Earn credits every month',
           body: 'Your credits refill each month. Tap here to see what’s left and how credits work.',
         },
         GET_THE_APP,
@@ -294,7 +294,7 @@ export const WELCOME_2026_11: TourRelease = {
           },
           {
             icon: 'toll',
-            title: 'Free sessions every month',
+            title: 'Earn credits every month',
             meta: 'Your credits refill each month.',
           },
         ],
@@ -322,7 +322,7 @@ export const WELCOME_2026_11: TourRelease = {
         },
         {
           target: 'credits-pill',
-          title: 'Free sessions every month',
+          title: 'Earn credits every month',
           body: 'Your credits refill each month. Tap here to see what’s left and how credits work.',
         },
         GET_THE_APP_PLAIN,

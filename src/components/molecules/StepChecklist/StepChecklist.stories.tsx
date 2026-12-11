@@ -32,7 +32,7 @@ export const CreditLevels: Story = {
 /** InviteModal: the tense says done, so no extra label. */
 export const InviteSteps: Story = {
   args: {
-    label: 'How to get 3 free sessions every month',
+    label: 'Earn up to 3 credits a month',
     steps: [
       { key: 'friend', label: 'A friend joined and set up their profile', done: true },
       { key: 'attend', label: 'You attend your first session', done: false },

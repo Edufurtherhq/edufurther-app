@@ -38,12 +38,12 @@ describe('Badge', () => {
   it('a leading icon is decorative: the badge reads as its label only', () => {
     const { container } = render(
       <Badge type="accent" color="green" icon="check_circle">
-        You get 3 free sessions a month
+        You’ve earned 3 credits a month
       </Badge>,
     );
     const badge = container.firstElementChild as HTMLElement;
     expect(badge.firstElementChild).toHaveAttribute('aria-hidden', 'true');
     expect(badge.firstElementChild).toHaveTextContent('check_circle');
-    expect(screen.getByText('You get 3 free sessions a month')).toBe(badge);
+    expect(screen.getByText('You’ve earned 3 credits a month')).toBe(badge);
   });
 });

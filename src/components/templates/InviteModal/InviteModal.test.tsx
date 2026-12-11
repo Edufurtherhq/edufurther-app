@@ -61,7 +61,9 @@ describe('InviteModal', () => {
   it('is a dialog named by its title and described by its subtitle', () => {
     renderModal();
     const dialog = screen.getByRole('dialog', { name: 'Invite a friend' });
-    expect(dialog).toHaveAccessibleDescription('Get 3 free sessions every month.');
+    expect(dialog).toHaveAccessibleDescription(
+      'Get 1 more credit a month once a friend you invite finishes their profile.',
+    );
   });
 
   it('shows the link without its scheme', () => {
@@ -97,7 +99,7 @@ describe('InviteModal', () => {
 
   it('unlocked: the badge and the reason to share; no steps, no footnote', () => {
     renderModal({ friendJoined: true, attended: true, unlocked: true });
-    expect(screen.getByText('You get 3 free sessions a month')).toBeInTheDocument();
+    expect(screen.getByText('You’ve earned 3 credits a month')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
       'Think of someone you’d love to walk this path with. Give them a free first session with a mentor who’s been where they want to go.',
     );
