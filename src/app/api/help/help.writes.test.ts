@@ -43,7 +43,10 @@ vi.mock('@/lib/vendor/runtimeCache', () => ({
     else keys.delete(key);
     h.voted.set(id, [...keys]);
   },
-  commentCounts: async () => Object.fromEntries(h.commentCounts),
+  commentCounts: async (keys: string[]) =>
+    Object.fromEntries(
+      keys.flatMap((k) => (h.commentCounts.has(k) ? [[k, h.commentCounts.get(k)]] : [])),
+    ),
   recordCommentCount: async (key: string, n: number | ((r?: number) => number | undefined)) => {
     const next = typeof n === 'function' ? n(h.commentCounts.get(key)) : n;
     if (next !== undefined) h.commentCounts.set(key, next);

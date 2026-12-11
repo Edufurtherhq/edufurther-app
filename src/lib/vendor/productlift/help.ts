@@ -248,10 +248,7 @@ export async function getFeatureRequests(sort: FeatureRequestSort): Promise<Feat
       listPosts({ tab: BOARDS.roadmap.slug, orderBy: order, direction: 'desc' }, REQUESTS_CACHE),
     );
   // A list may leave tab_id out: the board it was read from says it.
-  const [counted, [feedback, roadmap = []]] = await Promise.all([
-    commentCounts(),
-    Promise.all(reads),
-  ]);
+  const [feedback, roadmap = []] = await Promise.all(reads);
   const withTab = (posts: PlPost[], tabId: number) =>
     posts.map((p) => (p.tabId === null ? { ...p, tabId } : p));
   const posts = [
@@ -261,6 +258,7 @@ export async function getFeatureRequests(sort: FeatureRequestSort): Promise<Feat
   const newest = (a: PlPost, b: PlPost) => time(b.createdAt) - time(a.createdAt);
   posts.sort(sort === 'top' ? (a, b) => b.votes - a.votes || newest(a, b) : newest);
   // comments_count can lag behind; what a request's page counted is at least as true.
+  const counted = await commentCounts(posts.map((p) => p.key));
   const requests = posts.map((p) =>
     toRequest({ ...p, comments: Math.max(p.comments, counted[p.key] ?? 0) }),
   );
