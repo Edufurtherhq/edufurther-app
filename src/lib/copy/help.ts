@@ -90,6 +90,12 @@ export const HELP_COPY = {
     title: 'No articles yet',
     body: 'We’re writing them now. Message the team below if you need help sooner.',
   },
+  /** The "How this works" panel (Help.dc.html `panel`). */
+  panel: {
+    /** The screens' button, and the dialog's name until the article's title is known. */
+    title: 'How this works',
+    openFull: 'Open in Help centre',
+  },
   article: {
     breadcrumb: 'Breadcrumb',
     notFound: {

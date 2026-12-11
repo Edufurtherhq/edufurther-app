@@ -35,6 +35,12 @@ type HelpArticleProps = {
   onVideoPlay?: () => void;
   onRated?: (helpful: boolean) => void;
   onMessage?: () => void;
+  /**
+   * A Related article picked, to show it in place (the "How this works"
+   * panel, Help.dc.html `on-related`). Absent: the link goes to its page.
+   * A modified click (new tab) still follows the link.
+   */
+  onRelated?: (key: string) => void;
 };
 
 /**
@@ -54,6 +60,7 @@ export function HelpArticle({
   onVideoPlay,
   onRated,
   onMessage,
+  onRelated,
 }: HelpArticleProps) {
   const [helpful, setHelpful] = useState<boolean | null>(null);
   const groupRef = useRef<HTMLDivElement>(null);
@@ -119,7 +126,16 @@ export function HelpArticle({
           <ul className={styles.relatedList}>
             {related.map((r) => (
               <li key={r.key}>
-                <Link href={r.href} className={styles.relatedLink}>
+                <Link
+                  href={r.href}
+                  className={styles.relatedLink}
+                  onClick={(e) => {
+                    if (!onRelated || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)
+                      return;
+                    e.preventDefault();
+                    onRelated(r.key);
+                  }}
+                >
                   <Icon name="article" size={18} />
                   {r.title}
                 </Link>

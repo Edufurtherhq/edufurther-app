@@ -1,17 +1,17 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelpArticleScreen } from './HelpArticleScreen';
-import { h, remote, resetHarness } from './helpScreen.harness';
+import { h, remote, resetHarness } from '@/app/_shell/help/help.harness';
 import type { HelpArticle } from '@/types/help';
 
 vi.mock('@/app/_shell/useAppShell', async () =>
-  (await import('./helpScreen.harness')).mocks.appShell(),
+  (await import('@/app/_shell/help/help.harness')).mocks.appShell(),
 );
-vi.mock('@/lib/api/data/help', async () => (await import('./helpScreen.harness')).mocks.help());
+vi.mock('@/lib/api/data/help', async () => (await import('@/app/_shell/help/help.harness')).mocks.help());
 vi.mock('@/lib/analytics/track', async () =>
-  (await import('./helpScreen.harness')).mocks.track(),
+  (await import('@/app/_shell/help/help.harness')).mocks.track(),
 );
-vi.mock('./HelpVideoPlayer', () => ({
+vi.mock('@/app/_shell/help/HelpVideoPlayer', () => ({
   HelpVideoPlayer: ({ playbackId }: { playbackId: string }) => <p>player {playbackId}</p>,
 }));
 

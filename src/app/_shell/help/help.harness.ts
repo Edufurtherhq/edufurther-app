@@ -2,13 +2,15 @@ import type { HelpArticle, HelpArticleSummary, HelpIndex, HelpSearch } from '@/t
 import type { Remote } from '@/types/mentor';
 import type { Viewer } from '@/types/mentor';
 
-/** Both Help screens' tests: the viewer, the help hooks and what was tracked. */
+/** Help's tests (both Help screens, How this works): the viewer, the help hooks, what was tracked. */
 export const h = {
   viewer: { kind: 'loading' } as Viewer,
   index: remote<HelpIndex>(null),
   search: remote<HelpSearch>(null),
   article: remote<HelpArticle>(null),
   searched: [] as { q: string; role: string | null }[],
+  /** The article keys asked for, in order. */
+  asked: [] as string[],
   tracked: [] as [string, unknown][],
 };
 
@@ -81,6 +83,7 @@ export function resetHarness() {
   h.search = remote<HelpSearch>(null);
   h.article = remote<HelpArticle>(null);
   h.searched = [];
+  h.asked = [];
   h.tracked = [];
 }
 
@@ -103,7 +106,11 @@ export const mocks = {
       h.searched.push({ q, role });
       return q.length >= 2 ? h.search : remote(null);
     },
-    useHelpArticle: (_key: string, role: string | null) => (role ? h.article : remote(null)),
+    useHelpArticle: (key: string, role: string | null) => {
+      if (!role) return remote(null);
+      if (h.asked.at(-1) !== key) h.asked.push(key);
+      return h.article;
+    },
   }),
   track: () => ({
     track: (name: string, props: unknown) => h.tracked.push([name, props]),

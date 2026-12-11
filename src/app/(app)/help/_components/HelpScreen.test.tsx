@@ -1,17 +1,17 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelpScreen } from './HelpScreen';
-import { h, member, remote, resetHarness, summary } from './helpScreen.harness';
+import { h, member, remote, resetHarness, summary } from '@/app/_shell/help/help.harness';
 import type { HelpIndex } from '@/types/help';
 
 vi.mock('@/app/_shell/useAppShell', async () =>
-  (await import('./helpScreen.harness')).mocks.appShell(),
+  (await import('@/app/_shell/help/help.harness')).mocks.appShell(),
 );
 vi.mock('next/navigation', async (orig) =>
-  (await import('./helpScreen.harness')).mocks.navigation(orig),
+  (await import('@/app/_shell/help/help.harness')).mocks.navigation(orig),
 );
-vi.mock('@/lib/api/data/help', async () => (await import('./helpScreen.harness')).mocks.help());
-vi.mock('@/lib/analytics/track', async () => (await import('./helpScreen.harness')).mocks.track());
+vi.mock('@/lib/api/data/help', async () => (await import('@/app/_shell/help/help.harness')).mocks.help());
+vi.mock('@/lib/analytics/track', async () => (await import('@/app/_shell/help/help.harness')).mocks.track());
 
 beforeEach(() => {
   resetHarness();
