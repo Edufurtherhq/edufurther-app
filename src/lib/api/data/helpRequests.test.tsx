@@ -116,6 +116,31 @@ describe('useVoteRequest', () => {
     expect(qc.getQueryState(keys.help.myVotes)?.isInvalidated).toBe(false);
   });
 
+  it('a vote on another request still out doesn’t hold this one’s reconcile back', async () => {
+    const pending = new Map<string, () => void>();
+    fetchMock.mockImplementation((url: string) => {
+      const key = url.split('/')[4]!;
+      return new Promise((ok) => pending.set(key, () => ok(reply(200, { key, voted: true }))));
+    });
+    qc.setQueryData<FeatureRequestDetail>(keys.help.request('b'), {
+      request: { ...r('b', 2), body: [] },
+      comments: [],
+      writable: true,
+    });
+    const invalid = (k: string) => qc.getQueryState(keys.help.request(k))?.isInvalidated;
+    const { result } = renderHook(() => useVoteRequest(), { wrapper });
+    act(() => result.current.mutate({ key: 'a', voted: true }));
+    act(() => result.current.mutate({ key: 'b', voted: true }));
+    await waitFor(() => expect(pending.has('a')).toBe(true));
+    pending.get('a')!();
+    // A settles while B is still pending: A is read again, B isn't yet.
+    await waitFor(() => expect(invalid('a')).toBe(true));
+    expect(invalid('b')).toBe(false);
+    await waitFor(() => expect(pending.has('b')).toBe(true));
+    pending.get('b')!();
+    await waitFor(() => expect(invalid('b')).toBe(true));
+  });
+
   it('a refused vote is put back', async () => {
     fetchMock.mockImplementation(() => reply(503));
     const { result } = renderHook(() => useVoteRequest(), { wrapper });

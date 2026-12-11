@@ -174,8 +174,13 @@ export function useVoteRequest() {
       bumpVotes(qc, key, voted ? -1 : 1);
     },
     onSettled: (_d, _e, { key }) => {
-      // Still voting (a quick run of taps): the last one reconciles, so no read lands mid-run.
-      if (qc.isMutating({ mutationKey: VOTE_MUTATION }) > 1) return;
+      // Still voting on this request (a quick run of taps): its last vote reconciles,
+      // so no read lands mid-run. Votes on other requests don't hold this one back.
+      const sameRequest = qc.isMutating({
+        mutationKey: VOTE_MUTATION,
+        predicate: (m) => (m.state.variables as { key?: string } | undefined)?.key === key,
+      });
+      if (sameRequest > 1) return;
       for (const queryKey of [
         keys.help.requestLists,
         keys.help.request(key),
