@@ -16,6 +16,7 @@ import {
   searchPosts,
   toComment,
   toPost,
+  type ReadCache,
 } from './client';
 import type { RequestArea, RequestType } from '@/lib/config/help';
 import type { HelpRole } from '@/types/help';
@@ -196,6 +197,9 @@ export async function addComment(
   };
 }
 
+/** A read straight after a write: never from the cache. */
+const FRESH: ReadCache = { revalidate: 0, tags: ['requests'] };
+
 /** What a member sends with a new request: the route has checked type and area for the role. */
 export type NewRequest = {
   title: string;
@@ -208,17 +212,23 @@ export type NewRequest = {
 /**
  * The role tag and the type tag on a new request. ProductLift's spec says
  * PATCH takes tag names; its MCP notes say ids. Names go first, ids if the
- * answer doesn't carry the role tag, and a request still without it is
- * deleted: untagged, nobody would ever see it.
+ * post, read back, doesn't carry the role tag, and a request still without
+ * it is deleted: untagged, nobody would ever see it.
  */
 async function tagRequest(key: string, role: HelpRole, type: RequestType) {
   const roleTag = { id: ROLE_TAGS[role], name: ROLE_TAG_NAMES[role] };
   const typeId = (await requestTypeTags().catch(() => new Map<RequestType, string>())).get(type);
   const tags = typeId ? [roleTag, { id: typeId, name: REQUEST_TYPE_TAG[type] }] : [roleTag];
   const path = `/posts/${encodeURIComponent(key)}`;
+  // Read back, never trusted from PATCH's own answer, whatever shape that has.
   const tagged = async (values: string[]) => {
-    const body = await plSend<Obj>('PATCH', path, { tags: values }).catch(() => null);
-    return !!toPost(obj(body).data)?.tags.includes(roleTag.id);
+    const sent = await plSend('PATCH', path, { tags: values }).then(
+      () => true,
+      () => false,
+    );
+    if (!sent) return false;
+    const post = await getPost(key, FRESH).catch(() => null);
+    return !!post?.tags.includes(roleTag.id);
   };
   if ((await tagged(tags.map((t) => t.name))) || (await tagged(tags.map((t) => t.id)))) return;
   await plSend('DELETE', path).catch(() => undefined);

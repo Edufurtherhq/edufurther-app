@@ -296,11 +296,13 @@ export async function getFeatureRequests(
   const typesByKey = async () => {
     const out = new Map<string, RequestType>();
     const lists = await Promise.all(
+      // One fixed order for every sort and role, so the reads are shared in the cache.
+      // A failed one leaves its type off rather than failing the list.
       [...(await typeTagsOrNone())].map(async ([type, tagId]) => {
         const posts = await listPosts(
           { ...board, tagId, orderBy: 'created_at', direction: 'desc' },
           REQUESTS_CACHE,
-        );
+        ).catch(() => [] as PlPost[]);
         return posts.map((p) => [p.key, type] as const);
       }),
     );

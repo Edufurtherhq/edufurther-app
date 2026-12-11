@@ -375,15 +375,16 @@ export async function listComments(key: string, cache: ReadCache): Promise<PlCom
   return readAll(`/posts/${encodeURIComponent(key)}/comments`, {}, toComment, (c) => c.id, cache);
 }
 
-/** GET /tags: every tag on the portal, lower-cased name → id. */
+/** GET /tags (every page): every tag on the portal, lower-cased name → id. */
 export async function listTags(cache: ReadCache): Promise<Map<string, string>> {
-  const body = await plGet<Obj>('/tags', {}, cache);
-  const data = obj(body).data;
+  const toTag = (raw: unknown) => {
+    const r = obj(raw);
+    const [id, name] = [str(r.id), (str(r.tag) || str(r.name)).trim().toLowerCase()];
+    return id && name ? { id, name } : null;
+  };
+  const rows = await readAll('/tags', {}, toTag, (t) => t.id, cache);
   const out = new Map<string, string>();
-  for (const r of Array.isArray(data) ? data : []) {
-    const [id, name] = [str(obj(r).id), str(obj(r).tag).trim().toLowerCase()];
-    if (id && name && !out.has(name)) out.set(name, id);
-  }
+  for (const { id, name } of rows) if (!out.has(name)) out.set(name, id);
   return out;
 }
 

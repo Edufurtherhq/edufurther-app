@@ -361,6 +361,20 @@ describe('GET /api/help/requests (production)', () => {
     expect(keys).not.toContain('rUntag1');
   });
 
+  it('a type list failing leaves the types off, never the list', async () => {
+    const real = portalFetch(portal).fn;
+    vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) =>
+      new URL(String(input)).searchParams.get('tag_id')?.startsWith('tag-')
+        ? Promise.resolve(new Response('{}', { status: 500 }))
+        : real(input, init),
+    );
+    const res = await requests(req('/api/help/requests?sort=top&role=mentee'));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as FeatureRequestList;
+    // rReal1's Bug tag isn't known now: its Feature category stands in.
+    expect(body.requests.find((r) => r.key === 'rReal1')!.type).toBe('New feature');
+  });
+
   it('no role → 400, nothing read', async () => {
     expect((await requests(req('/api/help/requests?sort=top'))).status).toBe(400);
     expect(calls).toHaveLength(0);

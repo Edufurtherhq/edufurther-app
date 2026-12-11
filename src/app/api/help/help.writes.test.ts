@@ -502,6 +502,20 @@ describe('new requests', () => {
     expect(portal.posts.at(-1)!.tags).toEqual([ROLE_TAGS.mentor, TYPE_TAGS.newFeature]);
   });
 
+  it('PATCH answering with no post: the tags are read back from the post, not its answer', async () => {
+    portal.patchBare = true;
+    const res = await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Read back', ...PICK }),
+    );
+    expect(res.status).toBe(201);
+    expect(portal.posts.at(-1)!.tags).toEqual([ROLE_TAGS.mentee, TYPE_TAGS.newFeature]);
+    const readBack = calls.filter(
+      (c) => (c.init?.method ?? 'GET') === 'GET' && /\/posts\/rNew\d+$/.test(c.url.pathname),
+    );
+    expect(readBack).toHaveLength(1);
+    expect((readBack[0]!.init as { next?: { revalidate: number } }).next?.revalidate).toBe(0);
+  });
+
   it('a type with no tag on the portal yet: the role tag alone, the type left out', async () => {
     const res = await create(
       send('/api/help/requests?role=mentee', 'POST', {

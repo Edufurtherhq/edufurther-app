@@ -16,6 +16,8 @@ export type WritePortal = Portal & {
    * MCP notes). Anything else is left off, as an unknown tag would be.
    */
   tagsBy?: 'names' | 'ids';
+  /** PATCH answers `{ success: true }` only, no post: the tags must be read back. */
+  patchBare?: boolean;
 };
 
 const json = (body: unknown, status = 200) =>
@@ -107,6 +109,7 @@ export function writeFetch(portal: WritePortal) {
           const id = (portal.tagsBy ?? 'names') === 'names' ? byName[t] : known[t] ? t : undefined;
           return id ? [id] : [];
         });
+      if (portal.patchBare) return json({ success: true });
       return json({
         data: { id: p.id, title: p.title, tags: (p.tags ?? []).map((id) => ({ id })) },
       });
