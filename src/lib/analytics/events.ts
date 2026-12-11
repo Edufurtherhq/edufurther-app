@@ -40,6 +40,8 @@ export type InstallPlatform = 'android' | 'ios';
 export type TourRole = 'mentee' | 'mentor';
 /** A tour release's id, which is also its seen key (lib/copy/whatsNew): What's new or the Welcome tour. */
 export type TourReleaseId = `whats-new:${string}` | `welcome:${string}`;
+/** How someone reached the What's new page (`?from=` on the link; none is `direct`). */
+export type WhatsNewEntry = 'menu' | 'floating' | 'footer' | 'card' | 'direct';
 
 /** Where "Message the team" was pressed on a Help page. */
 export type HelpContactPlace = 'empty_search' | 'article' | 'footer';
@@ -155,6 +157,10 @@ export type AnalyticsEvents = {
   help_article_rated: { article: string; helpful: boolean };
   /** Message the team pressed from Help: which place sent them. */
   help_contact_from_help: { where: HelpContactPlace };
+
+  // What's new page (/help/whats-new): is anyone reading the updates, and from where?
+  /** Once a visit, when the updates have loaded: `new_count` were new for this person. */
+  whats_new_viewed: { entry_point: WhatsNewEntry; role: TourRole; new_count: number };
 
   /** Error rate by screen: the rate, never the message. */
   request_failed: { route: string; status_bucket: '4xx' | '5xx' | 'network'; kind: string };

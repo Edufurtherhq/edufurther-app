@@ -58,7 +58,7 @@ const ALL: [string, (hd?: Headers_) => Promise<Response>][] = [
   ['search', (hd) => search(req('/api/help/search?q=sign&role=mentee', hd))],
   ['requests', (hd) => requests(req('/api/help/requests', hd))],
   ['request', (hd) => request(req('/api/help/requests/rReal1', hd), params('rReal1'))],
-  ['whats-new', (hd) => whatsNew(req('/api/help/whats-new', hd))],
+  ['whats-new', (hd) => whatsNew(req('/api/help/whats-new?role=mentee', hd))],
 ];
 describe('every /api/help route', () => {
   it.each(ALL)(
@@ -388,21 +388,28 @@ describe('GET /api/help/requests/{key} (production)', () => {
 
 describe('GET /api/help/whats-new', () => {
   it('published updates newest first in our tags, and the lanes in the design order', async () => {
-    const res = await whatsNew(req('/api/help/whats-new'));
+    const res = await whatsNew(req('/api/help/whats-new?role=mentee'));
     const body = (await res.json()) as WhatsNew;
     expect(body.updates.map((u) => [u.key, u.tag, u.tagLabel])).toEqual([
       ['cAdd1', 'new', 'New'],
       ['cImp1', 'improved', 'Improved'],
+      ['cRoles1', 'improved', 'Improved'],
       ['cFix1', 'fixed', 'Fixed'],
     ]);
     expect(body.updates[0]).toMatchObject({
       summary: 'The badge counts chats & more.',
       date: '2026-12-03T10:00:00.000000Z',
     });
-    expect(body.lanes.map((l) => [l.id, l.label])).toEqual([
-      ['progress', 'In progress'],
-      ['planned', 'Planned'],
-      ['shipped', 'Shipped recently'],
+    expect(body.updates.map((u) => u.tagTone)).toEqual([
+      'progress',
+      'success',
+      'success',
+      'pending',
+    ]);
+    expect(body.lanes.map((l) => [l.id, l.label, l.tone])).toEqual([
+      ['progress', 'In progress', 'success'],
+      ['planned', 'Planned', 'progress'],
+      ['shipped', 'Shipped recently', 'success'],
     ]);
     expect(body.lanes[0]!.items.map((i) => i.key)).toEqual(['mDoing1', 'mReview1']);
     expect(body.lanes[1]!.items.map((i) => i.key)).toEqual(['mPlan1']);
@@ -416,7 +423,24 @@ describe('GET /api/help/whats-new', () => {
 
   it('a draft update shows only where drafts are read', async () => {
     vi.stubEnv('PRODUCTLIFT_INCLUDE_DRAFTS', 'true');
-    const body = (await (await whatsNew(req('/api/help/whats-new'))).json()) as WhatsNew;
+    const body = (await (
+      await whatsNew(req('/api/help/whats-new?role=mentee'))
+    ).json()) as WhatsNew;
     expect(body.updates[0]!.key).toBe('cDraft1');
+  });
+
+  it('an update tagged for the other role only is left out; untagged and shared ones show', async () => {
+    const keys = async (role: string) =>
+      (
+        (await (await whatsNew(req(`/api/help/whats-new?role=${role}`))).json()) as WhatsNew
+      ).updates.map((u) => u.key);
+    expect(await keys('mentor')).toEqual(['cAdd1', 'cImp1', 'cMentor1', 'cRoles1', 'cFix1']);
+    expect(await keys('mentee')).not.toContain('cMentor1');
+  });
+
+  it('no role, or another one → 400, and ProductLift is never called', async () => {
+    for (const q of ['', '?role=admin'])
+      expect((await whatsNew(req(`/api/help/whats-new${q}`))).status, q).toBe(400);
+    expect(calls).toHaveLength(0);
   });
 });

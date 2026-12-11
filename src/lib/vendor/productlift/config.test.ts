@@ -3,6 +3,9 @@ import {
   HELP_SECTIONS,
   HELP_SECTION_ORDER,
   REQUEST_STATUS_LABEL,
+  ROADMAP_LANES,
+  REQUEST_STATUS_TONE,
+  WHATS_NEW_TAG_TONE,
   ROLE_TAGS,
   STAGING_TEST_SECTION_ID,
   changelogTag,
@@ -37,6 +40,16 @@ describe('status mapping: our words, never ProductLift’s', () => {
       shipped: 'Shipped',
       notnow: 'Not now',
     });
+    expect(REQUEST_STATUS_TONE).toEqual({
+      review: 'pending',
+      planned: 'progress',
+      progress: 'success',
+      shipped: 'success',
+      notnow: 'muted',
+    });
+    expect(WHATS_NEW_TAG_TONE).toEqual({ new: 'progress', improved: 'success', fixed: 'pending' });
+    // A lane wears its status's pill.
+    expect(ROADMAP_LANES.map((l) => l.tone)).toEqual(['success', 'progress', 'success']);
   });
 
   it('categories: Bug and Feature only', () => {

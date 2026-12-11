@@ -79,6 +79,8 @@ export type FeatureRequest = {
   status: FeatureRequestStatus;
   /** Our words for the status ("Under review", "Planned", ...). */
   statusLabel: string;
+  /** The status pill's colour (the `Tag` tone), from the one ProductLift config. */
+  statusTone: StatusTone;
   category: FeatureRequestCategory | null;
   votes: number;
   comments: number;
@@ -110,6 +112,14 @@ export type FeatureRequestDetail = {
 
 export type WhatsNewTag = 'new' | 'improved' | 'fixed';
 
+/**
+ * A status pill's colour: the `Tag` atom's status tones (blue, green, grey, quiet grey).
+ * Every board's status maps to its label and tone in one place
+ * (lib/vendor/productlift/config), so Feature requests and What's new can't
+ * draw the same status two ways.
+ */
+export type StatusTone = 'progress' | 'success' | 'pending' | 'muted';
+
 export type WhatsNewUpdate = {
   key: string;
   title: string;
@@ -117,6 +127,7 @@ export type WhatsNewUpdate = {
   summary: string;
   tag: WhatsNewTag;
   tagLabel: string;
+  tagTone: StatusTone;
   /** When it shipped (ISO). */
   date: string | null;
 };
@@ -126,6 +137,7 @@ export type RoadmapLaneId = 'progress' | 'planned' | 'shipped';
 export type RoadmapLane = {
   id: RoadmapLaneId;
   label: string;
+  tone: StatusTone;
   items: { key: string; title: string; summary: string }[];
 };
 

@@ -5,6 +5,7 @@ import type {
   HelpRole,
   HelpSectionSlug,
   RoadmapLaneId,
+  StatusTone,
   WhatsNewTag,
 } from '@/types/help';
 
@@ -42,6 +43,15 @@ export const REQUEST_STATUS_LABEL: Record<FeatureRequestStatus, string> = {
   notnow: 'Not now',
 };
 
+/** Each status's pill colour (Feature requests.dc.html and Whats new.dc.html `PILL`). */
+export const REQUEST_STATUS_TONE: Record<FeatureRequestStatus, StatusTone> = {
+  review: 'pending',
+  planned: 'progress',
+  progress: 'success',
+  shipped: 'success',
+  notnow: 'muted',
+};
+
 /** An unknown status (a new one in ProductLift) reads as under review until it's mapped here. */
 export function requestStatus(statusId: number | null): FeatureRequestStatus {
   return (statusId !== null && REQUEST_STATUS[statusId]) || 'review';
@@ -71,6 +81,13 @@ export const WHATS_NEW_TAG_LABEL: Record<WhatsNewTag, string> = {
   fixed: 'Fixed',
 };
 
+/** Whats new.dc.html `TAG`: New blue, Improved green, Fixed grey. */
+export const WHATS_NEW_TAG_TONE: Record<WhatsNewTag, StatusTone> = {
+  new: 'progress',
+  improved: 'success',
+  fixed: 'pending',
+};
+
 export function changelogTag(statusId: number | null): WhatsNewTag {
   return (statusId !== null && CHANGELOG_TAG[statusId]) || 'new';
 }
@@ -84,10 +101,10 @@ const ROADMAP_LANE: Record<number, RoadmapLaneId> = {
 };
 
 /** In the design's order (Whats new.dc.html). */
-export const ROADMAP_LANES: { id: RoadmapLaneId; label: string }[] = [
-  { id: 'progress', label: 'In progress' },
-  { id: 'planned', label: 'Planned' },
-  { id: 'shipped', label: 'Shipped recently' },
+export const ROADMAP_LANES: { id: RoadmapLaneId; label: string; tone: StatusTone }[] = [
+  { id: 'progress', label: 'In progress', tone: REQUEST_STATUS_TONE.progress },
+  { id: 'planned', label: 'Planned', tone: REQUEST_STATUS_TONE.planned },
+  { id: 'shipped', label: 'Shipped recently', tone: REQUEST_STATUS_TONE.shipped },
 ];
 
 /** How many shipped items "Shipped recently" keeps. */

@@ -158,6 +158,8 @@ export const TagsAndIcons: Story = {
           <Icon name="schedule" size={14} />
           Respond within 3h
         </Tag>
+        <Tag tone="progress">Planned</Tag>
+        <Tag tone="muted">Not now</Tag>
         <Tag tone="fact">60 min</Tag>
       </div>
     </div>
