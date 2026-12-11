@@ -51,6 +51,8 @@ export type Portal = {
   failWith?: { status: number; headers?: Record<string, string> };
   /** Lists return tags too (the real ones do not), and ignore `tag_id`. */
   listTags?: boolean;
+  /** GET /tags: id → name, as ProductLift stores it (lower case). */
+  tags?: Record<string, string>;
 };
 
 const TAB_SLUGS: Record<string, number> = Object.fromEntries(
@@ -98,6 +100,10 @@ export function portalFetch(portal: Portal) {
     if (portal.failWith) return json({}, portal.failWith.status, portal.failWith.headers);
     const path = url.pathname.replace(/^\/api\/v1/, '');
     const q = url.searchParams;
+    if (path === '/tags')
+      return json({
+        data: Object.entries(portal.tags ?? {}).map(([id, tag]) => ({ id, tag })),
+      });
     if (path === '/sections') {
       const rows = portal.sections.filter((s) => s.tab_id === Number(q.get('tab_id')));
       return json({ data: rows.map((s) => ({ ...s, is_hidden_for_users: s.hidden ?? false })) });
@@ -176,9 +182,18 @@ export const LONG =
 const VIDEO = '<p>https://stream.mux.com/AbCdEfGhIj0123456789</p>';
 const STAGING = { section_id: STAGING_TEST_SECTION_ID };
 const { both, mentee, mentor } = ROLE_TAGS;
+/** Type tags on the sample portal: Bug and New feature only (Improvement and Other not made yet). */
+export const TYPE_TAGS = { bug: 'tag-bug', newFeature: 'tag-new-feature' } as const;
 
 export function samplePortal(): Portal {
   return {
+    tags: {
+      [mentee]: 'mentee',
+      [mentor]: 'mentor',
+      [both]: 'both',
+      [TYPE_TAGS.bug]: 'bug',
+      [TYPE_TAGS.newFeature]: 'new feature',
+    },
     sections: [
       { id: 26321, tab_id: HELP, title: 'Getting started', description: 'Sign up and sign in.' },
       { id: 26325, tab_id: HELP, title: 'Finding a mentor' },
@@ -205,17 +220,28 @@ export function samplePortal(): Portal {
       art('aDraft1', 'Install the app', 26321, [both], { is_published: false }),
       art('aUntag1', 'Untagged sign in', 26321, []),
       art('aHidden1', 'Join a session', 26330, [both]),
-      // Feature requests: real ones, staging ones, one held for moderation, roadmap items.
+      // Feature requests: real ones (each role's, both, untagged), staging ones, one held
+      // for moderation, roadmap items.
       {
         ...ask('rReal1', 'WhatsApp reminders', 33667, 41, '11-12'),
         categories: [20559, 93334],
+        tags: [mentee, TYPE_TAGS.bug],
         // A member-written body: the image must not reach the page.
         description: '<p>WhatsApp reminders<img src="https://evil.test/pixel.png"></p>',
       },
-      { ...ask('rReal2', 'Dark mode', 33668, 17, '11-19'), categories: [20561] },
-      { ...ask('rStage1', 'Staging test request', 33667, 2, '12-09'), ...STAGING },
-      { ...ask('rStage2', 'Older staging request', 33667, 5, '12-01'), ...STAGING },
-      post('rHeld1', 'Pending moderation', FEEDBACK, { moderation_status: 'pending' }),
+      { ...ask('rReal2', 'Dark mode', 33668, 17, '11-19'), categories: [20561], tags: [both] },
+      { ...ask('rMentor1', 'Block a mentee', 33667, 30, '11-20'), tags: [mentor] },
+      { ...ask('rUntag1', 'No role tag', 33667, 50, '11-21'), tags: [] },
+      { ...ask('rStage1', 'Staging test request', 33667, 2, '12-09'), ...STAGING, tags: [both] },
+      {
+        ...ask('rStage2', 'Older staging request', 33667, 5, '12-01'),
+        ...STAGING,
+        tags: [mentee],
+      },
+      post('rHeld1', 'Pending moderation', FEEDBACK, {
+        moderation_status: 'pending',
+        tags: [both],
+      }),
       lane('mPlan1', 34189, { votes_count: 22, created_at: at('11-08') }),
       lane('mDoing1', 34190),
       lane('mReview1', 34191),

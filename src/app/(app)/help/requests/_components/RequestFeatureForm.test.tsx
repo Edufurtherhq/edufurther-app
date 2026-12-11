@@ -4,6 +4,7 @@ import { RequestFeatureForm } from './RequestFeatureForm';
 import { REQUESTS } from './requests.fixtures';
 
 const base = () => ({
+  role: 'mentee' as const,
   similar: [],
   voted: new Set<string>(),
   onVote: vi.fn(),
@@ -43,7 +44,53 @@ describe('RequestFeatureForm', () => {
       'At night',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
-    expect(p.onSubmit).toHaveBeenCalledWith({ title: 'Dark', details: 'At night' });
+    expect(p.onSubmit).toHaveBeenCalledWith({
+      title: 'Dark',
+      details: 'At night',
+      type: 'New feature',
+      area: 'App',
+    });
+  });
+
+  it('type and area start on New feature and the whole app, and send what is picked', async () => {
+    const p = base();
+    render(<RequestFeatureForm {...p} />);
+    const type = screen.getByRole('combobox', { name: 'Type' });
+    const area = screen.getByRole('combobox', { name: 'Part of the app' });
+    expect(type).toHaveTextContent('New feature');
+    expect(area).toHaveTextContent('The whole app');
+    await userEvent.click(type);
+    await userEvent.click(screen.getByRole('option', { name: 'Bug' }));
+    await userEvent.click(area);
+    await userEvent.click(screen.getByRole('option', { name: 'Credits' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'What would you like?' }), 'Refunds');
+    await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    expect(p.onSubmit).toHaveBeenCalledWith({
+      title: 'Refunds',
+      details: '',
+      type: 'Bug',
+      area: 'Credits',
+    });
+  });
+
+  it('the areas follow the role: a mentor’s nav, not a mentee’s', async () => {
+    render(<RequestFeatureForm {...base()} role="mentor" />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Part of the app' }));
+    const names = screen
+      .getAllByRole('option')
+      .map((o) => o.textContent?.replace('check_circle', ''));
+    expect(names).toEqual([
+      'The whole app',
+      'Home',
+      'Bookings',
+      'Sessions',
+      'Calendar',
+      'Session types',
+      'Integrations',
+      'Messages',
+      'Profile',
+      'Settings',
+    ]);
   });
 
   it('similar requests: each with its votes and a Vote toggle', async () => {

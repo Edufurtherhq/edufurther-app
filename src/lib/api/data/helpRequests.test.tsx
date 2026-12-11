@@ -18,6 +18,7 @@ const r = (key: string, votes: number): FeatureRequest => ({
   status: 'review',
   statusLabel: 'Under review',
   statusTone: 'pending',
+  type: 'New feature',
   category: 'Sessions',
   votes,
   comments: 0,
@@ -43,15 +44,15 @@ beforeEach(() => {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
-  qc.setQueryData<FeatureRequestList>(keys.help.requests('top'), {
+  qc.setQueryData<FeatureRequestList>(keys.help.requests('top', 'mentee'), {
     sort: 'top',
     requests: [r('a', 5), r('b', 2)],
   });
-  qc.setQueryData<FeatureRequestList>(keys.help.requests('new'), {
+  qc.setQueryData<FeatureRequestList>(keys.help.requests('new', 'mentee'), {
     sort: 'new',
     requests: [r('b', 2), r('a', 5)],
   });
-  qc.setQueryData<FeatureRequestDetail>(keys.help.request('a'), {
+  qc.setQueryData<FeatureRequestDetail>(keys.help.request('a', 'mentee'), {
     request: { ...r('a', 5), body: [] },
     comments: [],
     writable: true,
@@ -62,12 +63,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 const votesOf = (key: string) => ({
   top: qc
-    .getQueryData<FeatureRequestList>(keys.help.requests('top'))!
+    .getQueryData<FeatureRequestList>(keys.help.requests('top', 'mentee'))!
     .requests.find((x) => x.key === key)!.votes,
   new: qc
-    .getQueryData<FeatureRequestList>(keys.help.requests('new'))!
+    .getQueryData<FeatureRequestList>(keys.help.requests('new', 'mentee'))!
     .requests.find((x) => x.key === key)!.votes,
-  detail: qc.getQueryData<FeatureRequestDetail>(keys.help.request(key))?.request.votes,
+  detail: qc.getQueryData<FeatureRequestDetail>(keys.help.request(key, 'mentee'))?.request.votes,
   mine: qc.getQueryData<Record<string, boolean>>(keys.help.myVotes)?.[key] === true,
 });
 
@@ -77,11 +78,11 @@ describe('useVoteRequest', () => {
     fetchMock.mockImplementation(
       () => new Promise((ok) => (release = () => ok(reply(200, { key: 'a', voted: true })))),
     );
-    const { result } = renderHook(() => useVoteRequest(), { wrapper });
+    const { result } = renderHook(() => useVoteRequest('mentee'), { wrapper });
     act(() => result.current.mutate({ key: 'a', voted: true }));
     await waitFor(() => expect(votesOf('a')).toEqual({ top: 6, new: 6, detail: 6, mine: true }));
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/help/requests/a/vote',
+      '/api/help/requests/a/vote?role=mentee',
       expect.objectContaining({ method: 'PUT', credentials: 'same-origin' }),
     );
     release();
@@ -97,12 +98,12 @@ describe('useVoteRequest', () => {
     qc.setQueryData(keys.help.myVote('a'), false);
     const stale = () =>
       [
-        keys.help.requests('top'),
-        keys.help.requests('new'),
-        keys.help.request('a'),
+        keys.help.requests('top', 'mentee'),
+        keys.help.requests('new', 'mentee'),
+        keys.help.request('a', 'mentee'),
         keys.help.myVote('a'),
       ].map((k) => qc.getQueryState(k)?.isInvalidated);
-    const { result } = renderHook(() => useVoteRequest(), { wrapper });
+    const { result } = renderHook(() => useVoteRequest('mentee'), { wrapper });
     act(() => result.current.mutate({ key: 'a', voted: true }));
     act(() => result.current.mutate({ key: 'a', voted: false }));
     await waitFor(() => expect(pending).toHaveLength(1));
@@ -122,13 +123,13 @@ describe('useVoteRequest', () => {
       const key = url.split('/')[4]!;
       return new Promise((ok) => pending.set(key, () => ok(reply(200, { key, voted: true }))));
     });
-    qc.setQueryData<FeatureRequestDetail>(keys.help.request('b'), {
+    qc.setQueryData<FeatureRequestDetail>(keys.help.request('b', 'mentee'), {
       request: { ...r('b', 2), body: [] },
       comments: [],
       writable: true,
     });
-    const invalid = (k: string) => qc.getQueryState(keys.help.request(k))?.isInvalidated;
-    const { result } = renderHook(() => useVoteRequest(), { wrapper });
+    const invalid = (k: string) => qc.getQueryState(keys.help.request(k, 'mentee'))?.isInvalidated;
+    const { result } = renderHook(() => useVoteRequest('mentee'), { wrapper });
     act(() => result.current.mutate({ key: 'a', voted: true }));
     act(() => result.current.mutate({ key: 'b', voted: true }));
     await waitFor(() => expect(pending.has('a')).toBe(true));
@@ -143,7 +144,7 @@ describe('useVoteRequest', () => {
 
   it('a refused vote is put back', async () => {
     fetchMock.mockImplementation(() => reply(503));
-    const { result } = renderHook(() => useVoteRequest(), { wrapper });
+    const { result } = renderHook(() => useVoteRequest('mentee'), { wrapper });
     act(() => result.current.mutate({ key: 'b', voted: false }));
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(votesOf('b')).toMatchObject({ top: 2, new: 2, mine: true });
@@ -161,20 +162,22 @@ describe('useAddComment', () => {
       parentId: null,
     };
     fetchMock.mockImplementation(() => reply(201, posted));
-    const { result } = renderHook(() => useAddComment('a'), { wrapper });
+    const { result } = renderHook(() => useAddComment('a', 'mentee'), { wrapper });
     await act(() => result.current.mutateAsync('Yes please'));
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/help/requests/a/comments?role=mentee');
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ body: 'Yes please' });
-    const d = qc.getQueryData<FeatureRequestDetail>(keys.help.request('a'))!;
+    const d = qc.getQueryData<FeatureRequestDetail>(keys.help.request('a', 'mentee'))!;
     expect(d.comments).toEqual([posted]);
     expect(d.request.comments).toBe(1);
     expect(
-      qc.getQueryData<FeatureRequestList>(keys.help.requests('top'))!.requests[0]!.comments,
+      qc.getQueryData<FeatureRequestList>(keys.help.requests('top', 'mentee'))!.requests[0]!
+        .comments,
     ).toBe(1);
   });
 
   it('a 429 rejects with the status, for the daily-limit words', async () => {
     fetchMock.mockImplementation(() => reply(429));
-    const { result } = renderHook(() => useAddComment('a'), { wrapper });
+    const { result } = renderHook(() => useAddComment('a', 'mentee'), { wrapper });
     await expect(result.current.mutateAsync('Yes please')).rejects.toMatchObject({ status: 429 });
   });
 });
@@ -182,9 +185,20 @@ describe('useAddComment', () => {
 describe('useCreateRequest', () => {
   it('puts the new request on top of Newest and counts my vote', async () => {
     fetchMock.mockImplementation(() => reply(201, { ...r('c', 1), pending: false, voted: true }));
-    const { result } = renderHook(() => useCreateRequest(), { wrapper });
-    await act(() => result.current.mutateAsync({ title: 'c', details: '' }));
-    const fresh = qc.getQueryData<FeatureRequestList>(keys.help.requests('new'))!.requests;
+    const { result } = renderHook(() => useCreateRequest('mentee'), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ title: 'c', details: '', type: 'Bug', area: 'App' }),
+    );
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/help/requests?role=mentee');
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({
+      title: 'c',
+      details: '',
+      type: 'Bug',
+      area: 'App',
+    });
+    const fresh = qc.getQueryData<FeatureRequestList>(
+      keys.help.requests('new', 'mentee'),
+    )!.requests;
     expect(fresh[0]).toEqual(r('c', 1));
     expect(votesOf('a').mine).toBe(false);
     expect(qc.getQueryData<Record<string, boolean>>(keys.help.myVotes)!.c).toBe(true);
@@ -192,18 +206,26 @@ describe('useCreateRequest', () => {
 
   it('the author’s vote didn’t land: shown with its real count, not as voted', async () => {
     fetchMock.mockImplementation(() => reply(201, { ...r('c', 0), pending: false, voted: false }));
-    const { result } = renderHook(() => useCreateRequest(), { wrapper });
-    await act(() => result.current.mutateAsync({ title: 'c', details: '' }));
-    const fresh = qc.getQueryData<FeatureRequestList>(keys.help.requests('new'))!.requests;
+    const { result } = renderHook(() => useCreateRequest('mentee'), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ title: 'c', details: '', type: 'Bug', area: 'App' }),
+    );
+    const fresh = qc.getQueryData<FeatureRequestList>(
+      keys.help.requests('new', 'mentee'),
+    )!.requests;
     expect(fresh[0]).toEqual(r('c', 0));
     expect(qc.getQueryData<Record<string, boolean>>(keys.help.myVotes)!.c).toBeUndefined();
   });
 
   it('waiting for the team: not shown on the board yet', async () => {
     fetchMock.mockImplementation(() => reply(201, { ...r('c', 1), pending: true, voted: true }));
-    const { result } = renderHook(() => useCreateRequest(), { wrapper });
-    await act(() => result.current.mutateAsync({ title: 'c', details: '' }));
-    const fresh = qc.getQueryData<FeatureRequestList>(keys.help.requests('new'))!.requests;
+    const { result } = renderHook(() => useCreateRequest('mentee'), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ title: 'c', details: '', type: 'Bug', area: 'App' }),
+    );
+    const fresh = qc.getQueryData<FeatureRequestList>(
+      keys.help.requests('new', 'mentee'),
+    )!.requests;
     expect(fresh.map((x) => x.key)).not.toContain('c');
   });
 });
@@ -214,10 +236,13 @@ describe('reads', () => {
   it('my votes: off until enabled, then one read for the list, never per request', async () => {
     qc.removeQueries({ queryKey: keys.help.myVotes });
     fetchMock.mockImplementation(() => reply(200, { keys: ['a'] }));
-    const { result, rerender } = renderHook(({ on }) => useMyRequestVotes(null, on), {
-      wrapper,
-      initialProps: { on: false },
-    });
+    const { result, rerender } = renderHook(
+      ({ on }) => useMyRequestVotes(null, on ? 'mentee' : null),
+      {
+        wrapper,
+        initialProps: { on: false },
+      },
+    );
     expect(fetchMock).not.toHaveBeenCalled();
     rerender({ on: true });
     await waitFor(() => expect(result.current).toEqual(new Set(['a'])));
@@ -229,14 +254,17 @@ describe('reads', () => {
     fetchMock.mockImplementation((url: string) =>
       reply(200, { keys: url.includes('key=') ? ['c'] : ['a'] }),
     );
-    const { result } = renderHook(() => useMyRequestVotes('c', true), { wrapper });
+    const { result } = renderHook(() => useMyRequestVotes('c', 'mentee'), { wrapper });
     await waitFor(() => expect(result.current).toEqual(new Set(['a', 'c'])));
-    expect(urls().sort()).toEqual(['/api/help/requests/votes', '/api/help/requests/votes?key=c']);
+    expect(urls().sort()).toEqual([
+      '/api/help/requests/votes',
+      '/api/help/requests/votes?key=c&role=mentee',
+    ]);
   });
 
   it('similar: nothing asked under 3 letters, then the query trimmed', async () => {
     fetchMock.mockImplementation(() => reply(200, { query: 'dark', requests: [r('a', 5)] }));
-    const { result, rerender } = renderHook(({ q }) => useSimilarRequests(q), {
+    const { result, rerender } = renderHook(({ q }) => useSimilarRequests(q, 'mentee'), {
       wrapper,
       initialProps: { q: 'da' },
     });
@@ -244,6 +272,6 @@ describe('reads', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     rerender({ q: '  dark  mode ' });
     await waitFor(() => expect(result.current.data).toEqual([r('a', 5)]));
-    expect(fetchMock.mock.calls[0]![0]).toBe('/api/help/requests/similar?q=dark+mode');
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/help/requests/similar?q=dark+mode&role=mentee');
   });
 });

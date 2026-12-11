@@ -19,6 +19,7 @@ import {
   getPost,
   listComments,
   listPosts,
+  listTags,
   listSections,
   searchPosts,
   type PlComment,
@@ -46,7 +47,10 @@ import {
   requestWritable,
   roadmapLane,
   roleTags,
+  REQUEST_TYPE_TAG,
+  requestTypeOf,
 } from './config';
+import { REQUEST_TYPES, type RequestType } from '@/lib/config/help';
 import { toArticleBody, toBodyBlocks, toPlainText } from './sanitize';
 import { commentCounts, recordCommentCount } from '../runtimeCache';
 
@@ -200,7 +204,7 @@ export const SEARCH_FETCH = 100;
 
 // ---- Feature requests ---------------------------------------------------------------
 
-function toRequest(post: PlPost): FeatureRequest {
+function toRequest(post: PlPost, type: RequestType | null): FeatureRequest {
   const status = requestStatus(post.statusId);
   return {
     key: post.key,
@@ -209,6 +213,7 @@ function toRequest(post: PlPost): FeatureRequest {
     status,
     statusLabel: REQUEST_STATUS_LABEL[status],
     statusTone: REQUEST_STATUS_TONE[status],
+    type,
     category: requestArea(post.categoryIds),
     votes: post.votes,
     comments: post.comments,
@@ -228,41 +233,101 @@ function requestShown(post: PlPost): boolean {
   );
 }
 
+/** One request this role may see: tagged for it or for both (untagged: nobody). */
+export function requestForRole(post: PlPost, role: HelpRole): boolean {
+  return requestShown(post) && roleTags(role).some((t) => post.tags.includes(t));
+}
+
+/** Tag ids change only when the team adds a tag. */
+export const TAGS_CACHE: ReadCache = { revalidate: 3600, tags: ['help'] };
+
+/** Each type's tag id, for the types whose tag is on the portal. */
+export async function requestTypeTags(): Promise<Map<RequestType, string>> {
+  const byName = await listTags(TAGS_CACHE);
+  const out = new Map<RequestType, string>();
+  for (const type of REQUEST_TYPES) {
+    const id = byName.get(REQUEST_TYPE_TAG[type]);
+    if (id) out.set(type, id);
+  }
+  return out;
+}
+
+/**
+ * The type is a label, not access: a failed read of the tags leaves it out
+ * rather than failing the page.
+ */
+const typeTagsOrNone = () => requestTypeTags().catch(() => new Map<RequestType, string>());
+
+/** A request's type from its tags (GET /posts/{key}), else from its categories. */
+function typeFromTags(post: PlPost, typeTags: Map<RequestType, string>): RequestType | null {
+  for (const [type, id] of typeTags) if (post.tags.includes(id)) return type;
+  return requestTypeOf(post.categoryIds);
+}
+
 const time = (iso: string | null) => (iso ? Date.parse(iso) || 0 : 0);
 
-/** Feedback, plus Roadmap in production (planned requests move there); else staging only. */
-export async function getFeatureRequests(sort: FeatureRequestSort): Promise<FeatureRequestList> {
+/**
+ * A role's requests (forRole: tagged for it or both, untagged for nobody):
+ * Feedback, plus Roadmap in production (planned requests move there; owner
+ * 2026-12-11: members vote on them); elsewhere the staging section only.
+ * Lists carry no tags, so each type is one more Feedback list by its tag; a
+ * post in none (a Roadmap one too) falls back to its categories.
+ */
+export async function getFeatureRequests(
+  sort: FeatureRequestSort,
+  role: HelpRole,
+): Promise<FeatureRequestList> {
   const prod = isProductionEnv();
   const order = sort === 'top' ? 'votes_count' : 'created_at';
-  const reads = [
-    listPosts(
-      {
-        tab: BOARDS.requests.slug,
-        section: prod ? undefined : STAGING_TEST_SECTION_ID,
-        orderBy: order,
-        direction: 'desc',
-      },
-      REQUESTS_CACHE,
-    ),
-  ];
-  if (prod)
-    reads.push(
-      listPosts({ tab: BOARDS.roadmap.slug, orderBy: order, direction: 'desc' }, REQUESTS_CACHE),
-    );
+  const board = {
+    tab: BOARDS.requests.slug,
+    section: prod ? undefined : STAGING_TEST_SECTION_ID,
+  };
   // A list may leave tab_id out: the board it was read from says it.
-  const [feedback, roadmap = []] = await Promise.all(reads);
-  const withTab = (posts: PlPost[], tabId: number) =>
+  const onBoard = (tabId: number) => (posts: PlPost[]) =>
     posts.map((p) => (p.tabId === null ? { ...p, tabId } : p));
-  const posts = [
-    ...withTab(feedback!, BOARDS.requests.id),
-    ...withTab(roadmap, BOARDS.roadmap.id),
-  ].filter(requestShown);
+  const roadmap = () =>
+    forRole(role, (tagId) =>
+      listPosts(
+        { tab: BOARDS.roadmap.slug, tagId, orderBy: order, direction: 'desc' },
+        REQUESTS_CACHE,
+      ).then(onBoard(BOARDS.roadmap.id)),
+    );
+  const typesByKey = async () => {
+    const out = new Map<string, RequestType>();
+    const lists = await Promise.all(
+      // One fixed order for every sort and role, so the reads are shared in the cache.
+      // A failed one leaves its type off rather than failing the list.
+      [...(await typeTagsOrNone())].map(async ([type, tagId]) => {
+        const posts = await listPosts(
+          { ...board, tagId, orderBy: 'created_at', direction: 'desc' },
+          REQUESTS_CACHE,
+        ).catch(() => [] as PlPost[]);
+        return posts.map((p) => [p.key, type] as const);
+      }),
+    );
+    for (const [key, type] of lists.flat()) if (!out.has(key)) out.set(key, type);
+    return out;
+  };
+  const [feedback, planned, types] = await Promise.all([
+    forRole(role, (tagId) =>
+      listPosts({ ...board, tagId, orderBy: order, direction: 'desc' }, REQUESTS_CACHE).then(
+        onBoard(BOARDS.requests.id),
+      ),
+    ),
+    prod ? roadmap() : Promise.resolve([]),
+    typesByKey(),
+  ]);
+  const posts = [...feedback, ...planned].filter(requestShown);
   const newest = (a: PlPost, b: PlPost) => time(b.createdAt) - time(a.createdAt);
   posts.sort(sort === 'top' ? (a, b) => b.votes - a.votes || newest(a, b) : newest);
   // comments_count can lag behind; what a request's page counted is at least as true.
   const counted = await commentCounts(posts.map((p) => p.key));
   const requests = posts.map((p) =>
-    toRequest({ ...p, comments: Math.max(p.comments, counted[p.key] ?? 0) }),
+    toRequest(
+      { ...p, comments: Math.max(p.comments, counted[p.key] ?? 0) },
+      types.get(p.key) ?? requestTypeOf(p.categoryIds),
+    ),
   );
   return { sort, requests };
 }
@@ -287,9 +352,13 @@ function toComment(c: PlComment): FeatureRequestComment {
   };
 }
 
-export async function getFeatureRequest(key: string): Promise<FeatureRequestDetail> {
+export async function getFeatureRequest(
+  key: string,
+  role: HelpRole,
+): Promise<FeatureRequestDetail> {
   const post = await getPost(key, REQUESTS_CACHE);
-  if (!requestShown(post)) throw new ProductLiftError('not_found', 404);
+  if (!requestForRole(post, role)) throw new ProductLiftError('not_found', 404);
+  const typeTags = await typeTagsOrNone();
   const comments = (await listComments(key, REQUESTS_CACHE))
     .filter((c) => c.moderation === null || c.moderation === 'approved')
     .map(toComment)
@@ -299,7 +368,7 @@ export async function getFeatureRequest(key: string): Promise<FeatureRequestDeta
   await recordCommentCount(key, comments.length);
   return {
     request: {
-      ...toRequest({ ...post, comments: comments.length }),
+      ...toRequest({ ...post, comments: comments.length }, typeFromTags(post, typeTags)),
       body: toBodyBlocks(post.description, 'member'),
     },
     comments,

@@ -16,7 +16,7 @@ type RequestRowProps = {
 /**
  * One request on the list (Feature requests.dc.html `ideas`): the vote
  * button, then a link to its page with the title, two lines of it, its
- * status, category and comment count.
+ * status, type, area and comment count.
  */
 export function RequestRow({ request: r, voted, onVote, href }: RequestRowProps) {
   return (
@@ -27,6 +27,7 @@ export function RequestRow({ request: r, voted, onVote, href }: RequestRowProps)
         {r.excerpt && <span className={styles.excerpt}>{r.excerpt}</span>}
         <span className={styles.meta}>
           <Tag tone={r.statusTone}>{r.statusLabel}</Tag>
+          {r.type && <span>{r.type}</span>}
           {r.category && <span>{r.category}</span>}
           <span className={styles.comments}>
             <Icon name="chat_bubble" size={16} />

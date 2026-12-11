@@ -12,15 +12,19 @@ import {
   forAudience,
   includeDrafts,
   newRequestSectionId,
-  REQUEST_AREAS,
   REQUEST_AREA_IDS,
+  REQUEST_TYPE_IDS,
+  REQUEST_TYPE_TAG,
+  areaCategoryId,
   requestArea,
+  requestTypeOf,
   requestStatus,
   requestVisible,
   requestWritable,
   roadmapLane,
   roleTags,
 } from './config';
+import { REQUEST_AREAS, REQUEST_AREAS_FOR, REQUEST_TYPES, requestChoice } from '@/lib/config/help';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -64,6 +68,27 @@ describe('status mapping: our words, never ProductLift’s', () => {
     // Every area has exactly one category.
     expect(Object.values(REQUEST_AREA_IDS).sort()).toEqual([...REQUEST_AREAS].sort());
     expect(requestArea([20559, 93334])).toBe('Sessions');
+    for (const area of REQUEST_AREAS) expect(REQUEST_AREA_IDS[areaCategoryId(area)]).toBe(area);
+  });
+
+  it('types: each a tag name in lower case, and a category the team may set', () => {
+    expect(Object.keys(REQUEST_TYPE_TAG).sort()).toEqual([...REQUEST_TYPES].sort());
+    for (const name of Object.values(REQUEST_TYPE_TAG)) expect(name).toBe(name.toLowerCase());
+    expect(Object.values(REQUEST_TYPE_IDS).sort()).toEqual([...REQUEST_TYPES].sort());
+    expect(requestTypeOf([93334, 20558])).toBe('Bug');
+    expect(requestTypeOf([20561, 93334])).toBeNull();
+  });
+
+  it('the form’s choices: each role its own areas, checked on the server', () => {
+    expect(REQUEST_AREAS_FOR.mentee).toContain('Explore');
+    expect(REQUEST_AREAS_FOR.mentee).not.toContain('Calendar');
+    expect(REQUEST_AREAS_FOR.mentor).toContain('Calendar');
+    expect(REQUEST_AREAS_FOR.mentor).not.toContain('Credits');
+    expect(REQUEST_AREAS_FOR.mentor).not.toContain('Explore');
+    expect(requestChoice('mentee', 'Bug', 'Credits')).toEqual({ type: 'Bug', area: 'Credits' });
+    expect(requestChoice('mentor', 'Bug', 'Credits')).toBeNull();
+    expect(requestChoice('mentee', 'Feature', 'App')).toBeNull();
+    expect(requestChoice('mentee', 'Bug', undefined)).toBeNull();
   });
 
   it('changelog: Added → New, Improved, Fixed', () => {

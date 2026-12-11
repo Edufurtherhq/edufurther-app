@@ -6,7 +6,12 @@ import type {
   FeatureRequestSimilar,
   FeatureRequestVotes,
 } from '@/types/help';
-import { STAGING_TEST_SECTION_ID, samplePortal } from '@/lib/vendor/productlift/_test/fakePortal';
+import { ROLE_TAGS } from '@/lib/vendor/productlift/config';
+import {
+  STAGING_TEST_SECTION_ID,
+  TYPE_TAGS,
+  samplePortal,
+} from '@/lib/vendor/productlift/_test/fakePortal';
 import {
   writeFetch,
   writePortal,
@@ -61,6 +66,8 @@ const { GET: similar } = await import('./requests/similar/route');
 const { forgetMembers } = await import('@/lib/vendor/productlift/member');
 
 const ORIGIN = 'https://app.test';
+/** A type and area every role may pick. */
+const PICK = { type: 'New feature', area: 'App' };
 const SAME = { origin: ORIGIN, 'content-type': 'application/json' };
 const send = (
   path: string,
@@ -104,21 +111,32 @@ afterEach(() => {
 });
 
 const ALL_WRITES: [string, (hd?: Record<string, string>) => Promise<Response>][] = [
-  ['create', (hd) => create(send('/api/help/requests', 'POST', { title: 'Dark mode' }, hd))],
+  [
+    'create',
+    (hd) =>
+      create(send('/api/help/requests?role=mentee', 'POST', { title: 'Dark mode', ...PICK }, hd)),
+  ],
   [
     'vote',
-    (hd) => vote(send('/api/help/requests/rStage1/vote', 'PUT', undefined, hd), params('rStage1')),
+    (hd) =>
+      vote(
+        send('/api/help/requests/rStage1/vote?role=mentee', 'PUT', undefined, hd),
+        params('rStage1'),
+      ),
   ],
   [
     'unvote',
     (hd) =>
-      unvote(send('/api/help/requests/rStage1/vote', 'DELETE', undefined, hd), params('rStage1')),
+      unvote(
+        send('/api/help/requests/rStage1/vote?role=mentee', 'DELETE', undefined, hd),
+        params('rStage1'),
+      ),
   ],
   [
     'comment',
     (hd) =>
       comment(
-        send('/api/help/requests/rStage1/comments', 'POST', { body: 'Yes please' }, hd),
+        send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 'Yes please' }, hd),
         params('rStage1'),
       ),
   ],
@@ -170,8 +188,8 @@ describe('every /api/help write', () => {
 
 describe('who a write is made as', () => {
   it('a member new to ProductLift is created once, silently, with their name and Supabase id', async () => {
-    await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
-    await vote(send('/api/help/requests/rStage2/vote', 'PUT'), params('rStage2'));
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
+    await vote(send('/api/help/requests/rStage2/vote?role=mentee', 'PUT'), params('rStage2'));
     const made = writes().filter((c) => c.url.pathname.endsWith('/users'));
     expect(made).toHaveLength(1);
     expect(JSON.parse(String(made[0]!.init!.body))).toEqual({
@@ -186,19 +204,19 @@ describe('who a write is made as', () => {
 
   it('an existing ProductLift user is found by email, never created again', async () => {
     portal.users['ada@example.com'] = { id: '11111111-1111-4111-8111-111111111111', name: 'Ada' };
-    await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
     expect(writes().some((c) => c.url.pathname.endsWith('/users'))).toBe(false);
     expect(portal.votes.rStage1).toEqual(['11111111-1111-4111-8111-111111111111']);
   });
 
   it('a member with no saved name is never named from their email', async () => {
     h.name = null;
-    await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
     expect(portal.users['ada@example.com']!.name).toBe('Member');
   });
 
   it('the key never leaves in a body, and goes as a Bearer header', async () => {
-    await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
     for (const c of writes()) {
       expect(new Headers(c.init!.headers).get('authorization')).toBe('Bearer test-key');
       expect(String(c.init?.body ?? '')).not.toContain('test-key');
@@ -209,14 +227,17 @@ describe('who a write is made as', () => {
 describe('votes', () => {
   it('voting twice and taking back a vote never made are both fine (idempotent)', async () => {
     for (let i = 0; i < 2; i++) {
-      const res = await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
+      const res = await vote(
+        send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'),
+        params('rStage1'),
+      );
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ key: 'rStage1', voted: true });
     }
     expect(portal.votes.rStage1).toHaveLength(1);
     for (let i = 0; i < 2; i++) {
       const res = await unvote(
-        send('/api/help/requests/rStage1/vote', 'DELETE'),
+        send('/api/help/requests/rStage1/vote?role=mentee', 'DELETE'),
         params('rStage1'),
       );
       expect(res.status).toBe(200);
@@ -225,13 +246,16 @@ describe('votes', () => {
   });
 
   it('refreshes that request’s voters and the lists, nothing more', async () => {
-    await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
     expect(h.revalidated).toEqual(expect.arrayContaining(['votes:rStage1', 'requests']));
     expect(h.revalidated.some((t) => t.startsWith('votes:') && t !== 'votes:rStage1')).toBe(false);
   });
 
   it('outside production, a real member’s request is never written to (404)', async () => {
-    const res = await vote(send('/api/help/requests/rReal1/vote', 'PUT'), params('rReal1'));
+    const res = await vote(
+      send('/api/help/requests/rReal1/vote?role=mentee', 'PUT'),
+      params('rReal1'),
+    );
     expect(res.status).toBe(404);
     expect(writes()).toHaveLength(0);
   });
@@ -239,15 +263,49 @@ describe('votes', () => {
   it('in production, the staging section is never written to (404), real ones are', async () => {
     vi.stubEnv('VERCEL_ENV', 'production');
     expect(
-      (await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'))).status,
+      (await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1')))
+        .status,
     ).toBe(404);
     expect(
-      (await vote(send('/api/help/requests/rReal1/vote', 'PUT'), params('rReal1'))).status,
+      (await vote(send('/api/help/requests/rReal1/vote?role=mentee', 'PUT'), params('rReal1')))
+        .status,
     ).toBe(200);
   });
 
+  it('another role’s request, or one with no role tag, is not found (404), never written', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    for (const key of ['rMentor1', 'rUntag1']) {
+      expect(
+        (await vote(send(`/api/help/requests/${key}/vote?role=mentee`, 'PUT'), params(key))).status,
+      ).toBe(404);
+      expect(
+        (
+          await comment(
+            send(`/api/help/requests/${key}/comments?role=mentee`, 'POST', { body: 'Me too' }),
+            params(key),
+          )
+        ).status,
+      ).toBe(404);
+    }
+    expect(
+      (await vote(send('/api/help/requests/rMentor1/vote?role=mentor', 'PUT'), params('rMentor1')))
+        .status,
+    ).toBe(200);
+    expect(writes().filter((c) => /\/posts\/rUntag1/.test(c.url.pathname))).toHaveLength(0);
+  });
+
+  it('no role → 400, nothing sent', async () => {
+    expect(
+      (await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'))).status,
+    ).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
   it('a key that isn’t ProductLift’s shape → 404 before anything is sent', async () => {
-    const res = await vote(send('/api/help/requests/..%2Fusers/vote', 'PUT'), params('../users'));
+    const res = await vote(
+      send('/api/help/requests/..%2Fusers/vote?role=mentee', 'PUT'),
+      params('../users'),
+    );
     expect(res.status).toBe(404);
     expect(calls).toHaveLength(0);
   });
@@ -258,9 +316,9 @@ describe('votes', () => {
     let res = await myVotes(get('/api/help/requests/votes'));
     expect(await res.json()).toEqual({ keys: [] });
     expect(calls).toHaveLength(0);
-    await vote(send('/api/help/requests/rStage2/vote', 'PUT'), params('rStage2'));
-    await vote(send('/api/help/requests/rStage1/vote', 'PUT'), params('rStage1'));
-    await unvote(send('/api/help/requests/rStage1/vote', 'DELETE'), params('rStage1'));
+    await vote(send('/api/help/requests/rStage2/vote?role=mentee', 'PUT'), params('rStage2'));
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
+    await unvote(send('/api/help/requests/rStage1/vote?role=mentee', 'DELETE'), params('rStage1'));
     calls.length = 0;
     res = await myVotes(get('/api/help/requests/votes'));
     expect(res.headers.get('cache-control')).toBe('no-store');
@@ -270,7 +328,7 @@ describe('votes', () => {
 
   it('a new request records its author’s vote', async () => {
     const made = (await (
-      await create(send('/api/help/requests', 'POST', { title: 'Dark mode' }))
+      await create(send('/api/help/requests?role=mentee', 'POST', { title: 'Dark mode', ...PICK }))
     ).json()) as FeatureRequest;
     const res = await myVotes(get('/api/help/requests/votes'));
     expect(((await res.json()) as FeatureRequestVotes).keys).toEqual([made.key]);
@@ -280,7 +338,7 @@ describe('votes', () => {
     // Voted on the portal: our record doesn't know.
     portal.users['ada@example.com'] = { id: '11111111-1111-4111-8111-111111111111', name: 'Ada' };
     portal.votes.rStage2 = ['11111111-1111-4111-8111-111111111111'];
-    let res = await myVotes(get('/api/help/requests/votes?key=rStage2'));
+    let res = await myVotes(get('/api/help/requests/votes?key=rStage2&role=mentee'));
     expect(await res.json()).toEqual({ keys: ['rStage2'] });
     expect(voterReads().map((c) => c.url.pathname)).toEqual([
       expect.stringContaining('/posts/rStage2/votes'),
@@ -292,7 +350,7 @@ describe('votes', () => {
   });
 
   it('GET votes?key: no user yet or no votes → none, no voter list read; a bad key → 400', async () => {
-    let res = await myVotes(get('/api/help/requests/votes?key=rStage1'));
+    let res = await myVotes(get('/api/help/requests/votes?key=rStage1&role=mentee'));
     expect(await res.json()).toEqual({ keys: [] });
     expect(voterReads()).toHaveLength(0);
     expect(writes()).toHaveLength(0);
@@ -303,7 +361,7 @@ describe('votes', () => {
   });
 
   it('GET votes?key: a request not writable here → 404', async () => {
-    const res = await myVotes(get('/api/help/requests/votes?key=rReal1'));
+    const res = await myVotes(get('/api/help/requests/votes?key=rReal1&role=mentee'));
     expect(res.status).toBe(404);
   });
 });
@@ -311,7 +369,9 @@ describe('votes', () => {
 describe('comments', () => {
   it('posts the member’s text escaped, silently, and answers it as plain text', async () => {
     const res = await comment(
-      send('/api/help/requests/rStage1/comments', 'POST', { body: '  <b>Yes</b> & please​ ' }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', {
+        body: '  <b>Yes</b> & please​ ',
+      }),
       params('rStage1'),
     );
     expect(res.status).toBe(201);
@@ -326,7 +386,10 @@ describe('comments', () => {
 
   it('one more on the comment count its page recorded; none recorded, none guessed (D4)', async () => {
     const post = (key: string) =>
-      comment(send(`/api/help/requests/${key}/comments`, 'POST', { body: 'Me too' }), params(key));
+      comment(
+        send(`/api/help/requests/${key}/comments?role=mentee`, 'POST', { body: 'Me too' }),
+        params(key),
+      );
     h.commentCounts.set('rStage1', 1);
     expect((await post('rStage1')).status).toBe(201);
     expect(h.commentCounts.get('rStage1')).toBe(2);
@@ -337,11 +400,11 @@ describe('comments', () => {
 
   it('under 3 characters, not JSON, or too big → 400, nothing sent', async () => {
     for (const r of [
-      send('/api/help/requests/rStage1/comments', 'POST', { body: ' ok ' }),
-      send('/api/help/requests/rStage1/comments', 'POST', { body: 42 }),
-      send('/api/help/requests/rStage1/comments', 'POST', { body: 'x'.repeat(20_000) }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: ' ok ' }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 42 }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 'x'.repeat(20_000) }),
       send(
-        '/api/help/requests/rStage1/comments',
+        '/api/help/requests/rStage1/comments?role=mentee',
         'POST',
         { body: 'Long enough' },
         { origin: ORIGIN, 'content-type': 'text/plain' },
@@ -356,19 +419,19 @@ describe('comments', () => {
     h.used.set('comment:sub-1', 29);
     portal.failWith = { status: 500 };
     const failed = await comment(
-      send('/api/help/requests/rStage1/comments', 'POST', { body: 'Yes please' }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 'Yes please' }),
       params('rStage1'),
     );
     expect(failed.status).toBe(502);
     portal.failWith = undefined;
     const ok = await comment(
-      send('/api/help/requests/rStage1/comments', 'POST', { body: 'Yes please' }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 'Yes please' }),
       params('rStage1'),
     );
     expect(ok.status).toBe(201);
     const before = calls.length;
     const over = await comment(
-      send('/api/help/requests/rStage1/comments', 'POST', { body: 'Yes please' }),
+      send('/api/help/requests/rStage1/comments?role=mentee', 'POST', { body: 'Yes please' }),
       params('rStage1'),
     );
     expect(over.status).toBe(429);
@@ -377,17 +440,21 @@ describe('comments', () => {
 });
 
 describe('new requests', () => {
-  it('outside production: in the staging section, Gathering votes, Feature, with the author’s vote', async () => {
+  it('outside production: in the staging section, Gathering votes, its area, with the author’s vote', async () => {
     const res = await create(
-      send('/api/help/requests', 'POST', {
+      send('/api/help/requests?role=mentee', 'POST', {
         title: '  WhatsApp\n reminders ',
         details: 'An hour <before>',
+        type: 'New feature',
+        area: 'Sessions',
       }),
     );
     expect(res.status).toBe(201);
     const body = (await res.json()) as FeatureRequest & { pending: boolean };
     expect(body).toMatchObject({
       title: 'WhatsApp reminders',
+      type: 'New feature',
+      category: 'Sessions',
       status: 'review',
       votes: 1,
       pending: false,
@@ -397,7 +464,9 @@ describe('new requests', () => {
       title: 'WhatsApp reminders',
       section_id: STAGING_TEST_SECTION_ID,
       status_id: 33667,
-      categories: [20559],
+      // The area is the post's one category; the role and the type are tags.
+      categories: [93334],
+      tags: [ROLE_TAGS.mentee, TYPE_TAGS.newFeature],
       description: '<p>An hour &lt;before&gt;</p>',
     });
     expect(portal.votes[made.id]).toHaveLength(1);
@@ -411,7 +480,9 @@ describe('new requests', () => {
         ? Promise.resolve(new Response('{}', { status: 500 }))
         : fake.fn(input, init),
     );
-    const res = await create(send('/api/help/requests', 'POST', { title: 'Dark mode' }));
+    const res = await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Dark mode', ...PICK }),
+    );
     expect(res.status).toBe(201);
     const body = (await res.json()) as FeatureRequest & { voted: boolean };
     expect(body).toMatchObject({ voted: false, votes: 0 });
@@ -419,21 +490,108 @@ describe('new requests', () => {
     expect(((await mine.json()) as FeatureRequestVotes).keys).toEqual([]);
   });
 
+  it('tags sent by name (openapi.json), in one PATCH after the create', async () => {
+    await create(
+      send('/api/help/requests?role=mentor', 'POST', { title: 'Calendar sync', ...PICK }),
+    );
+    const patches = writes().filter((c) => c.init?.method === 'PATCH');
+    expect(patches).toHaveLength(1);
+    expect(JSON.parse(String(patches[0]!.init!.body))).toEqual({
+      tags: ['mentor', 'new feature'],
+    });
+    expect(portal.posts.at(-1)!.tags).toEqual([ROLE_TAGS.mentor, TYPE_TAGS.newFeature]);
+  });
+
+  it('PATCH answering with no post: the tags are read back from the post, not its answer', async () => {
+    portal.patchBare = true;
+    const res = await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Read back', ...PICK }),
+    );
+    expect(res.status).toBe(201);
+    expect(portal.posts.at(-1)!.tags).toEqual([ROLE_TAGS.mentee, TYPE_TAGS.newFeature]);
+    const readBack = calls.filter(
+      (c) => (c.init?.method ?? 'GET') === 'GET' && /\/posts\/rNew\d+$/.test(c.url.pathname),
+    );
+    expect(readBack).toHaveLength(1);
+    expect((readBack[0]!.init as { next?: { revalidate: number } }).next?.revalidate).toBe(0);
+  });
+
+  it('a type with no tag on the portal yet: the role tag alone, the type left out', async () => {
+    const res = await create(
+      send('/api/help/requests?role=mentee', 'POST', {
+        title: 'Faster pages',
+        type: 'Improvement',
+        area: 'App',
+      }),
+    );
+    expect(res.status).toBe(201);
+    expect(portal.posts.at(-1)!.tags).toEqual([ROLE_TAGS.mentee]);
+  });
+
+  it('a portal that takes tag ids: names leave the role tag off, so ids are sent next', async () => {
+    portal.tagsBy = 'ids';
+    const res = await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Bugs', ...PICK }),
+    );
+    expect(res.status).toBe(201);
+    const patches = writes().filter((c) => c.init?.method === 'PATCH');
+    expect(patches.map((c) => JSON.parse(String(c.init!.body)))).toEqual([
+      { tags: ['mentee', 'new feature'] },
+      { tags: [ROLE_TAGS.mentee, TYPE_TAGS.newFeature] },
+    ]);
+    expect(portal.posts.at(-1)!.tags).toEqual([ROLE_TAGS.mentee, TYPE_TAGS.newFeature]);
+  });
+
+  it('the role tag can’t be set: the request is deleted (nobody would see it) → 502', async () => {
+    const before = portal.posts.length;
+    portal.tags = {};
+    const res = await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Lost', ...PICK }),
+    );
+    expect(res.status).toBe(502);
+    expect(portal.posts).toHaveLength(before);
+    expect(writes().some((c) => c.init?.method === 'DELETE')).toBe(true);
+    expect(Object.values(portal.votes).flat()).toEqual([]);
+  });
+
+  it('a type or area the role isn’t offered, or no role → 400, nothing sent', async () => {
+    for (const [q, body] of [
+      ['?role=mentor', { title: 'Credits', type: 'Bug', area: 'Credits' }],
+      ['?role=mentee', { title: 'Calendar', type: 'Bug', area: 'Calendar' }],
+      ['?role=mentee', { title: 'Feature', type: 'Feature', area: 'App' }],
+      ['?role=mentee', { title: 'No area', type: 'Bug' }],
+      ['', { title: 'No role', ...PICK }],
+      ['?role=admin', { title: 'Admin', ...PICK }],
+    ] as const)
+      expect((await create(send(`/api/help/requests${q}`, 'POST', body))).status, q).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
   it('in production: in no section', async () => {
     vi.stubEnv('VERCEL_ENV', 'production');
-    await create(send('/api/help/requests', 'POST', { title: 'Dark mode please' }));
+    await create(
+      send('/api/help/requests?role=mentee', 'POST', { title: 'Dark mode please', ...PICK }),
+    );
     expect(portal.posts.at(-1)!.section_id).toBeNull();
   });
 
   it('a title under 2 characters → 400; five a day, then 429', async () => {
-    expect((await create(send('/api/help/requests', 'POST', { title: ' x ' }))).status).toBe(400);
+    expect(
+      (await create(send('/api/help/requests?role=mentee', 'POST', { title: ' x ', ...PICK })))
+        .status,
+    ).toBe(400);
     for (let i = 0; i < 5; i++)
       expect(
-        (await create(send('/api/help/requests', 'POST', { title: `Idea ${i}` }))).status,
+        (
+          await create(
+            send('/api/help/requests?role=mentee', 'POST', { title: `Idea ${i}`, ...PICK }),
+          )
+        ).status,
       ).toBe(201);
-    expect((await create(send('/api/help/requests', 'POST', { title: 'One more' }))).status).toBe(
-      429,
-    );
+    expect(
+      (await create(send('/api/help/requests?role=mentee', 'POST', { title: 'One more', ...PICK })))
+        .status,
+    ).toBe(429);
   });
 });
 
@@ -445,18 +603,20 @@ describe('similar requests', () => {
       tab_id: 17522,
       section_id: STAGING_TEST_SECTION_ID,
     });
-    const res = await similar(get('/api/help/requests/similar?q=staging'));
+    const res = await similar(get('/api/help/requests/similar?q=staging&role=mentee'));
     const body = (await res.json()) as FeatureRequestSimilar;
     expect(body.requests.map((r) => r.key)).toEqual(['rStage1', 'rStage2']);
     const real = (await (
-      await similar(get('/api/help/requests/similar?q=dark'))
+      await similar(get('/api/help/requests/similar?q=dark&role=mentee'))
     ).json()) as FeatureRequestSimilar;
     expect(real.requests).toEqual([]);
   });
 
   it('under 3 letters → 400; signed out → 401', async () => {
-    expect((await similar(get('/api/help/requests/similar?q=ab'))).status).toBe(400);
+    expect((await similar(get('/api/help/requests/similar?q=ab&role=mentee'))).status).toBe(400);
     h.member = null;
-    expect((await similar(get('/api/help/requests/similar?q=staging'))).status).toBe(401);
+    expect((await similar(get('/api/help/requests/similar?q=staging&role=mentee'))).status).toBe(
+      401,
+    );
   });
 });

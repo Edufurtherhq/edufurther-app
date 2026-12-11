@@ -16,15 +16,29 @@ import {
   searchPosts,
   toComment,
   toPost,
+  type ReadCache,
 } from './client';
+import type { RequestArea, RequestType } from '@/lib/config/help';
+import type { HelpRole } from '@/types/help';
 import {
   BOARDS,
   REQUEST_STATUS_LABEL,
   REQUEST_STATUS_TONE,
+  REQUEST_TYPE_TAG,
+  ROLE_TAGS,
+  ROLE_TAG_NAMES,
+  areaCategoryId,
   newRequestSectionId,
   requestWritable,
 } from './config';
-import { REQUESTS_CACHE, SEARCH_FETCH, getFeatureRequests, shortName } from './help';
+import {
+  REQUESTS_CACHE,
+  SEARCH_FETCH,
+  getFeatureRequests,
+  requestForRole,
+  requestTypeTags,
+  shortName,
+} from './help';
 import { memberKey, type Member } from './member';
 import { memberText, textToHtml, toPlainText } from './sanitize';
 import { recordCommentCount, recordVote, votedFor } from '../runtimeCache';
@@ -37,9 +51,8 @@ import { recordCommentCount, recordVote, votedFor } from '../runtimeCache';
  * of them: comments are `silent`, users are made without an invite.
  */
 
-/** Feedback board statuses and categories (config: help build plan, 2026-12-10). */
+/** Feedback board status a new request starts in (config: help build plan, 2026-12-10). */
 const GATHERING_VOTES = 33667;
-const FEATURE_CATEGORY = 20559;
 
 /** What a member may type (ProductLift: title 2–180, comment 3–6000). */
 export const TITLE_MIN = 2;
@@ -70,12 +83,16 @@ function refresh(...tags: string[]) {
   for (const tag of tags) revalidateTag(tag, { expire: 0 });
 }
 
-/** A request a member may write to here, or not found (nothing says it exists elsewhere). */
-async function writableRequest(key: string) {
+/**
+ * A request a member may write to here: one their role sees (requestForRole:
+ * Feedback or Roadmap, tagged for the role or both, the staging rule), else not
+ * found, so nothing says it exists elsewhere.
+ */
+async function writableRequest(key: string, role: HelpRole) {
   if (!isPostKey(key)) throw new ProductLiftError('not_found', 404);
   const post = await getPost(key, REQUESTS_CACHE);
-  const onBoard = post.tabId === BOARDS.requests.id || post.tabId === BOARDS.roadmap.id;
-  if (!onBoard || !requestWritable(post.sectionId)) throw new ProductLiftError('not_found', 404);
+  if (!requestForRole(post, role) || !requestWritable(post.sectionId))
+    throw new ProductLiftError('not_found', 404);
   return post;
 }
 
@@ -111,8 +128,12 @@ export async function myVotes(member: Member): Promise<FeatureRequestVotes> {
  * shared and cached), and the record put right if it had drifted. A member
  * with no ProductLift user, or a request with no votes, costs nothing.
  */
-export async function votedOn(member: Member, requestKey: string): Promise<FeatureRequestVote> {
-  const post = await writableRequest(requestKey);
+export async function votedOn(
+  member: Member,
+  requestKey: string,
+  role: HelpRole,
+): Promise<FeatureRequestVote> {
+  const post = await writableRequest(requestKey, role);
   const recorded = ((await votedFor(member.id)) ?? []).includes(requestKey);
   const user = post.votes > 0 ? await memberKey(member, false) : null;
   const voted = user ? (await voters(requestKey)).includes(user) : false;
@@ -125,8 +146,9 @@ export async function setVote(
   member: Member,
   requestKey: string,
   voted: boolean,
+  role: HelpRole,
 ): Promise<FeatureRequestVote> {
-  await writableRequest(requestKey);
+  await writableRequest(requestKey, role);
   await vote((await memberKey(member, true))!, requestKey, voted);
   await recordVote(member.id, requestKey, voted);
   return { key: requestKey, voted };
@@ -150,8 +172,9 @@ export async function addComment(
   member: Member,
   requestKey: string,
   text: string,
+  role: HelpRole,
 ): Promise<FeatureRequestComment> {
-  await writableRequest(requestKey);
+  await writableRequest(requestKey, role);
   const user = await memberKey(member, true);
   const body = await plSend<Obj>('POST', `/posts/${encodeURIComponent(requestKey)}/comments`, {
     user_id: user,
@@ -174,59 +197,101 @@ export async function addComment(
   };
 }
 
+/** A read straight after a write: never from the cache. */
+const FRESH: ReadCache = { revalidate: 0, tags: ['requests'] };
+
+/** What a member sends with a new request: the route has checked type and area for the role. */
+export type NewRequest = {
+  title: string;
+  details: string;
+  type: RequestType;
+  area: RequestArea;
+  role: HelpRole;
+};
+
 /**
- * A new request on the Feedback board, as the member, with their vote. Outside
- * production it goes in the staging section; in production, in none.
+ * The role tag and the type tag on a new request. ProductLift's spec says
+ * PATCH takes tag names; its MCP notes say ids. Names go first, ids if the
+ * post, read back, doesn't carry the role tag, and a request still without
+ * it is deleted: untagged, nobody would ever see it.
+ */
+async function tagRequest(key: string, role: HelpRole, type: RequestType) {
+  const roleTag = { id: ROLE_TAGS[role], name: ROLE_TAG_NAMES[role] };
+  const typeId = (await requestTypeTags().catch(() => new Map<RequestType, string>())).get(type);
+  const tags = typeId ? [roleTag, { id: typeId, name: REQUEST_TYPE_TAG[type] }] : [roleTag];
+  const path = `/posts/${encodeURIComponent(key)}`;
+  // Read back, never trusted from PATCH's own answer, whatever shape that has.
+  const tagged = async (values: string[]) => {
+    const sent = await plSend('PATCH', path, { tags: values }).then(
+      () => true,
+      () => false,
+    );
+    if (!sent) return false;
+    const post = await getPost(key, FRESH).catch(() => null);
+    return !!post?.tags.includes(roleTag.id);
+  };
+  if ((await tagged(tags.map((t) => t.name))) || (await tagged(tags.map((t) => t.id)))) return;
+  await plSend('DELETE', path).catch(() => undefined);
+  throw new ProductLiftError('upstream');
+}
+
+/**
+ * A new request on the Feedback board, as the member, with their vote: its
+ * area as its category (a post has one), its type and the author's role as
+ * tags. Outside production it goes in the staging section; in production, in
+ * none.
  */
 export async function createRequest(
   member: Member,
-  title: string,
-  details: string,
+  { title, details, type, area, role }: NewRequest,
 ): Promise<FeatureRequest & { pending: boolean; voted: boolean }> {
   const user = await memberKey(member, true);
   const form = new FormData();
   form.set('title', title);
   if (details) form.set('description', textToHtml(details));
   form.set('status_id', String(GATHERING_VOTES));
-  form.set('category_id', String(FEATURE_CATEGORY));
+  form.set('category_id', String(areaCategoryId(area)));
   form.set('user_id', user!);
   const section = newRequestSectionId();
   if (section !== null) form.set('section_id', String(section));
   const body = await plSend<Obj>('POST', '/posts', form);
   const post = toPost(obj(body).data);
+  if (!post) throw new ProductLiftError('upstream');
+  await tagRequest(post.key, role, type);
   refresh('requests');
   // Its author's vote, as on the portal. The request is made: a failed vote
   // doesn't undo that, but it isn't counted or shown as theirs either.
-  const voted = post
-    ? await vote(user!, post.key, true).then(
-        () => recordVote(member.id, post.key, true).then(() => true),
-        () => false,
-      )
-    : false;
+  const voted = await vote(user!, post.key, true).then(
+    () => recordVote(member.id, post.key, true).then(() => true),
+    () => false,
+  );
   return {
-    key: post?.key ?? '',
-    title: post?.title || title,
+    key: post.key,
+    title: post.title || title,
     excerpt: details,
     status: 'review',
     statusLabel: REQUEST_STATUS_LABEL.review,
     statusTone: REQUEST_STATUS_TONE.review,
-    // No area picker on the form: the team sets one later.
-    category: null,
-    votes: voted ? Math.max(post?.votes ?? 0, 1) : (post?.votes ?? 0),
+    type,
+    category: area,
+    votes: voted ? Math.max(post.votes, 1) : post.votes,
     voted,
     comments: 0,
-    createdAt: post?.createdAt ?? new Date().toISOString(),
+    createdAt: post.createdAt ?? new Date().toISOString(),
     // Held for the team's check first: it shows once approved.
-    pending: !!post?.moderation && post.moderation !== 'approved',
+    pending: !!post.moderation && post.moderation !== 'approved',
   };
 }
 
-/** Requests like this title, from those shown here, ProductLift's relevance order. */
-export async function similarRequests(query: string): Promise<FeatureRequestSimilar> {
+/** Requests like this title, from those this role sees, ProductLift's relevance order. */
+export async function similarRequests(
+  query: string,
+  role: HelpRole,
+): Promise<FeatureRequestSimilar> {
   const [keys, { requests }] = await Promise.all([
     // One page of matches, as Help search: the hidden and staging ones drop out after.
     searchPosts({ query, tabId: BOARDS.requests.id, limit: SEARCH_FETCH }, REQUESTS_CACHE),
-    getFeatureRequests('top'),
+    getFeatureRequests('top', role),
   ]);
   const byKey = new Map(requests.map((r) => [r.key, r]));
   const found = keys.flatMap((k) => {
