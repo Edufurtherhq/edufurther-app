@@ -22,7 +22,7 @@ export function HowThisWorksPanel(p: HowThisWorksPanelProps) {
 
   const a = article.data;
   const data = useMemo(
-    () => (a ? toArticleView(a, articleContext(index.data, key)) : undefined),
+    () => (a ? toArticleView(a, articleContext(index.data, key, a.relatedKeys)) : undefined),
     [a, index.data, key],
   );
   useEffect(() => {

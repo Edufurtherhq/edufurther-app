@@ -194,7 +194,14 @@ export function samplePortal(): Portal {
         description: `<h1>Sign in</h1><p>Type the code.</p>${VIDEO}<script>alert(1)</script>`,
       }),
       art('aMentee1', 'Filters on Explore', 26325, [mentee], { description: LONG }),
-      art('aMentor1', 'Create a session type', 26326, [mentor]),
+      art('aMentor1', 'Create a session type', 26326, [mentor], {
+        // As the team writes them: a hand-picked list ends the body.
+        description:
+          '<p>Name it and set a length.</p><h2>Related articles</h2><ul>' +
+          '<li><a href="https://edufurther.productlift.dev/p/sign-in-aBoth1">Sign in</a></li>' +
+          '<li><a href="https://edufurther.productlift.dev/p/elsewhere-Other1">Other</a></li>' +
+          '</ul>',
+      }),
       art('aDraft1', 'Install the app', 26321, [both], { is_published: false }),
       art('aUntag1', 'Untagged sign in', 26321, []),
       art('aHidden1', 'Join a session', 26330, [both]),

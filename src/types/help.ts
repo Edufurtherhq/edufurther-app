@@ -60,6 +60,11 @@ export type HelpArticle = {
   section: HelpSectionSlug;
   sectionTitle: string;
   body: HelpBodyBlock[];
+  /**
+   * The article's own "Related articles" list, in its order, taken out of the
+   * body. A key may be another role's: the page keeps those in the viewer's index.
+   */
+  relatedKeys: string[];
   updatedAt: string | null;
   draft: boolean;
 };
