@@ -68,7 +68,6 @@ export type HelpArticle = {
 export type HelpSearch = { query: string; results: HelpArticleSummary[] };
 
 export type FeatureRequestStatus = 'review' | 'planned' | 'progress' | 'shipped' | 'notnow';
-export type FeatureRequestCategory = 'bug' | 'feature';
 export type FeatureRequestSort = 'top' | 'new';
 
 export type FeatureRequest = {
@@ -81,7 +80,8 @@ export type FeatureRequest = {
   statusLabel: string;
   /** The status pill's colour (the `Tag` tone), from the one ProductLift config. */
   statusTone: StatusTone;
-  category: FeatureRequestCategory | null;
+  /** The product area (Sessions, Bookings…), or null when none is set. */
+  category: string | null;
   votes: number;
   comments: number;
   createdAt: string | null;
@@ -109,6 +109,21 @@ export type FeatureRequestDetail = {
   /** Votes and comments allowed on this request here (the staging rule). */
   writable: boolean;
 };
+
+/** GET /api/help/requests/votes — the requests this member has voted for. */
+export type FeatureRequestVotes = { keys: string[] };
+
+/** GET /api/help/requests/similar?q= — requests like a title being typed, most votes first. */
+export type FeatureRequestSimilar = { query: string; requests: FeatureRequest[] };
+
+/** POST /api/help/requests — the member's new request (their vote counted). */
+export type NewFeatureRequest = { title: string; details: string };
+
+/** PUT or DELETE /api/help/requests/{key}/vote — where the member's vote stands now. */
+export type FeatureRequestVote = { key: string; voted: boolean };
+
+/** POST /api/help/requests/{key}/comments */
+export type NewFeatureRequestComment = { body: string };
 
 export type WhatsNewTag = 'new' | 'improved' | 'fixed';
 

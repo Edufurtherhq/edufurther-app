@@ -174,7 +174,7 @@ export function samplePortal(): Portal {
       // Feature requests: real ones, staging ones, one held for moderation, roadmap items.
       {
         ...ask('rReal1', 'WhatsApp reminders', 33667, 41, '11-12'),
-        categories: [20559],
+        categories: [20559, 93334],
         // A member-written body: the image must not reach the page.
         description: '<p>WhatsApp reminders<img src="https://evil.test/pixel.png"></p>',
       },

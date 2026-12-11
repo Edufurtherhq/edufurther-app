@@ -10,7 +10,7 @@ import { verifiedUserId } from '@/lib/vendor/supabase/server';
  * Nothing here says why ProductLift failed: the page shows its error state.
  */
 
-function sameOrigin(request: NextRequest): boolean {
+export function sameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
   return origin === null || origin === request.nextUrl.origin;
 }
@@ -58,14 +58,22 @@ export async function run<T>(read: () => Promise<T>): Promise<NextResponse> {
   try {
     return ok(await read());
   } catch (e) {
-    if (e instanceof ProductLiftError) {
-      if (e.kind === 'not_found') return fail(404);
-      if (e.kind === 'not_configured') return fail(503);
-      console.error(`[help] ProductLift ${e.kind}`, e.status ?? '');
-      if (e.kind === 'rate_limited') return fail(503, e.retryAfter ?? 60);
-      return fail(502);
-    }
-    console.error('[help] read failed', e instanceof Error ? e.name : typeof e);
+    return failFor(e);
+  }
+}
+
+/**
+ * A failure as our status: 404, 503 (Retry-After when rate-limited), else
+ * 502. Logged without detail: the kind and status, never a body.
+ */
+export function failFor(e: unknown): NextResponse {
+  if (e instanceof ProductLiftError) {
+    if (e.kind === 'not_found') return fail(404);
+    if (e.kind === 'not_configured') return fail(503);
+    console.error(`[help] ProductLift ${e.kind}`, e.status ?? '');
+    if (e.kind === 'rate_limited') return fail(503, e.retryAfter ?? 60);
     return fail(502);
   }
+  console.error('[help] request failed', e instanceof Error ? e.name : typeof e);
+  return fail(502);
 }

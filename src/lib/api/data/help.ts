@@ -23,7 +23,7 @@ import { keys } from './keys';
  */
 
 /** The server caches ProductLift for minutes; refetching sooner shows nothing new. */
-const STALE_MS = 60 * 1000;
+export const STALE_MS = 60 * 1000;
 
 /**
  * A 503 with Retry-After is ProductLift's rate limit: asking again at once
@@ -33,8 +33,13 @@ const STALE_MS = 60 * 1000;
 const retry = (count: number, error: unknown) =>
   !(error instanceof ApiError && error.retryAfter !== undefined) && retryOnce(count, error);
 
-async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
-  const res = await fetch(url, { credentials: 'same-origin', signal });
+/** A same-origin call to our /api/help routes; a failure throws ApiError (status, Retry-After). */
+export async function getJson<T>(
+  url: string,
+  signal?: AbortSignal,
+  init?: RequestInit,
+): Promise<T> {
+  const res = await fetch(url, { credentials: 'same-origin', signal, ...init });
   if (!res.ok) {
     // Release the unread error body: left unread, the browser holds the
     // request open (and its connection) until the response is collected.

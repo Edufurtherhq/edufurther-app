@@ -12,7 +12,9 @@ import {
   forAudience,
   includeDrafts,
   newRequestSectionId,
-  requestCategory,
+  REQUEST_AREAS,
+  REQUEST_AREA_IDS,
+  requestArea,
   requestStatus,
   requestVisible,
   requestWritable,
@@ -52,12 +54,16 @@ describe('status mapping: our words, never ProductLift’s', () => {
     expect(ROADMAP_LANES.map((l) => l.tone)).toEqual(['success', 'progress', 'success']);
   });
 
-  it('categories: Bug and Feature only', () => {
-    expect(requestCategory([20558])).toBe('bug');
-    expect(requestCategory([20561, 20559])).toBe('feature');
-    expect(requestCategory([20560])).toBeNull();
-    expect(requestCategory([20561])).toBeNull();
-    expect(requestCategory([])).toBeNull();
+  it('areas: the first mapped category; Bug, Feature, Custom and Integration never show', () => {
+    const areas = { 901: 'Sessions', 902: 'App' } as const;
+    expect(requestArea([20559, 902], areas)).toBe('App');
+    expect(requestArea([901, 902], areas)).toBe('Sessions');
+    expect(requestArea([20558, 20559, 20560, 20561], areas)).toBeNull();
+    expect(requestArea([], areas)).toBeNull();
+    for (const id of [20558, 20559, 20560, 20561]) expect(REQUEST_AREA_IDS[id]).toBeUndefined();
+    // Every area has exactly one category.
+    expect(Object.values(REQUEST_AREA_IDS).sort()).toEqual([...REQUEST_AREAS].sort());
+    expect(requestArea([20559, 93334])).toBe('Sessions');
   });
 
   it('changelog: Added → New, Improved, Fixed', () => {

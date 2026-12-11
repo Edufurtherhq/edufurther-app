@@ -40,7 +40,7 @@ import {
   forAudience,
   includeDrafts,
   isProductionEnv,
-  requestCategory,
+  requestArea,
   requestStatus,
   requestVisible,
   requestWritable,
@@ -177,7 +177,7 @@ export async function searchHelp(query: string, role: HelpRole): Promise<HelpSea
 }
 
 /** ProductLift's search page maximum (openapi.json: limit 1–100). */
-const SEARCH_FETCH = 100;
+export const SEARCH_FETCH = 100;
 
 // ---- Feature requests ---------------------------------------------------------------
 
@@ -190,7 +190,7 @@ function toRequest(post: PlPost): FeatureRequest {
     status,
     statusLabel: REQUEST_STATUS_LABEL[status],
     statusTone: REQUEST_STATUS_TONE[status],
-    category: requestCategory(post.categoryIds),
+    category: requestArea(post.categoryIds),
     votes: post.votes,
     comments: post.comments,
     createdAt: post.createdAt,

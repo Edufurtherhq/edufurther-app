@@ -44,6 +44,33 @@ export async function verifiedUserId(): Promise<string | null> {
   return !error && typeof sub === 'string' && sub !== '' ? sub : null;
 }
 
+/** A verified member, for a route that acts as them somewhere else (Feature requests). */
+export type VerifiedMember = { id: string; email: string; accessToken: string | null };
+
+/**
+ * The signed-in member: the verified `sub` and the email in the same verified
+ * claims, plus the session's access token for a server call to our backend.
+ * Null when signed out, auth is off, the check failed, or there's no email.
+ */
+export async function verifiedMember(): Promise<VerifiedMember | null> {
+  if (!authConfigured) return null;
+  const jar = await cookies();
+  const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions: COOKIE_OPTIONS,
+    cookies: {
+      getAll: () => jar.getAll(),
+      setAll: (list) => list.forEach(({ name, value, options }) => jar.set(name, value, options)),
+    },
+  });
+  const { data, error } = await sb.auth.getClaims();
+  const sub = data?.claims?.sub;
+  const email = data?.claims?.email;
+  if (error || typeof sub !== 'string' || !sub || typeof email !== 'string' || !email) return null;
+  // Read only after getClaims verified it (and saved any refresh).
+  const accessToken = (await sb.auth.getSession()).data.session?.access_token ?? null;
+  return { id: sub, email: email.trim().toLowerCase(), accessToken };
+}
+
 /**
  * Request header the proxy sets for the page render: the signed-in user's id,
  * or "none". A hint for which chrome to draw first (no wordmark-then-sidebar

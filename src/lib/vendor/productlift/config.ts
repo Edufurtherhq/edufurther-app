@@ -1,5 +1,4 @@
 import type {
-  FeatureRequestCategory,
   FeatureRequestStatus,
   HelpAudience,
   HelpRole,
@@ -57,14 +56,45 @@ export function requestStatus(statusId: number | null): FeatureRequestStatus {
   return (statusId !== null && REQUEST_STATUS[statusId]) || 'review';
 }
 
-/** Only these two show; Custom (20561) and Integration (20560) are dropped from our UI. */
-const REQUEST_CATEGORY: Record<number, FeatureRequestCategory> = {
-  20558: 'bug',
-  20559: 'feature',
+/**
+ * The product areas a request is about, as Feature requests.dc.html shows them
+ * under each request (Sessions, Bookings, Explore, App), plus the app's other
+ * areas.
+ */
+export const REQUEST_AREAS = [
+  'Sessions',
+  'Bookings',
+  'Explore',
+  'Messages',
+  'Profile',
+  'Settings',
+  'Credits',
+  'App',
+] as const;
+export type RequestArea = (typeof REQUEST_AREAS)[number];
+
+/**
+ * Feedback board categories → the area shown. Bug (20558), Feature (20559),
+ * Custom (20561) and Integration (20560) stay in ProductLift and never show.
+ * Categories are portal-wide (made 2026-12-10).
+ */
+export const REQUEST_AREA_IDS: Readonly<Record<number, RequestArea>> = {
+  93334: 'Sessions',
+  93335: 'Bookings',
+  93336: 'Explore',
+  93337: 'App',
+  93338: 'Messages',
+  93339: 'Profile',
+  93340: 'Settings',
+  93341: 'Credits',
 };
 
-export function requestCategory(categoryIds: number[]): FeatureRequestCategory | null {
-  for (const id of categoryIds) if (REQUEST_CATEGORY[id]) return REQUEST_CATEGORY[id];
+/** A request's area, or null (none set, or only categories we don't show): no area line. */
+export function requestArea(
+  categoryIds: number[],
+  areas: Readonly<Record<number, RequestArea>> = REQUEST_AREA_IDS,
+): RequestArea | null {
+  for (const id of categoryIds) if (areas[id]) return areas[id];
   return null;
 }
 

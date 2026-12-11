@@ -293,12 +293,15 @@ describe('GET /api/help/requests (production)', () => {
     expect(body.requests[0]).toMatchObject({
       status: 'review',
       statusLabel: 'Under review',
-      category: 'feature',
+      statusTone: 'pending',
+      // Its area, not ProductLift's own Feature.
+      category: 'Sessions',
       votes: 41,
     });
     expect(body.requests.find((r) => r.key === 'mPlan1')).toMatchObject({
       status: 'planned',
       statusLabel: 'Planned',
+      statusTone: 'progress',
     });
     // Custom (20561) is not one of ours.
     expect(body.requests.find((r) => r.key === 'rReal2')!.category).toBeNull();
