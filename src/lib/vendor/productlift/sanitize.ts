@@ -14,6 +14,10 @@ import type { HelpBodyBlock, HelpRole } from '@/types/help';
  * style, id and event attribute, and any other scheme (javascript:, data:,
  * http:, protocol-relative //).
  */
+/** A post on our portal: `/p/{slug}-{key}`, the key being the last six characters. */
+const PORTAL_POST =
+  /^https:\/\/edufurther\.productlift\.dev\/p\/(?:[A-Za-z0-9-]*-)?([A-Za-z0-9]{6})\/?(?:[?#].*)?$/;
+
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     'h2',
@@ -54,6 +58,10 @@ const OPTIONS: sanitizeHtml.IOptions = {
       // A path on this site, an anchor on the page or an email stays in the tab;
       // an https link opens a new one, without giving that page a handle on ours.
       if (/^(\/(?![/\\])|#|mailto:)/i.test(href)) return { tagName, attribs: { href } };
+      // A link to another article on the portal opens that article here, so one
+      // link works on both: ProductLift's own page and our Help centre.
+      const key = PORTAL_POST.exec(href)?.[1];
+      if (key) return { tagName, attribs: { href: `/help/articles/${key}` } };
       if (/^https:/i.test(href))
         return { tagName, attribs: { href, target: '_blank', rel: 'noopener noreferrer' } };
       // Anything else (none, a bare relative path, another scheme) is no link.
