@@ -36,6 +36,9 @@ const retry = (count: number, error: unknown) =>
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(url, { credentials: 'same-origin', signal });
   if (!res.ok) {
+    // Release the unread error body: left unread, the browser holds the
+    // request open (and its connection) until the response is collected.
+    void res.body?.cancel().catch(() => {});
     const after = Number(res.headers.get('retry-after'));
     throw new ApiError(
       res.status,
