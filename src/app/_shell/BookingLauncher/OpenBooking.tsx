@@ -1,5 +1,6 @@
 'use client';
 
+import { HowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { useState } from 'react';
 import { SignInBookingFlow } from '@/app/_shell/SignInBookingFlow';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
@@ -76,6 +77,7 @@ export function OpenBooking({
       initialZone={zone}
       hideProfileLink={hideProfileLink}
       ratingUnknown={ratingUnknown}
+      helpLink={<HowThisWorks place="booking" />}
       renderShell={(shell, body) => (
         <ModalShell
           title={shell.title}

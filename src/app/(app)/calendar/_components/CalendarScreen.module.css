@@ -123,6 +123,10 @@
   padding: var(--space-4) var(--space-5);
   box-shadow: var(--shadow-menu);
 }
+/* As the shared SaveBar: the corner Help button steps aside so it never covers Save. */
+:global(html):has(.saveBar) :global([data-help-corner]) {
+  display: none;
+}
 .saveMsg {
   flex: 1 1 240px;
   display: flex;

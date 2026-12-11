@@ -11,6 +11,7 @@ import {
   type RefObject,
 } from 'react';
 import { cx } from '@/lib/utils/cx';
+import { moveMenuFocus } from '@/lib/utils/focus';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
@@ -168,17 +169,8 @@ export function RowMenu({ label, items, triggerRef, trigger, menu: drawn }: RowM
   };
   const onMenuKey = (e: KeyboardEvent) => {
     const els = [...(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
-    const i = els.indexOf(document.activeElement as HTMLButtonElement);
-    const moves: Record<string, number> = {
-      ArrowDown: i + 1,
-      ArrowUp: i - 1,
-      Home: 0,
-      End: els.length - 1,
-    };
-    if (e.key in moves) {
-      e.preventDefault();
-      focusAt(moves[e.key]!);
-    } else if (e.key === 'Escape') {
+    if (moveMenuFocus(e, els)) return;
+    if (e.key === 'Escape') {
       e.preventDefault();
       close(true);
     } else if (e.key === 'Tab') {

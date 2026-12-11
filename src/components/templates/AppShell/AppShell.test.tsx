@@ -239,6 +239,67 @@ describe('AppShell navigation', () => {
     expect(matches).toHaveAttribute('target', '_blank');
   });
 
+  it('the More sheet: Help expands its items in place, nested, the dot moving to What’s new (owner 2026-12-10)', async () => {
+    render(
+      <AppShell
+        active="Bookings"
+        nav="mentee"
+        chrome="member"
+        offline={false}
+        account={{
+          avatar: AV,
+          items: [
+            {
+              key: 'help',
+              label: 'Help',
+              icon: 'help',
+              dot: true,
+              children: [
+                {
+                  key: 'matches',
+                  label: 'Talk to our team',
+                  icon: 'support_agent',
+                  href: 'https://x.test',
+                  external: true,
+                },
+                { key: 'helpcentre', label: 'Help centre', icon: 'menu_book', href: '/help' },
+                {
+                  key: 'whatsnew',
+                  label: 'What’s new',
+                  icon: 'campaign',
+                  href: '/help/whats-new',
+                  dot: true,
+                },
+              ],
+            },
+          ],
+        }}
+      >
+        <p>Page</p>
+      </AppShell>,
+    );
+    await userEvent.click(nav(1).getByRole('button', { name: 'More' }));
+    const sheet = within(document.getElementById('more-sheet')!);
+    const help = sheet.getByRole('button', { name: 'Help, new update' });
+    expect(help).toHaveAttribute('aria-expanded', 'false');
+    expect(sheet.queryByRole('link', { name: 'Help centre' })).toBeNull();
+    await userEvent.click(help);
+    expect(help).toHaveAttribute('aria-expanded', 'true');
+    // Open, the dot is on What's new, not on Help.
+    expect(sheet.getByRole('button', { name: 'Help' })).toBe(help);
+    const list = sheet.getByRole('list', { name: 'Help' });
+    expect(help).toHaveAttribute('aria-controls', list.id);
+    const rows = within(list).getAllByRole('link');
+    expect(rows).toEqual([
+      within(list).getByRole('link', { name: 'Talk to our team (opens in a new tab)' }),
+      within(list).getByRole('link', { name: 'Help centre' }),
+      within(list).getByRole('link', { name: 'What’s new, new update' }),
+    ]);
+    // Picking one closes the sheet.
+    await userEvent.click(within(list).getByRole('link', { name: 'Help centre' }));
+    expect(document.getElementById('more-sheet')).toBeNull();
+  });
+
   it('offline: members get the strip over the content column, so the rail keeps its full height; guests get it at the top', () => {
     const { unmount } = render(
       <AppShell active="Home" nav="mentor" chrome="member" offline>

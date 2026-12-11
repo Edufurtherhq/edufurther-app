@@ -4,9 +4,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { FloatingHelpMenu, type FloatingHelpMenuProps } from './FloatingHelpMenu';
+import { DESKTOP_BASE, EDGE_RIGHT, MOBILE_BASE, PHONE, sheetBottom } from './placement';
 import styles from './FloatingHelp.module.css';
 
-type FloatingHelpProps = {
+type FloatingHelpNudgeProps = {
   /** Whether the nudge is shown at all (e.g. gate on a configured URL). */
   show: boolean;
   title: string;
@@ -21,15 +23,10 @@ type FloatingHelpProps = {
   onAction: () => void;
   /** Force the mobile treatment; defaults to a media-query check. */
   mobile?: boolean;
+  menu?: never;
 };
 
-// Resting distance from the bottom: 16px above the bottom chrome on phones
-// (--bottom-chrome-h, as the profile's Book pill), a 24px gutter on desktop.
-// A consumer that puts content behind the pill reserves matching bottom clearance
-// (see MenteeHomeScreen.module.css `.page[data-help]`); keep the two in sync.
-const MOBILE_BASE = 'calc(var(--bottom-chrome-h) + var(--space-4))';
-const DESKTOP_BASE = 'calc(var(--space-6) + env(safe-area-inset-bottom))';
-const PHONE = '(max-width: 767px)';
+type FloatingHelpProps = FloatingHelpNudgeProps | FloatingHelpMenuProps;
 
 /**
  * A fixed bottom-right help nudge (FloatingHelp.dc.html). Shared so the mentee
@@ -37,8 +34,14 @@ const PHONE = '(max-width: 767px)';
  * NOT reposition on scroll (the design's scroll-driven lift read as "dancing"
  * and pulled attention on this short page, product 2026-10-15) — and can be
  * dismissed to an icon, which on a phone opens a small sheet.
+ * With `menu` (design `menu`, off by default): the corner Help button, whose
+ * menu is the way into Help (FloatingHelpMenu).
  */
-export function FloatingHelp({
+export function FloatingHelp(props: FloatingHelpProps) {
+  return props.menu ? <FloatingHelpMenu {...props} /> : <FloatingHelpNudge {...props} />;
+}
+
+function FloatingHelpNudge({
   show,
   title,
   label,
@@ -48,7 +51,7 @@ export function FloatingHelp({
   external = false,
   onAction,
   mobile,
-}: FloatingHelpProps) {
+}: FloatingHelpNudgeProps) {
   const [dismissed, setDismissed] = useState(false);
   const [sheet, setSheet] = useState(false);
   const sheetId = useId();
@@ -90,7 +93,7 @@ export function FloatingHelp({
   // --bottom-chrome-h carries the safe area on phones; env() is 0 on desktop.
   const base = mob ? MOBILE_BASE : DESKTOP_BASE;
   const pos = {
-    right: 'calc(var(--space-6) + var(--fixed-edge-gap))',
+    right: EDGE_RIGHT,
     bottom: base,
   };
   const trail: IconName = external ? 'open_in_new' : 'arrow_forward';
@@ -131,8 +134,8 @@ export function FloatingHelp({
               id={sheetId}
               className={styles.sheet}
               style={{
-                right: 'calc(var(--space-6) + var(--fixed-edge-gap))',
-                bottom: `calc(${base} + var(--space-14))`,
+                right: EDGE_RIGHT,
+                bottom: sheetBottom(base),
               }}
             >
               <span className={styles.sheetHead}>

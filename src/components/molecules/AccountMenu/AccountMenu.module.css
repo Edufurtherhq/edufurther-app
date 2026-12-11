@@ -67,6 +67,31 @@
 .item:focus-visible {
   box-shadow: inset 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
+/* The label takes the row, so a dot or chevron trails at the right edge (design `flex:1`). */
+.label {
+  flex: 1;
+}
+/* Help's submenu is open: its row stays lit (design `bg: helpSub ? ink-50`). */
+.itemOpen {
+  background: var(--ink-50);
+}
+.chevron {
+  color: var(--ink-500);
+}
+/* AppShell.dc.html `data-ef-helpsub`: beside the menu, 4px out, its foot 4px
+   above the menu's; 200px wide, the menu's own surface. */
+.submenu {
+  position: absolute;
+  left: calc(100% + var(--space-1));
+  bottom: var(--space-1);
+  width: 200px;
+  background: var(--surface-card);
+  border-radius: var(--radius-lg);
+  padding: var(--space-1) 0;
+  box-shadow:
+    var(--shadow-menu),
+    inset 0 0 0 var(--border-hairline) var(--ink-100);
+}
 .danger,
 .danger:hover,
 .danger:focus-visible {

@@ -8,6 +8,7 @@ import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { IntegrationRow } from '@/components/molecules/IntegrationRow/IntegrationRow';
 import { Notice } from '@/components/molecules/Notice/Notice';
+import { HowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { PageHeader } from '@/components/molecules/PageHeader/PageHeader';
 import { IntegrationGroup } from '@/components/organisms/IntegrationGroup/IntegrationGroup';
 import { VideoSection } from '@/components/organisms/VideoSection/VideoSection';
@@ -419,7 +420,13 @@ export function IntegrationsScreen() {
     memberGate(viewer, '/integrations', INTEGRATIONS_GATE) ?? lockedPageGate(access, 'Integration');
   const body: ReactNode = gate ?? (
     <div className={styles.page}>
-      <PageHeader title={INTEGRATIONS_COPY.title} subtitle={INTEGRATIONS_COPY.sub} measure="wide" />
+      <PageHeader
+        title={INTEGRATIONS_COPY.title}
+        // Help.dc.html `panel`: the screen's article, while Help is on.
+        titleAside={<HowThisWorks place="integrations" />}
+        subtitle={INTEGRATIONS_COPY.sub}
+        measure="wide"
+      />
       {content}
     </div>
   );

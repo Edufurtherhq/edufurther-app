@@ -3,19 +3,36 @@
 import { MENTOR_ONBOARDING_LIVE } from '@/lib/config/auth';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import type { AccountMenuItem } from '@/components/molecules/AccountMenu/AccountMenu';
+import type {
+  AccountMenuGroup,
+  AccountMenuItem,
+  AccountMenuLeaf,
+  AccountMenuPlace,
+} from '@/components/molecules/AccountMenu/AccountMenu';
+import { track } from '@/lib/analytics/track';
+import type { HelpTarget } from '@/lib/analytics/events';
+import { HELP_PAGES, type HelpPage } from '@/lib/copy/help';
 import { useAdminSummary } from '@/lib/api/data/admin';
 import { usePreview } from '@/lib/api/data/preview';
 import { previewStore } from '@/lib/api/data/previewStore';
 import { useSignOut } from '@/lib/api/data/auth';
+import { useHasUnseenUpdates } from '@/lib/api/data/helpUpdates';
 import { useUnreadChats } from '@/lib/api/data/messages';
 import { ADMIN_ANALYTICS_LIVE } from '@/lib/config/adminAnalytics';
 import { ADMIN_EMAILS_LIVE } from '@/lib/config/adminEmails';
 import { ADMIN_THANK_YOU_LIVE } from '@/lib/config/adminThankYou';
 import { MESSAGES_LIVE } from '@/lib/config/messages';
+import { helpEnabled } from '@/lib/config/help';
 import { MESSAGES_NAV_COPY } from '@/lib/copy/messagesNav';
 import { useViewer } from '@/lib/api/data/viewer';
-import { accessFor, inSetup, isUnder, setupCredits, type Access } from '@/lib/utils/access';
+import {
+  accessFor,
+  inSetup,
+  isUnder,
+  setupCredits,
+  viewerRole,
+  type Access,
+} from '@/lib/utils/access';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { personCover } from '@/lib/utils/person';
 import { setAppBadge } from '@/lib/utils/push';
@@ -84,9 +101,9 @@ export function isMenteeSide(member: Member | null): member is Member {
 
 /**
  * The account menu (AppShell.dc.html `menuItems`), in the design's order:
- * View profile, Talk to our team, Admin (or Back to the app), Logout. "View profile" is the viewer's
- * own Mentor Profile, so mentors only: mentees have no profile page yet (#50).
- * "Feedback" has no destination yet (#51).
+ * View profile, Help (while Help is off: Talk to our team), Admin (or Back to
+ * the app), Logout. "View profile" is the viewer's own Mentor Profile, so
+ * mentors only: mentees have no profile page yet (#50).
  */
 export function accountItems(
   member: Member | null,
@@ -97,7 +114,25 @@ export function accountItems(
   inAdmin = false,
   /** The What's new tour's replay item, while its release is in its replay window (WhatsNewHost). */
   whatsNew?: { label: string; href: string },
+  /** Help is on (NEXT_PUBLIC_HELP_ENABLED): one Help item holds its pages. `whatsNewDot`: its "new" dot. */
+  help?: { whatsNewDot?: boolean },
 ): AccountMenuItem[] {
+  // Talk to our team: the free call with the team, for mentees.
+  const call: AccountMenuLeaf[] =
+    MATCH_CALL_URL && isMenteeSide(member)
+      ? [
+          {
+            key: 'matches',
+            label: 'Talk to our team',
+            icon: 'support_agent',
+            href: teamCallUrl(member),
+            external: true,
+          },
+        ]
+      : [];
+  // The tour's replay is named like Help's What's new page: one item per name.
+  const replay =
+    whatsNew && !(help && whatsNew.label === helpPage('whatsnew').title) ? whatsNew : undefined;
   return [
     ...(member?.isMentor && !(access && inSetup(access))
       ? [
@@ -109,17 +144,9 @@ export function accountItems(
           },
         ]
       : []),
-    ...(MATCH_CALL_URL && isMenteeSide(member)
-      ? [
-          {
-            key: 'matches',
-            label: 'Talk to our team',
-            icon: 'support_agent' as const,
-            href: teamCallUrl(member),
-            external: true,
-          },
-        ]
-      : []),
+    // Help holds its pages (owner 2026-12-10), with the call first for
+    // mentees; while Help is off, the call stands on its own.
+    ...(help ? [helpGroup(member, call, !!help.whatsNewDot)] : call),
     // Platform admins only: the way into the admin app lives in this menu,
     // not the sidebar (owner, 2026-11-14); inside it, the way back Home.
     ...(member?.isAdmin
@@ -135,13 +162,13 @@ export function accountItems(
         ]
       : []),
     // The tour's replay, inside its release's replay window (owner, 2026-11-20).
-    ...(whatsNew && !inAdmin && !(access && inSetup(access))
+    ...(replay && !inAdmin && !(access && inSetup(access))
       ? [
           {
             key: 'whats-new',
-            label: whatsNew.label,
+            label: replay.label,
             icon: 'new_releases' as const,
-            href: whatsNew.href,
+            href: replay.href,
           },
         ]
       : []),
@@ -153,6 +180,54 @@ export function accountItems(
       onSelect: signOut,
     },
   ];
+}
+
+/** Help's pages, in the design's order (AppShell.dc.html `helpItems`). */
+const HELP_TARGET: Record<HelpPage, HelpTarget> = {
+  help: 'centre',
+  requests: 'requests',
+  whatsnew: 'whats_new',
+};
+
+/** One of Help's pages (HELP_PAGES, the HelpFooter's list too), as a menu item. */
+export function helpPage(page: HelpPage): (typeof HELP_PAGES)[number] {
+  return HELP_PAGES.find((p) => p.page === page)!;
+}
+
+/** Records `help_opened` for an item picked from an entry point, with the member's role. */
+export function helpOpened(member: Member | null, to: HelpTarget) {
+  return (from: AccountMenuPlace) =>
+    track('help_opened', { from, to, role: isMenteeSide(member) ? 'mentee' : 'mentor' });
+}
+
+/** The account menu's Help item: the call first (mentees), then Help's three pages. */
+function helpGroup(
+  member: Member | null,
+  call: AccountMenuLeaf[],
+  whatsNewDot: boolean,
+): AccountMenuGroup {
+  const item = (page: HelpPage): AccountMenuLeaf => {
+    const p = helpPage(page);
+    return {
+      key: page,
+      label: p.title,
+      icon: p.icon,
+      href: p.href,
+      onPick: helpOpened(member, HELP_TARGET[page]),
+    };
+  };
+  return {
+    key: 'help',
+    label: 'Help',
+    icon: 'help',
+    dot: whatsNewDot,
+    children: [
+      ...call.map((c) => ({ ...c, onPick: helpOpened(member, 'call') })),
+      item('help'),
+      item('requests'),
+      { ...item('whatsnew'), dot: whatsNewDot },
+    ],
+  };
 }
 
 /**
@@ -191,6 +266,13 @@ export function useAppShell(
   useEffect(() => {
     if (unread !== null && !previewing) setAppBadge(unread);
   }, [unread, previewing]);
+  // Help's "new" dot: What's new has an update this member hasn't seen (asked
+  // only while Help is on, for a member, outside /admin).
+  const helpOn = helpEnabled();
+  const whatsNewDot = useHasUnseenUpdates(
+    member ? viewerRole(member) : null,
+    helpOn && !!member && !inAdmin,
+  );
   const items = accountItems(
     member,
     () => {
@@ -200,6 +282,7 @@ export function useAppShell(
     access,
     inAdmin,
     whatsNew,
+    helpOn ? { whatsNewDot } : undefined,
   );
   // The credits card's ladder (decision 370), read once a mentee opens the
   // card. Not in setup: there is nothing to tick yet.

@@ -15,6 +15,7 @@ vi.mock('./useCreditLadder', () => ({
 }));
 vi.mock('@/lib/api/data/auth', () => ({ useSignOut: () => vi.fn() }));
 vi.mock('@/lib/api/data/messages', () => ({ useUnreadChats: () => null }));
+vi.mock('@/lib/api/data/helpUpdates', () => ({ useHasUnseenUpdates: () => false }));
 vi.mock('@/lib/api/data/viewer', () => ({ useViewer: () => viewer }));
 vi.mock('@/lib/api/data/admin', () => ({ useAdminSummary: () => ({ data: undefined }) }));
 const { useAppShell } = await import('./useAppShell');

@@ -60,6 +60,7 @@ import { lockedPageGate, memberGate, type MemberGateCopy } from '@/app/_shell/Me
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { useCalendarReconnect } from '@/app/_shell/useCalendarReconnect';
 import { CalendarSkeleton } from './CalendarSkeleton';
+import { HowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { SaveBar, type SaveProblem } from './SaveBar';
 import { useHoursDraft } from './useHoursDraft';
 import styles from './CalendarScreen.module.css';
@@ -71,9 +72,13 @@ const CALENDAR_GATE: MemberGateCopy = {
   guestDescription: 'Your calendar is where you set when mentees can book you.',
 };
 
-/** The title and intro every state keeps (Calendar v2 header). */
+/**
+ * The title and intro every state keeps (Calendar v2 header), with "How this
+ * works" on the title's line (Help.dc.html `panel`; shown only while Help is on).
+ */
 const HEADER = {
   title: 'Your calendar',
+  titleAside: <HowThisWorks place="calendar" />,
   subtitle: CALENDAR_PAGE_COPY.lede,
   measure: 'narrow',
 } as const;
