@@ -1,4 +1,3 @@
-import type { HelpRole } from '@/types/help';
 import { supportMailto } from '@/lib/utils/mailto';
 
 /**
@@ -28,17 +27,17 @@ export const TEAM_EMAIL_BODY = [
   'Thanks,',
 ].join('\n');
 
-/** How "Message the team" reaches us, for this role. */
-export type TeamContact = { kind: 'call' } | { kind: 'email'; href: string };
+/** How "Message the team" reaches us. */
+export type TeamContact = { kind: 'email'; href: string };
 
 /**
  * The one place that decides how a member reaches the team from Help, so it
- * switches to support chat (PRD 33) in one change. Until then: mentees book
- * the free call with the team (TeamCallModal), mentors email support
- * (NEXT_PUBLIC_SUPPORT_EMAIL, else support@edufurther.org) with the subject
- * and a short template already written.
+ * switches to support chat (PRD 33) in one change. Until then every member,
+ * mentor or mentee, emails support (NEXT_PUBLIC_SUPPORT_EMAIL, else
+ * support@edufurther.org) with the subject and a short template already
+ * written (owner, 2026-12-11). Mentees' free team call stays its own option,
+ * "Talk to our team".
  */
-export function teamContact(role: HelpRole): TeamContact {
-  if (role === 'mentee') return { kind: 'call' };
+export function teamContact(): TeamContact {
   return { kind: 'email', href: supportMailto(TEAM_EMAIL_SUBJECT, TEAM_EMAIL_BODY) };
 }

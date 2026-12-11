@@ -10,8 +10,12 @@ vi.mock('@/app/_shell/useAppShell', async () =>
 vi.mock('next/navigation', async (orig) =>
   (await import('@/app/_shell/help/help.harness')).mocks.navigation(orig),
 );
-vi.mock('@/lib/api/data/help', async () => (await import('@/app/_shell/help/help.harness')).mocks.help());
-vi.mock('@/lib/analytics/track', async () => (await import('@/app/_shell/help/help.harness')).mocks.track());
+vi.mock('@/lib/api/data/help', async () =>
+  (await import('@/app/_shell/help/help.harness')).mocks.help(),
+);
+vi.mock('@/lib/analytics/track', async () =>
+  (await import('@/app/_shell/help/help.harness')).mocks.track(),
+);
 
 beforeEach(() => {
   resetHarness();
@@ -87,8 +91,8 @@ describe('HelpScreen (/help)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(h.index.retry).toHaveBeenCalled();
     expect(
-      screen.getByRole('link', { name: 'Message the team (opens in a new tab)' }),
-    ).toHaveAttribute('href', 'https://cal.example/team?name=Ada');
+      screen.getAllByRole('link', { name: /Message the team/ })[0]!.getAttribute('href'),
+    ).toMatch(/^mailto:/);
   });
 
   it('content: Popular is the four most opened; topics with no articles are left out', () => {
