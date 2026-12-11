@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AccountMenu } from './AccountMenu';
+import { AccountMenu, type AccountMenuItem } from './AccountMenu';
 
 const setup = () => {
   const onLogout = vi.fn();
@@ -62,6 +62,118 @@ describe('AccountMenu', () => {
     expect(profile).not.toHaveAttribute('target');
     await userEvent.click(profile);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  describe('a group (Help): the submenu', () => {
+    const items: AccountMenuItem[] = [
+      { key: 'profile', label: 'View profile', icon: 'account_box', href: '/mentors/u1' },
+      {
+        key: 'help',
+        label: 'Help',
+        icon: 'help',
+        dot: true,
+        children: [
+          { key: 'helpcentre', label: 'Help centre', icon: 'menu_book', href: '/help' },
+          {
+            key: 'requests',
+            label: 'Feature requests',
+            icon: 'how_to_vote',
+            href: '/help/requests',
+          },
+          {
+            key: 'whatsnew',
+            label: 'What’s new',
+            icon: 'campaign',
+            href: '/help/whats-new',
+            dot: true,
+          },
+        ],
+      },
+      { key: 'logout', label: 'Logout', icon: 'logout', danger: true, onSelect: vi.fn() },
+    ];
+    const open = async () => {
+      render(<AccountMenu avatar={{ initials: 'E', cover: 'lilac' }} items={items} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu, new update' }));
+      return screen.getByRole('menuitem', { name: 'Help, new update' });
+    };
+
+    it('the dot shows on the avatar too, so it is seen with the menu shut (owner 2026-12-11)', () => {
+      const { rerender } = render(
+        <AccountMenu avatar={{ initials: 'E', cover: 'lilac' }} items={items} />,
+      );
+      expect(screen.getByRole('button', { name: 'Account menu, new update' })).toBeInTheDocument();
+      rerender(
+        <AccountMenu
+          avatar={{ initials: 'E', cover: 'lilac' }}
+          items={items.map((i) => ({ ...i, dot: false }))}
+        />,
+      );
+      expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+    });
+
+    it('Right arrow opens it on its first item; Left arrow closes it back to Help, the menu stays', async () => {
+      const help = await open();
+      expect(help).toHaveAttribute('aria-haspopup', 'menu');
+      await userEvent.keyboard('{ArrowDown}');
+      expect(help).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(help).toHaveAttribute('aria-expanded', 'true');
+      const sub = screen.getByRole('menu', { name: 'Help' });
+      expect(help).toHaveAttribute('aria-controls', sub.id);
+      expect(screen.getByRole('menuitem', { name: 'Help centre' })).toHaveFocus();
+      await userEvent.keyboard('{ArrowUp}');
+      expect(screen.getByRole('menuitem', { name: 'What’s new, new update' })).toHaveFocus();
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(screen.queryByRole('menu', { name: 'Help' })).not.toBeInTheDocument();
+      expect(screen.getByRole('menu', { name: 'Account' })).toBeInTheDocument();
+      expect(help).toHaveFocus();
+    });
+
+    it('Enter opens it; Escape closes only the submenu, a second Escape the menu', async () => {
+      const help = await open();
+      help.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('menuitem', { name: 'Help centre' })).toHaveFocus();
+      await userEvent.keyboard('{Escape}');
+      expect(help).toHaveFocus();
+      expect(screen.getByRole('menu', { name: 'Account' })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Account menu, new update' })).toHaveFocus();
+    });
+
+    it('a click toggles it; picking a page closes everything', async () => {
+      const help = await open();
+      await userEvent.click(help);
+      const page = screen.getByRole('menuitem', { name: 'Feature requests' });
+      expect(page).toHaveAttribute('href', '/help/requests');
+      await userEvent.click(page);
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    it('hover opens it after 150 ms and leaving closes it after 300 ms', async () => {
+      const help = await open();
+      vi.useFakeTimers();
+      try {
+        fireEvent.mouseEnter(help);
+        act(() => vi.advanceTimersByTime(140));
+        expect(screen.queryByRole('menu', { name: 'Help' })).not.toBeInTheDocument();
+        act(() => vi.advanceTimersByTime(20));
+        const sub = screen.getByRole('menu', { name: 'Help' });
+        // Moving onto the submenu keeps it open.
+        fireEvent.mouseLeave(help);
+        fireEvent.mouseEnter(sub);
+        act(() => vi.advanceTimersByTime(400));
+        expect(screen.getByRole('menu', { name: 'Help' })).toBeInTheDocument();
+        fireEvent.mouseLeave(sub);
+        act(() => vi.advanceTimersByTime(290));
+        expect(screen.getByRole('menu', { name: 'Help' })).toBeInTheDocument();
+        act(() => vi.advanceTimersByTime(20));
+        expect(screen.queryByRole('menu', { name: 'Help' })).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('shows the photo when there is one, else the initial on the cover’s deep tone', () => {

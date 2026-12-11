@@ -231,7 +231,7 @@ MOCK_VIEWERS['mentor-applicant'] = {
 };
 
 // Home's two views (Mentee Dashboard v2). `mentee-new`: no session held and
-// 3 free sessions a month not yet on, so the new view's invite step is open.
+// 3 credits a month not yet earned, so the new view's invite step is open.
 // The sessions mock is shared by every viewer, so it still has bookings: it
 // shows the booked stage (with the Next session card), not incomplete or ready.
 // The default `mentee` (no session held either) shows the new view too.

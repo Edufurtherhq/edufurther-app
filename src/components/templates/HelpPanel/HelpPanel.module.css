@@ -1,0 +1,15 @@
+/* Help.dc.html `panel`: the article, then "Open in Help centre" at the end. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

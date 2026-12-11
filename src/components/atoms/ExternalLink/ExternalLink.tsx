@@ -14,6 +14,19 @@ type ExternalLinkProps = Omit<
 };
 
 /**
+ * The attributes of a link that opens a new tab, for a link drawn by another
+ * component (a ButtonAnchor). The new-tab words are part of one aria-label
+ * string: an .sr-only piece led by a space can lose them (failure log #51).
+ */
+export function newTabProps(label: string) {
+  return {
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    'aria-label': `${label} (opens in a new tab)`,
+  } as const;
+}
+
+/**
  * Every link that opens a new tab. The new-tab words are part of one
  * aria-label string: an .sr-only piece led by a space can lose them (failure
  * log #51). The look is the caller's, through `className`.
@@ -23,17 +36,7 @@ export const ExternalLink = forwardRef<HTMLAnchorElement, ExternalLinkProps>(fun
   ref,
 ) {
   return (
-    <a
-      ref={ref}
-      {...rest}
-      {...(newTab
-        ? {
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            'aria-label': `${label} (opens in a new tab)`,
-          }
-        : {})}
-    >
+    <a ref={ref} {...rest} {...(newTab ? newTabProps(label) : {})}>
       {children ?? label}
     </a>
   );

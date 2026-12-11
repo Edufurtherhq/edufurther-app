@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
+import { newTabProps } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { AddToCalendarMenu } from '@/components/molecules/AddToCalendarMenu/AddToCalendarMenu';
@@ -177,14 +178,7 @@ export function SessionLobby({
             // there is no popup to block.
             <ButtonAnchor
               href={join.href}
-              {...(join.sameWindow
-                ? {}
-                : {
-                    target: '_blank',
-                    rel: 'noopener noreferrer',
-                    // One string, as ExternalLink names its links (failure log #51).
-                    'aria-label': `${join.label} (opens in a new tab)`,
-                  })}
+              {...(join.sameWindow ? {} : newTabProps(join.label))}
               size="large"
               fullWidth
               onClick={join.onFollow}

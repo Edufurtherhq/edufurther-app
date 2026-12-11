@@ -27,6 +27,11 @@ describe('Tag', () => {
     expect(screen.getByText('Unsaved')).toHaveClass('tag', 'warning', 'rect');
   });
 
+  it('muted: the quiet status pill (a feature request "Not now")', () => {
+    render(<Tag tone="muted">Not now</Tag>);
+    expect(screen.getByText('Not now')).toHaveClass('tag', 'muted');
+  });
+
   it('value: an email value’s name (Admin Emails, TokenField)', () => {
     render(<Tag tone="value">mentorName</Tag>);
     expect(screen.getByText('mentorName')).toHaveClass('tag', 'value');

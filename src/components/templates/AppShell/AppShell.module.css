@@ -253,6 +253,15 @@
   min-width: 0;
   padding: var(--space-6) var(--space-7) var(--space-12);
 }
+/* The corner Help button (FloatingHelp `menu`, 48px, 24px up) floats over the
+   page's foot: the page ends above it, and a control scrolled or tabbed to
+   stops above it too (WCAG 2.4.11). */
+:global(html):has([data-help-corner]) .main {
+  padding-bottom: calc(var(--space-6) + var(--space-12) + var(--space-6));
+}
+:global(html):has([data-help-corner]) {
+  scroll-padding-bottom: calc(var(--space-6) + var(--space-12) + var(--space-2));
+}
 
 /* ---- bottom tabs + More sheet (phones) ---- */
 .tabs {
@@ -288,12 +297,23 @@
   .mainGuest {
     padding-bottom: var(--space-10);
   }
+  /* Phones: the corner Help button sits 16px over the tab bar. */
+  :global(html):has([data-help-corner]) .main {
+    padding-bottom: calc(
+      var(--bottom-chrome-h) + var(--space-4) + var(--space-12) + var(--space-4)
+    );
+  }
   /* What the tab bar covers: scrolling to a focused control stops above it
      (WCAG 2.4.11), and a menu low on the page opens upward (RowMenu). */
   :global(html):has(.tabs) {
     /* The bottom chrome's height (tokens: --bottom-chrome-h), for floating UI. */
     --bottom-chrome-h: calc(56px + env(safe-area-inset-bottom));
     scroll-padding-bottom: var(--bottom-chrome-h);
+  }
+  :global(html):has(.tabs):has([data-help-corner]) {
+    scroll-padding-bottom: calc(
+      var(--bottom-chrome-h) + var(--space-4) + var(--space-12) + var(--space-2)
+    );
   }
   /* What the sticky header covers: a focused control, or a field scrolled up
      to make room for its list over the phone keyboard (Select), stops under it. */
@@ -348,6 +368,13 @@
   }
   .tabIcon .lockBadge {
     right: 6px;
+  }
+  /* The "new update" dot on More, where a count badge would sit. */
+  .tabDot {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    box-shadow: 0 0 0 2px var(--white);
   }
   .tab[aria-current='page'],
   .tab[data-current] {
@@ -431,6 +458,26 @@
     font-feature-settings: 'liga';
     font-weight: normal;
     color: var(--ink-600);
+  }
+  /* A group's expand arrow (AppShell.dc.html `subIcon`: 20px, ink-500). */
+  .sheetChevron {
+    color: var(--ink-500);
+  }
+  /* The global a:hover is link blue, and a tap leaves hover behind on a phone:
+     sheet rows keep their own ink (as .sheetDanger does). */
+  .sheetItem:hover {
+    color: var(--text-primary);
+  }
+  /* A group's items, nested (owner 2026-12-10): regular weight, ink-700. */
+  .sheetSub,
+  .sheetSub:hover {
+    font-weight: var(--weight-regular);
+    color: var(--ink-700);
+  }
+  /* The design's 20px spacer: the item's icon starts under the group's label. */
+  .sheetIndent {
+    width: var(--space-5);
+    flex: none;
   }
   .sheetDanger,
   .sheetDanger:hover {

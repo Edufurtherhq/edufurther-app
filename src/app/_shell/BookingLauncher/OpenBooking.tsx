@@ -1,5 +1,7 @@
 'use client';
 
+import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
+import { useAppShell } from '@/app/_shell/useAppShell';
 import { useState } from 'react';
 import { SignInBookingFlow } from '@/app/_shell/SignInBookingFlow';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
@@ -31,6 +33,7 @@ export function OpenBooking({
   startAfterTime,
   timeZone,
 }: BookingLauncherProps & { mentor: Mentor }) {
+  const { member } = useAppShell();
   const [typeIdState, setTypeIdState] = useState<string | null>(null);
   const deviceZone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;
   const zone = timeZone ?? deviceZone;
@@ -76,6 +79,7 @@ export function OpenBooking({
       initialZone={zone}
       hideProfileLink={hideProfileLink}
       ratingUnknown={ratingUnknown}
+      helpLink={showHowThisWorks('booking', member) && <HowThisWorks place="booking" />}
       renderShell={(shell, body) => (
         <ModalShell
           title={shell.title}

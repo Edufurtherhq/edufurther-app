@@ -41,6 +41,14 @@ describe('VideoPlayer (Mux)', () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
+  it('a public clip has no token, and starts only when asked (a press on our frame)', () => {
+    const { rerender } = render(<VideoPlayer playbackId="pub1" onError={vi.fn()} />);
+    expect(h.props[0]!.tokens).toBeUndefined();
+    expect(h.props[0]!.autoPlay).toBeUndefined();
+    rerender(<VideoPlayer playbackId="pub1" onError={vi.fn()} startPlaying />);
+    expect(h.props.at(-1)!.autoPlay).toBe('any');
+  });
+
   it('a mock id never reaches the host: a still frame, or a failure on cue', () => {
     const onError = vi.fn();
     const { container, rerender } = render(

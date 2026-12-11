@@ -147,6 +147,12 @@ export type BookingFlowProps = {
     time: string;
     answers: Record<string, IntakeAnswer>;
   }) => void;
+  /**
+   * The page's "How this works" (Help.dc.html `panel`): under the session on
+   * wide screens, beside View profile on phones. The page decides (members
+   * with Help on); omitted, nothing.
+   */
+  helpLink?: ReactNode;
   /** Answers kept from before onboarding, filled back in. */
   initialAnswers?: Record<string, IntakeAnswer>;
   /** Back from onboarding: the missed-time note says the time went meanwhile. */
@@ -621,6 +627,7 @@ export function BookingFlow(p: BookingFlowProps) {
                 session,
                 typeSelect: types.length > 1 && at === 0 && typeSelect,
                 profileLink,
+                helpLink: p.helpLink,
               }
             : null
         }
@@ -643,6 +650,7 @@ export function BookingFlow(p: BookingFlowProps) {
       steps={{ at, total: steps.length, label: subtitle, show: step !== 'done' && !oneStep }}
       status={status}
       pickedRow={pickedRow}
+      helpLink={p.helpLink}
       stepContent={stepContent}
       done={step === 'done'}
       nextButton={nextButton}

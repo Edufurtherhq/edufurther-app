@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { BrandLogo } from '@/components/atoms/BrandLogo/BrandLogo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,6 +8,7 @@ import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
+import { NewDot, newUpdateName } from '@/components/atoms/NewDot/NewDot';
 import { AccountMenu, type AccountMenuItem } from '@/components/molecules/AccountMenu/AccountMenu';
 import { OfflineBanner } from '@/components/molecules/OfflineBanner/OfflineBanner';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
@@ -22,6 +22,7 @@ import type { LadderProgress } from '@/lib/utils/creditLadder';
 import type { Access, NavKey } from '@/lib/utils/access';
 import { cx } from '@/lib/utils/cx';
 import { INSTALL_MENU_COPY } from '@/lib/copy/installMenu';
+import { SheetAccountItems } from './SheetAccountItems';
 import styles from './AppShell.module.css';
 
 // The shell's dialogs open from a press (or a held link), never at first
@@ -294,6 +295,9 @@ export function AppShell({
       />
     ) : null;
   const counts = account?.counts ?? {};
+  // The account items' "new update" dot (What's new) shows on More too, while
+  // its sheet is shut: the sheet's Help row carries it once open (owner 2026-12-11).
+  const moreDot = !sheetOpen && !!account?.items.some((i) => i.dot);
   // The lock explainer: which item it's about, and where focus goes after.
   const [lock, setLock] = useState<string | null>(null);
   const lockReturn = useRef<HTMLElement | null>(null);
@@ -505,6 +509,7 @@ export function AppShell({
               ref={moreRef}
               type="button"
               className={styles.tab}
+              aria-label={newUpdateName('More', moreDot)}
               aria-expanded={sheetOpen}
               aria-controls="more-sheet"
               // Lit while its sheet is open, as well as on one of its pages (design).
@@ -516,6 +521,7 @@ export function AppShell({
             >
               <span className={styles.tabIcon}>
                 <Icon name="menu" size={22} />
+                {moreDot && <NewDot className={styles.tabDot} />}
               </span>
               More
             </button>
@@ -593,43 +599,9 @@ export function AppShell({
                   )}
                 </li>
               ))}
-              {account?.items.map((it) => (
-                <li key={it.key}>
-                  {it.href !== undefined && !it.external ? (
-                    // In-app: next/link, no full reload (review of #61).
-                    <Link
-                      href={it.href}
-                      className={cx(styles.sheetItem, it.danger && styles.sheetDanger)}
-                      onClick={() => setMoreOpen(false)}
-                    >
-                      <Icon name={it.icon} size={20} />
-                      {it.label}
-                    </Link>
-                  ) : it.href !== undefined ? (
-                    <ExternalLink
-                      href={it.href}
-                      label={it.label}
-                      className={cx(styles.sheetItem, it.danger && styles.sheetDanger)}
-                      onClick={() => setMoreOpen(false)}
-                    >
-                      <Icon name={it.icon} size={20} />
-                      {it.label}
-                    </ExternalLink>
-                  ) : (
-                    <button
-                      type="button"
-                      className={cx(styles.sheetItem, it.danger && styles.sheetDanger)}
-                      onClick={() => {
-                        setMoreOpen(false);
-                        it.onSelect();
-                      }}
-                    >
-                      <Icon name={it.icon} size={20} />
-                      {it.label}
-                    </button>
-                  )}
-                </li>
-              ))}
+              {account && (
+                <SheetAccountItems items={account.items} onClose={() => setMoreOpen(false)} />
+              )}
               {onInstall && (
                 <li className={styles.sheetInstall}>
                   <button

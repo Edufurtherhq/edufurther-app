@@ -88,6 +88,7 @@
 .warning,
 .danger,
 .pending,
+.muted,
 .progress {
   gap: var(--space-1);
   padding: 2px var(--space-2);
@@ -98,6 +99,11 @@
 .pending {
   background: var(--ink-100);
   color: var(--ink-700);
+}
+/* Feature requests.dc.html `PILL.notnow`: the pending grey, quieter ink. */
+.muted {
+  background: var(--ink-100);
+  color: var(--ink-600);
 }
 .progress {
   background: var(--blue-50);

@@ -16,9 +16,12 @@ export const withLine = (confirmed: boolean, first: string, when: string) =>
   `${confirmed ? 'Booked' : 'Requested'} with ${first} · ${when}`;
 
 export const INVITE_COPY = {
-  title: 'Get 3 free sessions every month',
-  body: 'Invite a friend who’s on this journey with you. Once they join and set up their profile, and you’ve attended your first session, you get 3 free sessions every month.',
-  friendJoined: 'Your friend joined. Attend your first session to get 3 free sessions every month.',
+  // Decision 370 (owner 2026-11-25): each step adds 1 credit a month, up to 3,
+  // in the credits card's words.
+  title: 'Earn up to 3 credits a month',
+  body: 'Invite a friend who’s on this journey with you. Once they finish their profile, you get 1 more credit a month, up to 3.',
+  friendJoined:
+    'Your friend joined, so you get 1 more credit a month. Attend your first session to get another.',
   unlocked:
     'Think of someone you’d love to walk this path with. Give them a free first session with a mentor who’s been where they want to go.',
 } as const;
@@ -34,7 +37,7 @@ export const NEXT_STEP = {
     action: 'Complete profile',
   },
   ready: {
-    kicker: (n: number) => `${n} free session${n === 1 ? '' : 's'} ready`,
+    kicker: (n: number) => `${n} ${n === 1 ? 'credit' : 'credits'} ready`,
     title: 'Book your first session',
     body: (goal: string | null) =>
       goal
@@ -63,10 +66,10 @@ export const GETTING_STARTED = {
   detailsWhy: (n: number) => `${n} of 4 details done · ${PROFILE_WHY}`,
   starter: 'Free with your starter credit',
   invitedNote: {
-    unlocked: 'Friend joined ✓ · First session ✓ · 3 free sessions a month are on',
+    unlocked: 'Friend joined ✓ · First session ✓ · You’ve earned 3 credits a month',
     friendJoined: 'Friend joined ✓ · Next: attend your first session',
-    shared: 'Link shared · Starts when a friend joins and you attend your first session',
-    none: 'Get 3 free sessions every month',
+    shared: 'Link shared · It counts once your friend finishes their profile',
+    none: 'Get 1 more credit a month',
   },
 } as const;
 

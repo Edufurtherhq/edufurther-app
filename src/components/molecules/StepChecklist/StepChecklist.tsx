@@ -14,7 +14,7 @@ export type ChecklistStep = {
 
 type StepChecklistProps = {
   steps: readonly ChecklistStep[];
-  /** The list's name ("How to get 3 free sessions every month"). */
+  /** The list's name ("Earn up to 3 credits a month"). */
   label: string;
   /**
    * Read after a done step's label, e.g. "done". Omit when the label's own

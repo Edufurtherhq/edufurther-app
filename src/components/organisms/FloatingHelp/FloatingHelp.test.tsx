@@ -60,3 +60,57 @@ describe('FloatingHelp', () => {
     expect(screen.queryByText(base.body)).not.toBeInTheDocument();
   });
 });
+
+describe('FloatingHelp menu (the corner Help button)', () => {
+  const menu = [
+    { key: 'search', label: 'Search help', icon: 'search' as const, href: '/help' },
+    {
+      key: 'request',
+      label: 'Request a feature',
+      icon: 'how_to_vote' as const,
+      href: '/help/requests',
+    },
+    {
+      key: 'call',
+      label: 'Talk to our team',
+      icon: 'support_agent' as const,
+      href: 'https://cal.example/x',
+      external: true,
+    },
+  ];
+
+  it('is a Help button that opens its menu on its first item; arrows move; Escape gives focus back', async () => {
+    render(<FloatingHelp show menu={menu} />);
+    const button = screen.getByRole('button', { name: 'Help' });
+    expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    expect(button).toHaveAttribute('data-help-corner');
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    const list = screen.getByRole('menu', { name: 'Help' });
+    expect(button).toHaveAttribute('aria-controls', list.id);
+    expect(screen.getByRole('menuitem', { name: 'Search help' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Request a feature' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    expect(
+      screen.getByRole('menuitem', { name: 'Talk to our team (opens in a new tab)' }),
+    ).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it('Request a feature goes to Feature requests and closes the menu', async () => {
+    render(<FloatingHelp show menu={menu} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Help' }));
+    const request = screen.getByRole('menuitem', { name: 'Request a feature' });
+    expect(request).toHaveAttribute('href', '/help/requests');
+    await userEvent.click(request);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing when not shown', () => {
+    render(<FloatingHelp show={false} menu={menu} />);
+    expect(screen.queryByRole('button', { name: 'Help' })).not.toBeInTheDocument();
+  });
+});

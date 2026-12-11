@@ -9,8 +9,10 @@
     "alternate_email",
     "arrow_back",
     "arrow_downward",
+    "arrow_drop_up",
     "arrow_forward",
     "arrow_upward",
+    "article",
     "attach_file",
     "auto_awesome",
     "badge",
@@ -22,6 +24,7 @@
     "calendar_today",
     "campaign",
     "chat",
+    "chat_bubble",
     "check",
     "check_box",
     "check_box_outline_blank",
@@ -73,6 +76,7 @@
     "home_pin",
     "hourglass_top",
     "how_to_reg",
+    "how_to_vote",
     "inbox",
     "info",
     "ios_share",
@@ -110,6 +114,7 @@
     "photo_camera",
     "picture_as_pdf",
     "play_arrow",
+    "play_circle",
     "power",
     "preview",
     "progress_activity",
@@ -170,5 +175,5 @@
     "work",
     "workspace_premium"
   ],
-  "sha256": "eb25df37d2ce3489c7668993caf927e9671cd2e4f4ea3e18d4a89dc4c14856c7"
+  "sha256": "5789085e48d2d82e1c25ef9bf2205c33b6f4f7876c49f9c34ffcdf91a1ce4848"
 }

@@ -43,6 +43,26 @@ export function useFocusAcrossLayouts<T extends HTMLElement>(
 }
 
 /**
+ * A WAI-ARIA menu's own keys, shared by every menu (AccountMenu, its Help
+ * submenu, RowMenu, FloatingHelp's menu): ArrowDown / ArrowUp move and wrap,
+ * Home / End jump. Returns true when the key was one of these (and handled).
+ */
+export function moveMenuFocus(e: KeyboardEvent, items: readonly HTMLElement[]): boolean {
+  const moves: Record<string, (i: number) => number> = {
+    ArrowDown: (i) => i + 1,
+    ArrowUp: (i) => i - 1,
+    Home: () => 0,
+    End: () => items.length - 1,
+  };
+  const move = moves[e.key];
+  if (!move || items.length === 0) return false;
+  e.preventDefault();
+  const at = move(items.indexOf(document.activeElement as HTMLElement));
+  items[(at + items.length) % items.length]!.focus();
+  return true;
+}
+
+/**
  * Escape that closes a popup list closes only the list, not the dialog around
  * it: useFocusTrap listens on document. Select and TokenField share this.
  */

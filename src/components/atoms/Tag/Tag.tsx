@@ -16,6 +16,8 @@ type TagProps = {
    *            (Bookings.dc.html: how a past session ended, and how long a
    *            request has left). Not the same spec as `free`, which is a
    *            rounded-rect in the same green. Takes a 14px icon before the text.
+   * muted    — the pending pill in a quieter ink-600: a status that's settled
+   *            and not happening (Feature requests.dc.html "Not now").
    * progress — the status pill in blue: something under way (Admin.dc.html
    *            "Application", a booking's "Upcoming").
    * area     — a grey, read-only chip: a mentor's help areas (Admin.dc.html drawer).
@@ -25,24 +27,7 @@ type TagProps = {
    * value    — an email value's name in blue (Admin Emails.dc.html Values tab,
    *            TokenField's list).
    */
-  tone:
-    | 'on-photo'
-    | 'neutral'
-    | 'topic'
-    | 'info'
-    | 'free'
-    | 'praise'
-    | 'mine'
-    | 'badge'
-    | 'success'
-    | 'warning'
-    | 'danger'
-    | 'pending'
-    | 'progress'
-    | 'area'
-    | 'fact'
-    | 'outline'
-    | 'value';
+  tone: TagTone;
   /**
    * rect — the status chip as a rounded rectangle, semibold
    * (CollapsibleSection.dc.html chip): neutral / success / warning / danger.
@@ -53,6 +38,26 @@ type TagProps = {
   children: ReactNode;
   className?: string;
 };
+
+export type TagTone =
+  | 'on-photo'
+  | 'neutral'
+  | 'topic'
+  | 'info'
+  | 'free'
+  | 'praise'
+  | 'mine'
+  | 'badge'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'pending'
+  | 'muted'
+  | 'progress'
+  | 'area'
+  | 'fact'
+  | 'outline'
+  | 'value';
 
 /** A non-interactive label. */
 export function Tag({ tone, shape, as: El = 'span', children, className }: TagProps) {

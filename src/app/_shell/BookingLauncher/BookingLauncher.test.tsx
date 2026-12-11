@@ -8,8 +8,19 @@ import { BookingLauncher } from './BookingLauncher';
 // into this unit.
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 // A member who has finished onboarding: no setup box, no draft.
+const shell = vi.hoisted(() => ({
+  viewer: { kind: 'member', id: 'u1', isMentor: false } as Record<string, unknown>,
+  helpOn: false,
+}));
 vi.mock('@/app/_shell/useAppShell', () => ({
-  useAppShell: () => ({ viewer: { kind: 'member', id: 'u1', isMentor: false } }),
+  useAppShell: () => ({
+    viewer: shell.viewer,
+    member: shell.viewer.kind === 'member' ? shell.viewer : null,
+  }),
+}));
+vi.mock('@/lib/config/help', async (orig) => ({
+  ...(await orig<object>()),
+  helpEnabled: () => shell.helpOn,
 }));
 vi.mock('@/components/organisms/BookingFlow/BookingFlow', () => ({
   BookingFlow: (p: {
@@ -19,6 +30,7 @@ vi.mock('@/components/organisms/BookingFlow/BookingFlow', () => ({
     hideProfileLink?: boolean;
     sessionTypeId?: string | null;
     startAfterTime?: boolean;
+    helpLink?: unknown;
     onClose: () => void;
   }) => (
     <div
@@ -28,6 +40,7 @@ vi.mock('@/components/organisms/BookingFlow/BookingFlow', () => ({
       data-after-time={String(!!p.startAfterTime)}
       data-rating-unknown={String(!!p.ratingUnknown)}
       data-hide-profile={String(!!p.hideProfileLink)}
+      data-help-link={String(!!p.helpLink)}
     >
       {p.mentor.name}
       <button type="button" onClick={p.onClose}>
@@ -151,5 +164,37 @@ describe('BookingLauncher', () => {
     render(<BookingLauncher entryPoint="home" mentor={mentor} onClose={vi.fn()} />);
     expect(slotsArgs).toHaveBeenLastCalledWith('m1', 'st-general', deviceTimeZone());
     types = null;
+  });
+
+  describe('How this works (the page decides; no empty slot)', () => {
+    afterEach(() => {
+      shell.viewer = { kind: 'member', id: 'u1', isMentor: false };
+      shell.helpOn = false;
+    });
+    const flow = () => {
+      render(<BookingLauncher entryPoint="home" mentor={mentor} onClose={vi.fn()} />);
+      return screen.getByTestId('flow');
+    };
+
+    it('Help off: no helpLink', () => {
+      expect(flow()).toHaveAttribute('data-help-link', 'false');
+    });
+
+    it('Help on, a mentee: the helpLink', () => {
+      shell.helpOn = true;
+      expect(flow()).toHaveAttribute('data-help-link', 'true');
+    });
+
+    it('Help on, the wrong role (a mentor) or a guest: no helpLink', () => {
+      shell.helpOn = true;
+      shell.viewer = { kind: 'member', id: 'u2', isMentor: true };
+      const { unmount } = render(
+        <BookingLauncher entryPoint="home" mentor={mentor} onClose={vi.fn()} />,
+      );
+      expect(screen.getByTestId('flow')).toHaveAttribute('data-help-link', 'false');
+      unmount();
+      shell.viewer = { kind: 'guest' };
+      expect(flow()).toHaveAttribute('data-help-link', 'false');
+    });
   });
 });

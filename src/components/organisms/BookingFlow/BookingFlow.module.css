@@ -248,6 +248,18 @@
   padding: var(--space-3);
   border-top: var(--border-hairline) solid var(--border-muted);
 }
+/* View profile and "How this works" share the row, at its two ends. */
+.summaryLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* "How this works" keeps its own width at the foot of the session column. */
+.helpLink {
+  display: flex;
+}
 .done {
   flex: 1;
   display: flex;

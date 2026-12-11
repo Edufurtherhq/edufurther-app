@@ -19,7 +19,7 @@ type MenteeReturningViewProps = {
   nextBooking: Booking | null;
   /** No confirmed session, but a request awaiting the mentor. */
   hasPending: boolean;
-  /** Free sessions left this month, for the idle line; null when not unlocked. */
+  /** Monthly credits left, for the idle line; null when not unlocked. */
   freeLeft: number | null;
   /** "View mentors" on the KPI, once there's someone to list. */
   onViewMentors: (() => void) | null;
@@ -117,7 +117,7 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
           title="Nothing booked yet"
           body={
             p.freeLeft
-              ? `Book a mentor you’ve met or someone new. ${p.freeLeft} free session${p.freeLeft === 1 ? '' : 's'} left this month.`
+              ? `Book a mentor you’ve met or someone new. ${p.freeLeft} ${p.freeLeft === 1 ? 'credit' : 'credits'} left this month.`
               : 'Book a mentor you’ve met or someone new.'
           }
           action={

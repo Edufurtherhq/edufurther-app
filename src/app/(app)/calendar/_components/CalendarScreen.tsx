@@ -60,6 +60,7 @@ import { lockedPageGate, memberGate, type MemberGateCopy } from '@/app/_shell/Me
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { useCalendarReconnect } from '@/app/_shell/useCalendarReconnect';
 import { CalendarSkeleton } from './CalendarSkeleton';
+import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { SaveBar, type SaveProblem } from './SaveBar';
 import { useHoursDraft } from './useHoursDraft';
 import styles from './CalendarScreen.module.css';
@@ -81,6 +82,13 @@ const HEADER = {
 /** /calendar — the mentor's availability (Calendar v2.dc.html, scene Available). */
 export function CalendarScreen() {
   const { viewer, member, access } = useAppShell();
+  // "How this works" on the title's line (Help.dc.html `panel`), when it shows.
+  const header = {
+    ...HEADER,
+    titleAside: showHowThisWorks('calendar', member) ? (
+      <HowThisWorks place="calendar" />
+    ) : undefined,
+  };
   const online = useOnline();
   const isMentor = !!member?.isMentor;
   // A locked page (the setup lock) fetches nothing it won't show.
@@ -419,7 +427,7 @@ export function CalendarScreen() {
   else if (panel || loading || !ready)
     body = (
       <>
-        <PageHeader {...HEADER} />
+        <PageHeader {...header} />
         {panel ?? <CalendarSkeleton />}
       </>
     );
@@ -432,7 +440,7 @@ export function CalendarScreen() {
         {/* Busy for a mentor who paused themselves; Available for a listed one with
             hours. An admin-unlisted mentor gets neither (they can't change it). */}
         <PageHeader
-          {...HEADER}
+          {...header}
           actions={
             busy ? (
               <StatusPill

@@ -7,7 +7,9 @@ import { INVITE_LINK_SHARE } from '@/lib/copy/invite';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import styles from './InviteModal.module.css';
 
-const SUBTITLE_LOCKED = 'Get 3 free sessions every month.';
+// Decision 370: each step adds 1 credit a month on its own, up to 3.
+const SUBTITLE_LOCKED =
+  'A friend who finishes their profile adds 1 credit a month. So does your first session.';
 const SUBTITLE_UNLOCKED =
   'Think of someone you’d love to walk this path with. Give them a free first session with a mentor who’s been where they want to go.';
 
@@ -81,11 +83,11 @@ export function InviteModal({
       <div className={styles.body}>
         {unlocked ? (
           <Badge type="accent" color="green" icon="check_circle" className={styles.badge}>
-            You get 3 free sessions a month
+            You’ve earned 3 credits a month
           </Badge>
         ) : (
           // The tense says done or not, so no extra label (StepChecklist).
-          <StepChecklist steps={steps} label="How to get 3 free sessions every month" />
+          <StepChecklist steps={steps} label="Earn up to 3 credits a month" />
         )}
 
         <LinkSharePanel

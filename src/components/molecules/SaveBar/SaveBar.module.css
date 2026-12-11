@@ -26,6 +26,12 @@
   display: none;
 }
 
+/* Unsaved changes come first: the corner Help button (FloatingHelp `menu`)
+   steps aside while the bar is up, so it never covers Save. */
+:global(html):has(.bar) :global([data-help-corner]) {
+  display: none;
+}
+
 /* DIVERGENCE: the design's red-600 is 3.1:1 on ink-900; red-300 is 5.6:1. */
 .error {
   font-size: var(--text-p-xs);

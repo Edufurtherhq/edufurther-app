@@ -1,0 +1,95 @@
+/* HelpArticle.dc.html: the article's written part, from sanitised HTML. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  font-family: var(--font-sans);
+  font-size: var(--text-p-md);
+  line-height: var(--lh-p);
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+}
+.body :where(p, ul, h2, h3, h4, pre, figure) {
+  margin: 0;
+}
+.body :where(h2, h3, h4) {
+  font-size: var(--text-p-md);
+  font-weight: var(--weight-semibold);
+}
+.body :where(ul) {
+  padding-left: var(--space-5);
+}
+.body a {
+  color: var(--blue-500);
+  text-decoration: underline;
+}
+.body a:hover {
+  color: var(--blue-700);
+}
+.body a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+.body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-xl);
+}
+.body code {
+  font-size: var(--text-p-sm);
+}
+
+/* Steps: a 28px numbered disc beside each line. */
+.body ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.body ol > li {
+  counter-increment: step;
+  position: relative;
+  min-height: var(--space-7);
+  padding: 3px 0 0 calc(var(--space-7) + var(--space-3));
+}
+.body ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--blue-50);
+  color: var(--blue-700);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+/* Good to know: the article's tip. */
+.body blockquote {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--blue-50);
+  font-size: var(--text-p-sm);
+  color: var(--ink-700);
+}
+.body blockquote :where(p, h2, h3, h4) {
+  margin: 0;
+  font-size: var(--text-p-sm);
+}
+.body blockquote :where(strong, h2, h3, h4):first-child {
+  font-weight: var(--weight-semibold);
+  color: var(--ink-900);
+}

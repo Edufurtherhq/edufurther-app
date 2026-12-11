@@ -1,0 +1,13 @@
+/* The clip fills HelpArticle's 16:9 frame. */
+.player,
+.player > * {
+  width: 100%;
+  height: 100%;
+}
+.videoFailed {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--text-p-sm);
+  text-align: center;
+  color: var(--white);
+}

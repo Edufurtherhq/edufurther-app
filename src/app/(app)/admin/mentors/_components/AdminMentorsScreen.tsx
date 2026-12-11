@@ -51,7 +51,7 @@ import { MentorTable } from './MentorTable';
 import { AdminBulkBar } from '../../_components/AdminBulkBar';
 import { AdminTableSkeleton, adminTable } from '../../_components/AdminTable';
 import { toggleAllIds, toggleId } from '../../_components/RowChecks';
-import { AdminLoadError } from '../../_components/AdminLoadError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import styles from './AdminMentorsScreen.module.css';
 
 const panelOf = (t: MentorTab) => `admin-mentors-${t}`;
@@ -332,7 +332,7 @@ export function AdminMentorsScreen() {
         <div ref={tableRef} tabIndex={-1} className={styles.region}>
           {listStatus === 'loading' && <AdminTableSkeleton label={MENTOR_TABLE.loading} />}
           {listStatus === 'error' && (
-            <AdminLoadError
+            <LoadError
               framed
               headingLevel={2}
               title={MENTOR_STATES.error.title}

@@ -266,11 +266,11 @@ describe('the credits copy names no number (the monthly amount follows the level
   it('row 3 and step 3', () => {
     const mentee = live.roles.mentee!;
     expect(mentee.welcome.rows[2]).toMatchObject({
-      title: 'Free sessions every month',
+      title: 'Earn credits every month',
       meta: 'Your credits refill each month.',
     });
     expect(mentee.steps[2]).toMatchObject({
-      title: 'Free sessions every month',
+      title: 'Earn credits every month',
       body: 'Your credits refill each month. Tap here to see what’s left and how credits work.',
     });
     expect(JSON.stringify(mentee)).not.toMatch(/\b3 free\b/);

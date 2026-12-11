@@ -1,4 +1,8 @@
 import type { Viewer } from '@/types/mentor';
+import type {
+  AccountMenuGroup,
+  AccountMenuLeaf,
+} from '@/components/molecules/AccountMenu/AccountMenu';
 import { accountItems, countsFor, isMenteeSide } from './useAppShell';
 import { creditsView } from '@/lib/utils/credits';
 
@@ -10,6 +14,7 @@ vi.mock('./useCreditLadder', () => ({
   }),
 }));
 vi.mock('@/lib/api/data/auth', () => ({ useSignOut: () => vi.fn() }));
+vi.mock('@/lib/analytics/track', () => ({ track: vi.fn() }));
 vi.mock('@/lib/api/data/viewer', () => ({ useViewer: () => ({ kind: 'guest' }) }));
 
 type Member = Extract<Viewer, { kind: 'member' }>;
@@ -106,9 +111,87 @@ describe('accountItems (AppShell.dc.html account menu)', () => {
       fullName: 'Ada Obi',
       email: 'ada@example.com',
     });
-    expect(fresh(mentee, vi.fn())[0]!.href).toBe(
+    expect((fresh(mentee, vi.fn())[0] as AccountMenuLeaf).href).toBe(
       'https://cal.example/edufurther/welcome?name=Ada+Obi&email=ada%40example.com',
     );
+  });
+
+  it('Help on: one Help item holds its pages; Talk to our team moves in, first, for mentees only (owner 2026-12-10)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_MATCH_CALL_URL', 'https://cal.example/match');
+    vi.resetModules();
+    const { accountItems: fresh } = await import('./useAppShell');
+    const mentee = member({ isMentor: false, isApprovedMentor: false, isMentee: true });
+    const items = fresh(mentee, vi.fn(), undefined, false, undefined, {});
+    // Exists once: not at the top level any more.
+    expect(items.map((i) => i.label)).toEqual(['Help', 'Logout']);
+    const help = items[0] as AccountMenuGroup;
+    expect(help).toMatchObject({ icon: 'help', dot: false });
+    expect(help.children.map((c) => [c.label, c.icon, c.href])).toEqual([
+      ['Talk to our team', 'support_agent', 'https://cal.example/match'],
+      ['Help centre', 'menu_book', '/help'],
+      ['Feature requests', 'how_to_vote', '/help/requests'],
+      ['What’s new', 'campaign', '/help/whats-new'],
+    ]);
+    // Mentors: the three pages, no call.
+    const mentorHelp = fresh(
+      member(),
+      vi.fn(),
+      undefined,
+      false,
+      undefined,
+      {},
+    )[1] as AccountMenuGroup;
+    expect(mentorHelp.children.map((c) => c.label)).toEqual([
+      'Help centre',
+      'Feature requests',
+      'What’s new',
+    ]);
+  });
+
+  it('Help on: picking a Help item records help_opened with where it was picked', async () => {
+    const { track } = await import('@/lib/analytics/track');
+    const help = accountItems(
+      member(),
+      vi.fn(),
+      undefined,
+      false,
+      undefined,
+      {},
+    )[1] as AccountMenuGroup;
+    help.children[1]!.onPick!('more_sheet');
+    expect(track).toHaveBeenCalledWith('help_opened', {
+      from: 'more_sheet',
+      to: 'requests',
+      role: 'mentor',
+    });
+  });
+
+  it('Help on: the "new" dot sits on Help and on What’s new', () => {
+    const help = accountItems(member(), vi.fn(), undefined, false, undefined, {
+      whatsNewDot: true,
+    })[1] as AccountMenuGroup;
+    expect(help.dot).toBe(true);
+    expect(help.children.map((c) => !!c.dot)).toEqual([false, false, true]);
+  });
+
+  it('Help on: the tour replay named “What’s new” gives way to the page; the Welcome tour stays', () => {
+    const replay = (label: string) =>
+      accountItems(
+        member(),
+        vi.fn(),
+        undefined,
+        false,
+        { label, href: '/home?tour=replay' },
+        {},
+      ).map((i) => i.label);
+    expect(replay('What’s new')).toEqual(['View profile', 'Help', 'Logout']);
+    expect(replay('Welcome tour')).toEqual(['View profile', 'Help', 'Welcome tour', 'Logout']);
+    // Help off: the replay as before.
+    expect(
+      accountItems(member(), vi.fn(), undefined, false, { label: 'What’s new', href: '/x' }).map(
+        (i) => i.label,
+      ),
+    ).toEqual(['View profile', 'What’s new', 'Logout']);
   });
 
   it('no member (loading, or not signed in as a member): Logout only', () => {

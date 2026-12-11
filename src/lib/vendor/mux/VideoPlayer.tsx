@@ -10,10 +10,15 @@ import styles from './VideoPlayer.module.css';
 
 type Props = {
   playbackId: string;
-  /** The signed playback token. A credential: never logged, stored or tracked. */
-  token: string;
+  /**
+   * The signed playback token. A credential: never logged, stored or tracked.
+   * Left out for a public clip (Help articles' how-to videos).
+   */
+  token?: string;
   /** The player failed to load or play (an expired token, the host down). */
   onError: () => void;
+  /** Start at once: the person already pressed Play on our own frame (Help). */
+  startPlaying?: boolean;
   className?: string;
 };
 
@@ -29,9 +34,10 @@ const MOCK_PREFIX = 'mock-';
  * where the video host enters. Viewer data stays here: Mux Data is off
  * (`disableTracking`, no beacons to its collector) and so are its cookies.
  * The token signs playback only, so there is no poster (it would need its
- * own thumbnail token) and no storyboard. Never autoplays.
+ * own thumbnail token) and no storyboard. Never starts by itself: only
+ * `startPlaying`, after a press.
  */
-export function VideoPlayer({ playbackId, token, onError, className }: Props) {
+export function VideoPlayer({ playbackId, token, onError, startPlaying, className }: Props) {
   if (playbackId.startsWith(MOCK_PREFIX))
     return (
       <MockClip
@@ -44,7 +50,9 @@ export function VideoPlayer({ playbackId, token, onError, className }: Props) {
     <MuxPlayer
       className={className}
       playbackId={playbackId}
-      tokens={{ playback: token }}
+      tokens={token ? { playback: token } : undefined}
+      // 'any': muted when the browser refuses sound, so one press always plays.
+      autoPlay={startPlaying ? 'any' : undefined}
       streamType="on-demand"
       poster=""
       preload="metadata"
