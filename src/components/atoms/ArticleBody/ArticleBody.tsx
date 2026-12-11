@@ -12,17 +12,33 @@ type ArticleBodyProps = {
   className?: string;
 };
 
-/** The sanitiser opens outside links in a new tab; the name says so, as ExternalLink's does. */
-const NEW_TAB_LINK = /(<a\b[^>]*\btarget="_blank"[^>]*>[\s\S]*?)(<\/a>)/g;
-const NEW_TAB_NOTE = '<span class="sr-only"> (opens in a new tab)</span>';
+/** An anchor that opens a new tab, however its target is quoted or cased. */
+const NEW_TAB_LINK = /<a\b([^>]*\btarget\s*=\s*["']?_blank\b["']?[^>]*)>([\s\S]*?)<\/a>/gi;
+
+/**
+ * The sanitiser opens outside links in a new tab. Like `newTabProps`, the name
+ * says so in one aria-label (a space-led sr-only span can lose its words,
+ * failure log #51). The label is the link's own text, tags stripped; text is
+ * already entity-encoded, and `"` is escaped so the attribute can't be left.
+ */
+export function nameNewTabLinks(html: string): string {
+  return html.replace(NEW_TAB_LINK, (whole, attrs: string, inner: string) => {
+    if (/\baria-label\s*=/i.test(attrs)) return whole;
+    const text = inner
+      .replace(/<[^>]*>/g, '')
+      .replace(/"/g, '&quot;')
+      .trim();
+    if (!text) return whole;
+    return `<a${attrs} aria-label="${text} (opens in a new tab)">${inner}</a>`;
+  });
+}
 
 /**
  * One article's written body (HelpArticle.dc.html): numbered steps for an
  * ordered list, a "Good to know" box for a blockquote, links in blue.
  */
 export function ArticleBody({ html, className }: ArticleBodyProps) {
-  // Adds only our own fixed text: nothing from the article is unescaped here.
-  const body = useMemo(() => html.replace(NEW_TAB_LINK, `$1${NEW_TAB_NOTE}$2`), [html]);
+  const body = useMemo(() => nameNewTabLinks(html), [html]);
   return (
     <div
       className={cx(styles.body, className)}
