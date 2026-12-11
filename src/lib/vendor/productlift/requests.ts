@@ -27,7 +27,7 @@ import {
 import { REQUESTS_CACHE, SEARCH_FETCH, getFeatureRequests, shortName } from './help';
 import { memberKey, type Member } from './member';
 import { memberText, textToHtml, toPlainText } from './sanitize';
-import { recordVote, votedFor } from '../runtimeCache';
+import { recordCommentCount, recordVote, votedFor } from '../runtimeCache';
 
 /**
  * Feature requests, written as the member (votes, comments, new requests),
@@ -161,6 +161,9 @@ export async function addComment(
   });
   refresh('requests');
   const c = toComment(obj(body).data);
+  // One more on the count its page recorded (none recorded: the page counts it next).
+  if (!c?.moderation || c.moderation === 'approved')
+    await recordCommentCount(requestKey, (n) => (n === undefined ? undefined : n + 1));
   return {
     id: c?.id ?? `new-${Date.now()}`,
     author: shortName(c?.authorName || (await member.name()) || ''),

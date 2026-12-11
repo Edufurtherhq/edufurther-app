@@ -15,13 +15,16 @@ export const articleHref = (key: string) => `/help/articles/${encodeURIComponent
 export type HelpArticleData = {
   key: string;
   title: string;
-  lead: string;
   section: string;
   body: HelpArticleBlock[];
   related: HelpRelated[];
 };
 
-/** An article's lead (its excerpt) and its topic's other articles, from the index. */
+/**
+ * An article's topic's other articles, from the index. No lead: ProductLift
+ * has no summary field, and its description_short (the excerpt's old source)
+ * is the first paragraph cut short, so a lead repeated the body (staging D1).
+ */
 export function articleContext(index: HelpIndex | null, key: string) {
   for (const s of index?.sections ?? []) {
     const me = s.articles.find((a) => a.key === key);
@@ -30,16 +33,13 @@ export function articleContext(index: HelpIndex | null, key: string) {
       .filter((a) => a.key !== key)
       .slice(0, RELATED)
       .map((a) => ({ key: a.key, title: a.title, href: articleHref(a.key) }));
-    return { lead: me.excerpt, related };
+    return { related };
   }
-  return { lead: '', related: [] };
+  return { related: [] };
 }
 
 /** The article for HelpArticle: its videos become players mounted on Play. */
-export function toArticleView(
-  a: HelpArticle,
-  ctx: { lead: string; related: HelpRelated[] },
-): HelpArticleData {
+export function toArticleView(a: HelpArticle, ctx: { related: HelpRelated[] }): HelpArticleData {
   const body: HelpArticleBlock[] = a.body.map((b) =>
     b.kind === 'html'
       ? b
@@ -52,7 +52,6 @@ export function toArticleView(
   return {
     key: a.key,
     title: a.title,
-    lead: ctx.lead,
     section: a.sectionTitle,
     body,
     related: ctx.related,

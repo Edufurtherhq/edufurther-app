@@ -20,6 +20,8 @@ export type FakePost = {
   is_published?: boolean | null;
   moderation_status?: string | null;
   votes_count?: number;
+  /** ProductLift's own count: it can stay 0 with comments posted (staging, 2026-12-11). */
+  comments_count?: number;
   views_count?: number;
   created_at?: string;
   latest_status_change_at?: string;
@@ -56,11 +58,24 @@ const TAB_SLUGS: Record<string, number> = Object.fromEntries(
 );
 const DEFAULT_DAY = '2026-12-01T10:00:00.000000Z';
 
+/**
+ * What ProductLift sends as description_short: the description's text cut at
+ * about 150 characters with "..." added (staging, 2026-12-11), not a summary.
+ */
+export const descriptionShort = (html: string) =>
+  `${html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 150)}...`;
+
 function full(p: FakePost) {
+  const description = p.description ?? `<p>${p.title}</p>`;
   return {
     ...p,
-    description: p.description ?? `<p>${p.title}</p>`,
-    description_short: p.title,
+    description,
+    description_short: descriptionShort(description),
+    comments_count: p.comments_count ?? 0,
     created_at: p.created_at ?? DEFAULT_DAY,
     latest_status_change_at: p.latest_status_change_at ?? p.created_at ?? null,
     status: { id: p.status_id ?? 0, name: 'ProductLift name', tab_id: p.tab_id },
@@ -136,16 +151,28 @@ const art = (id: string, title: string, section_id: number, tags: string[], more
   post(id, title, HELP, { section_id, tags, ...more });
 const ask = (id: string, title: string, status_id: number, votes_count: number, day: string) =>
   post(id, title, FEEDBACK, { status_id, votes_count, created_at: at(day) });
+// Roadmap and changelog posts are tagged "both" unless they say otherwise.
 const lane = (id: string, status_id: number, more: Partial<FakePost> = {}) =>
-  post(id, id, ROADMAP, { status_id, ...more });
+  post(id, id, ROADMAP, { status_id, tags: [ROLE_TAGS.both], ...more });
 const log = (id: string, title: string, status_id: number, day: string, more = {}) =>
-  post(id, title, CHANGELOG, { status_id, latest_status_change_at: at(day), ...more });
+  post(id, title, CHANGELOG, {
+    status_id,
+    latest_status_change_at: at(day),
+    tags: [ROLE_TAGS.both],
+    ...more,
+  });
 const say = (id: string, comment: string, name: string, role: string, day: string) => ({
   id,
   comment,
   author: { name, role },
   created_at: at(day),
 });
+/** Longer than a row's snippet and ProductLift's description_short. */
+export const LONG =
+  '<p>Use the filters on Explore to narrow mentors by country, subject and the language ' +
+  'you want to speak. Each filter you pick keeps the mentors who match it, and the count ' +
+  'beside Show mentors changes as you go, so you can see how many are left.</p>' +
+  '<p>Clear one with its cross.</p>';
 const VIDEO = '<p>https://stream.mux.com/AbCdEfGhIj0123456789</p>';
 const STAGING = { section_id: STAGING_TEST_SECTION_ID };
 const { both, mentee, mentor } = ROLE_TAGS;
@@ -166,7 +193,7 @@ export function samplePortal(): Portal {
         views_count: 40,
         description: `<h1>Sign in</h1><p>Type the code.</p>${VIDEO}<script>alert(1)</script>`,
       }),
-      art('aMentee1', 'Filters on Explore', 26325, [mentee]),
+      art('aMentee1', 'Filters on Explore', 26325, [mentee], { description: LONG }),
       art('aMentor1', 'Create a session type', 26326, [mentor]),
       art('aDraft1', 'Install the app', 26321, [both], { is_published: false }),
       art('aUntag1', 'Untagged sign in', 26321, []),
@@ -188,6 +215,9 @@ export function samplePortal(): Portal {
       ...[1, 2, 3, 4, 5, 6].map((n) =>
         lane(`mDone${n}`, 34192, { latest_status_change_at: at(`11-0${n}`) }),
       ),
+      // Coming next for mentors only, and one with no role tag (shown to nobody).
+      lane('mMentor1', 34189, { tags: [mentor] }),
+      lane('mUntag1', 34189, { tags: [] }),
       // Changelog.
       log('cAdd1', 'Unread chats on Messages', 34285, '12-03', {
         description_changelog: '<p>The badge counts chats &amp; more.</p>',
@@ -198,6 +228,7 @@ export function samplePortal(): Portal {
       // Role-tagged updates: mentors only, and one tagged for each role.
       log('cMentor1', 'Faster session type setup', 34287, '11-30', { tags: [mentor] }),
       log('cRoles1', 'Calmer emails', 34287, '11-25', { tags: [mentee, mentor] }),
+      log('cUntag1', 'No role tag', 34285, '12-02', { tags: [] }),
     ],
     comments: {
       rReal1: [

@@ -170,6 +170,12 @@ describe('toPost', () => {
     expect(toPost({ id: 'k' })!.published).toBeNull();
   });
 
+  it('never takes description_short: it is the description cut short with "...", not a summary', () => {
+    const post = toPost({ id: 'k', description: '<p>Long text</p>', description_short: 'Long...' });
+    expect(post).not.toHaveProperty('excerpt');
+    expect(Object.values(post!)).not.toContain('Long...');
+  });
+
   it('no key, no post', () => {
     expect(toPost({ title: 'x' })).toBeNull();
     expect(toPost(null)).toBeNull();

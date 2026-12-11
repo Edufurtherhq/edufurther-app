@@ -23,10 +23,15 @@ export function fail(status: number, retryAfter?: number): NextResponse {
   return res;
 }
 
-/** A member's own answer: their browser may reuse it for a minute, nothing shared may. */
+/**
+ * A member's own answer, never kept by a browser or a CDN. The server's
+ * ProductLift cache (tagged, busted by every write) and React Query already
+ * spare the portal; a browser copy (it was `max-age=60`) outlived those
+ * busts, so a vote's refetch read the old count back for up to a minute.
+ */
 export function ok<T>(body: T): NextResponse {
   const res = NextResponse.json(body);
-  res.headers.set('cache-control', 'private, max-age=60');
+  res.headers.set('cache-control', 'no-store');
   return res;
 }
 

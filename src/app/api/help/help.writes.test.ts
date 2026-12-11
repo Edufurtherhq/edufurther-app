@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   revalidated: [] as string[],
   name: 'Ada Okeke' as string | null,
   voted: new Map<string, string[]>(),
+  commentCounts: new Map<string, number>(),
 }));
 vi.mock('@/lib/vendor/supabase/server', () => ({
   verifiedUserId: async () => h.member?.id ?? null,
@@ -41,6 +42,11 @@ vi.mock('@/lib/vendor/runtimeCache', () => ({
     if (on) keys.add(key);
     else keys.delete(key);
     h.voted.set(id, [...keys]);
+  },
+  commentCounts: async () => Object.fromEntries(h.commentCounts),
+  recordCommentCount: async (key: string, n: number | ((r?: number) => number | undefined)) => {
+    const next = typeof n === 'function' ? n(h.commentCounts.get(key)) : n;
+    if (next !== undefined) h.commentCounts.set(key, next);
   },
 }));
 
@@ -75,6 +81,7 @@ beforeEach(() => {
   h.member = { id: 'sub-1', email: 'ada@example.com', accessToken: 'tok' };
   h.used.clear();
   h.voted.clear();
+  h.commentCounts.clear();
   h.revalidated = [];
   h.name = 'Ada Okeke';
   forgetMembers();
@@ -312,6 +319,17 @@ describe('comments', () => {
     });
     const body = (await res.json()) as FeatureRequestComment;
     expect(body).toMatchObject({ author: 'Ada O.', team: false, body: '<b>Yes</b> & please' });
+  });
+
+  it('one more on the comment count its page recorded; none recorded, none guessed (D4)', async () => {
+    const post = (key: string) =>
+      comment(send(`/api/help/requests/${key}/comments`, 'POST', { body: 'Me too' }), params(key));
+    h.commentCounts.set('rStage1', 1);
+    expect((await post('rStage1')).status).toBe(201);
+    expect(h.commentCounts.get('rStage1')).toBe(2);
+    h.commentCounts.clear();
+    expect((await post('rStage1')).status).toBe(201);
+    expect(h.commentCounts.has('rStage1')).toBe(false);
   });
 
   it('under 3 characters, not JSON, or too big → 400, nothing sent', async () => {

@@ -74,3 +74,52 @@ export async function recordVote(memberId: string, requestKey: string, voted: bo
     // Unrecorded: the request's own page reads its voter list and puts it back.
   }
 }
+
+// ---- Comments on each feature request --------------------------------------------
+
+/**
+ * How many comments each request has, as its own page last counted them (and
+ * our comment writes since). ProductLift's comments_count can stay 0 after a
+ * comment is posted (staging, 2026-12-11), and reading every row's comments
+ * would spend its 60-a-minute limit, so the list shows the larger of the two.
+ * One entry for all requests: one read per list.
+ */
+const COMMENTS_KEY = 'comment-counts';
+
+/** Request key → comments counted; empty when nothing is recorded. Never throws. */
+export async function commentCounts(): Promise<Record<string, number>> {
+  try {
+    const v = await cache().get(COMMENTS_KEY);
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    return Object.fromEntries(
+      Object.entries(v).filter(
+        (e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Records a request's comment count: `count` as counted, or worked out from
+ * the recorded one (undefined: none recorded; returning undefined writes
+ * nothing). An unchanged count writes nothing. Never throws.
+ */
+export async function recordCommentCount(
+  requestKey: string,
+  count: number | ((recorded: number | undefined) => number | undefined),
+) {
+  try {
+    const counts = await commentCounts();
+    const next = typeof count === 'function' ? count(counts[requestKey]) : count;
+    if (next === undefined || next === counts[requestKey]) return;
+    await cache().set(
+      COMMENTS_KEY,
+      { ...counts, [requestKey]: next },
+      { ttl: VOTES_TTL, name: '' },
+    );
+  } catch {
+    // Unrecorded: the list shows ProductLift's count until the page counts again.
+  }
+}
