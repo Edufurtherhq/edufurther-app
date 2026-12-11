@@ -12,9 +12,9 @@ import { HELP_COPY as C } from '@/lib/copy/help';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
 import { useDebouncedValue } from '@/lib/utils/useDebouncedValue';
 import { HelpHomeView, type HelpSearch } from './HelpHomeView';
+import { useRetrying } from '@/app/_shell/help/useRetrying';
 import { homeData, resultItems } from './helpModel';
 import { useHelpPage } from './useHelpPage';
-import { useRetrying } from './useRetrying';
 import styles from './HelpCentre.module.css';
 
 /** Typing pauses this long before the search is asked. */

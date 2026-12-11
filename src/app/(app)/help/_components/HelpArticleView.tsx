@@ -5,22 +5,10 @@ import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
-import {
-  HelpArticle,
-  type HelpArticleBlock,
-  type HelpRelated,
-} from '@/components/organisms/HelpArticle/HelpArticle';
+import type { HelpArticleData } from '@/app/_shell/help/helpArticles';
+import { HelpArticle } from '@/components/organisms/HelpArticle/HelpArticle';
 import { HELP_COPY as C, type HelpContact } from '@/lib/copy/help';
 import styles from './HelpCentre.module.css';
-
-export type HelpArticleData = {
-  key: string;
-  title: string;
-  lead: string;
-  section: string;
-  body: HelpArticleBlock[];
-  related: HelpRelated[];
-};
 
 type Props = {
   status: 'loading' | 'error' | 'notFound' | 'ready';

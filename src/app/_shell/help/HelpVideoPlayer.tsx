@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { HELP_COPY } from '@/lib/copy/help';
 import { VideoPlayer } from '@/lib/vendor/mux/VideoPlayer';
-import styles from './HelpCentre.module.css';
+import styles from './HelpVideoPlayer.module.css';
 
 /**
  * An article's how-to clip (a public Mux id from the article), playing as

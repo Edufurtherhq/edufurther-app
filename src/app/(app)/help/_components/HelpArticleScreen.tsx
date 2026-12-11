@@ -2,23 +2,23 @@
 
 import { useEffect, useMemo } from 'react';
 import { HelpFooter } from '@/components/molecules/HelpFooter/HelpFooter';
-import type { HelpArticleBlock } from '@/components/organisms/HelpArticle/HelpArticle';
 import { track } from '@/lib/analytics/track';
 import { useHelpArticle, useHelpIndex } from '@/lib/api/data/help';
 import { viewStatus } from '@/lib/api/data/queryStatus';
-import type { HelpArticle } from '@/types/help';
-import { HelpArticleView, type HelpArticleData } from './HelpArticleView';
-import { HelpVideoPlayer } from './HelpVideoPlayer';
-import { articleContext } from './helpModel';
+import {
+  articleContext,
+  articleHref,
+  toArticleView,
+  type HelpArticleData,
+} from '@/app/_shell/help/helpArticles';
+import { useRetrying } from '@/app/_shell/help/useRetrying';
+import { HelpArticleView } from './HelpArticleView';
 import { useHelpPage } from './useHelpPage';
-import { useRetrying } from './useRetrying';
 import styles from './HelpCentre.module.css';
 
 /** `/help/articles/{key}` (Help.dc.html `view=article`). */
 export function HelpArticleScreen({ articleKey }: { articleKey: string }) {
-  const { gate, role, contact, messaged } = useHelpPage(
-    `/help/articles/${encodeURIComponent(articleKey)}`,
-  );
+  const { gate, role, contact, messaged } = useHelpPage(articleHref(articleKey));
   const asked = gate ? null : role;
   const article = useHelpArticle(articleKey, asked);
   // The lead and Related come from the index (cached from the Help centre).
@@ -26,7 +26,10 @@ export function HelpArticleScreen({ articleKey }: { articleKey: string }) {
   const retry = useRetrying(article);
 
   const data = useMemo<HelpArticleData | undefined>(
-    () => (article.data ? toView(article.data, articleContext(index.data, articleKey)) : undefined),
+    () =>
+      article.data
+        ? toArticleView(article.data, articleContext(index.data, articleKey))
+        : undefined,
     [article.data, index.data, articleKey],
   );
 
@@ -68,27 +71,4 @@ export function HelpArticleScreen({ articleKey }: { articleKey: string }) {
       )}
     </div>
   );
-}
-
-function toView(
-  a: HelpArticle,
-  ctx: { lead: string; related: HelpArticleData['related'] },
-): HelpArticleData {
-  const body: HelpArticleBlock[] = a.body.map((b) =>
-    b.kind === 'html'
-      ? b
-      : {
-          kind: 'video',
-          length: null,
-          player: () => <HelpVideoPlayer playbackId={b.playbackId} title={a.title} />,
-        },
-  );
-  return {
-    key: a.key,
-    title: a.title,
-    lead: ctx.lead,
-    section: a.sectionTitle,
-    body,
-    related: ctx.related,
-  };
 }

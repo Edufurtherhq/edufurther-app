@@ -45,6 +45,17 @@ export type WhatsNewEntry = 'menu' | 'floating' | 'footer' | 'card' | 'direct';
 
 /** Where "Message the team" was pressed on a Help page. */
 export type HelpContactPlace = 'empty_search' | 'article' | 'footer';
+/**
+ * Where Help was opened from: the rail's account menu, the phone More sheet,
+ * the corner Help button, or a screen's "How this works" (`how_this_works`).
+ */
+export type HelpEntry = 'account_menu' | 'more_sheet' | 'corner' | 'how_this_works';
+/**
+ * What was opened: one of Help's pages, Search help, the team call, a message
+ * to the team, or (from "How this works") an article in the panel.
+ */
+export type HelpTarget =
+  'centre' | 'search' | 'requests' | 'whats_new' | 'call' | 'message' | 'article';
 
 export type AnalyticsEvents = {
   /** One per navigation, from the router (track.ts), never from a screen. */
@@ -149,6 +160,8 @@ export type AnalyticsEvents = {
   tour_completed: { release: TourReleaseId; role: TourRole; action: 'cta' | 'dismiss' };
 
   // Help centre (PRD "Help centre, Ideas and What's new"): do members answer their own questions?
+  /** A Help item picked from an entry point: which way in members use, and for what. */
+  help_opened: { from: HelpEntry; to: HelpTarget; role: TourRole; article?: string };
   /** A search settled: its length and result count, never its text (owner, 2026-12-10). */
   help_searched: { query_length: number; result_count: number };
   /** `article` is the ProductLift post key, `section` its knowledge-base section id. */

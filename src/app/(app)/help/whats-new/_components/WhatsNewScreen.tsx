@@ -10,7 +10,7 @@ import { useNewForYou } from '@/lib/api/data/helpUpdates';
 import { HELP_PAGES } from '@/lib/copy/help';
 import { UPDATES_GATE } from '@/lib/copy/helpUpdates';
 import { useHelpPage } from '../../_components/useHelpPage';
-import { useRetrying } from '../../_components/useRetrying';
+import { useRetrying } from '@/app/_shell/help/useRetrying';
 import { WhatsNewView } from './WhatsNewView';
 
 const ENTRIES: readonly WhatsNewEntry[] = ['menu', 'floating', 'footer', 'card'];
