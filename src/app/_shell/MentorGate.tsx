@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import type { Illustration } from '@/components/molecules/EmptyState/EmptyState';
+import { HELP_GATE_COPY } from '@/lib/copy/help';
 import { MESSAGES_GATE_COPY } from '@/lib/copy/messages';
 import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { Access, NavKey } from '@/lib/utils/access';
@@ -49,6 +50,12 @@ export const SESSION_TYPES_GATE: MemberGateCopy = {
   illustration: 'task-templates',
   guestTitle: SESSIONS_COPY.guestTitle,
   guestDescription: SESSIONS_COPY.guestBody,
+};
+
+/** Help is for signed-in members only (owner 2026-12-10). */
+export const HELP_GATE: MemberGateCopy = {
+  illustration: 'forms',
+  ...HELP_GATE_COPY,
 };
 
 /**

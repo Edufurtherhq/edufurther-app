@@ -64,6 +64,14 @@ describe('the help hooks call this app’s own routes', () => {
     expect(result.current.data).toBeNull();
   });
 
+  it('a failed answer’s body is released, so the request ends (a held one never settles)', async () => {
+    const res = new Response('{"error":401}', { status: 401 });
+    fetchMock.mockImplementation(async () => res);
+    const { result } = renderHook(() => useHelpIndex('mentee'), { wrapper });
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    expect(res.bodyUsed || res.body?.locked).toBeTruthy();
+  });
+
   it('rate-limited (503 + Retry-After): a server error, not asked again at once; retry() asks', async () => {
     fetchMock.mockImplementation(
       async () => new Response('{}', { status: 503, headers: { 'retry-after': '30' } }),

@@ -26,21 +26,25 @@ type HelpArticleListProps = {
 
 /**
  * A list of Help articles, each one link. The icon says whether the article
- * has a video (play) or not; a screen reader hears it in the name.
+ * has a video (play) or not; the link's aria-label says so.
  */
 export function HelpArticleList({ items, variant }: HelpArticleListProps) {
   return (
     <ul className={cx(styles.list, styles[variant])}>
       {items.map((a) => (
         <li key={a.key} className={styles.item}>
-          <Link href={a.href} className={styles.row}>
+          <Link
+            href={a.href}
+            className={styles.row}
+            // One name, the video note included: a punctuation-led sr-only span can lose its words (failure log #51).
+            aria-label={`${a.title}${a.hasVideo ? HELP_COPY.includesVideo : ''}`}
+          >
             <Icon name={a.hasVideo ? 'play_circle' : 'article'} size={20} className={styles.icon} />
             <span className={styles.text}>
               <span className={styles.title}>{a.title}</span>
               {variant === 'result' && a.section && (
                 <span className={styles.section}>{a.section}</span>
               )}
-              {a.hasVideo && <span className="sr-only">{HELP_COPY.includesVideo}</span>}
             </span>
             {variant === 'result' && (
               <Icon name="chevron_right" size={20} className={styles.chevron} />
