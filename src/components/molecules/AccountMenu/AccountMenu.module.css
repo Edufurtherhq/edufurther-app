@@ -3,6 +3,7 @@
   position: relative;
 }
 .avatar {
+  position: relative;
   width: var(--space-9);
   height: var(--space-9);
   padding: 0;
@@ -11,6 +12,13 @@
   cursor: pointer;
   background: none;
   display: flex;
+}
+/* The "new update" dot on the avatar's top-right, ringed so it reads on a photo. */
+.avatarDot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-shadow: 0 0 0 2px var(--white);
 }
 .avatar:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -369,6 +369,13 @@
   .tabIcon .lockBadge {
     right: 6px;
   }
+  /* The "new update" dot on More, where a count badge would sit. */
+  .tabDot {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    box-shadow: 0 0 0 2px var(--white);
+  }
   .tab[aria-current='page'],
   .tab[data-current] {
     color: var(--blue-500);

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { muxPlaybackId, sanitiseHtml, toBodyBlocks, toPlainText } from './sanitize';
+import { muxPlaybackId, muxVideoRole, sanitiseHtml, toBodyBlocks, toPlainText } from './sanitize';
 
 describe('sanitiseHtml: the allowlist', () => {
   it('keeps headings, paragraphs, lists, code, bold and italic', () => {
@@ -90,6 +90,35 @@ describe('sanitiseHtml: XSS', () => {
   it('nothing it returns can run script', () => {
     const all = cases.map(([, i]) => sanitiseHtml(i)).join('');
     expect(all).not.toMatch(/<script|javascript:|on\w+=|<iframe|<svg|data:/i);
+  });
+});
+
+describe('role-marked videos (owner 2026-12-11)', () => {
+  const html =
+    '<p>Intro</p><p>https://stream.mux.com/MenteeClip0123456789?role=mentee</p>' +
+    '<p>https://stream.mux.com/MentorClip0123456789?role=mentor</p><p>Steps</p>';
+
+  it('reads the role from the link; anything else is no role', () => {
+    expect(muxVideoRole('https://stream.mux.com/AbCdEfGhIj0123456789?role=mentor')).toBe('mentor');
+    expect(muxVideoRole('https://stream.mux.com/AbCdEfGhIj0123456789?x=1&role=mentee')).toBe(
+      'mentee',
+    );
+    expect(muxVideoRole('https://stream.mux.com/AbCdEfGhIj0123456789?role=admin')).toBeNull();
+    expect(muxVideoRole('https://stream.mux.com/AbCdEfGhIj0123456789?role=mentors')).toBeNull();
+    expect(muxVideoRole('https://stream.mux.com/AbCdEfGhIj0123456789')).toBeNull();
+  });
+
+  it('each viewer gets the clip for their role; with no viewer, both stay', () => {
+    const ids = (role?: 'mentor' | 'mentee') =>
+      toBodyBlocks(html, 'team', role).map((b) => (b.kind === 'video' ? b.playbackId : b.html));
+    expect(ids('mentor')).toEqual(['<p>Intro</p>', 'MentorClip0123456789', '<p>Steps</p>']);
+    expect(ids('mentee')).toEqual(['<p>Intro</p>', 'MenteeClip0123456789', '<p>Steps</p>']);
+    expect(ids()).toEqual([
+      '<p>Intro</p>',
+      'MenteeClip0123456789',
+      'MentorClip0123456789',
+      '<p>Steps</p>',
+    ]);
   });
 });
 

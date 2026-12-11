@@ -8,6 +8,7 @@ import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
+import { NewDot, newUpdateName } from '@/components/atoms/NewDot/NewDot';
 import { AccountMenu, type AccountMenuItem } from '@/components/molecules/AccountMenu/AccountMenu';
 import { OfflineBanner } from '@/components/molecules/OfflineBanner/OfflineBanner';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
@@ -294,6 +295,9 @@ export function AppShell({
       />
     ) : null;
   const counts = account?.counts ?? {};
+  // The account items' "new update" dot (What's new) shows on More too, while
+  // its sheet is shut: the sheet's Help row carries it once open (owner 2026-12-11).
+  const moreDot = !sheetOpen && !!account?.items.some((i) => i.dot);
   // The lock explainer: which item it's about, and where focus goes after.
   const [lock, setLock] = useState<string | null>(null);
   const lockReturn = useRef<HTMLElement | null>(null);
@@ -505,6 +509,7 @@ export function AppShell({
               ref={moreRef}
               type="button"
               className={styles.tab}
+              aria-label={newUpdateName('More', moreDot)}
               aria-expanded={sheetOpen}
               aria-controls="more-sheet"
               // Lit while its sheet is open, as well as on one of its pages (design).
@@ -516,6 +521,7 @@ export function AppShell({
             >
               <span className={styles.tabIcon}>
                 <Icon name="menu" size={22} />
+                {moreDot && <NewDot className={styles.tabDot} />}
               </span>
               More
             </button>
