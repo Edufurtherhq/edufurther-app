@@ -30,10 +30,12 @@ import {
   HELP_SECTIONS,
   HELP_SECTION_ORDER,
   REQUEST_STATUS_LABEL,
+  REQUEST_STATUS_TONE,
   ROADMAP_LANES,
   SHIPPED_RECENTLY,
   STAGING_TEST_SECTION_ID,
   WHATS_NEW_TAG_LABEL,
+  WHATS_NEW_TAG_TONE,
   changelogTag,
   forAudience,
   includeDrafts,
@@ -43,6 +45,7 @@ import {
   requestVisible,
   requestWritable,
   roadmapLane,
+  ROLE_TAGS,
   roleTags,
 } from './config';
 import { toBodyBlocks, toPlainText } from './sanitize';
@@ -186,6 +189,7 @@ function toRequest(post: PlPost): FeatureRequest {
     excerpt: excerpt(post),
     status,
     statusLabel: REQUEST_STATUS_LABEL[status],
+    statusTone: REQUEST_STATUS_TONE[status],
     category: requestCategory(post.categoryIds),
     votes: post.votes,
     comments: post.comments,
@@ -276,19 +280,29 @@ export async function getFeatureRequest(key: string): Promise<FeatureRequestDeta
 
 // ---- What's new ------------------------------------------------------------------------
 
-export async function getWhatsNew(): Promise<WhatsNew> {
-  const [changelog, roadmap] = await Promise.all([
-    listPosts(
-      {
-        tab: BOARDS.changelog.slug,
-        orderBy: 'latest_status_change',
-        direction: 'desc',
-        maxPages: 1,
-      },
-      WHATS_NEW_CACHE,
-    ),
+/**
+ * What's new for a role. An update tagged for the other role only is left
+ * out; one with no role tag, or tagged for this role or both, shows (the
+ * Help articles' role tags). Tags come back on single posts only, so the
+ * tagged updates are listed by tag and matched by key.
+ */
+export async function getWhatsNew(role: HelpRole): Promise<WhatsNew> {
+  const changelogQuery = {
+    tab: BOARDS.changelog.slug,
+    orderBy: 'latest_status_change',
+    direction: 'desc',
+    maxPages: 1,
+  } as const;
+  const other: HelpRole = role === 'mentee' ? 'mentor' : 'mentee';
+  const [all, roadmap, otherTagged, ...ownTagged] = await Promise.all([
+    listPosts(changelogQuery, WHATS_NEW_CACHE),
     listPosts({ tab: BOARDS.roadmap.slug, orderBy: 'order', direction: 'asc' }, WHATS_NEW_CACHE),
+    listPosts({ ...changelogQuery, tagId: ROLE_TAGS[other] }, WHATS_NEW_CACHE),
+    ...roleTags(role).map((tagId) => listPosts({ ...changelogQuery, tagId }, WHATS_NEW_CACHE)),
   ]);
+  const ours = new Set(ownTagged.flat().map((p) => p.key));
+  const theirsOnly = new Set(otherTagged.filter((p) => !ours.has(p.key)).map((p) => p.key));
+  const changelog = all.filter((p) => !theirsOnly.has(p.key));
   const shipped = (p: PlPost) => p.statusChangedAt ?? p.createdAt;
   const updates: WhatsNewUpdate[] = changelog
     .filter(shownStrict)
@@ -302,16 +316,18 @@ export async function getWhatsNew(): Promise<WhatsNew> {
         summary: toPlainText(p.descriptionChangelog || p.description),
         tag,
         tagLabel: WHATS_NEW_TAG_LABEL[tag],
+        tagTone: WHATS_NEW_TAG_TONE[tag],
         date: shipped(p),
       };
     });
-  const lanes = ROADMAP_LANES.map(({ id, label }) => {
+  const lanes = ROADMAP_LANES.map(({ id, label, tone }) => {
     let posts = roadmap.filter((p) => shown(p) && roadmapLane(p.statusId) === id);
     if (id === 'shipped')
       posts = posts.sort((a, b) => time(shipped(b)) - time(shipped(a))).slice(0, SHIPPED_RECENTLY);
     return {
       id,
       label,
+      tone,
       items: posts.map((p) => ({ key: p.key, title: p.title, summary: excerpt(p) })),
     };
   });

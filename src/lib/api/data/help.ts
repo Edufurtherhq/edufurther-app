@@ -115,7 +115,11 @@ export function useFeatureRequest(key: string): Remote<FeatureRequestDetail> {
   );
 }
 
-/** What's new: latest updates and the "Coming next" lanes. */
-export function useWhatsNew(): Remote<WhatsNew> {
-  return useHelpQuery(keys.help.whatsNew, '/api/help/whats-new', true);
+/** What's new for a role: latest updates and the "Coming next" lanes. Null role: wait. */
+export function useWhatsNew(role: HelpRole | null): Remote<WhatsNew> {
+  return useHelpQuery(
+    keys.help.whatsNew(role ?? ''),
+    `/api/help/whats-new?${qs({ role: role ?? '' })}`,
+    role !== null,
+  );
 }

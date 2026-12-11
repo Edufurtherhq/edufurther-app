@@ -195,6 +195,9 @@ export function samplePortal(): Portal {
       log('cFix1', 'Times in your time zone', 34286, '11-21'),
       log('cImp1', 'Faster pages', 34287, '12-01'),
       log('cDraft1', 'Not out yet', 34285, '12-09', { is_published: false }),
+      // Role-tagged updates: mentors only, and one tagged for each role.
+      log('cMentor1', 'Faster session type setup', 34287, '11-30', { tags: [mentor] }),
+      log('cRoles1', 'Calmer emails', 34287, '11-25', { tags: [mentee, mentor] }),
     ],
     comments: {
       rReal1: [

@@ -1,0 +1,79 @@
+/* Whats new.dc.html: a column up to 1080px, sections 32px apart. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 1080px;
+}
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.heading {
+  margin: 0;
+  font-size: var(--text-p-md);
+  font-weight: var(--weight-semibold);
+}
+
+/* The card around the updates (and its skeleton). */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-hairline) solid var(--ink-200);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+}
+.skeletonRow {
+  display: flex;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+}
+.skeletonRow + .skeletonRow {
+  border-top: var(--border-hairline) solid var(--ink-100);
+}
+.skeletonText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.comingHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.comingLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-p-sm);
+  color: var(--ink-700);
+}
+/* The design's 40px min-height: a medium control's height, so it taps like one. */
+.requestsLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--button-h-medium);
+  font-weight: var(--weight-semibold);
+  color: var(--blue-500);
+  text-decoration: none;
+}
+.requestsLink:hover {
+  color: var(--blue-700);
+}
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4);
+}

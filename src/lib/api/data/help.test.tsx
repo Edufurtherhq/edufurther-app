@@ -38,7 +38,7 @@ describe('the help hooks call this app’s own routes', () => {
     ],
     ['useFeatureRequests', () => useFeatureRequests('new'), '/api/help/requests?sort=new'],
     ['useFeatureRequest', () => useFeatureRequest('rK1'), '/api/help/requests/rK1'],
-    ['useWhatsNew', () => useWhatsNew(), '/api/help/whats-new'],
+    ['useWhatsNew', () => useWhatsNew('mentor'), '/api/help/whats-new?role=mentor'],
   ])('%s', async (_, hook, url) => {
     const { result } = renderHook(hook, { wrapper });
     await waitFor(() => expect(result.current.data).toEqual({ ok: true }));
@@ -53,6 +53,7 @@ describe('the help hooks call this app’s own routes', () => {
     renderHook(() => useHelpArticle('', 'mentee'), { wrapper });
     renderHook(() => useHelpSearch(' a ', 'mentee'), { wrapper });
     renderHook(() => useFeatureRequest(''), { wrapper });
+    renderHook(() => useWhatsNew(null), { wrapper });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -76,7 +77,7 @@ describe('the help hooks call this app’s own routes', () => {
     fetchMock.mockImplementation(
       async () => new Response('{}', { status: 503, headers: { 'retry-after': '30' } }),
     );
-    const { result } = renderHook(() => useWhatsNew(), { wrapper });
+    const { result } = renderHook(() => useWhatsNew('mentee'), { wrapper });
     await waitFor(() => expect(result.current.error?.kind).toBe('server'));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     result.current.retry();
@@ -85,7 +86,7 @@ describe('the help hooks call this app’s own routes', () => {
 
   it('any other server error is tried once more', async () => {
     fetchMock.mockImplementation(async () => new Response('{}', { status: 502 }));
-    const { result } = renderHook(() => useWhatsNew(), { wrapper });
+    const { result } = renderHook(() => useWhatsNew('mentee'), { wrapper });
     await waitFor(() => expect(result.current.error?.kind).toBe('server'), { timeout: 5000 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });

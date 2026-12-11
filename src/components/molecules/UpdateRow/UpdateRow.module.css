@@ -1,0 +1,56 @@
+/* Whats new.dc.html Latest updates row: wraps under 260px of body, divider
+   between rows (the list draws the card), ink-25 ground when new for you. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-card);
+}
+.row + .row {
+  border-top: var(--border-hairline) solid var(--ink-100);
+}
+.unseen {
+  background: var(--ink-25);
+}
+
+.date {
+  flex: none;
+  width: 72px;
+  padding-top: 2px;
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-600);
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-p-sm);
+  line-height: inherit;
+  font-weight: var(--weight-semibold);
+}
+.newForYou {
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--blue-700);
+}
+.summary {
+  margin: 0;
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}

@@ -198,6 +198,8 @@ export const SHARED_ROUTES: readonly string[] = [
   '/profile',
   // Any role may be a platform admin; the admin layout lets only admins in.
   '/admin',
+  // Help, Feature requests and What's new: both roles, each its own content.
+  '/help',
 ];
 
 /** `path` is `route` or one of its sub-routes; `/` matches the root only. */

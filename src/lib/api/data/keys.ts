@@ -293,6 +293,6 @@ export const keys = {
     search: (q: string, role: string) => ['help', 'search', role, q] as const,
     requests: (sort: string) => ['help', 'requests', 'list', sort] as const,
     request: (key: string) => ['help', 'requests', 'detail', key] as const,
-    whatsNew: ['help', 'whats-new'] as const,
+    whatsNew: (role: string) => ['help', 'whats-new', role] as const,
   },
 };
