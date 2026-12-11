@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { keepWrapQuery } from '@/lib/utils/wrapQuery';
 import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { Notice } from '@/components/molecules/Notice/Notice';
@@ -287,9 +286,8 @@ export function MenteeHomeScreen() {
       router.replace('/explore');
       return;
     }
-    // The year-end letter's link (/home?wrap=2026) opens it on the mentor's Home.
-    if (viewer.isMentor) router.replace(keepWrapQuery('/dashboard', params));
-  }, [viewer, router, params]);
+    if (viewer.isMentor) router.replace('/dashboard');
+  }, [viewer, router]);
 
   // While /me loads, or a mentor is being redirected: a neutral skeleton.
   if (viewer.kind === 'loading' || !member || member.isMentor) {

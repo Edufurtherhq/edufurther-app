@@ -87,6 +87,16 @@ describe('RoleRedirect: the other role’s page never shows (owner, 2026-10-20)'
     expect(h.replace).toHaveBeenLastCalledWith('/mentor-application');
   });
 
+  it('the year-end letter link survives the redirect (?wrap, PRD 32)', () => {
+    window.history.replaceState(null, '', '/home?wrap=2026&from=email');
+    try {
+      page('/home', viewers.mentorApproved);
+      expect(h.replace).toHaveBeenLastCalledWith('/dashboard?wrap=2026&from=email');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('an unsubmitted mentor on /calendar stays: the page shows its setup lock', () => {
     page('/calendar', viewers.mentorUnfinished);
     expect(h.replace).not.toHaveBeenCalled();

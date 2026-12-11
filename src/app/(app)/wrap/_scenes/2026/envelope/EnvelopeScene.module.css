@@ -48,6 +48,7 @@
 
 .envelope {
   position: absolute;
+  top: 0;
   left: 35px;
   width: 320px;
   height: 210px;
@@ -164,6 +165,7 @@
 }
 .letter {
   position: absolute;
+  top: 0;
   left: 47px;
   width: 296px;
   height: 410px;

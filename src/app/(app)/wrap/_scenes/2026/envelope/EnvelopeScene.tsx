@@ -42,9 +42,10 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
     ctl.setMode('timeline', OPEN_MS);
   };
 
+  // Moved by transform, never by top: the design's positions, drawn on the
+  // compositor, so the motion is no layout shift (CLS) and no relayout a frame.
   const env: CSSProperties = {
-    top: px(f.envTop),
-    transform: `rotate(${f.envRotate.toFixed(2)}deg)`,
+    transform: `translateY(${px(f.envTop)}) rotate(${f.envRotate.toFixed(2)}deg)`,
     opacity: f.envOpacity,
   };
   const flap = (front: boolean): CSSProperties => ({
@@ -87,7 +88,9 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
       <div className={styles.clip} style={{ height: px(f.clipHeight) }}>
         <div
           className={styles.letter}
-          style={{ top: px(f.letterTop), transform: `scale(${f.letterScale.toFixed(3)})` }}
+          style={{
+            transform: `translateY(${px(f.letterTop)}) scale(${f.letterScale.toFixed(3)})`,
+          }}
           // Before opening it is inside the envelope: not read out yet.
           aria-hidden={!opened}
         >

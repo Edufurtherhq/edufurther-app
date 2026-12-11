@@ -10,4 +10,5 @@ import wrap from './wrap.module.css';
  * never from a layout, so the fonts load only when the wrap mounts.
  */
 export { wrap };
+export { useWrapFontsReady } from './fontsReady';
 export const wrapRootClassName = `${wrapFontVariables} ${wrap.root}`;

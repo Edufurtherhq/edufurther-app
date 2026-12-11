@@ -11,12 +11,12 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { isWrapSceneKey as isSceneKey } from '@/lib/api/data/pendingWraps';
 import { cx } from '@/lib/utils/cx';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
+import { useLatest } from '@/lib/utils/useLatest';
 import {
   EVENT_CUES,
   cuesForCrossing,
   cuesOnEnter,
   sceneMusic,
-  type SceneCueState,
   type SoundAction,
 } from '@/lib/wrap/sound';
 import { wrapRootClassName } from '@/styles/wrap';
@@ -89,7 +89,6 @@ export function LetterShell<L>({
 
   // Sound follows the scene: its music, its page turn, and the cues its
   // timeline crosses (lib/wrap/sound cueTimeline, from the design's table).
-  const cueState = useRef<SceneCueState>({});
   const run = useCallback(
     (actions: SoundAction[]) => {
       for (const a of actions) {
@@ -101,7 +100,6 @@ export function LetterShell<L>({
   );
   const enter = useCallback(
     (key: string, index: number) => {
-      cueState.current = {};
       if (isSceneKey(key)) {
         const m = sceneMusic(key);
         sound.music(m.on);
@@ -112,8 +110,9 @@ export function LetterShell<L>({
     },
     [sound, run, onSceneEnter],
   );
-  const player = usePlayer({ scenes, slideSeconds, autoAdvance, reduced, onEnter: enter });
-  const { index, scene, t, mode } = player;
+  const { view, player } = usePlayer(scenes, { slideSeconds, autoAdvance, reduced, onEnter: enter });
+  const { index, t, mode } = view;
+  const scene = scenes[index];
   const barAt = scenes.findIndex((s) => s.key === barFrom);
 
   // The cues the timeline crossed since the last frame. A restarted timeline
@@ -123,13 +122,12 @@ export function LetterShell<L>({
     const prev = lastT.current;
     lastT.current = { index, t };
     if (!scene || prev.index !== index || t <= prev.t || !isSceneKey(scene.key)) return;
-    run(cuesForCrossing(scene.key, prev.t, t, cueState.current));
-  }, [index, t, scene, run]);
+    run(cuesForCrossing(scene.key, prev.t, t, player.getCue()));
+  }, [index, t, scene, run, player]);
 
   // Closing fades the music and lets the audio context sleep (once, on unmount).
-  const release = useRef(sound.release);
-  release.current = sound.release;
-  useEffect(() => () => release.current(), []);
+  const release = useLatest(sound.release);
+  useEffect(() => () => release.current(), [release]);
 
   const ctl: SceneControls = useMemo(
     () => ({
@@ -137,13 +135,11 @@ export function LetterShell<L>({
       next: player.next,
       goTo: player.goTo,
       cue: sound.play,
-      cueState: (st: SceneCueState) => {
-        cueState.current = st;
-      },
+      cueState: player.setCue,
       firstTap: sound.firstTap,
       toast: say,
     }),
-    [player.setMode, player.next, player.goTo, sound, say],
+    [player, sound, say],
   );
 
   // A tap anywhere also wakes sound (LetterV2 wake()).
@@ -212,7 +208,7 @@ export function LetterShell<L>({
                 disabled={index === 0}
               />
             )}
-            <div className={styles.letter} data-ground={ground} data-tone={tone}>
+            <div className={cx(styles.letter, styles.ground)} data-ground={ground} data-tone={tone}>
               {/* Pointer shortcuts; keyboard users have the arrows, the arrow keys and the buttons. */}
               <div className={styles.tapPrev} aria-hidden onClick={() => turn(-1)} />
               <div className={styles.tapNext} aria-hidden onClick={() => turn(1)} />
@@ -221,11 +217,11 @@ export function LetterShell<L>({
                 {scene.render({ t, reduced, letter, ctl })}
               </div>
 
-              {player.wipe && (
+              {view.wipe && (
                 <div
-                  className={styles.wipe}
-                  data-ground={player.wipe.ground}
-                  style={{ clipPath: wipeClip(player.wipe.dir, player.wipe.e) }}
+                  className={cx(styles.wipe, styles.ground)}
+                  data-ground={view.wipe.ground}
+                  style={{ clipPath: wipeClip(view.wipe.dir, view.wipe.e) }}
                   aria-hidden
                 />
               )}
@@ -235,7 +231,7 @@ export function LetterShell<L>({
                 role="img"
                 aria-label={C.page(index + 1, scenes.length)}
               >
-                {player.bars.map((fill, i) => (
+                {view.bars.map((fill, i) => (
                   <span key={i} className={styles.bar}>
                     <span className={styles.fill} style={{ width: `${(fill * 100).toFixed(1)}%` }} />
                   </span>
@@ -256,8 +252,8 @@ export function LetterShell<L>({
                   <IconButton
                     className={styles.ibtn}
                     glyph={22}
-                    icon={player.paused ? 'play_arrow' : 'pause'}
-                    aria-label={player.paused ? C.play : C.pause}
+                    icon={view.paused ? 'play_arrow' : 'pause'}
+                    aria-label={view.paused ? C.play : C.pause}
                     onClick={() => {
                       sound.play(EVENT_CUES.tap);
                       player.togglePause();

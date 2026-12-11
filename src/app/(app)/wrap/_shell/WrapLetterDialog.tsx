@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   usePatchWrapState,
   useWrapLetter,
@@ -12,7 +12,9 @@ import type { WrapEntry } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { AIRMAIL_PACK, useWrapSound } from '@/lib/wrap/sound';
+import { useLatest } from '@/lib/utils/useLatest';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useWrapFontsReady } from '@/styles/wrap';
 import { designFor, resolveScenes } from '../_scenes';
 import { LetterShell } from './LetterShell';
 import { LetterStatus } from './LetterStatus';
@@ -48,6 +50,8 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
   const patch = usePatchWrapState(edition?.key ?? '');
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const sound = useWrapSound();
+  // Opens once its faces are in (or 2.5 s): no reflow in front of the reader.
+  const fontsReady = useWrapFontsReady();
 
   // The sound pack: files where it has them, the synth for the rest.
   const { loadPack } = sound;
@@ -64,11 +68,10 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     (!current.isLoading && !current.error && current.data !== null && !edition) ||
     letter.none ||
     (letter.data !== null && scenes.length === 0);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  const closeRef = useLatest(onClose);
   useEffect(() => {
     if (settledEmpty) closeRef.current();
-  }, [settledEmpty]);
+  }, [settledEmpty, closeRef]);
 
   // Opened: once per mount, when the letter is there.
   const editionKey = letter.data?.edition.key ?? null;
@@ -96,7 +99,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     return <LetterStatus year={year} onClose={onClose} error={{ message: C.loadFailed, retry }} />;
   }
   if (settledEmpty) return null;
-  if (!letter.data || !design) return <LetterStatus year={year} onClose={onClose} />;
+  if (!letter.data || !design || !fontsReady) return <LetterStatus year={year} onClose={onClose} />;
 
   const l = letter.data;
   return (

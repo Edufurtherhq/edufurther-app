@@ -28,6 +28,8 @@ vi.mock('@/app/_shell/useCalendarReconnect', () => ({
   useCalendarReconnect: () => ({ show: false }),
 }));
 vi.mock('./ApprovedToast', () => ({ ApprovedToast: () => null }));
+// The year-end letter's mount has its own tests (wrap/WrapLetterFromUrl).
+vi.mock('@/app/(app)/wrap/WrapLetterFromUrl', () => ({ WrapLetterFromUrl: () => null }));
 // Each section has its own tests; here only which ones the stage shows.
 vi.mock('./NewMentorHero', () => ({
   NewMentorHero: ({ stage, movesDone }: { stage: string; movesDone: string[] }) => (
