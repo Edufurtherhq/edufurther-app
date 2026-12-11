@@ -1,4 +1,4 @@
-import { buildEngine, buzz, getEngine, LEVEL, ramp } from './context';
+import { buildEngine, buzz, getEngine, HAPTICS, LEVEL, ramp } from './context';
 import type { CueName, CueOpts, MusicIntensity, MusicStyle } from './cueNames';
 import { Music } from './music';
 import { PackLoader, type SoundPackManifest } from './pack';
@@ -11,10 +11,12 @@ import { SYNTH_CUES } from './synthCues';
  * AudioContext exists before then.
  */
 const MEMORY_KEY = 'efSound';
-const HAPTIC_CUES = new Set<CueName>(['stampThump', 'waxPress', 'sealPress']);
 
 let on = false;
+// Closed letter: the clock sleeps and the speaker reads off until the next gesture.
+let asleep = false;
 let wantMusic = false;
+let resumeArmed = false;
 let loader = new PackLoader(AIRMAIL_PACK);
 let sleepTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -54,15 +56,38 @@ export function subscribe(listener: () => void): () => void {
 }
 
 export function isOn(): boolean {
-  return on;
+  return on && !asleep;
+}
+
+const audible = () => on && !asleep;
+
+/**
+ * The context is down while sound is on (iOS refuses a resume outside a
+ * gesture, or a call interrupted it): the next tap or key brings it back.
+ */
+function armResume(ctx: AudioContext): void {
+  if (resumeArmed || typeof window === 'undefined') return;
+  resumeArmed = true;
+  const wake = () => {
+    window.removeEventListener('pointerdown', wake, true);
+    window.removeEventListener('keydown', wake, true);
+    resumeArmed = false;
+    if (audible() && ctx.state !== 'running') void ctx.resume().catch(() => {});
+  };
+  window.addEventListener('pointerdown', wake, true);
+  window.addEventListener('keydown', wake, true);
 }
 
 /** Builds (once) and resumes the audio graph. Call from a user gesture. */
 export function unlock(): void {
   const created = !getEngine();
-  const e = buildEngine(() => on);
+  const e = buildEngine(audible);
   if (!e) return;
   clearTimeout(sleepTimer);
+  if (asleep) {
+    asleep = false;
+    emit();
+  }
   if (created) loader.prefetch(e.ctx);
   if (e.ctx.state !== 'running') void e.ctx.resume().catch(() => {});
 }
@@ -91,6 +116,8 @@ export function toggle(): void {
 }
 
 export function setMusic(value: boolean): void {
+  // A letter reopened before the last one's sleep fired keeps the clock awake.
+  if (value) clearTimeout(sleepTimer);
   wantMusic = value;
   music.apply(on && wantMusic);
 }
@@ -113,7 +140,11 @@ export function duck(value: boolean): void {
 /** The pack's file for the cue when it has loaded, the synth otherwise. */
 export function play(cue: CueName, opts?: CueOpts): void {
   const e = getEngine();
-  if (!on || !e || e.ctx.state !== 'running') return;
+  if (!audible() || !e) return;
+  if (e.ctx.state !== 'running') {
+    armResume(e.ctx);
+    return;
+  }
   const t = e.ctx.currentTime + 0.01;
   const sound = loader.get(cue);
   if (sound) {
@@ -124,7 +155,13 @@ export function play(cue: CueName, opts?: CueOpts): void {
     src.connect(g);
     g.connect(e.sfx);
     src.start(t);
-    if (HAPTIC_CUES.has(cue)) buzz(30);
+    // Finished file voices leave the graph at once, not at garbage collection.
+    src.onended = () => {
+      src.disconnect();
+      g.disconnect();
+    };
+    const haptic = (HAPTICS as Partial<Record<CueName, number | readonly number[]>>)[cue];
+    if (haptic) buzz(haptic);
     return;
   }
   // A file still loading also lands here, so the first cue is never silent.
@@ -144,10 +181,14 @@ export function loadPack(manifest: SoundPackManifest): void {
 
 /** The letter closed: fade the music and let the audio clock sleep until the next gesture. */
 export function release(): void {
+  clearTimeout(sleepTimer);
   wantMusic = false;
   music.apply(false);
   const e = getEngine();
-  if (e) sleepTimer = setTimeout(() => void e.ctx.suspend().catch(() => {}), 2600);
+  if (!e) return;
+  asleep = true;
+  emit();
+  sleepTimer = setTimeout(() => void e.ctx.suspend().catch(() => {}), 2600);
 }
 
 /** Tests only: which bed is playing. */
