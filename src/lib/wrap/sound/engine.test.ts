@@ -180,4 +180,79 @@ describe('wrap sound engine', () => {
     expect(ctx().suspend).toHaveBeenCalled();
     vi.useRealTimers();
   });
+
+  it('release: the clock sleeps, the speaker reads off, and a hidden-tab round trip does not wake it', async () => {
+    vi.useFakeTimers();
+    const { sound } = await load();
+    sound.firstTap();
+    expect(sound.isOn()).toBe(true);
+    sound.release();
+    expect(sound.isOn()).toBe(false);
+    vi.advanceTimersByTime(2600);
+    expect(ctx().state).toBe('suspended');
+    ctx().resume.mockClear();
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ctx().resume).not.toHaveBeenCalled();
+    // The next letter's first tap brings it back.
+    sound.firstTap();
+    expect(sound.isOn()).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('a second release, or a letter reopened in time, leaves no sleep timer to fire later', async () => {
+    vi.useFakeTimers();
+    const { sound } = await load();
+    sound.firstTap();
+    sound.release();
+    vi.advanceTimersByTime(1000);
+    sound.release();
+    sound.firstTap();
+    sound.setMusic(true);
+    vi.advanceTimersByTime(5000);
+    expect(ctx().suspend).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('a music file that loads after a stop and restart never plays over the newer start', async () => {
+    let finishA: (v: null) => void = () => {};
+    const { Music } = await import('./music');
+    const calls: Array<Promise<null>> = [
+      new Promise<null>((r) => (finishA = r)),
+      new Promise<null>(() => {}),
+    ];
+    const synth = vi.fn();
+    const m = new Music({
+      engine: (() => {
+        const c = new FakeAudioContext();
+        const e = { ctx: c, musBus: c.createGain() };
+        return () => e as never;
+      })(),
+      file: () => calls.shift() ?? null,
+    });
+    // Its synth start, spied, stands for "a bed began playing".
+    (m as unknown as { synth: () => unknown }).synth = () => {
+      synth();
+      return { kind: 'synth', stop: () => {} };
+    };
+    m.apply(true);
+    m.apply(false);
+    m.apply(true);
+    finishA(null);
+    await flush();
+    expect(synth).not.toHaveBeenCalled();
+  });
+
+  it('a context down while sound is on comes back on the next tap (iOS)', async () => {
+    const { sound } = await load();
+    sound.firstTap();
+    ctx().state = 'suspended';
+    ctx().resume.mockClear();
+    sound.play('softTap');
+    expect(ctx().resume).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(ctx().resume).toHaveBeenCalledTimes(1);
+  });
 });

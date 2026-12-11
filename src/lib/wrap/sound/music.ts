@@ -26,7 +26,10 @@ export interface MusicDeps {
  */
 export class Music {
   private player: Player | null = null;
-  private starting = 0;
+  // A start in flight, and a generation that only grows: a file load that
+  // finishes after a stop or a newer start is dropped.
+  private starting = false;
+  private generation = 0;
   private style: MusicStyle = 'groove';
   private intensity: MusicIntensity = 1;
 
@@ -77,17 +80,24 @@ export class Music {
       this.player = this.synth(e);
       return;
     }
-    const token = ++this.starting;
-    void pending.then((sound) => {
-      // Turned off (or restarted) while the file loaded.
-      if (token !== this.starting) return;
-      this.starting = 0;
-      this.player = sound ? this.fromFile(e, sound) : this.synth(e);
-    });
+    const token = ++this.generation;
+    this.starting = true;
+    void pending
+      .then((sound) => {
+        // Turned off (or restarted) while the file loaded.
+        if (token !== this.generation) return;
+        this.starting = false;
+        this.player = sound ? this.fromFile(e, sound) : this.synth(e);
+      })
+      .catch(() => {
+        // Music is decoration: a closed context or a bad buffer stays silent.
+        if (token === this.generation) this.starting = false;
+      });
   }
 
   private stop(): void {
-    this.starting = 0;
+    this.generation++;
+    this.starting = false;
     const p = this.player;
     this.player = null;
     p?.stop();

@@ -118,10 +118,12 @@ export class PackLoader {
   }
 
   /** Starts every file in the pack loading; cues are small and needed within seconds. */
+  /**
+   * The cues only. The music bed (tens of MB decoded) loads when music
+   * starts, so reduced motion or sound left off never pays for it.
+   */
   prefetch(ctx: BaseAudioContext): void {
-    const keys: PackKey[] = [...(Object.keys(this.manifest.cues) as CueName[])];
-    if (this.manifest.music) keys.push('music');
-    for (const key of keys) void this.load(key, ctx);
+    for (const key of Object.keys(this.manifest.cues) as CueName[]) void this.load(key, ctx);
   }
 
   private source(key: PackKey): SoundSource | undefined {

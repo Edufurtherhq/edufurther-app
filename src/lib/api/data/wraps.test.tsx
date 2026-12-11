@@ -30,6 +30,7 @@ vi.mock('./session', () => ({
 
 const {
   publicQuoteByline,
+  toPublicQuote,
   toWrapLetter,
   usePatchWrapState,
   usePutWrapGoals,
@@ -85,6 +86,15 @@ beforeEach(() => {
 });
 
 describe('useWrapsCurrent', () => {
+  it('skips an edition kind this build does not know', async () => {
+    const current = wrapsCurrentFixture([goodnessLetter()]);
+    const unknown = { ...current.editions[0]!, key: 'x', kind: 'mentee_letter' as never };
+    h.GET.mockResolvedValue(ok({ editions: [...current.editions, unknown] }));
+    const { result } = renderHook(() => useWrapsCurrent('me'), { wrapper });
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    expect(result.current.data?.map((e) => e.key)).toEqual(['mentor_2026']);
+  });
+
   it('maps the editions', async () => {
     h.GET.mockResolvedValue(ok(wrapsCurrentFixture([goodnessLetter()])));
     const { result } = renderHook(() => useWrapsCurrent('me'), { wrapper });
@@ -278,22 +288,73 @@ describe('wrap writes', () => {
       expect(cachedEdition()?.sealed).toBe(true);
     });
 
-    it('resolves to null with no letter cached yet', async () => {
-      const { result } = renderHook(() => useSealWrapLetter(MOCK_WRAP_KEY), { wrapper });
-      await expect(act(() => result.current.mutateAsync())).resolves.toBeNull();
+    it('with no letter cached (Home), "Remind me later" and the seal still change the edition', async () => {
+      seed();
+      client.removeQueries({ queryKey: keys.wraps.letter(MOCK_WRAP_KEY, 'me') });
+      const { result: p } = renderHook(() => usePatchWrapState(MOCK_WRAP_KEY), { wrapper });
+      await expect(act(() => p.current.mutateAsync({ bannerDismissed: true }))).resolves.toBeNull();
+      expect(cachedEdition()?.bannerDismissed).toBe(true);
+      const { result: s } = renderHook(() => useSealWrapLetter(MOCK_WRAP_KEY), { wrapper });
+      await act(() => s.current.mutateAsync());
+      expect(cachedEdition()?.sealed).toBe(true);
+      expect(h.PATCH).not.toHaveBeenCalled();
       expect(h.POST).not.toHaveBeenCalled();
     });
   });
 
-  it('a 403 read_only_view_as is a quiet local update, not an error', async () => {
+  it('a 403 read_only_view_as is a quiet local update only for a preview begun mid-call', async () => {
+    seed();
+    h.POST.mockImplementation(async () => {
+      h.previewing = true;
+      return fail(403, { type: PROBLEM_READ_ONLY, status: 403, code: 'read_only_view_as' });
+    });
+    const { result } = renderHook(() => useSealWrapLetter(MOCK_WRAP_KEY), { wrapper });
+    await act(() => result.current.mutateAsync());
+    expect(result.current.isError).toBe(false);
+    expect(cachedState()?.sealedAt).not.toBeNull();
+  });
+
+  it('the same 403 for a real mentor is an error, never a fake save', async () => {
     seed();
     h.POST.mockResolvedValue(
       fail(403, { type: PROBLEM_READ_ONLY, status: 403, code: 'read_only_view_as' }),
     );
     const { result } = renderHook(() => useSealWrapLetter(MOCK_WRAP_KEY), { wrapper });
-    await act(() => result.current.mutateAsync());
-    expect(result.current.isError).toBe(false);
-    expect(cachedState()?.sealedAt).not.toBeNull();
+    await act(async () => {
+      await expect(result.current.mutateAsync()).rejects.toMatchObject({ status: 403 });
+    });
+    expect(cachedState()?.sealedAt).toBeNull();
+  });
+
+  it('two writes run in order: the later reply is the state kept', async () => {
+    seed();
+    const goals = { mentees: 30, hours: 50, sessions: 45 };
+    let releasePut: () => void = () => {};
+    h.PUT.mockImplementation(
+      () =>
+        new Promise((r) => {
+          releasePut = () => r(ok(wrapStateFixture({ goals, goals_set_at: 'x', ps: 'P.S.' })));
+        }),
+    );
+    h.PATCH.mockResolvedValue(
+      ok(wrapStateFixture({ goals, goals_set_at: 'x', ps: 'P.S.', last_scene_key: 'letter' })),
+    );
+    const { result: g } = renderHook(() => usePutWrapGoals(MOCK_WRAP_KEY), { wrapper });
+    const { result: p } = renderHook(() => usePatchWrapState(MOCK_WRAP_KEY), { wrapper });
+    let a: Promise<unknown> = Promise.resolve();
+    let b: Promise<unknown> = Promise.resolve();
+    act(() => {
+      a = g.current.mutateAsync(goals);
+      b = p.current.mutateAsync({ lastSceneKey: 'letter' });
+    });
+    await waitFor(() => expect(h.PUT).toHaveBeenCalled());
+    // The PATCH waits for the PUT (one scope), so it can't land first.
+    expect(h.PATCH).not.toHaveBeenCalled();
+    await act(async () => {
+      releasePut();
+      await Promise.all([a, b]);
+    });
+    expect(cachedState()).toMatchObject({ lastSceneKey: 'letter', ps: 'P.S.' });
   });
 
   it('any other 403 is an error', async () => {
@@ -323,5 +384,13 @@ describe('publicQuoteByline (PRD 32 guardrail)', () => {
 
   it('holds for the public payload too (first_name null)', () => {
     expect(publicQuoteByline({ firstName: null })).toBe('A mentee');
+  });
+
+  it('a public quote carries no first name at all, only the byline', () => {
+    const [q] = toWrapLetter(goodnessLetter()).content.quotes;
+    const pub = toPublicQuote(q!);
+    expect(pub).not.toHaveProperty('firstName');
+    expect(pub.byline).toBe('A mentee');
+    expect(JSON.stringify(pub)).not.toContain(q!.firstName!);
   });
 });

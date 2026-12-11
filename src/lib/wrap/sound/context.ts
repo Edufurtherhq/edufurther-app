@@ -40,11 +40,18 @@ export function reducedMotion(): boolean {
   }
 }
 
+/** Each heavy cue's buzz, one map for the file and the synth alike. */
+export const HAPTICS = {
+  sealPress: 30,
+  stampThump: 25,
+  waxPress: [30, 40, 60],
+} as const satisfies Record<string, number | readonly number[]>;
+
 /** Haptics ride on the heavy cues; never under reduced motion. */
-export function buzz(pattern: number | number[]): void {
+export function buzz(pattern: number | readonly number[]): void {
   if (reducedMotion()) return;
   try {
-    navigator.vibrate?.(pattern);
+    navigator.vibrate?.(typeof pattern === 'number' ? pattern : [...pattern]);
   } catch {
     // Unsupported; sound alone is fine.
   }

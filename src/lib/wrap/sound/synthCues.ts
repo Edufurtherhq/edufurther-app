@@ -1,4 +1,4 @@
-import { buzz, type Engine } from './context';
+import { buzz, HAPTICS, type Engine } from './context';
 import type { CueName, CueOpts } from './cueNames';
 
 /**
@@ -121,7 +121,7 @@ const sealPress: SynthCue = (k, t) => {
   noise(k, t, 0.05, [bp(k, 1300, 1)], env(10, 0.06, 2), 0.12);
   noise(k, t, 0.18, [filt(k, 'lowpass', 340)], env(10, 0.08, 1.6), 0.16);
   noise(k, t + 0.05, 0.24, [bp(k, 560, 4)], env(12, 0.3, 1.4), 0.05);
-  buzz(30);
+  buzz(HAPTICS.sealPress);
 };
 
 export const SYNTH_CUES: Record<CueName, SynthCue> = {
@@ -169,7 +169,7 @@ export const SYNTH_CUES: Record<CueName, SynthCue> = {
     noise(k, t + 0.012, 0.11, [bp(k, 650, 1.5)], env(10, 0.1, 2), 0.12);
     noise(k, t, 0.07, [filt(k, 'lowpass', 480)], env(8, 0.1, 2), 0.2);
     noise(k, t + 0.004, 0.04, [bp(k, 900, 2)], env(8, 0.1, 2), 0.06);
-    buzz(25);
+    buzz(HAPTICS.stampThump);
   },
   pencilCircle: (k, t) => {
     const n = 64;
@@ -199,7 +199,7 @@ export const SYNTH_CUES: Record<CueName, SynthCue> = {
     tone(k, t, 160, 70, 0.25, 0.12, 'triangle');
     noise(k, t, 0.26, [filt(k, 'lowpass', 320)], env(12, 0.08, 1.6), 0.26);
     noise(k, t + 0.06, 0.34, [bp(k, 520, 4)], env(16, 0.3, 1.4), 0.07);
-    buzz([30, 40, 60]);
+    buzz(HAPTICS.waxPress);
   },
   sealPress,
   softTap: (k, t) => {
