@@ -19,6 +19,8 @@ const ROUTES = [
   '/calendar',
   '/dashboard',
   '/explore',
+  '/help',
+  '/help/articles/[key]',
   '/home',
   '/integrations',
   '/invite/[code]',

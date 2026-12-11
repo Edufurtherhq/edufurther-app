@@ -186,6 +186,8 @@ export const SHARED_ROUTES: readonly string[] = [
   '/messages',
   '/settings',
   '/sessions',
+  // Both roles' help; the page picks the role's topics itself.
+  '/help',
   '/onboarding',
   '/login',
   '/signup',
