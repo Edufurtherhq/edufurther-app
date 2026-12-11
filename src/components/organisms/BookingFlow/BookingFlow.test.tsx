@@ -88,6 +88,13 @@ describe('BookingFlow on phones (sheet)', () => {
     expect(screen.queryByRole('link', { name: 'View profile' })).not.toBeInTheDocument();
   });
 
+  it('no helpLink and no profile link: no empty row under the summary', () => {
+    const { container } = render(
+      <BookingFlow {...props({ hideProfileLink: true, helpLink: false })} />,
+    );
+    expect(container.querySelector('.summaryProfile')).toBeNull();
+  });
+
   it('the page’s "How this works" shares View profile’s row in the summary', () => {
     render(<BookingFlow {...props({ helpLink: <button type="button">How this works</button> })} />);
     const help = screen.getByRole('button', { name: 'How this works' });
@@ -131,6 +138,11 @@ describe('BookingFlow on wider screens', () => {
     expect(screen.queryByTestId('footer')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View profile' })).toBeInTheDocument();
+  });
+
+  it('no helpLink: no empty wrapper in the session column', () => {
+    const { container } = render(<BookingFlow {...props({ helpLink: false })} />);
+    expect(container.querySelector('.helpLink')).toBeNull();
   });
 
   it('the page’s "How this works" sits last in the session column', () => {
