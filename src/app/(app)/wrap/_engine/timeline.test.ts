@@ -67,6 +67,9 @@ describe('letter clock', () => {
     const s = startTimeline(base, 100, 9000, true);
     expect(s.t).toBe(1);
     expect(s.durationMs).toBe(0);
+    // …and it waits the reading time rather than turning the page at once.
+    expect(s.mode).toBe('dwell');
+    expect(tick(s, 200, cfg).advance).toBe(false);
   });
 
   it('entering a scene resets its progress', () => {

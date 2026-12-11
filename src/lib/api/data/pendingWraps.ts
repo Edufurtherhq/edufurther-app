@@ -35,6 +35,12 @@ export const WRAP_SCENE_KEYS = [
 ] as const;
 export type WrapSceneKey = (typeof WRAP_SCENE_KEYS)[number];
 
+const KNOWN_SCENES: ReadonlySet<string> = new Set(WRAP_SCENE_KEYS);
+/** A scene key this build knows (the one list: data, sound and scenes all read it). */
+export function isWrapSceneKey(key: string): key is WrapSceneKey {
+  return KNOWN_SCENES.has(key);
+}
+
 /** Every LinkedIn carousel page (contract `carousel_pages`). */
 export const WRAP_CAROUSEL_PAGES = [
   'letter',

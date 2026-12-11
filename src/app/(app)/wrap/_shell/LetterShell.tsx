@@ -8,8 +8,17 @@ import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { isWrapSceneKey as isSceneKey } from '@/lib/api/data/pendingWraps';
 import { cx } from '@/lib/utils/cx';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
+import {
+  EVENT_CUES,
+  cuesForCrossing,
+  cuesOnEnter,
+  sceneMusic,
+  type SceneCueState,
+  type SoundAction,
+} from '@/lib/wrap/sound';
 import { wrapRootClassName } from '@/styles/wrap';
 import { GROUND_TONE } from '../_engine/grounds';
 import { wipeClip } from '../_engine/timeline';
@@ -78,35 +87,49 @@ export function LetterShell<L>({
     [setToast],
   );
 
+  // Sound follows the scene: its music, its page turn, and the cues its
+  // timeline crosses (lib/wrap/sound cueTimeline, from the design's table).
+  const cueState = useRef<SceneCueState>({});
+  const run = useCallback(
+    (actions: SoundAction[]) => {
+      for (const a of actions) {
+        if (a.kind === 'cue') sound.play(a.cue, a.opts);
+        else sound.music(true);
+      }
+    },
+    [sound],
+  );
   const enter = useCallback(
     (key: string, index: number) => {
-      // Music rests on the envelope and the final letter; the bed quietens
-      // under the reading pages (LetterV2 doGo).
-      sound.music(key !== scenes[0]?.key && index !== scenes.length - 1);
-      sound.intensity(key === 'rating' || key === 'goals' || index === scenes.length - 1 ? 0 : 1);
+      cueState.current = {};
+      if (isSceneKey(key)) {
+        const m = sceneMusic(key);
+        sound.music(m.on);
+        sound.intensity(m.intensity);
+        if (index > 0) run(cuesOnEnter(key));
+      }
       onSceneEnter?.(key, index);
     },
-    [sound, scenes, onSceneEnter],
+    [sound, run, onSceneEnter],
   );
   const player = usePlayer({ scenes, slideSeconds, autoAdvance, reduced, onEnter: enter });
   const { index, scene, t, mode } = player;
-
-  // A page turn, from Minutes on (LetterV2 doGo).
   const barAt = scenes.findIndex((s) => s.key === barFrom);
-  const lastIndex = useRef(index);
-  useEffect(() => {
-    if (index !== lastIndex.current && barAt >= 0 && index >= barAt) sound.play('pageFlip');
-    lastIndex.current = index;
-  }, [index, barAt, sound]);
 
-  // The cues the timeline crossed since the last frame.
+  // The cues the timeline crossed since the last frame. A restarted timeline
+  // (an answer) starts again from 0, so nothing fires going backwards.
   const lastT = useRef({ index, t });
   useEffect(() => {
     const prev = lastT.current;
     lastT.current = { index, t };
-    if (!scene || prev.index !== index || t <= prev.t) return;
-    for (const c of sound.sceneCues(scene.key, prev.t, t)) sound.play(c.cue, c.opts);
-  }, [index, t, scene, sound]);
+    if (!scene || prev.index !== index || t <= prev.t || !isSceneKey(scene.key)) return;
+    run(cuesForCrossing(scene.key, prev.t, t, cueState.current));
+  }, [index, t, scene, run]);
+
+  // Closing fades the music and lets the audio context sleep (once, on unmount).
+  const release = useRef(sound.release);
+  release.current = sound.release;
+  useEffect(() => () => release.current(), []);
 
   const ctl: SceneControls = useMemo(
     () => ({
@@ -114,6 +137,9 @@ export function LetterShell<L>({
       next: player.next,
       goTo: player.goTo,
       cue: sound.play,
+      cueState: (st: SceneCueState) => {
+        cueState.current = st;
+      },
       firstTap: sound.firstTap,
       toast: say,
     }),
@@ -140,7 +166,7 @@ export function LetterShell<L>({
   const [busy, setBusy] = useState(false);
   const download = async () => {
     if (!onDownload || busy) return;
-    sound.play('softTap');
+    sound.play(EVENT_CUES.tap);
     setBusy(true);
     try {
       await onDownload();
@@ -233,7 +259,7 @@ export function LetterShell<L>({
                     icon={player.paused ? 'play_arrow' : 'pause'}
                     aria-label={player.paused ? C.play : C.pause}
                     onClick={() => {
-                      sound.play('softTap');
+                      sound.play(EVENT_CUES.tap);
                       player.togglePause();
                     }}
                   />
@@ -265,7 +291,7 @@ export function LetterShell<L>({
                       type="button"
                       className={cx(styles.share, sealed && isLast && styles.sharePrimary)}
                       onClick={() => {
-                        sound.play('softTap');
+                        sound.play(EVENT_CUES.tap);
                         onShare();
                       }}
                     >
@@ -296,3 +322,4 @@ export function LetterShell<L>({
     document.body,
   );
 }
+

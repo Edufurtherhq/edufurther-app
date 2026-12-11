@@ -58,6 +58,9 @@ export type HelpEntry = 'account_menu' | 'more_sheet' | 'corner' | 'how_this_wor
 export type HelpTarget =
   'centre' | 'search' | 'requests' | 'whats_new' | 'call' | 'message' | 'article';
 
+/** How a mentor reached the wrap letter (PRD 32 wrap_entry_viewed). */
+export type WrapEntry = 'banner' | 'email' | 'link' | 'home_link';
+
 export type AnalyticsEvents = {
   /** One per navigation, from the router (track.ts), never from a screen. */
   $pageview: { route: string };
@@ -190,6 +193,23 @@ export type AnalyticsEvents = {
 
   /** Error rate by screen: the rate, never the message. */
   request_failed: { route: string; status_bucket: '4xx' | '5xx' | 'network'; kind: string };
+
+  // Year-end wrap (PRD 32 Metrics): who opens the letter, how far they read,
+  // and what they take away. `edition` is the edition key ("mentor_2026").
+  // wrap_goals_set and wrap_letter_sealed are server outcomes (outbox), not here.
+  /** The banner, the email link or a plain link brought them to the letter. */
+  wrap_entry_viewed: { edition: string; entry: WrapEntry };
+  wrap_letter_opened: { edition: string };
+  /** `position` counts from 1 in this mentor's own scene list. */
+  wrap_scene_viewed: { edition: string; scene_key: string; position: number };
+  wrap_quiz_answered: { edition: string; scene_key: string; correct: boolean };
+  wrap_goals_skipped: { edition: string };
+  wrap_letter_downloaded: { edition: string };
+  wrap_carousel_downloaded: { edition: string };
+  wrap_post_copied: { edition: string };
+  wrap_platform_viewed: { edition: string; surface: 'in_app' | 'public' };
+  wrap_platform_shared: { edition: string; method: 'share_sheet' | 'copy' };
+  wrap_public_visit: { edition: string; ref_present: boolean };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

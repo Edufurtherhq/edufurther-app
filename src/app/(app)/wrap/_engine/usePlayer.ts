@@ -166,6 +166,20 @@ export function usePlayer<L>({
     [scenes, index, clock],
   );
 
+  const next = useCallback(() => go(live.current.clock.index + 1), [go]);
+  const prev = useCallback(() => go(live.current.clock.index - 1), [go]);
+  const goTo = useCallback(
+    (key: string) => {
+      const i = live.current.scenes.findIndex((s) => s.key === key);
+      if (i >= 0) go(i);
+    },
+    [go],
+  );
+  const togglePause = useCallback(
+    () => setClock((c) => ({ ...c, paused: !c.paused, dwellAt: now() })),
+    [],
+  );
+
   return {
     index,
     scene: scenes[index] as SceneEntry<unknown> | undefined,
@@ -175,13 +189,10 @@ export function usePlayer<L>({
     wipe: wipe ? { dir: wipe.dir, ground: wipe.ground, e: wipe.e } : null,
     bars,
     go,
-    next: () => go(index + 1),
-    prev: () => go(index - 1),
-    goTo: (key: string) => {
-      const i = scenes.findIndex((s) => s.key === key);
-      if (i >= 0) go(i);
-    },
+    next,
+    prev,
+    goTo,
     setMode,
-    togglePause: () => setClock((c) => ({ ...c, paused: !c.paused, dwellAt: now() })),
+    togglePause,
   };
 }

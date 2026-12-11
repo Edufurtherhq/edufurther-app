@@ -55,9 +55,12 @@ export function startTimeline(
   durationMs: number,
   reduced: boolean,
 ): ClockState {
-  // Reduced motion: every sequence is already at its end, text in full.
+  // Reduced motion: every sequence is already at its end, text in full; a
+  // sequence that would move on at its end waits the reading time instead,
+  // or the page would turn before it could be read.
   const d = reduced ? 0 : Math.max(0, durationMs);
-  return { ...s, startedAt: now, durationMs: d, t: d === 0 ? 1 : 0, dwell: 0, dwellAt: now };
+  const mode = reduced && s.mode === 'timeline' ? 'dwell' : s.mode;
+  return { ...s, mode, startedAt: now, durationMs: d, t: d === 0 ? 1 : 0, dwell: 0, dwellAt: now };
 }
 
 /** Enter scene `index` in `mode`. */

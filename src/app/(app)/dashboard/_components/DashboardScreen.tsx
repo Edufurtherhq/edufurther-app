@@ -20,6 +20,7 @@ import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZo
 import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import type { Viewer } from '@/types/mentor';
+import { WrapLetterFromUrl } from '@/app/(app)/wrap/WrapLetterFromUrl';
 import { ApprovedToast } from './ApprovedToast';
 import { DashboardHeader } from './DashboardHeader';
 import { KpiGrid } from './KpiGrid';
@@ -320,6 +321,12 @@ export function DashboardScreen() {
       <Suspense>
         <ApprovedToast />
       </Suspense>
+      {/* The year-end letter, when the URL asks for it (?wrap=2026). */}
+      {member?.isMentor && !detour && (
+        <Suspense>
+          <WrapLetterFromUrl userId={member.id} />
+        </Suspense>
+      )}
     </div>
   );
 }

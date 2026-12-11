@@ -1,4 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
+import type { CueName, CueOpts, SceneCueState, WrapSound } from '@/lib/wrap/sound';
 import type { SceneMode } from './timeline';
 
 /**
@@ -27,7 +28,13 @@ export type SceneControls = {
   /** Jump to a scene by key (the contents tiles). No-op if that scene isn't shown. */
   goTo: (sceneKey: string) => void;
   /** Play a sound cue (silent when sound is off, or before the first tap). */
-  cue: (name: string, opts?: { n?: number; dur?: number }) => void;
+  cue: (name: CueName, opts?: CueOpts) => void;
+  /**
+   * Where the scene stands for its timed sounds: `done` once its one action is
+   * taken (envelope opened, guess made, card revealed, goals set, sealed);
+   * `wrong` for a wrong guess. Set it before restarting the timeline.
+   */
+  cueState: (state: SceneCueState) => void;
   /** The first tap: unlocks sound (PRD: "First tap starts sound if music is on"). */
   firstTap: () => void;
   /** A short message in the letter's toast. */
@@ -99,26 +106,12 @@ export function defineScene<L extends object, V>(def: SceneDef<L, V>): SceneEntr
 export type SceneRegistry<L> = Readonly<Record<string, SceneEntry<L>>>;
 
 /**
- * What the letter needs from the sound layer (lib/wrap/sound). A port, so the
- * shell renders and tests without audio, and the sound pack can change
- * without touching a scene.
+ * What the letter needs from the sound layer: the slice of lib/wrap/sound's
+ * WrapSound it uses, so the shell renders and tests without audio.
  */
-export type SoundPort = {
-  /** Sound is on (the speaker button's pressed state). */
-  on: boolean;
-  /** The speaker button: on/off, remembered for this browser session. */
-  toggle: () => void;
-  /** The first tap (opening the envelope, a tap on the letter) unlocks audio. */
-  firstTap: () => void;
-  play: (cue: string, opts?: { n?: number; dur?: number }) => void;
-  music: (on: boolean) => void;
-  /** 0 quiet bed (rating, goals, letter), 1 full. */
-  intensity: (level: 0 | 1) => void;
-  /** The cues a scene's timeline crossed between two frames. */
-  sceneCues: (sceneKey: string, from: number, to: number) => { cue: string; opts?: { n?: number; dur?: number } }[];
-};
+export type SoundPort = Pick<WrapSound, 'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'>;
 
-/** Silent: the letter before sound is wired, Storybook and tests. */
+/** Silent: Storybook and tests. */
 export const SILENT: SoundPort = {
   on: false,
   toggle: () => {},
@@ -126,5 +119,5 @@ export const SILENT: SoundPort = {
   play: () => {},
   music: () => {},
   intensity: () => {},
-  sceneCues: () => [],
+  release: () => {},
 };

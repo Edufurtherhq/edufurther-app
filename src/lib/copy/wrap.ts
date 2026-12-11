@@ -17,6 +17,10 @@ export const WRAP_COPY = {
   share: 'Share your letter',
   saved: 'Letter saved to your device',
   downloadFailed: "Couldn't save your letter. Try again.",
+  // No drawn state for these (PRD 32): plain, and Close always works.
+  loading: 'Opening your letter…',
+  loadFailed: "We couldn't open your letter. Check your connection and try again.",
+  retry: 'Try again',
   // Envelope (scene 0).
   gotMail: (first: string) => `${first}, you've got `,
   mail: 'mail.',

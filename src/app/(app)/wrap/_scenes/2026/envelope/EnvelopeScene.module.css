@@ -1,0 +1,224 @@
+/* Scene 0, the envelope (LetterV2.dc.html), on the 390×780 canvas. Positions
+   that move are set inline from envelopeFrame(); these are the fixed parts. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stripe {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  top: 640px;
+  height: 14px;
+  overflow: hidden;
+  transform: rotate(-6deg);
+}
+.stripeRun {
+  width: 600px;
+  height: 14px;
+  --wrap-anim-duration: 2.4s;
+}
+
+.cover {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.title {
+  margin: 0;
+  font-size: var(--wrap-text-58);
+  color: var(--white);
+}
+.mail {
+  font-size: var(--wrap-text-64);
+  letter-spacing: -0.01em;
+  color: var(--gold-500);
+}
+.sub {
+  margin: 14px 0 0;
+  max-width: 290px;
+  font-size: var(--wrap-text-17);
+  line-height: 1.45;
+  color: var(--white);
+}
+
+.envelope {
+  position: absolute;
+  left: 35px;
+  width: 320px;
+  height: 210px;
+}
+.back,
+.front {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 40px -18px rgba(9, 22, 35, 0.55);
+}
+.back {
+  background: var(--wrap-envelope);
+}
+.frontPaper {
+  position: absolute;
+  inset: 9px;
+  border-radius: 3px;
+  background: var(--wrap-envelope-light);
+}
+.folds {
+  position: absolute;
+  inset: 0;
+}
+.folds path {
+  fill: none;
+  stroke: var(--navy-900);
+  stroke-opacity: 0.08;
+  stroke-width: 1.5;
+}
+.flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 120px;
+  transform-origin: 50% 0;
+}
+.svg,
+.flapShadow {
+  display: block;
+}
+.flapShadow {
+  filter: drop-shadow(0 4px 6px rgba(9, 22, 35, 0.18));
+}
+.flapBack {
+  fill: var(--wrap-envelope-shade);
+}
+.flapFront {
+  fill: var(--white);
+}
+.flapLine {
+  fill: none;
+  stroke: var(--blue-500);
+  stroke-opacity: 0.18;
+  stroke-width: 1;
+}
+
+.seal {
+  position: absolute;
+  left: 96px;
+  top: 48px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 32%,
+    var(--gold-300),
+    var(--gold-500) 55%,
+    var(--gold-700)
+  );
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 5.5px var(--navy-900),
+    0 12px 20px -6px rgba(9, 22, 35, 0.5);
+}
+.ring {
+  position: absolute;
+  inset: 0;
+}
+.ring text {
+  font-family: var(--font-wrap-mono);
+  font-size: var(--wrap-text-10);
+  font-weight: 500;
+  fill: var(--navy-900);
+}
+.sealCentre {
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--wrap-seal-cream);
+  box-shadow:
+    0 0 0 1.5px var(--navy-900),
+    inset 0 2px 5px rgba(9, 22, 35, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sealCentre img {
+  display: block;
+  width: 54px;
+  height: auto;
+}
+
+.clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+}
+.letter {
+  position: absolute;
+  left: 47px;
+  width: 296px;
+  height: 410px;
+  transform-origin: 50% 0;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: 0 20px 40px -20px rgba(9, 22, 35, 0.5);
+  overflow: hidden;
+}
+.letterStripe {
+  height: 8px;
+}
+.letterBody {
+  padding: 18px 22px 0;
+}
+.letterhead {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--wrap-text-9);
+  color: var(--slate-700);
+}
+.concern {
+  position: relative;
+  display: inline-block;
+  margin-top: 22px;
+  font-size: var(--wrap-text-14);
+  color: var(--slate-600);
+}
+.strike {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--blue-500);
+}
+.dear {
+  margin-top: 10px;
+  /* One line held open while it is typed in (44px at 40px type). */
+  min-height: 1.1em;
+  font-size: var(--wrap-text-40);
+  line-height: 1.05;
+  color: var(--blue-500);
+}
+.body {
+  margin: 10px 0 0;
+  min-height: 104px;
+  font-size: var(--wrap-text-17);
+  line-height: 1.5;
+  color: var(--navy-900);
+}
+
+.action {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  bottom: 34px;
+}
