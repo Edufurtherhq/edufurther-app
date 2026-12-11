@@ -13,7 +13,10 @@ include what its source font has; the build prints each family's gaps):
   - currency incl. ₦ (20A6)
 
 Usage (needs fonttools + brotli):
-  python scripts/fonts/build_fonts.py <dir with the downloaded source .ttf files>
+  python scripts/fonts/build_fonts.py <dir with the downloaded source .ttf files> [text|wrap]
+
+`text` (the default) rebuilds the app's DM Sans + Inter gap pair. `wrap` builds only
+the year-end wrap's three families (ADR 0015), which load nowhere else.
 """
 
 import io
@@ -54,6 +57,22 @@ SOURCES = [
 # with the unicode-range printed below, so browsers fetch it only on a page
 # that shows one of those characters.
 GAPS = ("inter/Inter[opsz,wght].ttf", "inter-gaps.woff2", {"opsz": None, "wght": (400, 700)})
+
+# The year-end wrap's typefaces (product, 2026-12-11: ADR 0015), loaded only
+# inside the wrap. Width pinned to its default; the design sets opsz 48 and 96.
+WRAP = [
+    (
+        "bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf",
+        "bricolage-grotesque-var.woff2",
+        {"wdth": None, "opsz": (12, 96), "wght": (400, 800)},
+    ),
+    # The design sets only the italic. The regular is declared too, so upright
+    # text in this role never borrows the italic; browsers fetch it only if used.
+    ("instrumentserif/InstrumentSerif-Italic.ttf", "instrument-serif-italic.woff2", None),
+    ("instrumentserif/InstrumentSerif-Regular.ttf", "instrument-serif-regular.woff2", None),
+    ("dmmono/DMMono-Regular.ttf", "dm-mono-400.woff2", None),
+    ("dmmono/DMMono-Medium.ttf", "dm-mono-500.woff2", None),
+]
 
 # Characters we care about most; the build reports any a family lacks.
 KEY_CHARS = "₦ ẹ ọ ṣ ị ụ ṅ Ẹ Ọ Ṣ ɛ ɔ Ɛ Ɔ ɓ ɗ ƙ ŋ".split()
@@ -124,5 +143,12 @@ def write(src_dir: Path, rel: str, out_name: str, axes, unicodes: set[int]) -> s
     return have
 
 
+def build_wrap(src_dir: Path) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for rel, out_name, axes in WRAP:
+        write(src_dir, rel, out_name, axes, requested())
+
+
 if __name__ == "__main__":
-    build(Path(sys.argv[1]))
+    group = sys.argv[2] if len(sys.argv) > 2 else "text"
+    {"text": build, "wrap": build_wrap}[group](Path(sys.argv[1]))
