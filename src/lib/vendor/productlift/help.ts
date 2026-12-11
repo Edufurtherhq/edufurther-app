@@ -45,10 +45,10 @@ import {
   requestVisible,
   requestWritable,
   roadmapLane,
-  ROLE_TAGS,
   roleTags,
 } from './config';
 import { toBodyBlocks, toPlainText } from './sanitize';
+import { commentCounts, recordCommentCount } from '../runtimeCache';
 
 // Cache windows: articles change when the team edits them, requests when members vote.
 export const HELP_CACHE: ReadCache = { revalidate: 300, tags: ['help'] };
@@ -64,9 +64,19 @@ export const WHATS_NEW_UPDATES = 20;
 
 const EXCERPT_MAX = 200;
 
+/**
+ * A row's snippet, from the description's own text, cut on a word with one
+ * "…". Never ProductLift's description_short: that is the description cut at
+ * ~150 characters with "..." added, so as a lead it repeats the first paragraph.
+ */
 function excerpt(post: PlPost): string {
-  const text = toPlainText(post.excerpt || post.description).replace(/\s+/g, ' ');
-  return text.length > EXCERPT_MAX ? `${text.slice(0, EXCERPT_MAX - 1).trimEnd()}…` : text;
+  const text = toPlainText(post.description).replace(/\s+/g, ' ').trim();
+  if (text.length <= EXCERPT_MAX) return text;
+  const cut = text.slice(0, EXCERPT_MAX - 1);
+  const space = cut.lastIndexOf(' ');
+  // One long word: cut inside it rather than leave almost nothing.
+  const head = space > EXCERPT_MAX / 2 ? cut.slice(0, space) : cut;
+  return `${head.replace(/[\s.,;:!?…-]+$/u, '')}…`;
 }
 
 /**
@@ -94,23 +104,30 @@ async function sectionsFor(role: HelpRole) {
 }
 
 /**
- * Lists don't return tags, so the list is read once per role tag (`tag_id`). If rows
- * ever carry tags, each must carry one of this role's: an ignored `tag_id` fails closed.
+ * A board's posts for a role: those tagged for it or for both, never the other
+ * role's or untagged ones (the knowledge base's rule, for every list a role
+ * sees). Lists don't return tags, so the list is read once per role tag
+ * (`tag_id`). If rows ever carry tags, each must carry one of this role's: an
+ * ignored `tag_id` fails closed.
  */
-async function articlesFor(role: HelpRole): Promise<PlPost[]> {
+async function forRole(
+  role: HelpRole,
+  read: (tagId: string) => Promise<PlPost[]>,
+): Promise<PlPost[]> {
   const mine = roleTags(role);
-  const lists = await Promise.all(
-    mine.map((tagId) =>
-      listPosts({ tab: BOARDS.help.slug, tagId, orderBy: 'title', direction: 'asc' }, HELP_CACHE),
-    ),
-  );
+  const lists = await Promise.all(mine.map(read));
   const seen = new Map<string, PlPost>();
   for (const post of lists.flat()) if (!seen.has(post.key)) seen.set(post.key, post);
   const posts = [...seen.values()];
   const withTags = posts.some((p) => p.tags.length > 0);
-  return posts
-    .filter((p) => shownStrict(p) && (!withTags || mine.some((t) => p.tags.includes(t))))
-    .sort((a, b) => a.title.localeCompare(b.title, 'en'));
+  return withTags ? posts.filter((p) => mine.some((t) => p.tags.includes(t))) : posts;
+}
+
+async function articlesFor(role: HelpRole): Promise<PlPost[]> {
+  const posts = await forRole(role, (tagId) =>
+    listPosts({ tab: BOARDS.help.slug, tagId, orderBy: 'title', direction: 'asc' }, HELP_CACHE),
+  );
+  return posts.filter(shownStrict).sort((a, b) => a.title.localeCompare(b.title, 'en'));
 }
 
 function toSummary(post: PlPost): HelpArticleSummary | null {
@@ -240,7 +257,12 @@ export async function getFeatureRequests(sort: FeatureRequestSort): Promise<Feat
   ].filter(requestShown);
   const newest = (a: PlPost, b: PlPost) => time(b.createdAt) - time(a.createdAt);
   posts.sort(sort === 'top' ? (a, b) => b.votes - a.votes || newest(a, b) : newest);
-  return { sort, requests: posts.map(toRequest) };
+  // comments_count can lag behind; what a request's page counted is at least as true.
+  const counted = await commentCounts(posts.map((p) => p.key));
+  const requests = posts.map((p) =>
+    toRequest({ ...p, comments: Math.max(p.comments, counted[p.key] ?? 0) }),
+  );
+  return { sort, requests };
 }
 
 /** "Kemi Okafor" → "Kemi O.": enough to tell members apart, no more. */
@@ -266,14 +288,19 @@ function toComment(c: PlComment): FeatureRequestComment {
 export async function getFeatureRequest(key: string): Promise<FeatureRequestDetail> {
   const post = await getPost(key, REQUESTS_CACHE);
   if (!requestShown(post)) throw new ProductLiftError('not_found', 404);
-  const comments = await listComments(key, REQUESTS_CACHE);
+  const comments = (await listComments(key, REQUESTS_CACHE))
+    .filter((c) => c.moderation === null || c.moderation === 'approved')
+    .map(toComment)
+    .filter((c) => c.body !== '')
+    .sort((a, b) => time(a.createdAt) - time(b.createdAt));
+  // The comments shown are the count (comments_count can stay 0); the list reads it back.
+  await recordCommentCount(key, comments.length);
   return {
-    request: { ...toRequest(post), body: toBodyBlocks(post.description, 'member') },
-    comments: comments
-      .filter((c) => c.moderation === null || c.moderation === 'approved')
-      .map(toComment)
-      .filter((c) => c.body !== '')
-      .sort((a, b) => time(a.createdAt) - time(b.createdAt)),
+    request: {
+      ...toRequest({ ...post, comments: comments.length }),
+      body: toBodyBlocks(post.description, 'member'),
+    },
+    comments,
     writable: requestWritable(post.sectionId),
   };
 }
@@ -281,28 +308,31 @@ export async function getFeatureRequest(key: string): Promise<FeatureRequestDeta
 // ---- What's new ------------------------------------------------------------------------
 
 /**
- * What's new for a role. An update tagged for the other role only is left
- * out; one with no role tag, or tagged for this role or both, shows (the
- * Help articles' role tags). Tags come back on single posts only, so the
- * tagged updates are listed by tag and matched by key.
+ * What's new for a role: the changelog and the roadmap lanes, each kept to
+ * updates tagged for this role or both (`forRole`, the Help articles' rule).
+ * One with the other role's tag only, or no role tag, is left out.
  */
 export async function getWhatsNew(role: HelpRole): Promise<WhatsNew> {
-  const changelogQuery = {
-    tab: BOARDS.changelog.slug,
-    orderBy: 'latest_status_change',
-    direction: 'desc',
-    maxPages: 1,
-  } as const;
-  const other: HelpRole = role === 'mentee' ? 'mentor' : 'mentee';
-  const [all, roadmap, otherTagged, ...ownTagged] = await Promise.all([
-    listPosts(changelogQuery, WHATS_NEW_CACHE),
-    listPosts({ tab: BOARDS.roadmap.slug, orderBy: 'order', direction: 'asc' }, WHATS_NEW_CACHE),
-    listPosts({ ...changelogQuery, tagId: ROLE_TAGS[other] }, WHATS_NEW_CACHE),
-    ...roleTags(role).map((tagId) => listPosts({ ...changelogQuery, tagId }, WHATS_NEW_CACHE)),
+  const roadmapQuery = { tab: BOARDS.roadmap.slug, orderBy: 'order', direction: 'asc' } as const;
+  const [changelog, roadmapAll, roadmapMine] = await Promise.all([
+    forRole(role, (tagId) =>
+      listPosts(
+        {
+          tab: BOARDS.changelog.slug,
+          tagId,
+          orderBy: 'latest_status_change',
+          direction: 'desc',
+          maxPages: 1,
+        },
+        WHATS_NEW_CACHE,
+      ),
+    ),
+    // The whole roadmap keeps the team's order; the role's lists say which items show.
+    listPosts(roadmapQuery, WHATS_NEW_CACHE),
+    forRole(role, (tagId) => listPosts({ ...roadmapQuery, tagId }, WHATS_NEW_CACHE)),
   ]);
-  const ours = new Set(ownTagged.flat().map((p) => p.key));
-  const theirsOnly = new Set(otherTagged.filter((p) => !ours.has(p.key)).map((p) => p.key));
-  const changelog = all.filter((p) => !theirsOnly.has(p.key));
+  const mine = new Set(roadmapMine.map((p) => p.key));
+  const roadmap = roadmapAll.filter((p) => mine.has(p.key));
   const shipped = (p: PlPost) => p.statusChangedAt ?? p.createdAt;
   const updates: WhatsNewUpdate[] = changelog
     .filter(shownStrict)

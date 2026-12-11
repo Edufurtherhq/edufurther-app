@@ -21,7 +21,10 @@ type Props = {
   onMessage: () => void;
 };
 
-/** Help.dc.html `view=article`: breadcrumb, title, lead, then HelpArticle. */
+/**
+ * Help.dc.html `view=article`: breadcrumb, title, then HelpArticle. The
+ * design's lead line has no source in ProductLift (see helpArticles.articleContext).
+ */
 export function HelpArticleView(p: Props) {
   if (p.status === 'loading')
     return (
@@ -80,7 +83,6 @@ export function HelpArticleView(p: Props) {
       </nav>
       <div className={styles.heading}>
         <h1 className={styles.title}>{a.title}</h1>
-        {a.lead && <p className={styles.lead}>{a.lead}</p>}
       </div>
       <HelpArticle
         // A new article starts with "Was this helpful?" and the video unplayed.

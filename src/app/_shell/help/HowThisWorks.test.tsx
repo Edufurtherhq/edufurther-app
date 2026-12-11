@@ -74,6 +74,8 @@ describe('HowThisWorks', () => {
     });
     render(<HowThisWorks place="booking" />);
     await userEvent.click(screen.getByRole('button', { name: 'How this works' }));
+    // No lead from the index's excerpt: it is the body cut short (staging D1).
+    expect(screen.queryByText('Book a session, in short.')).toBeNull();
     await userEvent.click(screen.getByRole('link', { name: /Change or cancel a booking/ }));
     expect(h.asked).toEqual(['RXb64q', 'change']);
     expect(screen.getByRole('dialog')).toBeInTheDocument();

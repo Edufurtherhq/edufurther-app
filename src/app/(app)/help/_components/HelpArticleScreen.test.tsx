@@ -7,7 +7,9 @@ import type { HelpArticle } from '@/types/help';
 vi.mock('@/app/_shell/useAppShell', async () =>
   (await import('@/app/_shell/help/help.harness')).mocks.appShell(),
 );
-vi.mock('@/lib/api/data/help', async () => (await import('@/app/_shell/help/help.harness')).mocks.help());
+vi.mock('@/lib/api/data/help', async () =>
+  (await import('@/app/_shell/help/help.harness')).mocks.help(),
+);
 vi.mock('@/lib/analytics/track', async () =>
   (await import('@/app/_shell/help/help.harness')).mocks.track(),
 );
@@ -34,7 +36,7 @@ beforeEach(() => {
 });
 
 describe('HelpArticleScreen (/help/articles/[key])', () => {
-  it('breadcrumb, title and lead, the body, and Related from the same topic', () => {
+  it('breadcrumb, title, the body, and Related from the same topic; no lead', () => {
     render(<HelpArticleScreen articleKey="book1" />);
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(within(crumbs).getByRole('link', { name: 'Help centre' })).toHaveAttribute(
@@ -43,13 +45,14 @@ describe('HelpArticleScreen (/help/articles/[key])', () => {
     );
     expect(within(crumbs).getByText('Booking a session')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Book a session' })).toBeVisible();
-    expect(screen.getByText('Book a session, in short.')).toBeInTheDocument();
+    // The index's excerpt is the body cut short: shown as a lead it repeated the body (D1).
+    expect(screen.queryByText('Book a session, in short.')).toBeNull();
     const related = screen.getByRole('region', { name: 'Related articles' });
-    expect(within(related).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/help/articles/change',
-      '/help/articles/pending',
-      '/help/articles/expire',
-    ]);
+    expect(
+      within(related)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')),
+    ).toEqual(['/help/articles/change', '/help/articles/pending', '/help/articles/expire']);
   });
 
   it('tracks the view once, with no text', () => {
@@ -74,7 +77,9 @@ describe('HelpArticleScreen (/help/articles/[key])', () => {
   it('a missing article says so and leads back', () => {
     h.article = remote<HelpArticle>(null, { error: { kind: 'notFound', message: '' } as never });
     render(<HelpArticleScreen articleKey="gone" />);
-    expect(screen.getByRole('heading', { level: 1, name: 'We can’t find that article' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'We can’t find that article' }),
+    ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Go to the Help centre' })).toHaveAttribute(
       'href',
       '/help',

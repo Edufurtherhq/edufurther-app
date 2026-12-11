@@ -1,5 +1,27 @@
 // @vitest-environment node
-import { countToday, recordVote, usedToday, votedFor } from './runtimeCache';
+import {
+  commentCounts,
+  countToday,
+  recordCommentCount,
+  recordVote,
+  usedToday,
+  votedFor,
+} from './runtimeCache';
+
+describe('comment counts per request', () => {
+  it('kept per request; a function works from the recorded one, undefined writes nothing', async () => {
+    expect(await commentCounts(['c1', 'c2'])).toEqual({});
+    await recordCommentCount('c1', 2);
+    await recordCommentCount('c1', (n) => (n === undefined ? undefined : n + 1));
+    await recordCommentCount('c2', (n) => (n === undefined ? undefined : n + 1));
+    expect(await commentCounts(['c1', 'c2'])).toEqual({ c1: 3 });
+  });
+
+  it('two requests recorded at the same time both keep their counts', async () => {
+    await Promise.all([recordCommentCount('d1', 4), recordCommentCount('d2', 7)]);
+    expect(await commentCounts(['d1', 'd2', 'd3'])).toEqual({ d1: 4, d2: 7 });
+  });
+});
 
 describe('what a member voted for', () => {
   it('nothing recorded is null; votes and unvotes are kept per member', async () => {

@@ -8,8 +8,11 @@ import type {
   HelpSearch,
   WhatsNew,
 } from '@/types/help';
+import { ROLE_TAGS } from '@/lib/vendor/productlift/config';
 import {
+  LONG,
   STAGING_TEST_SECTION_ID,
+  descriptionShort,
   portalFetch,
   samplePortal,
   type Portal,
@@ -101,10 +104,11 @@ describe('every /api/help route', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
-  it.each(ALL)('%s: happy path → 200, private cache, the key sent as a Bearer', async (_, call) => {
+  it.each(ALL)('%s: happy path → 200, no-store, the key sent as a Bearer', async (_, call) => {
     const res = await call();
     expect(res.status).toBe(200);
-    expect(res.headers.get('cache-control')).toBe('private, max-age=60');
+    // Never kept by the browser: a copy there outlived a vote's revalidateTag (staging D3).
+    expect(res.headers.get('cache-control')).toBe('no-store');
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) {
       expect(c.url.origin).toBe('https://edufurther.productlift.dev');
@@ -138,6 +142,24 @@ describe('GET /api/help/sections', () => {
     expect(body.sections.map((s) => s.slug)).toEqual(['start', 'types']);
     const keys = body.sections.flatMap((s) => s.articles.map((a) => a.key));
     expect(keys).toEqual(['aBoth1', 'aMentor1']);
+  });
+
+  it('a snippet is the article’s own text cut on a word with one "…", never description_short (staging D1)', async () => {
+    const body = (await (
+      await sections(req('/api/help/sections?role=mentee'))
+    ).json()) as HelpIndex;
+    const a = body.sections.flatMap((s) => s.articles).find((x) => x.key === 'aMentee1')!;
+    const text = LONG.replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    expect(a.excerpt).not.toBe(descriptionShort(LONG));
+    expect(a.excerpt).not.toContain('...');
+    expect(a.excerpt.endsWith('…')).toBe(true);
+    expect(a.excerpt.length).toBeLessThanOrEqual(200);
+    const head = a.excerpt.slice(0, -1);
+    expect(text.startsWith(head)).toBe(true);
+    // Cut between words, not inside one.
+    expect(text[head.length]).toMatch(/[\s.,]/);
   });
 
   it('drafts show only when PRODUCTLIFT_INCLUDE_DRAFTS is "true", marked as drafts', async () => {
@@ -383,6 +405,26 @@ describe('GET /api/help/requests/{key} (production)', () => {
     ]);
   });
 
+  it('comments: the count is what the page shows, and the list reads it back (staging D4)', async () => {
+    // ProductLift's comments_count stays 0 with a comment posted; comments_list has it.
+    portal.comments.mPlan1 = [
+      { id: '7', comment: '<p>Yes please</p>', author: { name: 'Ada', role: 'x' } },
+    ];
+    const row = async () =>
+      (
+        (await (await requests(req('/api/help/requests?sort=top'))).json()) as FeatureRequestList
+      ).requests.find((r) => r.key === 'mPlan1')!.comments;
+    expect(await row()).toBe(0);
+    const res = await request(req('/api/help/requests/mPlan1'), params('mPlan1'));
+    const detail = (await res.json()) as FeatureRequestDetail;
+    expect(detail.request.comments).toBe(1);
+    expect(detail.comments).toHaveLength(1);
+    // No comments read per row: the list asks ProductLift for lists only.
+    calls.length = 0;
+    expect(await row()).toBe(1);
+    expect(calls.every((c) => c.url.pathname.endsWith('/posts'))).toBe(true);
+  });
+
   it('a staging request, a help article or one held for moderation → 404', async () => {
     for (const key of ['rStage1', 'aBoth1', 'rHeld1'])
       expect((await request(req(`/api/help/requests/${key}`), params(key))).status, key).toBe(404);
@@ -432,13 +474,34 @@ describe('GET /api/help/whats-new', () => {
     expect(body.updates[0]!.key).toBe('cDraft1');
   });
 
-  it('an update tagged for the other role only is left out; untagged and shared ones show', async () => {
-    const keys = async (role: string) =>
-      (
-        (await (await whatsNew(req(`/api/help/whats-new?role=${role}`))).json()) as WhatsNew
-      ).updates.map((u) => u.key);
+  const whatsNewFor = async (role: string) =>
+    (await (await whatsNew(req(`/api/help/whats-new?role=${role}`))).json()) as WhatsNew;
+
+  it('updates: tagged for the role or both show; the other role’s and untagged ones don’t', async () => {
+    const keys = async (role: string) => (await whatsNewFor(role)).updates.map((u) => u.key);
     expect(await keys('mentor')).toEqual(['cAdd1', 'cImp1', 'cMentor1', 'cRoles1', 'cFix1']);
-    expect(await keys('mentee')).not.toContain('cMentor1');
+    expect(await keys('mentee')).toEqual(['cAdd1', 'cImp1', 'cRoles1', 'cFix1']);
+  });
+
+  it('Coming next: the same role rule, in the roadmap’s own order (staging D2)', async () => {
+    const planned = async (role: string) =>
+      (await whatsNewFor(role)).lanes.find((l) => l.id === 'planned')!.items.map((i) => i.key);
+    expect(await planned('mentee')).toEqual(['mPlan1']);
+    calls.length = 0;
+    expect(await planned('mentor')).toEqual(['mPlan1', 'mMentor1']);
+    // Read once per role tag, as the help board is.
+    const roadmapTags = calls
+      .filter((c) => c.url.searchParams.get('tab') === 'roadmap')
+      .map((c) => c.url.searchParams.get('tag_id'));
+    expect(roadmapTags).toEqual(expect.arrayContaining([ROLE_TAGS.mentor, ROLE_TAGS.both]));
+    expect(roadmapTags).not.toContain(ROLE_TAGS.mentee);
+  });
+
+  it('a list that ignored tag_id but carries tags still keeps the other role’s items out', async () => {
+    portal.listTags = true;
+    const body = await whatsNewFor('mentee');
+    expect(body.lanes.flatMap((l) => l.items.map((i) => i.key))).not.toContain('mMentor1');
+    expect(body.updates.map((u) => u.key)).not.toContain('cMentor1');
   });
 
   it('no role, or another one → 400, and ProductLift is never called', async () => {

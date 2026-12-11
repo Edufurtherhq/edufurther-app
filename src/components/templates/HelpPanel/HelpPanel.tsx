@@ -16,7 +16,8 @@ import styles from './HelpPanel.module.css';
 export type HelpPanelArticle = {
   key: string;
   title: string;
-  lead: string;
+  /** A summary line above the body, when the article has one (Help articles don't: no source). */
+  lead?: string;
   body: readonly HelpArticleBlock[];
   related: readonly HelpRelated[];
 };

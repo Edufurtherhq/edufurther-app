@@ -74,3 +74,54 @@ export async function recordVote(memberId: string, requestKey: string, voted: bo
     // Unrecorded: the request's own page reads its voter list and puts it back.
   }
 }
+
+// ---- Comments on each feature request --------------------------------------------
+
+/**
+ * How many comments each request has, as its own page last counted them (and
+ * our comment writes since). ProductLift's comments_count can stay 0 after a
+ * comment is posted (staging, 2026-12-11), and reading every row's comments
+ * would spend its 60-a-minute limit, so the list shows the larger of the two.
+ * One entry per request, so two requests' counts never overwrite each other.
+ */
+const commentsKey = (requestKey: string) => `comment-count:${requestKey}`;
+
+/** A month: a request nobody opens for that long falls back to ProductLift's count. */
+const COMMENTS_TTL = 30 * 24 * 60 * 60;
+
+async function commentCount(requestKey: string): Promise<number | undefined> {
+  const v = await cache().get(commentsKey(requestKey));
+  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+}
+
+/**
+ * These requests' recorded comment counts, read in parallel (cache reads, no
+ * ProductLift call); one with none recorded is left out. Never throws.
+ */
+export async function commentCounts(requestKeys: string[]): Promise<Record<string, number>> {
+  const read = await Promise.all(requestKeys.map((k) => commentCount(k).catch(() => undefined)));
+  const counts: Record<string, number> = {};
+  requestKeys.forEach((k, i) => {
+    if (read[i] !== undefined) counts[k] = read[i];
+  });
+  return counts;
+}
+
+/**
+ * Records a request's comment count: `count` as counted, or worked out from
+ * the recorded one (undefined: none recorded; returning undefined writes
+ * nothing). An unchanged count writes nothing. Never throws.
+ */
+export async function recordCommentCount(
+  requestKey: string,
+  count: number | ((recorded: number | undefined) => number | undefined),
+) {
+  try {
+    const recorded = await commentCount(requestKey);
+    const next = typeof count === 'function' ? count(recorded) : count;
+    if (next === undefined || next === recorded) return;
+    await cache().set(commentsKey(requestKey), next, { ttl: COMMENTS_TTL, name: '' });
+  } catch {
+    // Unrecorded: the list shows ProductLift's count until the page counts again.
+  }
+}

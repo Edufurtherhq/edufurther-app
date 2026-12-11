@@ -12,7 +12,7 @@ import { useRetrying } from './useRetrying';
 
 export type HowThisWorksPanelProps = { first: string; role: HelpRole; onClose: () => void };
 
-/** The panel's data: the article (Related ones open in place), its lead and Related from the index. */
+/** The panel's data: the article (Related ones open in place) and Related from the index. */
 export function HowThisWorksPanel(p: HowThisWorksPanelProps) {
   const { contact, messaged } = useHelpContact();
   const [key, setKey] = useState(p.first);

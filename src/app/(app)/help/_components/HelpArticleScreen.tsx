@@ -21,7 +21,7 @@ export function HelpArticleScreen({ articleKey }: { articleKey: string }) {
   const { gate, role, contact, messaged } = useHelpPage(articleHref(articleKey));
   const asked = gate ? null : role;
   const article = useHelpArticle(articleKey, asked);
-  // The lead and Related come from the index (cached from the Help centre).
+  // Related comes from the index (cached from the Help centre).
   const index = useHelpIndex(asked);
   const retry = useRetrying(article);
 

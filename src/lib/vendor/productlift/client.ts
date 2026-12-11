@@ -161,8 +161,11 @@ export type PlPost = {
   description: string;
   /** HTML, the changelog's own text when there is one. */
   descriptionChangelog: string;
-  excerpt: string;
   votes: number;
+  /**
+   * ProductLift's comments_count: it can stay 0 after a comment is posted
+   * (staging, 2026-12-11), so it is a floor, never the whole count.
+   */
   comments: number;
   views: number;
   statusId: number | null;
@@ -229,7 +232,8 @@ export function toPost(raw: unknown): PlPost | null {
     title: str(r.title),
     description: str(r.description),
     descriptionChangelog: str(r.description_changelog),
-    excerpt: str(r.description_short),
+    // Not description_short: that is the description cut at ~150 characters
+    // with "..." added, not a summary (help.ts `excerpt` makes ours).
     votes: num(r.votes_count),
     comments: num(r.comments_count),
     views: num(r.views_count),

@@ -58,7 +58,7 @@
   gap: var(--space-3);
 }
 
-/* An article: breadcrumb, title and lead, then the HelpArticle body. */
+/* An article: breadcrumb and title, then the HelpArticle body. */
 .article {
   max-width: 720px;
   display: flex;
@@ -112,10 +112,4 @@
   line-height: var(--lh-h5);
   letter-spacing: var(--ls-h5);
   font-weight: var(--weight-semibold);
-}
-.lead {
-  margin: 0;
-  font-size: var(--text-p-md);
-  line-height: var(--lh-p);
-  color: var(--ink-700);
 }
