@@ -40,7 +40,14 @@ export type { WrapCarouselPage, WrapSceneKey } from './pendingWraps';
 
 // ---- App-facing shapes ------------------------------------------------------
 
-export type WrapGoals = WireWrapGoals;
+/** The app's goals; the wire's are mapped field by field (toWireGoals), so a backend rename stops here. */
+export type WrapGoals = { mentees: number; hours: number; sessions: number };
+
+export const toWireGoals = (g: WrapGoals): WireWrapGoals => ({
+  mentees: g.mentees,
+  hours: g.hours,
+  sessions: g.sessions,
+});
 
 export type WrapEdition = {
   key: string;
@@ -173,6 +180,7 @@ export type WrapStatePatch = {
 const SCENES: ReadonlySet<string> = new Set(WRAP_SCENE_KEYS);
 const PAGES: ReadonlySet<string> = new Set(WRAP_CAROUSEL_PAGES);
 const isScene = (k: string): k is WrapSceneKey => SCENES.has(k);
+const KINDS: ReadonlySet<string> = new Set<WrapEdition['kind']>(['mentor_letter', 'platform']);
 const isPage = (k: string): k is WrapCarouselPage => PAGES.has(k);
 
 export function toWrapEdition(e: WireWrapEditionSummary): WrapEdition {
@@ -328,6 +336,14 @@ export function publicQuoteByline(_quote: Pick<WrapQuote, 'firstName'>): string 
   return PUBLIC_QUOTE_BYLINE;
 }
 
+/** A quote as public output may carry it: no first name to render by mistake. */
+export type PublicWrapQuote = Omit<WrapQuote, 'firstName'> & { byline: string };
+
+/** The only way to a public quote: the first name is dropped, not hidden. */
+export function toPublicQuote({ firstName: _dropped, ...q }: WrapQuote): PublicWrapQuote {
+  return { ...q, byline: PUBLIC_QUOTE_BYLINE };
+}
+
 // ---- Local state (Preview as user) ------------------------------------------
 
 /** The server sets first_opened_at on the first State write; the local copy does the same. */
@@ -356,6 +372,14 @@ export function localSeal(s: WrapState, now: string): WrapState {
 // ---- Reads ------------------------------------------------------------------
 
 /**
+ * In Preview as user the cache is the only copy of what the admin did (no
+ * write leaves), so it never refetches over it; leaving the preview clears
+ * the cache anyway.
+ */
+const previewFreshness = () =>
+  isPreviewing() ? { staleTime: Infinity, refetchOnWindowFocus: false } : { staleTime: 60_000 };
+
+/**
  * The wrap editions for the signed-in viewer (Home banner, the platform
  * link). Empty when the switch is off, and on a 404.
  */
@@ -365,7 +389,7 @@ export function useWrapsCurrent(userId: string | null, active = true): Remote<Wr
   const query = useQuery({
     queryKey: keys.wraps.current(sessionKey(session)),
     enabled,
-    staleTime: 60_000,
+    ...previewFreshness(),
     retry: retryOnce,
     queryFn: async ({ signal }): Promise<WrapEdition[]> => {
       const { data, error, response } = await pendingCall('GET /api/v1/wraps/current', {
@@ -373,7 +397,8 @@ export function useWrapsCurrent(userId: string | null, active = true): Remote<Wr
       });
       if (response.status === 404) return [];
       if (!data) throw apiError(response.status, error, response);
-      return data.editions.map(toWrapEdition);
+      // A kind a newer backend adds is skipped until this build knows it.
+      return data.editions.filter((e) => KINDS.has(e.kind)).map(toWrapEdition);
     },
   });
   return {
@@ -396,7 +421,7 @@ export function useWrapLetter(key: string | null, userId: string | null): WrapLe
   const query = useQuery({
     queryKey: keys.wraps.letter(key ?? '', sessionKey(session)),
     enabled,
-    staleTime: 60_000,
+    ...previewFreshness(),
     retry: retryOnce,
     queryFn: async ({ signal }): Promise<WrapLetter | null> => {
       const { data, error, response } = await pendingCall('GET /api/v1/wraps/{key}/me', {
@@ -460,20 +485,33 @@ function useWrapWrite<V>(
   key: string,
   send: (key: string, v: V) => Promise<WireStateResult>,
   local: (s: WrapState, v: V, now: string) => WrapState,
+  localEdition: (e: WrapEdition, v: V, now: string) => WrapEdition = (e) => e,
 ) {
   const qc = useQueryClient();
   const who = sessionKey(useSession());
   return useMutation<WrapState | null, ApiError, V>({
+    // One letter's writes run in order: a later reply never lands under an
+    // earlier one (each carries the whole State).
+    scope: { id: `wrap:${key}:${who}` },
     networkMode: 'always',
+    // A read in flight would land after this write and undo it.
+    onMutate: () => qc.cancelQueries({ queryKey: keys.wraps.letter(key, who) }),
     mutationFn: async (v) => {
       const here = () => {
+        const now = new Date().toISOString();
         const s = qc.getQueryData<WrapLetter | null>(keys.wraps.letter(key, who))?.state;
-        return s ? local(s, v, new Date().toISOString()) : null;
+        if (s) return local(s, v, now);
+        // No letter cached (Home's banner): the edition in /current still changes.
+        qc.setQueryData<WrapEdition[]>(keys.wraps.current(who), (old) =>
+          old?.map((e) => (e.key === key ? localEdition(e, v, now) : e)),
+        );
+        return null;
       };
       if (isPreviewing()) return here();
       const { data, error, response } = await send(key, v);
       if (data) return toWrapState(data);
-      if (response.status === 403 && isReadOnlyViewAs(error)) return here();
+      // Only a preview that began mid-call; for a real mentor it is an error, never a fake save.
+      if (response.status === 403 && isReadOnlyViewAs(error) && isPreviewing()) return here();
       throw apiError(response.status, error, response);
     },
     onSuccess: (state) => {
@@ -494,6 +532,7 @@ export function usePatchWrapState(key: string) {
         body: toWireStatePatch(p),
       }),
     localStatePatch,
+    (e, p) => (p.bannerDismissed ? { ...e, bannerDismissed: true } : e),
   );
 }
 
@@ -501,7 +540,11 @@ export function usePatchWrapState(key: string) {
 export function usePutWrapGoals(key: string) {
   return useWrapWrite<WrapGoals>(
     key,
-    (k, goals) => pendingCall('PUT /api/v1/wraps/{key}/me/goals', { params: path(k), body: goals }),
+    (k, goals) =>
+      pendingCall('PUT /api/v1/wraps/{key}/me/goals', {
+        params: path(k),
+        body: toWireGoals(goals),
+      }),
     localGoals,
   );
 }
@@ -512,5 +555,6 @@ export function useSealWrapLetter(key: string) {
     key,
     (k) => pendingCall('POST /api/v1/wraps/{key}/me/seal', { params: path(k) }),
     (s, _v, now) => localSeal(s, now),
+    (e, _v, now) => ({ ...e, sealed: true, sealedAt: e.sealedAt ?? now }),
   );
 }
