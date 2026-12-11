@@ -8,7 +8,7 @@
    Inter gap file comes first, as in fonts.css (ADR 0002): these faces lack
    some Yoruba/Igbo/West African letters and their Arial fallback would draw them. */
 .root {
-  --font-wrap-display: var(--ff-inter-gaps), var(--ff-wrap-display), var(--ff-dmsans), sans-serif;
+  --font-wrap-display: var(--ff-inter-gaps), var(--ff-wrap-display), sans-serif;
   --font-wrap-serif: var(--ff-inter-gaps), var(--ff-wrap-serif), Georgia, serif;
   --font-wrap-mono: var(--ff-inter-gaps), var(--ff-wrap-mono), ui-monospace, monospace;
 }
@@ -140,11 +140,11 @@
 
 @keyframes halo {
   from {
-    filter: drop-shadow(0 0 4px var(--gold-500));
+    filter: drop-shadow(0 0 4px var(--wrap-gold-500));
   }
 
   to {
-    filter: drop-shadow(0 0 12px var(--gold-500));
+    filter: drop-shadow(0 0 12px var(--wrap-gold-500));
   }
 }
 

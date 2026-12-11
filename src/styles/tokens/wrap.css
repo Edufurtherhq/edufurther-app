@@ -5,34 +5,37 @@
    #0047b5, #00378c, #e6f0ff are --blue-500/700/800/50; #67fdb0, #c2fedf,
    #e0feef are --mint-400/200/50; #091623 is --navy-900; #0b6b2b and #3fac64
    are --green-700/400; #ffffff is --white; the control ground #f1f3f6 is
-   --ink-100 (#f0f2f5, one step off, not a second grey). */
+   --ink-100 (#f0f2f5, one step off, not a second grey).
+   Every wrap-only colour is --wrap-*: a DS re-import can never collide with
+   it, no other screen mistakes it for a DS ramp step, and it goes with the
+   wrap's code. */
 :root {
-  /* Gold: the seal, the archetype and the focus ring. 500 is the base
+  /* Gold: the seal and the archetype. 500 is the base
      (#DCB42E); the others are the design's light/pale/cream/dark stops. */
-  --gold-50: #fff3c4;
-  --gold-100: #fbe8a6;
-  --gold-200: #f6e3a1;
-  --gold-300: #ecd06e;
-  --gold-350: #ecc951;
-  --gold-400: #e8c547;
-  --gold-500: #dcb42e;
-  --gold-600: #c99f1a;
-  --gold-700: #c49c1d;
+  --wrap-gold-50: #fff3c4;
+  --wrap-gold-100: #fbe8a6;
+  --wrap-gold-200: #f6e3a1;
+  --wrap-gold-300: #ecd06e;
+  --wrap-gold-350: #ecc951;
+  --wrap-gold-400: #e8c547;
+  --wrap-gold-500: #dcb42e;
+  --wrap-gold-600: #c99f1a;
+  --wrap-gold-700: #c49c1d;
 
   /* Bright mint: the wrap's primary button. Not --mint-500 (#52ca8c, the DS's
      softer mint), so it gets its own name. */
-  --mint-bright: #00d66d;
-  --mint-bright-hover: #00c463;
+  --wrap-mint-bright: #00d66d;
+  --wrap-mint-bright-hover: #00c463;
 
-  --violet-500: #5b3cf5;
-  --yellow-200: #ffe98a;
+  --wrap-violet-500: #5b3cf5;
+  --wrap-yellow-200: #ffe98a;
   /* The navy button's hover, one step up from --navy-900. */
-  --navy-800: #14283c;
+  --wrap-navy-800: #14283c;
   /* Navy-tinted text greys on the paper grounds. */
-  --slate-600: #5a6672;
-  --slate-700: #46525e;
-  --slate-800: #3a4652;
-  --slate-900: #24303c;
+  --wrap-slate-600: #5a6672;
+  --wrap-slate-700: #46525e;
+  --wrap-slate-800: #3a4652;
+  --wrap-slate-900: #24303c;
 
   /* Paper and envelope grounds. */
   --wrap-paper: #f7f5f0;
@@ -43,12 +46,16 @@
   --wrap-envelope-light: #fbfbf9;
 
   /* Roles. */
-  --wrap-focus-ring: var(--gold-500);
-  --wrap-action: var(--mint-bright);
-  --wrap-action-hover: var(--mint-bright-hover);
+  /* Two-tone focus ring, white inside navy: one of the two clears 3:1 on
+     every wrap ground (the blue scenes and the paper ones). The design's
+     gold alone is 1.5-2:1 on paper (WCAG 2.4.11/1.4.11). */
+  --wrap-focus-ring: var(--white);
+  --wrap-focus-ring-outer: var(--navy-900);
+  --wrap-action: var(--wrap-mint-bright);
+  --wrap-action-hover: var(--wrap-mint-bright-hover);
   --wrap-action-ink: var(--navy-900);
   --wrap-action-dark: var(--navy-900);
-  --wrap-action-dark-hover: var(--navy-800);
+  --wrap-action-dark-hover: var(--wrap-navy-800);
   --wrap-control-bg: var(--ink-100);
   /* The icon button's hover wash: mid-grey at 16%, reads on light and dark scenes. */
   --wrap-hover-wash: rgba(127, 127, 127, 0.16);
@@ -62,9 +69,9 @@
     135deg,
     var(--blue-500) 0 12px,
     var(--white) 12px 17px,
-    var(--gold-500) 17px 29px,
+    var(--wrap-gold-500) 17px 29px,
     var(--white) 29px 34px,
-    var(--mint-bright) 34px 46px,
+    var(--wrap-mint-bright) 34px 46px,
     var(--white) 46px 51px
   );
 }

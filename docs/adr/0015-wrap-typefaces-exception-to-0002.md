@@ -46,19 +46,27 @@ Option 3 (product, 2026-12-11).
   Home) does not preload files most visits never use. `display: swap` with next/font's
   metric-matched fallback: text shows at once and barely moves when the face arrives.
 - **Role stacks** are set on the wrap root (not `:root`, where the variables don't exist):
-  Inter's gap file first, as in ADR 0002, then the wrap face, then DM Sans or a system
-  face. Bricolage lacks ṣ ṅ and the West African letters; Instrument Serif and DM Mono lack
-  the dot-below letters and ₦ too.
+  Inter's gap file first, as in ADR 0002, then the wrap face. A wrap face's variable already
+  ends in next/font's metric-matched fallback (Arial, or Times New Roman for the serif), so a
+  character neither the gap file nor the face has draws in that fallback, not DM Sans.
+  Bricolage lacks ṣ ṅ, the West African letters and Ə Ŀ Ĕ Ŏ; Instrument Serif and DM Mono lack
+  the dot-below letters and ₦ too, and both lack the arrows ← → ↑ ↓ (draw arrows with the
+  Icon font in these roles).
 - **Colours** the wrap adds live in `src/styles/tokens/wrap.css` (gold ramp, bright mint,
-  violet, paper grounds), reusing every colour the app already names.
+  violet, paper grounds), reusing every colour the app already names. Every one is named
+  `--wrap-*`, so it can't collide with a DS ramp step on re-import or be borrowed by another
+  screen.
+- **Focus ring**: two-tone, white inside navy, not the design's gold (1.5-2:1 on the paper
+  grounds; WCAG asks 3:1).
 
 ## Consequences
 
 - Weight, all of it only inside the wrap: Bricolage 101 KB, Instrument Serif italic 26 KB
   (upright 25 KB, declared so upright text never borrows the italic; fetched only if
   used), DM Mono 18 KB + 18 KB. A full letter fetches about 163 KB once, then from cache.
-  Normal pages: 0 bytes, checked in the production build (no wrap font in any page's
-  preload or initial CSS).
+  Normal pages: no wrap font bytes, checked in the production build (no wrap font in any
+  page's preload or initial CSS). The one shared cost: the six wrap icons in the single
+  Material Symbols subset every page preloads (+1.1 KB).
 - The first wrap scene can show the fallback for a moment on a slow connection. The letter
   may warm the files (`document.fonts.load`) while its envelope animates.
 - A second "exception" is not a precedent: any other screen wanting these faces needs its
