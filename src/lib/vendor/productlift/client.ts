@@ -15,7 +15,13 @@ export const DEFAULT_BASE_URL = 'https://edufurther.productlift.dev/api/v1';
 export const PRODUCTLIFT_TIMEOUT_MS = 8000;
 
 export type ProductLiftErrorKind =
-  'not_configured' | 'not_found' | 'rate_limited' | 'upstream' | 'network';
+  | 'not_configured'
+  | 'not_found'
+  | 'rate_limited'
+  | 'upstream'
+  | 'network'
+  /** A write ProductLift refused (422): already voted, not voteable, invalid. */
+  | 'rejected';
 
 export class ProductLiftError extends Error {
   constructor(
@@ -23,6 +29,8 @@ export class ProductLiftError extends Error {
     readonly status?: number,
     /** Seconds, from Retry-After on a 429. */
     readonly retryAfter?: number,
+    /** ProductLift's message on a refused write: for our own checks, never shown or logged. */
+    readonly detail?: string,
   ) {
     super(`ProductLift ${kind}${status ? ` (${status})` : ''}`);
     this.name = 'ProductLiftError';
@@ -30,7 +38,14 @@ export class ProductLiftError extends Error {
 }
 
 /** The cache tags; a revalidateTag on one refreshes every read that carries it. */
-export type CacheTag = 'help' | 'requests' | 'whats-new';
+export type CacheTag =
+  | 'help'
+  | 'requests'
+  | 'whats-new'
+  /** One request's voters, refreshed alone when a member votes on it. */
+  | `votes:${string}`
+  /** One member's ProductLift user, by email. */
+  | `member:${string}`;
 
 export type ReadCache = { revalidate: number; tags: CacheTag[] };
 
@@ -88,6 +103,52 @@ export async function plGet<T>(path: string, query: Query, cache: ReadCache): Pr
   } catch {
     throw new ProductLiftError('upstream', res.status);
   }
+}
+
+/**
+ * One write (POST, PUT, DELETE), never cached: JSON, or multipart form data
+ * where ProductLift asks for it (POST /posts). Errors as `plGet`, plus
+ * `rejected` for a 422, with ProductLift's message kept on `detail`.
+ */
+export async function plSend<T>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: Record<string, unknown> | FormData,
+): Promise<T> {
+  const key = apiKey();
+  if (!key) throw new ProductLiftError('not_configured');
+  const form = body instanceof FormData;
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(path), {
+      method,
+      headers: {
+        Authorization: `Bearer ${key}`,
+        Accept: 'application/json',
+        ...(body && !form ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(PRODUCTLIFT_TIMEOUT_MS),
+    });
+  } catch {
+    throw new ProductLiftError('network');
+  }
+  if (res.status === 404) throw new ProductLiftError('not_found', 404);
+  if (res.status === 429) {
+    const after = Number(res.headers.get('retry-after'));
+    throw new ProductLiftError('rate_limited', 429, Number.isFinite(after) ? after : undefined);
+  }
+  if (res.status === 422) {
+    const detail = await res
+      .json()
+      .then((b: unknown) => str(obj(b).message))
+      .catch(() => '');
+    throw new ProductLiftError('rejected', 422, undefined, detail);
+  }
+  if (!res.ok) throw new ProductLiftError('upstream', res.status);
+  // DELETE answers `[]` or nothing.
+  return (await res.json().catch(() => ({}))) as T;
 }
 
 // ---- What we read from ProductLift, parsed defensively ----------------------
@@ -198,7 +259,7 @@ function toSection(raw: unknown): PlSection | null {
   };
 }
 
-function toComment(raw: unknown): PlComment | null {
+export function toComment(raw: unknown): PlComment | null {
   const r = obj(raw);
   const id = str(r.id) || (numOrNull(r.id) !== null ? String(r.id) : '');
   if (!id) return null;

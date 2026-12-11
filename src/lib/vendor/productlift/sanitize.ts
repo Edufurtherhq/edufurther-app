@@ -167,3 +167,46 @@ export function toPlainText(html: string): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+// ---- What members write -------------------------------------------------------
+
+/** C0/C1 controls (newline kept), zero-width characters and bidi overrides. */
+const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/g;
+
+/**
+ * A member's typed text, made safe to store: Unicode-normalised, invisible
+ * and control characters gone (newlines kept unless `oneLine`), runs of
+ * spaces and blank lines collapsed, trimmed, cut to `max` characters.
+ */
+export function memberText(raw: unknown, max: number, oneLine = false): string {
+  if (typeof raw !== 'string') return '';
+  const text = raw
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n')
+    .replace(INVISIBLE, '')
+    .replace(oneLine ? /\s+/g : /[^\S\n]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return [...text].slice(0, max).join('').trim();
+}
+
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * Plain text as the portal's wysiwyg HTML: every character escaped, each
+ * blank-line block a paragraph, a single newline a line break. Nothing a
+ * member types can become markup there.
+ */
+export function textToHtml(text: string): string {
+  return text
+    .split(/\n{2,}/)
+    .map((p) => `<p>${p.replace(/[&<>"']/g, (c) => ESCAPES[c]!).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+}
