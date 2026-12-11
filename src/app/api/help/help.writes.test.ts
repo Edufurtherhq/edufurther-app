@@ -380,6 +380,22 @@ describe('new requests', () => {
       description: '<p>An hour &lt;before&gt;</p>',
     });
     expect(portal.votes[made.id]).toHaveLength(1);
+    expect(body).toMatchObject({ voted: true });
+  });
+
+  it('the author’s vote failing: the request stands, but its vote isn’t counted or recorded', async () => {
+    const fake = writeFetch(portal);
+    vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) =>
+      init?.method === 'POST' && /\/posts\/[^/]+\/votes\//.test(String(input))
+        ? Promise.resolve(new Response('{}', { status: 500 }))
+        : fake.fn(input, init),
+    );
+    const res = await create(send('/api/help/requests', 'POST', { title: 'Dark mode' }));
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as FeatureRequest & { voted: boolean };
+    expect(body).toMatchObject({ voted: false, votes: 0 });
+    const mine = await myVotes(get('/api/help/requests/votes'));
+    expect(((await mine.json()) as FeatureRequestVotes).keys).toEqual([]);
   });
 
   it('in production: in no section', async () => {

@@ -179,7 +179,7 @@ export async function createRequest(
   member: Member,
   title: string,
   details: string,
-): Promise<FeatureRequest & { pending: boolean }> {
+): Promise<FeatureRequest & { pending: boolean; voted: boolean }> {
   const user = await memberKey(member, true);
   const form = new FormData();
   form.set('title', title);
@@ -192,12 +192,14 @@ export async function createRequest(
   const body = await plSend<Obj>('POST', '/posts', form);
   const post = toPost(obj(body).data);
   refresh('requests');
-  // Its author's vote, as on the portal. The request is made: a failed vote doesn't undo that.
-  if (post)
-    await vote(user!, post.key, true).then(
-      () => recordVote(member.id, post.key, true),
-      () => undefined,
-    );
+  // Its author's vote, as on the portal. The request is made: a failed vote
+  // doesn't undo that, but it isn't counted or shown as theirs either.
+  const voted = post
+    ? await vote(user!, post.key, true).then(
+        () => recordVote(member.id, post.key, true).then(() => true),
+        () => false,
+      )
+    : false;
   return {
     key: post?.key ?? '',
     title: post?.title || title,
@@ -207,7 +209,8 @@ export async function createRequest(
     statusTone: REQUEST_STATUS_TONE.review,
     // No area picker on the form: the team sets one later.
     category: null,
-    votes: Math.max(post?.votes ?? 0, 1),
+    votes: voted ? Math.max(post?.votes ?? 0, 1) : (post?.votes ?? 0),
+    voted,
     comments: 0,
     createdAt: post?.createdAt ?? new Date().toISOString(),
     // Held for the team's check first: it shows once approved.

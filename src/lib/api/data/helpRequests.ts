@@ -140,14 +140,19 @@ function setVoted(qc: QueryClient, key: string, voted: boolean) {
   qc.setQueryData<boolean>(keys.help.myVote(key), voted);
 }
 
+const VOTE_MUTATION = ['help', 'vote'] as const;
+
 /**
  * Vote or take a vote back, at once on screen (count and button), put back
  * if the server refuses. One request's votes go one at a time, so a quick
- * double tap lands in order.
+ * double tap lands in order. Once the last vote in a run settles, the counts
+ * and the vote are read again: an idempotent re-vote (already voted on
+ * another tab) mustn't leave the optimistic +1 standing.
  */
 export function useVoteRequest() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: VOTE_MUTATION,
     mutationFn: ({ key, voted }: { key: string; voted: boolean }) =>
       send<FeatureRequestVote>(
         `/api/help/requests/${encodeURIComponent(key)}/vote`,
@@ -167,6 +172,16 @@ export function useVoteRequest() {
     onError: (_e, { key, voted }) => {
       setVoted(qc, key, !voted);
       bumpVotes(qc, key, voted ? -1 : 1);
+    },
+    onSettled: (_d, _e, { key }) => {
+      // Still voting (a quick run of taps): the last one reconciles, so no read lands mid-run.
+      if (qc.isMutating({ mutationKey: VOTE_MUTATION }) > 1) return;
+      for (const queryKey of [
+        keys.help.requestLists,
+        keys.help.request(key),
+        keys.help.myVote(key),
+      ])
+        void qc.invalidateQueries({ queryKey, exact: queryKey !== keys.help.requestLists });
     },
   });
 }
@@ -205,7 +220,8 @@ export function useAddComment(key: string) {
   });
 }
 
-export type CreatedRequest = FeatureRequest & { pending: boolean };
+/** `voted`: the author's own vote landed (it can fail after the request is made). */
+export type CreatedRequest = FeatureRequest & { pending: boolean; voted: boolean };
 
 /**
  * A new request, with the member's vote. Shown on top of Newest at once
@@ -219,8 +235,8 @@ export function useCreateRequest() {
     onSuccess: (made) => {
       if (made.pending || !made.key)
         return void qc.invalidateQueries({ queryKey: keys.help.requestLists });
-      const { pending: _p, ...request } = made;
-      setVoted(qc, made.key, true);
+      const { pending: _p, voted, ...request } = made;
+      if (voted) setVoted(qc, made.key, true);
       qc.setQueryData<FeatureRequestList>(keys.help.requests('new'), (l) =>
         l ? { ...l, requests: [request, ...l.requests.filter((r) => r.key !== made.key)] } : l,
       );

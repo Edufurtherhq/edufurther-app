@@ -89,6 +89,33 @@ describe('useVoteRequest', () => {
     expect(votesOf('a')).toEqual({ top: 6, new: 6, detail: 6, mine: true });
   });
 
+  it('once the last vote of a run settles, the counts and the vote are read again', async () => {
+    const pending: (() => void)[] = [];
+    fetchMock.mockImplementation(
+      () => new Promise((ok) => pending.push(() => ok(reply(200, { key: 'a', voted: true })))),
+    );
+    qc.setQueryData(keys.help.myVote('a'), false);
+    const stale = () =>
+      [
+        keys.help.requests('top'),
+        keys.help.requests('new'),
+        keys.help.request('a'),
+        keys.help.myVote('a'),
+      ].map((k) => qc.getQueryState(k)?.isInvalidated);
+    const { result } = renderHook(() => useVoteRequest(), { wrapper });
+    act(() => result.current.mutate({ key: 'a', voted: true }));
+    act(() => result.current.mutate({ key: 'a', voted: false }));
+    await waitFor(() => expect(pending).toHaveLength(1));
+    pending.shift()!();
+    // The second tap is still out: no read yet, or it would land over it.
+    await waitFor(() => expect(pending).toHaveLength(1));
+    expect(stale()).toEqual([false, false, false, false]);
+    pending.shift()!();
+    await waitFor(() => expect(stale()).toEqual([true, true, true, true]));
+    // Only this request's own entries: another's detail isn't touched.
+    expect(qc.getQueryState(keys.help.myVotes)?.isInvalidated).toBe(false);
+  });
+
   it('a refused vote is put back', async () => {
     fetchMock.mockImplementation(() => reply(503));
     const { result } = renderHook(() => useVoteRequest(), { wrapper });
@@ -129,7 +156,7 @@ describe('useAddComment', () => {
 
 describe('useCreateRequest', () => {
   it('puts the new request on top of Newest and counts my vote', async () => {
-    fetchMock.mockImplementation(() => reply(201, { ...r('c', 1), pending: false }));
+    fetchMock.mockImplementation(() => reply(201, { ...r('c', 1), pending: false, voted: true }));
     const { result } = renderHook(() => useCreateRequest(), { wrapper });
     await act(() => result.current.mutateAsync({ title: 'c', details: '' }));
     const fresh = qc.getQueryData<FeatureRequestList>(keys.help.requests('new'))!.requests;
@@ -138,8 +165,17 @@ describe('useCreateRequest', () => {
     expect(qc.getQueryData<Record<string, boolean>>(keys.help.myVotes)!.c).toBe(true);
   });
 
+  it('the author’s vote didn’t land: shown with its real count, not as voted', async () => {
+    fetchMock.mockImplementation(() => reply(201, { ...r('c', 0), pending: false, voted: false }));
+    const { result } = renderHook(() => useCreateRequest(), { wrapper });
+    await act(() => result.current.mutateAsync({ title: 'c', details: '' }));
+    const fresh = qc.getQueryData<FeatureRequestList>(keys.help.requests('new'))!.requests;
+    expect(fresh[0]).toEqual(r('c', 0));
+    expect(qc.getQueryData<Record<string, boolean>>(keys.help.myVotes)!.c).toBeUndefined();
+  });
+
   it('waiting for the team: not shown on the board yet', async () => {
-    fetchMock.mockImplementation(() => reply(201, { ...r('c', 1), pending: true }));
+    fetchMock.mockImplementation(() => reply(201, { ...r('c', 1), pending: true, voted: true }));
     const { result } = renderHook(() => useCreateRequest(), { wrapper });
     await act(() => result.current.mutateAsync({ title: 'c', details: '' }));
     const fresh = qc.getQueryData<FeatureRequestList>(keys.help.requests('new'))!.requests;
