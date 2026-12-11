@@ -1,0 +1,183 @@
+import { FakeAudioContext, fakeFetch, flush, installAudio } from './_test/fakeAudio';
+
+type Engine = typeof import('./engine');
+type Synth = typeof import('./synthCues');
+
+/** A fresh module graph per test: the engine is a singleton, as in the app. */
+async function load(): Promise<{ sound: Engine; synth: Synth }> {
+  vi.resetModules();
+  const sound = await import('./engine');
+  const synth = await import('./synthCues');
+  return { sound, synth };
+}
+
+function ctx(): FakeAudioContext {
+  const c = FakeAudioContext.instances[0];
+  if (!c) throw new Error('no AudioContext was created');
+  return c;
+}
+
+beforeEach(() => {
+  sessionStorage.clear();
+  installAudio();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('wrap sound engine', () => {
+  it('creates no AudioContext until a gesture unlocks it', async () => {
+    const { sound } = await load();
+    sound.play('softTap');
+    sound.setMusic(true);
+    sound.duck(true);
+    expect(FakeAudioContext.instances).toHaveLength(0);
+    expect(sound.isOn()).toBe(false);
+
+    sound.firstTap();
+    expect(FakeAudioContext.instances).toHaveLength(1);
+    expect(sound.isOn()).toBe(true);
+  });
+
+  it('plays the synth for a cue the pack has no file for', async () => {
+    const { sound, synth } = await load();
+    const tap = vi.spyOn(synth.SYNTH_CUES, 'softTap');
+    sound.firstTap();
+    sound.play('softTap');
+    expect(tap).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays the file, not the synth, once the pack has one', async () => {
+    vi.stubGlobal('fetch', fakeFetch(['/wrap/sound/test/tap.m4a']));
+    const { sound, synth } = await load();
+    const tap = vi.spyOn(synth.SYNTH_CUES, 'softTap');
+    sound.loadPack({
+      id: 'test',
+      cues: { softTap: { src: ['/wrap/sound/test/tap.m4a'], gain: 0.5 } },
+    });
+    sound.firstTap();
+    await flush();
+
+    sound.play('softTap');
+    expect(tap).not.toHaveBeenCalled();
+    const played = ctx().sources.at(-1);
+    expect(played?.buffer).toEqual({ decodedFrom: expect.any(ArrayBuffer) });
+  });
+
+  it('falls back to the synth when the file fails, and fetches nothing off-site', async () => {
+    const fetch = fakeFetch([]);
+    vi.stubGlobal('fetch', fetch);
+    const { sound, synth } = await load();
+    const tap = vi.spyOn(synth.SYNTH_CUES, 'softTap');
+    sound.loadPack({
+      id: 'test',
+      cues: {
+        softTap: {
+          src: [
+            'https://evil.example/tap.m4a',
+            '//evil.example/x.webm',
+            '/wrap/sound/test/missing.m4a',
+          ],
+        },
+      },
+    });
+    sound.firstTap();
+    await flush();
+
+    sound.play('softTap');
+    expect(tap).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls.map(([u]) => u)).toEqual(['/wrap/sound/test/missing.m4a']);
+  });
+
+  it('decodes a file once, however often it plays', async () => {
+    vi.stubGlobal('fetch', fakeFetch(['/wrap/sound/test/tap.m4a']));
+    const { sound } = await load();
+    sound.loadPack({ id: 'test', cues: { softTap: { src: ['/wrap/sound/test/tap.m4a'] } } });
+    sound.firstTap();
+    await flush();
+    sound.play('softTap');
+    sound.play('softTap');
+    expect(ctx().decodeAudioData).toHaveBeenCalledTimes(1);
+  });
+
+  it('remembers the speaker button for the session, and the next first tap obeys it', async () => {
+    const { sound } = await load();
+    sound.firstTap();
+    expect(sessionStorage.getItem('efSound')).toBeNull();
+    sound.toggle();
+    expect(sound.isOn()).toBe(false);
+    expect(sessionStorage.getItem('efSound')).toBe('off');
+
+    const again = await load();
+    again.sound.firstTap();
+    expect(again.sound.isOn()).toBe(false);
+  });
+
+  it('notifies subscribers when sound turns on or off', async () => {
+    const { sound } = await load();
+    const listener = vi.fn();
+    sound.subscribe(listener);
+    sound.firstTap();
+    sound.toggle();
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('plays no music under reduced motion, but still plays cues', async () => {
+    installAudio({ reduced: true });
+    const { sound, synth } = await load();
+    const tap = vi.spyOn(synth.SYNTH_CUES, 'softTap');
+    sound.firstTap();
+    sound.setMusic(true);
+    expect(sound.musicKind()).toBeNull();
+    sound.play('softTap');
+    expect(tap).toHaveBeenCalled();
+  });
+
+  it('plays the synth groove when the pack has no music, the file loop when it has', async () => {
+    const synthOnly = await load();
+    synthOnly.sound.firstTap();
+    synthOnly.sound.setMusic(true);
+    expect(synthOnly.sound.musicKind()).toBe('synth');
+    synthOnly.sound.release();
+
+    installAudio();
+    vi.stubGlobal('fetch', fakeFetch(['/wrap/sound/test/music.m4a']));
+    const { sound } = await load();
+    sound.loadPack({ id: 'test', music: { src: ['/wrap/sound/test/music.m4a'] }, cues: {} });
+    sound.firstTap();
+    sound.setMusic(true);
+    await flush();
+    expect(sound.musicKind()).toBe('file');
+    expect(ctx().sources.some((s) => s.loop)).toBe(true);
+  });
+
+  it('suspends audio while the tab is hidden', async () => {
+    const { sound } = await load();
+    sound.firstTap();
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ctx().suspend).toHaveBeenCalled();
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+  });
+
+  it('synthesizes every cue and both music styles without a pack', async () => {
+    vi.useFakeTimers();
+    const { sound } = await load();
+    const { CUE_NAMES } = await import('./cueNames');
+    sound.firstTap();
+    for (const cue of CUE_NAMES) sound.play(cue, { n: 2, dur: 0.2 });
+    sound.setMusic(true);
+    sound.setIntensity(0);
+    sound.setStyle('ambient');
+    expect(sound.musicKind()).toBe('synth');
+    ctx().currentTime = 4;
+    vi.advanceTimersByTime(300);
+    expect(ctx().oscillators).toBeGreaterThan(CUE_NAMES.length);
+    sound.release();
+    vi.advanceTimersByTime(3000);
+    expect(ctx().suspend).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+});
