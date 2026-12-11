@@ -668,7 +668,7 @@ describe('MenteeHomeScreen', () => {
     expect(screen.getByRole('link', { name: 'Book a session' })).toBeInTheDocument();
   });
 
-  it('the idle card shows free sessions left, pluralised, and drops the line at 0', () => {
+  it('the idle card shows monthly credits left, pluralised, and drops the line at 0', () => {
     const monthly = (balance: number) =>
       ({
         monthly: { balance, ceiling: 3, level: 3, expiresAt: null, unlocked: true },
@@ -676,14 +676,14 @@ describe('MenteeHomeScreen', () => {
     upcoming = remote([]);
     viewer = { ...MEMBER, credits: monthly(2) };
     const { rerender } = render(<MenteeHomeScreen />);
-    expect(screen.getByText(/2 free sessions left this month/)).toBeInTheDocument();
+    expect(screen.getByText(/2 credits left this month/)).toBeInTheDocument();
     viewer = { ...MEMBER, credits: monthly(1) };
     rerender(<MenteeHomeScreen />);
-    expect(screen.getByText(/1 free session left this month/)).toBeInTheDocument();
+    expect(screen.getByText(/1 credit left this month/)).toBeInTheDocument();
     viewer = { ...MEMBER, credits: monthly(0) };
     rerender(<MenteeHomeScreen />);
     expect(screen.getByText('Nothing booked yet')).toBeInTheDocument();
-    expect(screen.queryByText(/free session/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/left this month/)).not.toBeInTheDocument();
   });
 
   it('the Next-session "Tips" link opens the tips modal', async () => {

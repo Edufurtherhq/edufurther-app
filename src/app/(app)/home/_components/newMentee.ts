@@ -86,7 +86,7 @@ export type NewMenteeState = {
   /** The invite link was copied or shared (remembered on this device). */
   invited: boolean;
   friendJoined: boolean;
-  /** 3 free sessions a month are on: the invite step is done, whatever this device remembers. */
+  /** 3 credits a month earned (`monthly.unlocked`): the invite step is done, whatever this device remembers. */
   unlocked?: boolean;
   /**
    * Onboarded with no goal and no credits (completeForCredit): finishing the

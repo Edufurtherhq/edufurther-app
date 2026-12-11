@@ -22,7 +22,7 @@ import styles from './MenteeNewView.module.css';
 
 type MenteeNewViewProps = NewMenteeState & {
   fields: ProfileField[];
-  /** Free sessions the mentee holds now, for "1 free session ready"; null when unknown. */
+  /** Credits the mentee holds now, for "1 credit ready"; null when unknown. */
   freeSessions: number | null;
   /** "Master’s in Public Health, United Kingdom" for the ready card; null when unknown. */
   goal: string | null;
