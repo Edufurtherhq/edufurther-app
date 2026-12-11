@@ -17,6 +17,12 @@ function fakeTime() {
   let at = 0;
   let pending: (() => void) | null = null;
   return {
+    get now() {
+      return at;
+    },
+    set now(v: number) {
+      at = v;
+    },
     clock: {
       now: () => at,
       frame: (cb: () => void) => {
@@ -113,5 +119,45 @@ describe('Player', () => {
     expect(p.getCue()).toEqual({ done: true });
     p.next();
     expect(p.getCue()).toEqual({});
+  });
+
+  it('a timeline that ends while paused moves on once Play is pressed', () => {
+    const time = fakeTime();
+    const p = new Player([scene('a'), scene('b')], config, time.clock);
+    p.start();
+    p.togglePause();
+    time.advance(500);
+    time.advance(600); // past t = 1, paused: no move
+    expect(p.getView()).toMatchObject({ index: 0, wipe: null });
+    p.togglePause();
+    time.advance(16);
+    expect(p.getView().wipe).not.toBeNull();
+  });
+
+  it('the last scene stops asking for frames once its timeline ends', () => {
+    const time = fakeTime();
+    const p = new Player([scene('a')], config, time.clock);
+    p.start();
+    time.advance(500);
+    time.advance(600);
+    expect(time.waiting).toBe(false);
+  });
+
+  it('time in a hidden tab does not play the page on', () => {
+    const time = fakeTime();
+    const p = new Player([scene('a', { durationMs: 9000 }), scene('b')], config, time.clock);
+    p.start();
+    time.advance(900); // t = 0.1
+    const setHidden = (v: boolean) => {
+      Object.defineProperty(document, 'hidden', { value: v, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    setHidden(true);
+    time.now += 60_000; // a minute away, no frames
+    setHidden(false);
+    time.advance(16);
+    expect(p.getView()).toMatchObject({ index: 0, wipe: null });
+    expect(p.getView().t).toBeLessThan(0.2);
+    p.stop();
   });
 });

@@ -6,6 +6,7 @@ import {
   easeInOut,
   enterScene,
   isIdle,
+  skipTime,
   startTimeline,
   tick,
   wipeFor,
@@ -63,6 +64,7 @@ export class Player<L> {
   private view: PlayerView;
   private listeners = new Set<() => void>();
   private started = false;
+  private hiddenAt: number | null = null;
 
   constructor(
     private scenes: readonly SceneEntry<L>[],
@@ -97,13 +99,32 @@ export class Player<L> {
   start() {
     if (this.started) return;
     this.started = true;
+    if (typeof document !== 'undefined')
+      document.addEventListener('visibilitychange', this.onVisibility);
     this.enter(this.clock.index);
   }
   stop() {
     this.time.cancel(this.raf);
     this.raf = 0;
     this.started = false;
+    if (typeof document !== 'undefined')
+      document.removeEventListener('visibilitychange', this.onVisibility);
   }
+
+  /** Time in a hidden tab doesn't count: back on it, the page is where it was. */
+  private onVisibility = () => {
+    const at = this.time.now();
+    if (document.hidden) {
+      this.hiddenAt = at;
+      return;
+    }
+    if (this.hiddenAt === null) return;
+    const away = at - this.hiddenAt;
+    this.hiddenAt = null;
+    this.clock = skipTime(this.clock, away);
+    if (this.wipeRun) this.wipeRun = { ...this.wipeRun, startedAt: this.wipeRun.startedAt + away };
+    this.publish();
+  };
   configure(config: PlayerConfig) {
     this.config = config;
     this.kick();
@@ -199,7 +220,9 @@ export class Player<L> {
   /** Ask for a frame while anything moves. */
   private kick() {
     if (!this.started || this.raf) return;
-    if (this.wipeRun || !isIdle(this.clock, this.config)) this.raf = this.time.frame(this.frame);
+    const hasNext = this.clock.index < this.scenes.length - 1;
+    if (this.wipeRun || !isIdle(this.clock, { autoAdvance: this.config.autoAdvance, hasNext }))
+      this.raf = this.time.frame(this.frame);
   }
 
   private publish() {

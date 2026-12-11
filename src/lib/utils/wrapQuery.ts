@@ -26,7 +26,7 @@ export function keepWrapQuery(path: string, params: URLSearchParams): string {
   const q = new URLSearchParams({ [WRAP_PARAM]: String(year) });
   const from = params.get(FROM_PARAM);
   if (from) q.set(FROM_PARAM, from);
-  return `${path}?${q}`;
+  return `${path}${path.includes('?') ? '&' : '?'}${q}`;
 }
 
 /** The URL with the wrap query taken off (the letter closed). */

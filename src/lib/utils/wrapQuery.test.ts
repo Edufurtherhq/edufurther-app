@@ -19,6 +19,7 @@ describe('wrap query', () => {
       '/dashboard?wrap=2026&from=email',
     );
     expect(keepWrapQuery('/dashboard', p('tab=1'))).toBe('/dashboard');
+    expect(keepWrapQuery('/setup?step=2', p('wrap=2026'))).toBe('/setup?step=2&wrap=2026');
   });
 
   it('takes the letter off the URL on close and keeps the rest', () => {

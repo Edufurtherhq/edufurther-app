@@ -81,6 +81,12 @@ describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
     expect(h.letter.retry).toHaveBeenCalled();
   });
 
+  it('a background refetch that fails mid-read keeps the letter on screen', () => {
+    h.letter = { ...h.letter, error: new Error('refetch') };
+    open();
+    expect(screen.getByRole('dialog', { name: 'Your 2026 mentor letter' })).toBeInTheDocument();
+  });
+
   it('no letter for that year: closes quietly, as if the link had no ?wrap', () => {
     h.current = { data: [], isLoading: false, error: null, retry: vi.fn() };
     h.letter = { ...h.letter, data: null };

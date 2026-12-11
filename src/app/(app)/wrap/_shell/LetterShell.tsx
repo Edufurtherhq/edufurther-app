@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { BrandLogo } from '@/components/atoms/BrandLogo/BrandLogo';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
+import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
@@ -150,14 +151,33 @@ export function LetterShell<L>({
   };
 
   // Arrow keys turn pages, as the side buttons do; not while a control that
-  // reads arrows (the minutes slider) has focus.
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const el = e.target as HTMLElement;
-    if (el.closest('input, textarea, select, [role="slider"]')) return;
-    e.preventDefault();
-    turn(e.key === 'ArrowLeft' ? -1 : 1);
-  };
+  // reads arrows (the minutes slider) has focus. On the document, not the
+  // dialog: a scene's own control that turns the page unmounts with it, and
+  // focus would otherwise land outside and leave the keys dead.
+  const turnLatest = useLatest(turn);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest?.('input, textarea, select, [role="slider"]')) return;
+      e.preventDefault();
+      turnLatest.current(e.key === 'ArrowLeft' ? -1 : 1);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [turnLatest]);
+
+  // A page turn: say so, and if focus fell out with the old page (its button
+  // went), bring it back to the letter rather than leave it on <body>.
+  const [pageNote, setPageNote] = useState<{ text: string; id: number } | null>(null);
+  const shownIndex = useRef(index);
+  useEffect(() => {
+    if (shownIndex.current === index) return;
+    shownIndex.current = index;
+    setPageNote((n) => ({ text: C.page(index + 1, scenes.length), id: (n?.id ?? 0) + 1 }));
+    const d = dialogRef.current;
+    if (d && !d.contains(document.activeElement)) d.focus({ preventScroll: true });
+  }, [index, scenes.length]);
 
   const [busy, setBusy] = useState(false);
   const download = async () => {
@@ -195,19 +215,20 @@ export function LetterShell<L>({
         aria-label={C.dialog(year)}
         tabIndex={-1}
         className={styles.dialog}
-        onKeyDown={onKeyDown}
       >
+        <LiveRegion message={pageNote} />
         <div className={styles.fit} style={stage}>
           <div className={cx(styles.stage, fit.arrows && styles.withArrows)}>
-            {fit.arrows && (
-              <IconButton
-                variant="ring"
-                icon="chevron_left"
-                aria-label={C.prev}
-                onClick={() => turn(-1)}
-                disabled={index === 0}
-              />
-            )}
+            {/* On phones the side arrows aren't drawn, but stay for keyboard and
+                screen-reader users: shown at the letter's edge on focus. */}
+            <IconButton
+              variant="ring"
+              icon="chevron_left"
+              aria-label={C.prev}
+              className={cx(!fit.arrows && styles.edgeNav, !fit.arrows && styles.edgePrev)}
+              onClick={() => turn(-1)}
+              disabled={index === 0}
+            />
             <div className={cx(styles.letter, styles.ground)} data-ground={ground} data-tone={tone}>
               {/* Pointer shortcuts; keyboard users have the arrows, the arrow keys and the buttons. */}
               <div className={styles.tapPrev} aria-hidden onClick={() => turn(-1)} />
@@ -245,7 +266,7 @@ export function LetterShell<L>({
                     className={cx(styles.ibtn, wrap.focus)}
                     glyph={22}
                     icon={sound.on ? 'volume_up' : 'volume_off'}
-                    aria-label={sound.on ? C.soundOff : C.soundOn}
+                    aria-label={C.sound}
                     aria-pressed={sound.on}
                     onClick={sound.toggle}
                   />
@@ -302,15 +323,14 @@ export function LetterShell<L>({
                 <Snackbar inline message={toast?.text ?? null} stamp={toast?.stamp ?? 0} />
               </div>
             </div>
-            {fit.arrows && (
-              <IconButton
-                variant="ring"
-                icon="chevron_right"
-                aria-label={C.next}
-                onClick={() => turn(1)}
-                disabled={isLast}
-              />
-            )}
+            <IconButton
+              variant="ring"
+              icon="chevron_right"
+              aria-label={C.next}
+              className={cx(!fit.arrows && styles.edgeNav, !fit.arrows && styles.edgeNext)}
+              onClick={() => turn(1)}
+              disabled={isLast}
+            />
           </div>
         </div>
       </div>

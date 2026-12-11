@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   usePatchWrapState,
   useWrapLetter,
@@ -83,10 +83,14 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
   }, [editionKey, entry]);
 
   const { mutate } = patch;
+  // The furthest page reached this visit: going back sends nothing.
+  const furthest = useRef(-1);
   const onSceneEnter = useCallback(
     (key: string, index: number) => {
       if (!editionKey) return;
       track('wrap_scene_viewed', { edition: editionKey, scene_key: key, position: index + 1 });
+      if (index <= furthest.current) return;
+      furthest.current = index;
       // The place, for the metrics ("last scene reached"); the first call also
       // sets first_opened_at. A failed save is not the mentor's problem.
       if (isWrapSceneKey(key)) mutate({ lastSceneKey: key }, { onError: () => {} });
@@ -94,8 +98,12 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     [editionKey, mutate],
   );
 
-  if (current.error || letter.error) {
-    const retry = current.error ? current.retry : letter.retry;
+  // An error only while there is nothing to show: a background refetch that
+  // fails mid-read keeps the letter on screen.
+  const currentFailed = !!current.error && current.data === null;
+  const letterFailed = !!letter.error && letter.data === null;
+  if (currentFailed || letterFailed) {
+    const retry = currentFailed ? current.retry : letter.retry;
     return <LetterStatus year={year} onClose={onClose} error={{ message: C.loadFailed, retry }} />;
   }
   if (settledEmpty) return null;

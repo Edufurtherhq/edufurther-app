@@ -8,8 +8,8 @@ export const WRAP_COPY = {
   page: (n: number, of: number) => `Page ${n} of ${of}`,
   prev: 'Previous page',
   next: 'Next page',
-  soundOn: 'Turn sound on',
-  soundOff: 'Turn sound off',
+  // A toggle: one name, its state is aria-pressed.
+  sound: 'Sound',
   pause: 'Pause',
   play: 'Play',
   close: 'Close letter',

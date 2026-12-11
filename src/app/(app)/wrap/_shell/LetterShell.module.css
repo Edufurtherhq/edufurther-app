@@ -33,6 +33,7 @@
 }
 
 .stage {
+  position: relative;
   width: var(--stage-w);
   height: var(--stage-h);
   transform: scale(var(--letter-scale));
@@ -43,6 +44,23 @@
 }
 
 /* Wide: the 560×820 navy stage with the arrows either side. */
+/* Phones: the arrows sit at the letter's edge, seen only when focused. */
+.edgeNav {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+}
+.edgeNav:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+.edgePrev {
+  left: var(--space-2);
+}
+.edgeNext {
+  right: var(--space-2);
+}
+
 .withArrows {
   gap: 14px;
   background: var(--navy-900);

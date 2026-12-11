@@ -96,10 +96,23 @@ export function tick(s: ClockState, now: number, cfg: ClockConfig): TickResult {
   return { state, advance };
 }
 
+/** The clock moved on by `ms` of time that didn't count (a hidden tab). */
+export const skipTime = (s: ClockState, ms: number): ClockState => ({
+  ...s,
+  startedAt: s.startedAt + ms,
+  dwellAt: s.dwellAt + ms,
+});
+
 /** Does this frame still need another frame? (Stops the rAF loop when idle.) */
-export function isIdle(s: ClockState, cfg: Pick<ClockConfig, 'autoAdvance'>): boolean {
+export function isIdle(
+  s: ClockState,
+  cfg: Pick<ClockConfig, 'autoAdvance'> & { hasNext?: boolean },
+): boolean {
   if (s.t < 1) return false;
-  if (s.mode === 'dwell' && cfg.autoAdvance && !s.paused && s.dwell < 1) return false;
+  const moving = cfg.autoAdvance && !s.paused;
+  if (s.mode === 'dwell' && moving && s.dwell < 1) return false;
+  // A timeline that ended while paused moves on at the first frame after Play.
+  if (s.mode === 'timeline' && moving && cfg.hasNext) return false;
   return true;
 }
 
