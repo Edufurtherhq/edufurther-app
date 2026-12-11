@@ -5,6 +5,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { StepBars } from '@/components/atoms/StepBars/StepBars';
 import type { Mentor, SessionType } from '@/types/mentor';
 import type { SheetChrome } from '@/types/ui';
+import { cx } from '@/lib/utils/cx';
 import styles from './BookingFlow.module.css';
 
 // Under 768px: the design's `mobileView=sheet` — back and close in the header,
@@ -79,6 +80,8 @@ export function PhoneBody(p: {
     /** The session type picker, only when the mentor offers more than one. */
     typeSelect: ReactNode;
     profileLink: ReactNode;
+    /** "How this works", on View profile's row. */
+    helpLink?: ReactNode;
   } | null;
   /** A whole-flow state (loading, error, none, sent), shown instead of the step. */
   status: ReactNode;
@@ -113,7 +116,12 @@ export function PhoneBody(p: {
             </span>
           </div>
           {s.typeSelect && <div className={styles.summaryBody}>{s.typeSelect}</div>}
-          {s.profileLink && <div className={styles.summaryProfile}>{s.profileLink}</div>}
+          {(s.profileLink || s.helpLink) && (
+            <div className={cx(styles.summaryProfile, styles.summaryLinks)}>
+              {s.profileLink}
+              {s.helpLink}
+            </div>
+          )}
         </div>
       )}
       {/* Same gate as the desktop columns: not over loading, error or done. */}

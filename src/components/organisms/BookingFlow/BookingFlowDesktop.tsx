@@ -18,6 +18,8 @@ type Props = {
   /** A whole-flow state (loading, error, none, sent), shown instead of the columns. */
   status: ReactNode;
   pickedRow: ReactNode;
+  /** "How this works", last in the session column. */
+  helpLink?: ReactNode;
   stepContent: ReactNode;
   done: boolean;
   nextButton: ReactNode;
@@ -80,6 +82,7 @@ export function BookingFlowDesktop(p: Props) {
             </div>
             <p className={styles.desc}>{p.session?.description}</p>
             {p.pickedRow}
+            {p.helpLink && <div className={styles.helpLink}>{p.helpLink}</div>}
           </aside>
 
           <div className={styles.main}>{p.stepContent}</div>

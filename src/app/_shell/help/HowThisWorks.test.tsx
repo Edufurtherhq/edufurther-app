@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { HelpArticle } from '@/types/help';
+import type { Viewer } from '@/types/mentor';
 import { INDEX, h, member, remote, resetHarness, summary } from './help.harness';
 
 const flag = vi.hoisted(() => ({ on: true }));
@@ -15,7 +16,7 @@ vi.mock('./HelpVideoPlayer', () => ({
   HelpVideoPlayer: ({ playbackId }: { playbackId: string }) => <p>player {playbackId}</p>,
 }));
 
-const { HowThisWorks } = await import('./HowThisWorks');
+const { HowThisWorks, showHowThisWorks } = await import('./HowThisWorks');
 
 const ARTICLE: HelpArticle = {
   key: 'RXb64q',
@@ -31,16 +32,17 @@ beforeEach(() => {
 });
 
 describe('HowThisWorks', () => {
-  it('Help off: nothing', () => {
+  it('shows only with Help on, for a member of the article’s role', () => {
+    const mentee = member(false) as Extract<Viewer, { kind: 'member' }>;
+    const mentor = member(true) as Extract<Viewer, { kind: 'member' }>;
+    expect(showHowThisWorks('booking', mentee)).toBe(true);
+    expect(showHowThisWorks('calendar', mentor)).toBe(true);
+    // The wrong role, and a guest (no member).
+    expect(showHowThisWorks('booking', mentor)).toBe(false);
+    expect(showHowThisWorks('integrations', mentee)).toBe(false);
+    expect(showHowThisWorks('booking', null)).toBe(false);
     flag.on = false;
-    const { container } = render(<HowThisWorks place="booking" />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it('only for the role the article is written for', () => {
-    h.viewer = member(true);
-    const { container } = render(<HowThisWorks place="booking" />);
-    expect(container).toBeEmptyDOMElement();
+    expect(showHowThisWorks('booking', mentee)).toBe(false);
   });
 
   it('opens the screen’s article in the panel and records help_opened', async () => {

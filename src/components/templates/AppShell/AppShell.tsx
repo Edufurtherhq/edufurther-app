@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { BrandLogo } from '@/components/atoms/BrandLogo/BrandLogo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -22,6 +21,7 @@ import type { LadderProgress } from '@/lib/utils/creditLadder';
 import type { Access, NavKey } from '@/lib/utils/access';
 import { cx } from '@/lib/utils/cx';
 import { INSTALL_MENU_COPY } from '@/lib/copy/installMenu';
+import { SheetAccountItems } from './SheetAccountItems';
 import styles from './AppShell.module.css';
 
 // The shell's dialogs open from a press (or a held link), never at first
@@ -593,43 +593,9 @@ export function AppShell({
                   )}
                 </li>
               ))}
-              {account?.items.map((it) => (
-                <li key={it.key}>
-                  {it.href !== undefined && !it.external ? (
-                    // In-app: next/link, no full reload (review of #61).
-                    <Link
-                      href={it.href}
-                      className={cx(styles.sheetItem, it.danger && styles.sheetDanger)}
-                      onClick={() => setMoreOpen(false)}
-                    >
-                      <Icon name={it.icon} size={20} />
-                      {it.label}
-                    </Link>
-                  ) : it.href !== undefined ? (
-                    <ExternalLink
-                      href={it.href}
-                      label={it.label}
-                      className={cx(styles.sheetItem, it.danger && styles.sheetDanger)}
-                      onClick={() => setMoreOpen(false)}
-                    >
-                      <Icon name={it.icon} size={20} />
-                      {it.label}
-                    </ExternalLink>
-                  ) : (
-                    <button
-                      type="button"
-                      className={cx(styles.sheetItem, it.danger && styles.sheetDanger)}
-                      onClick={() => {
-                        setMoreOpen(false);
-                        it.onSelect();
-                      }}
-                    >
-                      <Icon name={it.icon} size={20} />
-                      {it.label}
-                    </button>
-                  )}
-                </li>
-              ))}
+              {account && (
+                <SheetAccountItems items={account.items} onClose={() => setMoreOpen(false)} />
+              )}
               {onInstall && (
                 <li className={styles.sheetInstall}>
                   <button

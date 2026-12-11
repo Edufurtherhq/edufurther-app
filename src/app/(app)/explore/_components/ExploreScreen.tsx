@@ -1,5 +1,6 @@
 'use client';
 
+import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { useEffect, useState } from 'react';
 import { InviteBanner } from '@/components/molecules/InviteBanner/InviteBanner';
 import { MatchPill } from '@/components/molecules/MatchPill/MatchPill';
@@ -301,6 +302,7 @@ export function ExploreScreen() {
           deviceZone={timeZone}
           initialZone={bookingZone}
           firstReasons={firstReasonsFor(booking)}
+          helpLink={showHowThisWorks('booking', member) && <HowThisWorks place="booking" />}
           renderShell={(shell, body) => (
             <ModalShell
               title={shell.title}

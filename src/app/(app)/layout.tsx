@@ -6,6 +6,8 @@ import { AppShell } from '@/components/templates/AppShell/AppShell';
 import { PushPrompt } from '@/app/_shell/PushPrompt';
 import { RoleRedirect } from '@/app/_shell/RoleRedirect';
 import { useAppShell } from '@/app/_shell/useAppShell';
+import { HelpCorner } from '@/app/_shell/HelpCorner';
+import { helpEnabled } from '@/lib/config/help';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import type { WhatsNewShellState } from '@/app/_shell/WhatsNewHost';
 import { WHATS_NEW_LIVE } from '@/lib/config/whatsNew';
@@ -125,6 +127,7 @@ export default function AppGroupLayout({ children }: { children: ReactNode }) {
     >
       <RoleRedirect>{children}</RoleRedirect>
       {creditLadderHost}
+      {helpEnabled() && chrome === 'member' && <HelpCorner member={member} pathname={pathname} />}
       {WHATS_NEW_LIVE && chrome === 'member' && (
         <WhatsNewHost
           member={member}

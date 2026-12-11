@@ -7,8 +7,11 @@ import { track } from '@/lib/analytics/track';
 import { helpEnabled } from '@/lib/config/help';
 import { HOW_THIS_WORKS, type HowThisWorksPlace } from '@/lib/config/helpArticles';
 import { HELP_COPY } from '@/lib/copy/help';
+import { viewerRole } from '@/lib/utils/access';
+import type { Viewer } from '@/types/mentor';
 import type { HowThisWorksPanelProps } from './HowThisWorksPanel';
-import { useHelpContact } from './useHelpContact';
+
+type Member = Extract<Viewer, { kind: 'member' }>;
 
 // The panel and the article it draws (sanitiser, video player) load on open,
 // not with the screen (performance budget: /explore's booking modal carries one).
@@ -18,21 +21,23 @@ const HowThisWorksPanel = lazyPart<HowThisWorksPanelProps>(
 );
 
 /**
- * A screen's "How this works": a quiet text button that opens its Help article
- * in the panel (HelpPanel), over the screen. The article per screen comes from
- * HOW_THIS_WORKS, with the role it is written for: only that role sees the
- * button, and only while Help is on (a guest has no Help role).
+ * Whether a screen shows its "How this works": Help is on, and the viewer is a
+ * member of the role the article is written for (HOW_THIS_WORKS). The page
+ * decides with this and places the button only then, so no empty row or
+ * wrapper is ever drawn around a button that isn't there.
  */
-export function HowThisWorks({ place }: { place: HowThisWorksPlace }) {
-  // The flag first, so a screen with Help off reads nothing of the viewer here.
-  return helpEnabled() ? <HowThisWorksButton place={place} /> : null;
+export function showHowThisWorks(place: HowThisWorksPlace, member: Member | null): boolean {
+  return helpEnabled() && !!member && viewerRole(member) === HOW_THIS_WORKS[place].role;
 }
 
-function HowThisWorksButton({ place }: { place: HowThisWorksPlace }) {
-  const { role } = useHelpContact();
+/**
+ * A screen's "How this works": a quiet text button that opens its Help article
+ * in the panel (HelpPanel), over the screen. Placed only when
+ * showHowThisWorks says so, so the reader is the article's own role.
+ */
+export function HowThisWorks({ place }: { place: HowThisWorksPlace }) {
   const [open, setOpen] = useState(false);
-  const { key: articleKey, role: audience } = HOW_THIS_WORKS[place];
-  if (role !== audience) return null;
+  const { key: articleKey, role } = HOW_THIS_WORKS[place];
   return (
     <>
       <Button
