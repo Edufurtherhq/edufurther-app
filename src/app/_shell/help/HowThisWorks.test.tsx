@@ -81,6 +81,15 @@ describe('HowThisWorks', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('a hand-picked Related article (from the body’s list) opens in place too', async () => {
+    h.article = remote({ ...ARTICLE, relatedKeys: ['credits1'] });
+    render(<HowThisWorks place="booking" />);
+    await userEvent.click(screen.getByRole('button', { name: 'How this works' }));
+    await userEvent.click(screen.getByRole('link', { name: /How credits work/ }));
+    expect(h.asked).toEqual(['RXb64q', 'credits1']);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('an unpublished article: the not-found state, and Close shuts it', async () => {
     h.article = remote<HelpArticle>(null, { error: { kind: 'notFound', message: '' } as never });
     render(<HowThisWorks place="booking" />);

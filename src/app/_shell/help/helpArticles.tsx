@@ -7,7 +7,7 @@ import { HelpVideoPlayer } from './HelpVideoPlayer';
  * the "How this works" panel other screens open (HelpPanel).
  */
 
-/** Related under an article: the topic's other articles, at most three (Help.dc.html). */
+/** Related under an article: at most three (Help.dc.html). */
 const RELATED = 3;
 
 export const articleHref = (key: string) => `/help/articles/${encodeURIComponent(key)}`;
@@ -21,21 +21,32 @@ export type HelpArticleData = {
 };
 
 /**
- * An article's topic's other articles, from the index. No lead: ProductLift
- * has no summary field, and its description_short (the excerpt's old source)
- * is the first paragraph cut short, so a lead repeated the body (staging D1).
+ * Related under an article: the article's own hand-picked list (ProductLift's
+ * "Related articles", taken out of the body), kept to what this role's index
+ * has, in its order. With none left, the topic's other articles. No lead:
+ * ProductLift has no summary field, and its description_short (the excerpt's
+ * old source) is the first paragraph cut short, so a lead repeated the body
+ * (staging D1).
  */
-export function articleContext(index: HelpIndex | null, key: string) {
-  for (const s of index?.sections ?? []) {
-    const me = s.articles.find((a) => a.key === key);
-    if (!me) continue;
-    const related: HelpRelated[] = s.articles
-      .filter((a) => a.key !== key)
-      .slice(0, RELATED)
-      .map((a) => ({ key: a.key, title: a.title, href: articleHref(a.key) }));
-    return { related };
-  }
-  return { related: [] };
+export function articleContext(index: HelpIndex | null, key: string, picked: string[] = []) {
+  const sections = index?.sections ?? [];
+  const toRelated = (a: { key: string; title: string }): HelpRelated => ({
+    key: a.key,
+    title: a.title,
+    href: articleHref(a.key),
+  });
+  const byKey = new Map(sections.flatMap((s) => s.articles).map((a) => [a.key, a]));
+  const chosen = picked.flatMap((k) => {
+    const a = k === key ? undefined : byKey.get(k);
+    return a ? [toRelated(a)] : [];
+  });
+  if (chosen.length > 0) return { related: chosen.slice(0, RELATED) };
+  const mine = sections.find((s) => s.articles.some((a) => a.key === key));
+  const related = (mine?.articles ?? [])
+    .filter((a) => a.key !== key)
+    .slice(0, RELATED)
+    .map(toRelated);
+  return { related };
 }
 
 /** The article for HelpArticle: its videos become players mounted on Play. */

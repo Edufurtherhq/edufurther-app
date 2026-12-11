@@ -134,7 +134,57 @@ export function toBodyBlocks(
   author: Author = 'team',
   viewer?: HelpRole,
 ): HelpBodyBlock[] {
-  const clean = sanitiseHtml(html, author);
+  return cutBlocks(sanitiseHtml(html, author), viewer);
+}
+
+/** An article's own link, as the `a` transform writes a portal article link. */
+const ARTICLE_LINK = /^<a href="\/help\/articles\/([A-Za-z0-9]{6})">[\s\S]*<\/a>$/;
+
+/**
+ * The article's own "Related articles" list: its last heading, if that heading
+ * says Related, followed by one list that ends the body, every item a link to
+ * another article. Returns the body without it and the linked keys, in order.
+ * Anything else (another heading, an outside link, text after the list) is
+ * left in the body as written.
+ */
+export function splitRelated(clean: string): { html: string; keys: string[] } {
+  const none = { html: clean, keys: [] };
+  const heading = [...clean.matchAll(/<(h[234])>([\s\S]*?)<\/\1>/g)].at(-1);
+  if (!heading || heading.index === undefined) return none;
+  const label = toPlainText(heading[2]!)
+    .replace(/\s+/g, ' ')
+    .replace(/[\s:]+$/, '')
+    .trim()
+    .toLowerCase();
+  if (label !== 'related articles' && label !== 'related') return none;
+  const rest = clean.slice(heading.index + heading[0].length);
+  const list = /^\s*<(ul|ol)>((?:(?!<\/?(?:ul|ol)>)[\s\S])*)<\/\1>\s*$/.exec(rest);
+  if (!list) return none;
+  const items = [...list[2]!.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]!.trim());
+  if (items.length === 0 || list[2]!.replace(/<li>[\s\S]*?<\/li>/g, '').trim() !== '') return none;
+  const keys: string[] = [];
+  for (const item of items) {
+    // One link per item, and nothing but the link.
+    const key = item.split('<a ').length === 2 ? ARTICLE_LINK.exec(item)?.[1] : undefined;
+    if (!key) return none;
+    if (!keys.includes(key)) keys.push(key);
+  }
+  return { html: clean.slice(0, heading.index).trim(), keys };
+}
+
+/**
+ * A Help article's body, its hand-picked Related list taken out: the page
+ * draws those as its own Related section (one Related, not two).
+ */
+export function toArticleBody(
+  html: string,
+  viewer?: HelpRole,
+): { body: HelpBodyBlock[]; relatedKeys: string[] } {
+  const { html: rest, keys } = splitRelated(sanitiseHtml(html, 'team'));
+  return { body: cutBlocks(rest, viewer), relatedKeys: keys };
+}
+
+function cutBlocks(clean: string, viewer?: HelpRole): HelpBodyBlock[] {
   const blocks: HelpBodyBlock[] = [];
   let last = 0;
   const push = (part: string) => {

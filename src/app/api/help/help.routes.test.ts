@@ -234,6 +234,15 @@ describe('GET /api/help/articles/{key}', () => {
       { kind: 'html', html: '<h2>Sign in</h2><p>Type the code.</p>' },
       { kind: 'video', playbackId: 'AbCdEfGhIj0123456789' },
     ]);
+    expect(body.relatedKeys).toEqual([]);
+  });
+
+  it('the hand-picked Related list leaves the body as keys', async () => {
+    const res = await article(req('/api/help/articles/aMentor1?role=mentor'), params('aMentor1'));
+    const body = (await res.json()) as HelpArticle;
+    expect(body.body).toEqual([{ kind: 'html', html: '<p>Name it and set a length.</p>' }]);
+    // Every key stays: the page keeps only what the viewer's index has.
+    expect(body.relatedKeys).toEqual(['aBoth1', 'Other1']);
   });
 
   it('role check: a mentee never gets a mentor article, and the reverse', async () => {

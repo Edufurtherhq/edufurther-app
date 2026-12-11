@@ -26,6 +26,7 @@ const ARTICLE: HelpArticle = {
     { kind: 'video', playbackId: 'abc123' },
     { kind: 'html', html: '<ol><li>Open a profile.</li><li>Pick a time.</li></ol>' },
   ],
+  relatedKeys: [],
   updatedAt: null,
   draft: false,
 };
@@ -53,6 +54,20 @@ describe('HelpArticleScreen (/help/articles/[key])', () => {
         .getAllByRole('link')
         .map((a) => a.getAttribute('href')),
     ).toEqual(['/help/articles/change', '/help/articles/pending', '/help/articles/expire']);
+  });
+
+  it('Related is the article’s own hand-picked list, kept to this role’s articles', () => {
+    h.article = remote({ ...ARTICLE, relatedKeys: ['credits1', 'mentor1', 'noshow'] });
+    render(<HelpArticleScreen articleKey="book1" />);
+    const related = screen.getByRole('region', { name: 'Related articles' });
+    expect(
+      within(related)
+        .getAllByRole('link')
+        .map((a) => [a.textContent, a.getAttribute('href')]),
+    ).toEqual([
+      [expect.stringContaining('How credits work'), '/help/articles/credits1'],
+      [expect.stringContaining('If someone doesn’t show up'), '/help/articles/noshow'],
+    ]);
   });
 
   it('tracks the view once, with no text', () => {

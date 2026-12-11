@@ -47,7 +47,7 @@ import {
   roadmapLane,
   roleTags,
 } from './config';
-import { toBodyBlocks, toPlainText } from './sanitize';
+import { toArticleBody, toBodyBlocks, toPlainText } from './sanitize';
 import { commentCounts, recordCommentCount } from '../runtimeCache';
 
 // Cache windows: articles change when the team edits them, requests when members vote.
@@ -165,12 +165,14 @@ export async function getHelpArticle(key: string, role: HelpRole): Promise<HelpA
   const tagged = roleTags(role).some((t) => post.tags.includes(t));
   if (post.tabId !== BOARDS.help.id || !shownStrict(post) || !section || !tagged)
     throw new ProductLiftError('not_found', 404);
+  const { body, relatedKeys } = toArticleBody(post.description, role);
   return {
     key: post.key,
     title: post.title,
     section: section.cfg.slug,
     sectionTitle: section.title,
-    body: toBodyBlocks(post.description, 'team', role),
+    body,
+    relatedKeys: relatedKeys.filter((k) => k !== post.key),
     updatedAt: post.updatedAt,
     draft: post.published === false,
   };
