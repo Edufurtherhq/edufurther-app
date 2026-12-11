@@ -14,7 +14,7 @@ import styles from './FeatureRequests.module.css';
 
 /** `/help/requests/{key}` (Feature requests.dc.html, a request's page). */
 export function RequestDetailScreen({ requestKey }: { requestKey: string }) {
-  const { gate, role, contact, messaged } = useHelpPage(requestHref(requestKey));
+  const { viewer, gate, role, contact, messaged } = useHelpPage(requestHref(requestKey));
   const detail = useFeatureRequest(requestKey);
   // The one request on screen: its vote state is all this page asks for.
   const { voted, toggleVote, toast, say } = useRequestActions(requestKey, !gate && role !== null);
@@ -50,6 +50,8 @@ export function RequestDetailScreen({ requestKey }: { requestKey: string }) {
       <RequestDetailView
         status={status}
         data={d ?? undefined}
+        // Dates in the profile's time zone, not the device's.
+        timeZone={viewer.kind === 'member' ? viewer.timeZone : undefined}
         voted={voted.has(requestKey)}
         onVote={() => d && toggleVote(d.request, 'detail')}
         onComment={post}

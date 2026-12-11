@@ -3,8 +3,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { h, member } from '@/app/_shell/help/help.harness';
+import { formatShortDate } from '@/lib/utils/format';
 import { FeatureRequestsScreen } from './FeatureRequestsScreen';
-import { REQUESTS, request } from './requests.fixtures';
+import { RequestDetailScreen } from './RequestDetailScreen';
+import { REQUESTS, detail, request } from './requests.fixtures';
 
 vi.mock('@/app/_shell/useAppShell', async () =>
   (await import('@/app/_shell/help/help.harness')).mocks.appShell(),
@@ -183,5 +185,31 @@ describe('FeatureRequestsScreen (/help/requests)', () => {
       await screen.findByText('You’ve reached today’s limit. Try again tomorrow.'),
     ).toBeVisible();
     expect(screen.getByRole('dialog')).toBeVisible();
+  });
+});
+
+describe('RequestDetailScreen (/help/requests/[key])', () => {
+  it('dates read in the profile’s time zone, not the device’s', async () => {
+    // 11:00 UTC is already the next day in Kiritimati (UTC+14), and still the
+    // same day on any device from UTC−11 to UTC+12 (CI, and here).
+    expect(formatShortDate('2026-11-02T11:00:00Z')).toBe('Nov 2');
+    h.viewer = { ...member(false), timeZone: 'Pacific/Kiritimati' } as never;
+    const d = detail();
+    routes['GET /api/help/requests/aB1'] = () => [
+      200,
+      {
+        ...d,
+        request: { ...d.request, key: 'aB1', createdAt: '2026-11-02T11:00:00Z' },
+        comments: [{ ...d.comments[0]!, createdAt: '2026-11-03T11:00:00Z' }],
+      },
+    ];
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <RequestDetailScreen requestKey="aB1" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(/Requested Nov 3/)).toBeVisible();
+    expect(screen.getByText('Nov 4', { selector: 'time' })).toBeVisible();
   });
 });
