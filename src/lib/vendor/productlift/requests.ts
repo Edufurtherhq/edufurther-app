@@ -39,7 +39,7 @@ import {
   requestTypeTags,
   shortName,
 } from './help';
-import { memberKey, type Member } from './member';
+import { asMember, memberKey, type Member } from './member';
 import { memberText, textToHtml, toPlainText } from './sanitize';
 import { recordCommentCount, recordVote, votedFor } from '../runtimeCache';
 
@@ -149,7 +149,7 @@ export async function setVote(
   role: HelpRole,
 ): Promise<FeatureRequestVote> {
   await writableRequest(requestKey, role);
-  await vote((await memberKey(member, true))!, requestKey, voted);
+  await asMember(member, (user) => vote(user, requestKey, voted));
   await recordVote(member.id, requestKey, voted);
   return { key: requestKey, voted };
 }
@@ -175,13 +175,14 @@ export async function addComment(
   role: HelpRole,
 ): Promise<FeatureRequestComment> {
   await writableRequest(requestKey, role);
-  const user = await memberKey(member, true);
-  const body = await plSend<Obj>('POST', `/posts/${encodeURIComponent(requestKey)}/comments`, {
-    user_id: user,
-    comment: textToHtml(text),
-    // No ProductLift email about it (owner, 2026-12-10).
-    silent: true,
-  });
+  const body = await asMember(member, (user) =>
+    plSend<Obj>('POST', `/posts/${encodeURIComponent(requestKey)}/comments`, {
+      user_id: user,
+      comment: textToHtml(text),
+      // No ProductLift email about it (owner, 2026-12-10).
+      silent: true,
+    }),
+  );
   refresh('requests');
   const c = toComment(obj(body).data);
   // One more on the count its page recorded (none recorded: the page counts it next).
@@ -245,23 +246,24 @@ export async function createRequest(
   member: Member,
   { title, details, type, area, role }: NewRequest,
 ): Promise<FeatureRequest & { pending: boolean; voted: boolean }> {
-  const user = await memberKey(member, true);
-  const form = new FormData();
-  form.set('title', title);
-  if (details) form.set('description', textToHtml(details));
-  form.set('status_id', String(GATHERING_VOTES));
-  form.set('category_id', String(areaCategoryId(area)));
-  form.set('user_id', user!);
   const section = newRequestSectionId();
-  if (section !== null) form.set('section_id', String(section));
-  const body = await plSend<Obj>('POST', '/posts', form);
+  const { user, body } = await asMember(member, async (user) => {
+    const form = new FormData();
+    form.set('title', title);
+    if (details) form.set('description', textToHtml(details));
+    form.set('status_id', String(GATHERING_VOTES));
+    form.set('category_id', String(areaCategoryId(area)));
+    form.set('user_id', user);
+    if (section !== null) form.set('section_id', String(section));
+    return { user, body: await plSend<Obj>('POST', '/posts', form) };
+  });
   const post = toPost(obj(body).data);
   if (!post) throw new ProductLiftError('upstream');
   await tagRequest(post.key, role, type);
   refresh('requests');
   // Its author's vote, as on the portal. The request is made: a failed vote
   // doesn't undo that, but it isn't counted or shown as theirs either.
-  const voted = await vote(user!, post.key, true).then(
+  const voted = await vote(user, post.key, true).then(
     () => recordVote(member.id, post.key, true).then(() => true),
     () => false,
   );
