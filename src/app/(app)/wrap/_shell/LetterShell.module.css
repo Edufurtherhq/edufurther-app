@@ -55,10 +55,10 @@
 .ground[data-ground='blueTint'] { --ground: var(--blue-50); }
 .ground[data-ground='mint'] { --ground: var(--mint-400); }
 .ground[data-ground='mintTint'] { --ground: var(--mint-50); }
-.ground[data-ground='violet'] { --ground: var(--violet-500); }
+.ground[data-ground='violet'] { --ground: var(--wrap-violet-500); }
 .ground[data-ground='green'] { --ground: var(--green-700); }
 .ground[data-ground='navy'] { --ground: var(--navy-900); }
-.ground[data-ground='gold'] { --ground: var(--gold-500); }
+.ground[data-ground='gold'] { --ground: var(--wrap-gold-500); }
 .ground[data-ground='paper'] { --ground: var(--wrap-paper); }
 
 .letter {
@@ -179,13 +179,6 @@
 .ibtn:hover {
   background: var(--wrap-hover-wash);
 }
-.ibtn:focus-visible,
-.download:focus-visible,
-.share:focus-visible {
-  outline: 3px solid var(--wrap-focus-ring);
-  outline-offset: 3px;
-}
-
 .bottom {
   position: absolute;
   left: var(--space-5);

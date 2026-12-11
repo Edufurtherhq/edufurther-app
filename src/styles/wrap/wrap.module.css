@@ -219,9 +219,13 @@
 .btn:active {
   transform: scale(0.98);
 }
-.btn:focus-visible {
-  outline: 3px solid var(--wrap-focus-ring);
-  outline-offset: 3px;
+/* The wrap's one focus ring (ADR 0015): white inside navy, so one of the two
+   clears 3:1 on every ground, blue or paper. Every wrap control takes it. */
+.btn:focus-visible,
+.focus:focus-visible {
+  outline: 2px solid var(--wrap-focus-ring-outer);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--wrap-focus-ring);
 }
 .btnMint {
   background: var(--wrap-action);

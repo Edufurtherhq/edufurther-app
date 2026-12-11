@@ -19,7 +19,7 @@ import {
   sceneMusic,
   type SoundAction,
 } from '@/lib/wrap/sound';
-import { wrapRootClassName } from '@/styles/wrap';
+import { wrap, wrapRootClassName } from '@/styles/wrap';
 import { GROUND_TONE } from '../_engine/grounds';
 import { wipeClip } from '../_engine/timeline';
 import type { SceneControls, SceneEntry, SoundPort } from '../_engine/types';
@@ -242,7 +242,7 @@ export function LetterShell<L>({
                 <BrandLogo width={120} height={16} className={styles.logo} alt="EduFurther" />
                 <div className={styles.controls}>
                   <IconButton
-                    className={styles.ibtn}
+                    className={cx(styles.ibtn, wrap.focus)}
                     glyph={22}
                     icon={sound.on ? 'volume_up' : 'volume_off'}
                     aria-label={sound.on ? C.soundOff : C.soundOn}
@@ -250,7 +250,7 @@ export function LetterShell<L>({
                     onClick={sound.toggle}
                   />
                   <IconButton
-                    className={styles.ibtn}
+                    className={cx(styles.ibtn, wrap.focus)}
                     glyph={22}
                     icon={view.paused ? 'play_arrow' : 'pause'}
                     aria-label={view.paused ? C.play : C.pause}
@@ -260,7 +260,7 @@ export function LetterShell<L>({
                     }}
                   />
                   <IconButton
-                    className={styles.ibtn}
+                    className={cx(styles.ibtn, wrap.focus)}
                     glyph={22}
                     icon="close"
                     aria-label={C.close}
@@ -274,7 +274,7 @@ export function LetterShell<L>({
                   {onDownload && (
                     <button
                       type="button"
-                      className={styles.download}
+                      className={cx(styles.download, wrap.focus)}
                       aria-label={C.download}
                       aria-busy={busy || undefined}
                       onClick={download}
@@ -285,7 +285,7 @@ export function LetterShell<L>({
                   {onShare && (
                     <button
                       type="button"
-                      className={cx(styles.share, sealed && isLast && styles.sharePrimary)}
+                      className={cx(styles.share, wrap.focus, sealed && isLast && styles.sharePrimary)}
                       onClick={() => {
                         sound.play(EVENT_CUES.tap);
                         onShare();

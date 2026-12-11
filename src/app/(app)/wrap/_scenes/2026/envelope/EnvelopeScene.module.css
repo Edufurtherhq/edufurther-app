@@ -36,7 +36,7 @@
 .mail {
   font-size: var(--wrap-text-64);
   letter-spacing: -0.01em;
-  color: var(--gold-500);
+  color: var(--wrap-gold-500);
 }
 .sub {
   margin: 14px 0 0;
@@ -116,9 +116,9 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 38% 32%,
-    var(--gold-300),
-    var(--gold-500) 55%,
-    var(--gold-700)
+    var(--wrap-gold-300),
+    var(--wrap-gold-500) 55%,
+    var(--wrap-gold-700)
   );
   box-shadow:
     inset 0 0 0 4px rgba(255, 255, 255, 0.18),
@@ -185,14 +185,14 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--wrap-text-9);
-  color: var(--slate-700);
+  color: var(--wrap-slate-700);
 }
 .concern {
   position: relative;
   display: inline-block;
   margin-top: 22px;
   font-size: var(--wrap-text-14);
-  color: var(--slate-600);
+  color: var(--wrap-slate-600);
 }
 .strike {
   position: absolute;
