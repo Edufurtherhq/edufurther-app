@@ -29,6 +29,26 @@ describe('sanitiseHtml: the allowlist', () => {
     expect(sanitiseHtml('<a href="#steps">s</a>')).toBe('<a href="#steps">s</a>');
   });
 
+  it('a link to an article on our portal opens it in the Help centre', () => {
+    const portal = 'https://edufurther.productlift.dev/p';
+    expect(sanitiseHtml(`<a href="${portal}/report-a-chat-p73NUL">r</a>`)).toBe(
+      '<a href="/help/articles/p73NUL">r</a>',
+    );
+    expect(sanitiseHtml(`<a href="${portal}/X4vAou/">g</a>`)).toBe(
+      '<a href="/help/articles/X4vAou">g</a>',
+    );
+    expect(sanitiseHtml(`<a href="${portal}/missed-sessions-yaj2qO#steps">m</a>`)).toBe(
+      '<a href="/help/articles/yaj2qO">m</a>',
+    );
+    // Another host, or a portal page that isn't a post, stays an outside link.
+    expect(sanitiseHtml('<a href="https://evil.test/p/x-p73NUL">e</a>')).toContain(
+      'href="https://evil.test/p/x-p73NUL"',
+    );
+    expect(sanitiseHtml('<a href="https://edufurther.productlift.dev/roadmap">r</a>')).toContain(
+      'target="_blank"',
+    );
+  });
+
   it('a bare relative path is no link', () => {
     expect(sanitiseHtml('<a href="faq">f</a>')).toBe('f');
     expect(sanitiseHtml('<a href="/\\evil.test">e</a>')).toBe('e');
