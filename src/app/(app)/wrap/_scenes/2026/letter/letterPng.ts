@@ -286,15 +286,8 @@ function drawPage(
       line(ctx, l, L.contentX + (i === 0 ? markW : 0), L.ps!.top + i * bodyLine, bodyLine),
     );
   }
-
-  // "Press and hold the seal…", as the page shows it until it is sealed.
-  if (v.canSeal && !v.sealed) {
-    font(ctx, `600 ${TEXT.hint}px ${f.ui}`);
-    ctx.fillStyle = c.navy;
-    ctx.textAlign = 'center';
-    line(ctx, C.sealHint, PAGE.w / 2, L.hintTop, TEXT.hint * TEXT.hintLh);
-    ctx.textAlign = 'left';
-  }
+  // No "Press and hold the seal…": the PNG is a keepsake, not the screen
+  // (owner, 2026-12-12), so it carries no on-screen instruction.
 }
 
 /** The page as a PNG blob, 780×1560. */
@@ -305,7 +298,6 @@ export async function renderLetterPng(l: WrapLetter): Promise<Blob> {
   await Promise.all(
     [
       `400 12px ${f.ui}`,
-      `600 13px ${f.ui}`,
       `700 12px ${f.ui}`,
       `700 16px ${f.display}`,
       `italic 400 22px ${f.serif}`,

@@ -19,11 +19,7 @@ export const TEXT = {
   teamLh: 1.04,
   thanks: 8.5,
   mono: 9,
-  hint: 13,
-  hintLh: 1.4,
 } as const;
-/** Where the press-and-hold hint sits (LetterV2 hintTop), without and with a P.S. */
-export const HINT_TOP = { plain: 666, withPs: 684 } as const;
 
 export type Measure = (text: string) => number;
 
@@ -70,7 +66,6 @@ export type LetterLayout = {
   sealY: number;
   ps: { ruleTop: number; top: number; lines: string[] } | null;
   cardH: number;
-  hintTop: number;
 };
 
 export type LayoutInput = {
@@ -141,7 +136,6 @@ export function layoutLetter(i: LayoutInput): LetterLayout {
     sealY,
     ps,
     cardH,
-    hintTop: i.ps ? HINT_TOP.withPs : HINT_TOP.plain,
   };
 }
 

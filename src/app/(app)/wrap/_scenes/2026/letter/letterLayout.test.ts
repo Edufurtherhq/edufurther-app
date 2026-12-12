@@ -1,5 +1,5 @@
 import { goodness } from '../sceneTestKit';
-import { airmailBands, gradientLine, layoutLetter, wrapLines, HINT_TOP } from './letterLayout';
+import { airmailBands, gradientLine, layoutLetter, wrapLines } from './letterLayout';
 import { letterFrame, letterView, psBody } from './letterView';
 
 // A fixed-pitch measure: 6px a character.
@@ -36,13 +36,14 @@ describe('layoutLetter', () => {
     expect(L.paragraphs[1]?.top).toBeCloseTo((L.paragraphs[0]?.top ?? 0) + 17.4 + 5);
     expect(L.signoffH).toBe(92);
     expect(L.ps).toBeNull();
-    expect(L.hintTop).toBe(HINT_TOP.plain);
+    // The keepsake has no press-and-hold hint: nothing below the card.
+    expect(L).not.toHaveProperty('hintTop');
   });
-  it('adds the P.S. under a rule, and drops the hint lower', () => {
+  it('adds the P.S. under a rule', () => {
     const L = layoutLetter({ ...base, ps: 'Watch this space.' });
     expect(L.ps?.ruleTop).toBe(L.signoffTop + L.signoffH + 10);
     expect(L.ps?.lines).toEqual(['Watch this space.']);
-    expect(L.hintTop).toBe(HINT_TOP.withPs);
+    expect(L).not.toHaveProperty('hintTop');
   });
 });
 
