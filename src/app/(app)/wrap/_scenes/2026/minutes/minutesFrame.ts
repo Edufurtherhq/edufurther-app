@@ -86,3 +86,17 @@ export function sliderTicks(min: number, max: number): number[] {
   const parts = ((max - min) / 4) % 100 === 0 ? 4 : 3;
   return Array.from({ length: parts + 1 }, (_, i) => Math.round(min + ((max - min) * i) / parts));
 }
+
+/** The ticket head is one DM Mono line (9px, .14em: 6.66px a glyph) across
+ * 306px, shared with the total: 45 glyphs, less one for the gap. */
+const TICKET_HEAD_GLYPHS = 44;
+
+/**
+ * The unit the ticket head names: the whole label when the line fits, else
+ * its last word ("university lectures" → "lectures", as LetterV2 draws it;
+ * V3's "class periods" fits whole). Fixed-width type makes the count exact.
+ */
+export function ticketUnit(head: (unit: string) => string, label: string, total: string): string {
+  if (head(label).length + total.length <= TICKET_HEAD_GLYPHS) return label;
+  return label.trim().split(/\s+/).pop() ?? label;
+}

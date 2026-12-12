@@ -16,6 +16,7 @@ import {
   isClose,
   minutesFrame,
   sliderTicks,
+  ticketUnit,
   unitCell,
   type MinutesView,
 } from './minutesFrame';
@@ -30,6 +31,7 @@ import styles from './MinutesScene.module.css';
  */
 export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>) {
   const { quiz, comparison: cmp } = view;
+  const total = C.unitMin(formatCount(view.minutes));
   const [guess, setGuess] = useState(() => Math.min(quiz.max, Math.max(quiz.min, quiz.start)));
   const [answered, setAnswered] = useState(false);
   const inputId = useId();
@@ -125,8 +127,8 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
         style={{ opacity: f.ticket, transform: `translateY(${f.ticketY.toFixed(1)}px) rotate(-1.5deg)` }}
       >
         <div className={styles.ticketHead}>
-          <span className={wrap.mono}>{C.sameTimeIn(cmp.unitLabel)}</span>
-          <span className={cx(wrap.mono, styles.total)}>{C.unitMin(formatCount(view.minutes))}</span>
+          <span className={wrap.mono}>{C.sameTimeIn(ticketUnit(C.sameTimeIn, cmp.unitLabel, total))}</span>
+          <span className={cx(wrap.mono, styles.total)}>{total}</span>
         </div>
         <div className={styles.unitRow}>
           <span className={styles.unitIcon}>

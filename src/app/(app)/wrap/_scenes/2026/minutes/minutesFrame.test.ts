@@ -1,5 +1,6 @@
 import { goodness, muhammad } from '../sceneTestKit';
-import { isClose, minutesFrame, selectMinutes, sliderTicks, unitCell } from './minutesFrame';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { isClose, minutesFrame, selectMinutes, sliderTicks, ticketUnit, unitCell } from './minutesFrame';
 
 describe('selectMinutes', () => {
   it('takes the minutes, the quiz range and the comparison from the letter', () => {
@@ -44,5 +45,12 @@ describe('sliderTicks and isClose', () => {
   it('is close within the tolerance, either side', () => {
     expect(isClose(2040, 2160, 120)).toBe(true);
     expect(isClose(2290, 2160, 120)).toBe(false);
+  });
+});
+
+describe('ticketUnit', () => {
+  it('names the whole unit when the head fits one line, its last word when not', () => {
+    expect(ticketUnit(C.sameTimeIn, 'university lectures', '2,160 min')).toBe('lectures');
+    expect(ticketUnit(C.sameTimeIn, 'class periods', '240 min')).toBe('class periods');
   });
 });

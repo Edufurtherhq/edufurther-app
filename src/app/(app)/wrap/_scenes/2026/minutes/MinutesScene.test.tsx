@@ -28,6 +28,7 @@ describe('MinutesScene', () => {
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', ANSWER_MS);
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
     expect(screen.getByText('You guessed 2,100. Almost exactly right.')).toBeInTheDocument();
+    expect(screen.getByText('The same time, in lectures')).toBeInTheDocument();
   });
 
   it('a guess far off asks for the real number, and the unit is from the letter', async () => {
