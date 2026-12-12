@@ -34,6 +34,7 @@ describe('scene registry', () => {
 
     it('flags every letter scene with a two-column layout, in v2 and v3', () => {
       const expected = [
+        'archetype',
         'consistency',
         'contents',
         'envelope',
@@ -54,9 +55,9 @@ describe('scene registry', () => {
       expect(wideKeys('v3')).toEqual(expected);
     });
 
-    it('leaves archetype, momentum and rating on their phone drawing', () => {
+    it('leaves momentum and rating on their phone drawing', () => {
       const { registry } = designFor('v2')!;
-      for (const k of ['archetype', 'momentum', 'rating']) expect(registry[k]?.wide).toBeFalsy();
+      for (const k of ['momentum', 'rating']) expect(registry[k]?.wide).toBeFalsy();
     });
 
     it('names only scenes the 2026 design has', () => {
