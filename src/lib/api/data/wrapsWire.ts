@@ -66,3 +66,11 @@ export type WireWrapContent = S['WrapContentRead'];
 export type WireWrapLetter = S['WrapLetterRead'];
 export type WireWrapQuizAnswer = S['WrapQuizAnswer'];
 export type WireWrapStatePatch = S['WrapStatePatch'];
+
+/* The Platform wrap (PRD 32 PR 7): one shape for both reads, the signed-in
+   `/{key}/platform` and the public `/public/{year}`. */
+export type WirePlatformWrap = S['PlatformWrapRead'];
+export type WirePlatformFigures = S['PlatformFiguresRead'];
+export type WirePlatformContent = S['PlatformContentRead'];
+export type WirePlatformMentor = S['PlatformMentorRead'];
+export type WirePlatformCountry = S['PlatformCountryRead'];

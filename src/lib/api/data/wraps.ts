@@ -12,6 +12,7 @@ import {
   WRAP_CAROUSEL_PAGES,
   WRAP_SCENE_KEYS,
   type WireWrapEditionSummary,
+  type WireWrapFlags,
   type WireWrapGoals,
   type WireWrapLetter,
   type WireWrapQuote,
@@ -218,7 +219,24 @@ export function toWrapState(s: WireWrapState): WrapState {
   };
 }
 
-const toQuote = (q: WireWrapQuote): WrapQuote => ({
+/** An edition's switches, as both the letter and the Platform wrap read them. */
+export function toWrapFlags(f: WireWrapFlags): WrapFlags {
+  return {
+    quizzes: f.quizzes,
+    goals: f.goals,
+    seal: f.seal,
+    quotes: f.quotes,
+    music: f.music,
+    autoAdvance: f.auto_advance,
+    slideSeconds: f.slide_seconds,
+    letterDownload: f.letter_download,
+    carouselDownload: f.carousel_download,
+    platformWrap: f.platform_wrap,
+    platformPublicLink: f.platform_public_link,
+  };
+}
+
+export const toQuote = (q: WireWrapQuote): WrapQuote => ({
   reviewId: q.review_id,
   text: q.text,
   firstName: q.first_name,
@@ -235,19 +253,7 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       windowStart: e.window_start,
       windowEnd: e.window_end,
       letterDate: e.letter_date,
-      flags: {
-        quizzes: e.flags.quizzes,
-        goals: e.flags.goals,
-        seal: e.flags.seal,
-        quotes: e.flags.quotes,
-        music: e.flags.music,
-        autoAdvance: e.flags.auto_advance,
-        slideSeconds: e.flags.slide_seconds,
-        letterDownload: e.flags.letter_download,
-        carouselDownload: e.flags.carousel_download,
-        platformWrap: e.flags.platform_wrap,
-        platformPublicLink: e.flags.platform_public_link,
-      },
+      flags: toWrapFlags(e.flags),
     },
     mentor: {
       firstName: w.mentor.first_name,
