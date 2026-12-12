@@ -12,6 +12,7 @@ export function mockCtl() {
     cueState: vi.fn<SceneControls['cueState']>(),
     firstTap: vi.fn<SceneControls['firstTap']>(),
     toast: vi.fn<SceneControls['toast']>(),
+    answer: vi.fn<SceneControls['answer']>(),
   } satisfies SceneControls;
 }
 
