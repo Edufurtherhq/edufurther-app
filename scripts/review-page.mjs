@@ -192,6 +192,8 @@ function makeWeightTracker(page) {
     if (loaded) return;
     const type = res.request().resourceType();
     const header = Number(res.headers()['content-length'] ?? NaN);
+    // When the browser sent it (epoch ms), to cut on the page's own clock below.
+    const start = res.request().timing().startTime;
     pending.push(
       res
         .request()
@@ -200,14 +202,7 @@ function makeWeightTracker(page) {
         .catch(() => NaN)
         .then((size) => {
           const len = Number.isFinite(size) && size > 0 ? size : header;
-          if (!Number.isFinite(len)) {
-            weight.unmeasured += 1;
-            return;
-          }
-          weight.totalBytes += len;
-          if (type === 'script') weight.jsBytes += len;
-          else if (type === 'stylesheet') weight.cssBytes += len;
-          else if (type === 'image') weight.imgBytes += len;
+          return { type, start, len };
         }),
     );
   });
@@ -222,8 +217,34 @@ function makeWeightTracker(page) {
   // preloads on some runs and not others (PR 614: 355kB at one width, 348kB at
   // the rest). Stop 2s after load, before any preload can start.
   page.on('load', () => setTimeout(weight.stop, FIRST_LOAD_MS));
-  weight.settle = () =>
-    Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, 5000))]);
+  // That timer runs on this process's clock, from when it hears of the load,
+  // which a busy runner hears late: PR 798's /bookings at 1440 counted its
+  // dialogs' preloads (426kB, every other run 331kB). So the cut is made again
+  // on the page's clock: a request sent after load + FIRST_LOAD_MS is a preload.
+  weight.settle = async () => {
+    const loadAt = await page
+      .evaluate(() => {
+        const nav = performance.getEntriesByType('navigation')[0];
+        return nav && nav.loadEventStart > 0 ? performance.timeOrigin + nav.loadEventStart : null;
+      })
+      .catch(() => null);
+    const done = [];
+    await Promise.race([
+      Promise.all(pending.map((p) => p.then((r) => done.push(r)))),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
+    for (const { type, start, len } of done) {
+      if (loadAt != null && start > 0 && start > loadAt + FIRST_LOAD_MS) continue;
+      if (!Number.isFinite(len)) {
+        weight.unmeasured += 1;
+        continue;
+      }
+      weight.totalBytes += len;
+      if (type === 'script') weight.jsBytes += len;
+      else if (type === 'stylesheet') weight.cssBytes += len;
+      else if (type === 'image') weight.imgBytes += len;
+    }
+  };
   return weight;
 }
 
