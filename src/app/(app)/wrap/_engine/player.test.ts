@@ -51,7 +51,11 @@ describe('Player', () => {
   it('enters the first scene on start and reports it', () => {
     const time = fakeTime();
     const onEnter = vi.fn();
-    const p = new Player([scene('envelope'), scene('member_since')], { ...config, onEnter }, time.clock);
+    const p = new Player(
+      [scene('envelope'), scene('member_since')],
+      { ...config, onEnter },
+      time.clock,
+    );
     p.start();
     expect(onEnter).toHaveBeenCalledWith('envelope', 0);
     expect(p.getView().index).toBe(0);
@@ -73,7 +77,11 @@ describe('Player', () => {
 
   it('stops asking for frames while a scene waits for an answer', () => {
     const time = fakeTime();
-    const p = new Player([scene('minutes', { initialMode: 'wait', durationMs: 100 })], config, time.clock);
+    const p = new Player(
+      [scene('minutes', { initialMode: 'wait', durationMs: 100 })],
+      config,
+      time.clock,
+    );
     p.start();
     time.advance(100);
     expect(time.waiting).toBe(false);
@@ -103,7 +111,11 @@ describe('Player', () => {
 
   it('goTo jumps by key and ignores a scene that is not shown', () => {
     const time = fakeTime();
-    const p = new Player([scene('a'), scene('b'), scene('c')], { ...config, reduced: true }, time.clock);
+    const p = new Player(
+      [scene('a'), scene('b'), scene('c')],
+      { ...config, reduced: true },
+      time.clock,
+    );
     p.start();
     p.goTo('c');
     expect(p.getView().index).toBe(2);
@@ -159,5 +171,23 @@ describe('Player', () => {
     expect(p.getView()).toMatchObject({ index: 0, wipe: null });
     expect(p.getView().t).toBeLessThan(0.2);
     p.stop();
+  });
+
+  it('a scene may name its own wipe (PlatformWrap); Replay goes back to the first, playing', () => {
+    const time = fakeTime();
+    const p = new Player(
+      [scene('title'), scene('mentees', { wipe: 'l', initialMode: 'wait' })],
+      config,
+      time.clock,
+    );
+    p.start();
+    p.next();
+    expect(p.getView().wipe?.dir).toBe('l');
+    time.advance(WIPE_MS);
+    expect(p.getView().index).toBe(1);
+    p.togglePause();
+    p.replay();
+    time.advance(WIPE_MS);
+    expect(p.getView()).toMatchObject({ index: 0, paused: false });
   });
 });

@@ -2,12 +2,10 @@
 
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/atoms/Button/Button';
-import { IconButton } from '@/components/atoms/IconButton/IconButton';
-import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
-import styles from './LetterStatus.module.css';
+import { StoryStatus } from './StoryStatus';
+import styles from './StoryStatus.module.css';
 
 type LetterStatusProps = {
   year: number;
@@ -18,8 +16,9 @@ type LetterStatusProps = {
 
 /**
  * The letter while it loads, or when it couldn't (PRD 32 has no drawn state
- * for either): the same dimmed dialog over Home, with the letter.s own
- * ground, so opening it never flashes the page, and Close always works.
+ * for either): the same dimmed dialog over Home, with the letter's own
+ * ground, so opening it never flashes the page, and Close always works (the
+ * card itself is StoryStatus, shared with the Platform wrap's page).
  */
 export function LetterStatus({ year, onClose, error }: LetterStatusProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -36,20 +35,12 @@ export function LetterStatus({ year, onClose, error }: LetterStatusProps) {
         tabIndex={-1}
         className={styles.card}
       >
-        <IconButton icon="close" aria-label={C.close} className={styles.close} onClick={onClose} />
-        {error ? (
-          <div className={styles.body} role="alert">
-            <p className={styles.message}>{error.message}</p>
-            <Button variant="secondary-outlined" onClick={error.retry}>
-              {C.retry}
-            </Button>
-          </div>
-        ) : (
-          <div className={styles.body}>
-            <Spinner />
-            <p className={styles.message}>{C.loading}</p>
-          </div>
-        )}
+        <StoryStatus
+          closeLabel={C.close}
+          onClose={onClose}
+          loading={C.loading}
+          error={error && { ...error, retryLabel: C.retry }}
+        />
       </div>
     </div>,
     document.body,

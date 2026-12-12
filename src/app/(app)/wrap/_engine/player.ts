@@ -140,7 +140,7 @@ export class Player<L> {
       return;
     }
     this.wipeRun = {
-      dir: wipeFor(index),
+      dir: target.wipe ?? wipeFor(index),
       ground: target.ground(0),
       e: 0,
       startedAt: this.time.now(),
@@ -162,6 +162,11 @@ export class Player<L> {
         ? { ...this.clock, mode, dwell: 0, dwellAt: at }
         : startTimeline({ ...this.clock, mode }, at, restartMs, this.config.reduced);
     this.publish();
+  };
+  /** From the start, playing (PlatformWrap's Replay). */
+  replay = () => {
+    if (this.clock.paused) this.clock = { ...this.clock, paused: false };
+    this.go(0);
   };
   togglePause = () => {
     this.clock = { ...this.clock, paused: !this.clock.paused, dwellAt: this.time.now() };

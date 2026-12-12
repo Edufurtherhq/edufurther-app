@@ -130,7 +130,13 @@ describe('proxy: a signed-out visitor on a members-only page goes to log in (own
 
   it('signed out on a public page (Explore, a mentor profile, an invite): no redirect', async () => {
     getClaims.mockResolvedValue({ data: null, error: null });
-    for (const path of ['/explore', '/mentors/ada-l', '/invite/damilola-7k2x', '/login']) {
+    for (const path of [
+      '/explore',
+      '/mentors/ada-l',
+      '/invite/damilola-7k2x',
+      '/wrapped/2026',
+      '/login',
+    ]) {
       const res = await proxy(new NextRequest(`https://app.test${path}`));
       expect(res.headers.get('location')).toBeNull();
     }

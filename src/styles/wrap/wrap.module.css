@@ -190,7 +190,7 @@
   }
 
   to {
-    transform: translateX(-51px);
+    transform: translateX(var(--wrap-drift-by, -51px));
   }
 }
 

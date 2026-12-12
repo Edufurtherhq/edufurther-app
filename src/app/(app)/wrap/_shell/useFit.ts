@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { fitLetter, type Fit } from './fit';
+import { LETTER, STAGE, fitLetter, type Canvas, type Fit } from './fit';
 
 const subscribe = (cb: () => void) => {
   window.addEventListener('resize', cb);
@@ -11,9 +11,9 @@ const subscribe = (cb: () => void) => {
 const read = () => `${window.innerWidth}x${window.innerHeight}`;
 const server = () => '1440x900';
 
-/** The letter's fit for the current window, live on resize. */
-export function useFit(): Fit {
+/** The story's fit for the current window, live on resize. */
+export function useFit(canvas: Canvas = LETTER, stage: Canvas | null = STAGE): Fit {
   const key = useSyncExternalStore(subscribe, read, server);
   const [w, h] = key.split('x').map(Number);
-  return fitLetter(w ?? 1440, h ?? 900);
+  return fitLetter(w ?? 1440, h ?? 900, canvas, stage);
 }

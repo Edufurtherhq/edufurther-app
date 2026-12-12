@@ -32,7 +32,7 @@ describe('robots.txt', () => {
       expect(p.userAgent).toEqual(
         expect.arrayContaining(['LinkedInBot', 'WhatsApp', 'Twitterbot']),
       );
-      expect(p.allow).toEqual(['/mentors/', '/invite/', '/og/']);
+      expect(p.allow).toEqual(['/mentors/', '/invite/', '/wrapped/', '/og/']);
       expect(p.disallow).toBe('/');
     },
   );
