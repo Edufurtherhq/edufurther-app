@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { WRAP_HOME_COPY as C } from '@/lib/copy/wrap';
+import { WRAP_HOME_COPY as C } from '@/lib/copy/wrapHome';
 import { cx } from '@/lib/utils/cx';
 import { wrap, wrapRootClassName } from '@/styles/wrap';
 import { ArchetypeStamp } from '../_parts/ArchetypeStamp';

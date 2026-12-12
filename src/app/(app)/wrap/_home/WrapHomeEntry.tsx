@@ -6,7 +6,7 @@ import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { usePatchWrapState, type WrapEdition } from '@/lib/api/data/wraps';
 import type { WrapEntry } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
-import { WRAP_HOME_COPY as C } from '@/lib/copy/wrap';
+import { WRAP_HOME_COPY as C } from '@/lib/copy/wrapHome';
 import { pushQuery } from '@/lib/utils/replaceQuery';
 import { PLATFORM_WRAP_PAGE_LIVE, platformWrapHref, withWrapQuery } from '@/lib/utils/wrapQuery';
 import { WrapSlimBar } from './WrapSlimBar';
