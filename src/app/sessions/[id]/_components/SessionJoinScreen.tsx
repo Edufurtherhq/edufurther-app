@@ -83,6 +83,7 @@ import {
 } from './lobbyModel';
 import { track } from '@/lib/analytics/track';
 import { canHandOffToSafari } from '@/lib/utils/standalone';
+import { clearNolinks, nolinkCount, recordNolink } from './nolinkCount';
 import { useJoinBounce } from './useJoinBounce';
 import styles from './SessionJoinScreen.module.css';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
@@ -217,6 +218,11 @@ export function SessionJoinScreen({ id }: { id: string }) {
 
   // The answers and the guide are for getting ready: not once it's over.
   const preparing = !!live && live !== 'settling' && !isSettled(live);
+  // Over: no Join left to count "no way in" for.
+  const ended = live === 'settling' || (!!live && isSettled(live));
+  useEffect(() => {
+    if (ended) clearNolinks(id);
+  }, [ended, id]);
   const answers = useBookingAnswers(data ? id : null, userId ?? '', preparing);
 
   // A completed session's review, written here in the shared review modal
@@ -281,14 +287,13 @@ export function SessionJoinScreen({ id }: { id: string }) {
   // Said once the session is here (the closed rule needs its times), then the
   // parameter goes, so a reload doesn't say it again.
   const [heard, setHeard] = useState<string | null>(null);
-  // "No way in" said before on this page: the second time sends them to
-  // support (owner, 12 Dec 2026). State, so the parameter's clean-up keeps it.
-  const [nolinks, setNolinks] = useState(0);
   if (entered === null && heard !== null) setHeard(null);
   if (entered !== heard && data && isEnterProblem(entered)) {
     setHeard(entered);
-    const again = entered === 'nolink' && nolinks > 0;
-    if (entered === 'nolink') setNolinks(nolinks + 1);
+    // "No way in" seen before for this session, in any tab (each lands in a
+    // new one): the second time sends them to support (owner, 12 Dec 2026).
+    // Read here; counted in the effect below, once per return.
+    const again = entered === 'nolink' && nolinkCount(id) > 0;
     const text = again
       ? JOIN_PROBLEM_COPY.nolinkAgain
       : enterProblemText(entered, data.booking, timeZone);
@@ -298,7 +303,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
   // Join's new tab came straight back (the 11 Dec incident): say so; the
   // second time, Join opens in this tab and the line ends with support. The
   // call opening (no quick return) clears both. Said as the problem above is.
-  const { bounces, pressed } = useJoinBounce();
+  const { bounces, pressed } = useJoinBounce((pressedAt) => clearNolinks(id, pressedAt));
   const [bouncesSeen, setBouncesSeen] = useState(0);
   if (bounces !== bouncesSeen) {
     setBouncesSeen(bounces);
@@ -323,6 +328,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
     else if (failedSent.current !== heard) {
       failedSent.current = heard;
       track('session_join_failed', { session_id: id });
+      if (heard === 'nolink') recordNolink(id);
     }
   }, [heard, id]);
   // Not while leaving for Bookings: that replace drops the parameter too, and

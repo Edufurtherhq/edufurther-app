@@ -17,7 +17,13 @@ function json(r: { status: number; body?: unknown }) {
   });
 }
 
+// Every request logs a line (route.ts logEnter): kept out of the test output,
+// and read by the log tests below.
+const spyInfo = () => vi.spyOn(console, 'info').mockImplementation(() => {});
+let info: ReturnType<typeof spyInfo>;
+
 beforeEach(() => {
+  info = spyInfo();
   seen.length = 0;
   secrets.length = 0;
   replies = {};
@@ -38,6 +44,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  info.mockRestore();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -345,12 +352,6 @@ describe('/sessions/{id}/enter: the installed iPhone app asks for Safari (ADR 00
 });
 
 describe('/sessions/{id}/enter: the log line (11 Dec Join incident)', () => {
-  const spyInfo = () => vi.spyOn(console, 'info').mockImplementation(() => {});
-  let info: ReturnType<typeof spyInfo>;
-  beforeEach(() => {
-    info = spyInfo();
-  });
-  afterEach(() => info.mockRestore());
   /** Every line logged, parsed. */
   const lines = () => info.mock.calls.map((args) => JSON.parse(String(args[0])));
 

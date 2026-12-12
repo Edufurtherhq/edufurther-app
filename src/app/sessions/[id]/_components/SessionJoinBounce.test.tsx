@@ -229,6 +229,78 @@ describe('a second “no way in” on the same page', () => {
     expect(screen.queryByText('Still stuck?')).not.toBeInTheDocument();
   });
 
+  const KEY = 'ef-join-nolink:b1';
+  const seed = (n: number, ageMs: number) =>
+    window.localStorage.setItem(KEY, JSON.stringify({ n, at: Date.now() - ageMs }));
+
+  it('counts across page lives: a nolink seen in another tab makes this one the second', () => {
+    vi.setSystemTime(at('16:56:00'));
+    seed(1, 60_000);
+    h.search = new URLSearchParams('enter=nolink');
+    renderAt('16:56:00');
+    expect(visible(NOLINK_AGAIN)).toBeVisible();
+    expect(srStatus()).toHaveTextContent(NOLINK_AGAIN);
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toMatchObject({ n: 2 });
+  });
+
+  it('an entry older than 15 minutes is ignored and overwritten', () => {
+    vi.setSystemTime(at('16:56:00'));
+    seed(4, 16 * 60_000);
+    h.search = new URLSearchParams('enter=nolink');
+    renderAt('16:56:00');
+    expect(visible(NOLINK)).toBeVisible();
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({
+      n: 1,
+      at: at('16:56:00').getTime(),
+    });
+  });
+
+  it('storage that throws behaves as no count: today’s line, nothing breaks', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+    h.search = new URLSearchParams('enter=nolink');
+    renderAt('16:56:00');
+    expect(visible(NOLINK)).toBeVisible();
+    act(() => setSearch('enter=nolink'));
+    expect(visible(NOLINK)).toBeVisible();
+    expect(visible(NOLINK_AGAIN)).toBeNull();
+  });
+
+  it('a press that opens the call clears the count', () => {
+    vi.setSystemTime(at('16:56:00'));
+    seed(1, 60_000);
+    renderAt('16:56:00');
+    const join = screen.getByRole('link', { name: NEW_TAB });
+    join.addEventListener('click', (e) => e.preventDefault());
+    act(() => join.click());
+    act(() => show('hidden'));
+    act(() => void vi.advanceTimersByTime(BOUNCE_MS));
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('a nolink another tab records after the press is kept', () => {
+    renderAt('16:56:00');
+    const join = screen.getByRole('link', { name: NEW_TAB });
+    join.addEventListener('click', (e) => e.preventDefault());
+    act(() => join.click());
+    act(() => show('hidden'));
+    act(() => void vi.advanceTimersByTime(1000));
+    window.localStorage.setItem(KEY, JSON.stringify({ n: 1, at: Date.now() }));
+    act(() => void vi.advanceTimersByTime(BOUNCE_MS));
+    expect(window.localStorage.getItem(KEY)).not.toBeNull();
+  });
+
+  it('the session ending clears the count', () => {
+    vi.setSystemTime(at('17:31:00'));
+    seed(1, 60_000);
+    renderAt('17:31:00');
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
   it('another problem in between does not count as a no link', () => {
     h.search = new URLSearchParams('enter=failed');
     renderAt('16:56:00');
