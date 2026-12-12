@@ -1,7 +1,16 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
+import { ArchetypeScene } from './archetype/ArchetypeScene';
+import { GOLD_AT, selectArchetype } from './archetype/archetypeFrame';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
+import { RatingScene } from './rating/RatingScene';
+import { selectRating } from './rating/ratingFrame';
+import { ShareScene } from './share/ShareScene';
+import { selectShare } from './share/shareFrame';
+import { TopicsScene } from './topics/TopicsScene';
+import { selectTopics } from './topics/topicsFrame';
 
 /**
  * The 2026 design's scenes (Mentor Wrap 2026 · Airmail, LetterV2/V3.dc.html),
@@ -24,6 +33,51 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
       dated: formatLetterDate(l.edition.letterDate),
     }),
     Component: EnvelopeScene,
+  }),
+  // Asks first (scratch card); revealed, it restarts (3.4 s) and dwells.
+  share: defineScene({
+    key: 'share',
+    durationMs: 900,
+    initialMode: 'wait',
+    minDwellSeconds: 6,
+    asks: true,
+    ground: () => 'green',
+    tile: { label: C.tileShare, icon: 'pie_chart' },
+    select: selectShare,
+    Component: ShareScene,
+  }),
+  // The topics quiz: the question types in (4.2 s), a pick restarts it (4.2 s) and dwells.
+  topics: defineScene({
+    key: 'topics',
+    durationMs: 4200,
+    initialMode: 'wait',
+    minDwellSeconds: 10,
+    asks: true,
+    ground: () => 'mintTint',
+    tile: { label: C.tileTopics, icon: 'lightbulb' },
+    select: selectTopics,
+    Component: TopicsScene,
+  }),
+  rating: defineScene({
+    key: 'rating',
+    durationMs: 12000,
+    initialMode: 'dwell',
+    minDwellSeconds: 16,
+    ground: () => 'blueTint',
+    tile: { label: C.tileRating, icon: 'star' },
+    select: selectRating,
+    Component: RatingScene,
+  }),
+  archetype: defineScene({
+    key: 'archetype',
+    durationMs: 8000,
+    initialMode: 'dwell',
+    minDwellSeconds: 13,
+    ground: (t) => (t >= GOLD_AT ? 'gold' : 'navy'),
+    // The tile is per design, not per letter: a generic badge, not one archetype's glyph.
+    tile: { label: C.tileArchetype, icon: 'workspace_premium' },
+    select: selectArchetype,
+    Component: ArchetypeScene,
   }),
 };
 

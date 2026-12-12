@@ -1,0 +1,132 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from '@/components/atoms/Icon/Icon';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { cx } from '@/lib/utils/cx';
+import { inSentence } from '@/lib/utils/format';
+import { EVENT_CUES } from '@/lib/wrap/sound';
+import { wrap } from '@/styles/wrap';
+import type { SceneProps } from '../../../_engine/types';
+import { answerFrame, askFrame, topicIcon, type TopicsView } from './topicsFrame';
+import styles from './TopicsScene.module.css';
+
+/** The answer's length once a topic is picked (LetterV2 anim(4200)). */
+export const ANSWER_MS = 4200;
+
+const rank = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Scene 8, mentoring goal (LetterV2/V3.dc.html): a quiz. "What do you think
+ * people needed your help with most?" One pick, then the real ranking, the
+ * pick marked "Your guess".
+ */
+export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
+  const [pick, setPick] = useState<number | null>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const { topics } = view;
+  const empty = topics.length === 0;
+
+  useEffect(() => {
+    if (empty) ctl.setMode('dwell');
+  }, [empty, ctl]);
+  // The options go when one is picked: the answer takes the focus, and is read out.
+  useEffect(() => {
+    if (pick !== null) answerRef.current?.focus();
+  }, [pick]);
+  if (empty) return null;
+
+  const choose = (k: number) => {
+    if (pick !== null) return;
+    ctl.firstTap();
+    ctl.cue(EVENT_CUES.tap);
+    ctl.cueState({ done: true, wrong: k !== 0 });
+    setPick(k);
+    ctl.setMode('dwell', ANSWER_MS);
+  };
+
+  if (pick === null) {
+    const f = askFrame(reduced ? 1 : t);
+    return (
+      <div className={styles.ask}>
+        <div className={cx(wrap.mono, styles.kicker)}>{C.topicsKicker}</div>
+        <h2 className={cx(wrap.head, styles.question)}>
+          <span className="sr-only">{C.topicsAsk}</span>
+          <span aria-hidden>
+            {f.question}
+            {!reduced && f.caret && <span className={wrap.caret} />}
+          </span>
+        </h2>
+        <div
+          className={styles.options}
+          style={{ opacity: f.optionsOpacity }}
+          // Not reachable before it's shown.
+          inert={f.optionsOpacity === 0}
+        >
+          {topics.map((x, k) => (
+            <button
+              key={x.slug}
+              type="button"
+              className={cx(styles.opt, wrap.focus)}
+              onClick={() => choose(k)}
+            >
+              <Icon name={topicIcon(x.slug)} size={22} />
+              {x.displayName}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const [top, ...rest] = topics;
+  const f = answerFrame(t, topics);
+  const guess = <span className={cx(wrap.mono, styles.chip)}>{C.yourGuess}</span>;
+  return (
+    <div className={styles.answer}>
+      <div className={cx(wrap.mono, styles.kicker)}>{C.topicsKicker}</div>
+      <div
+        ref={answerRef}
+        tabIndex={-1}
+        className={cx(wrap.ital, styles.verdict)}
+        style={{ opacity: f.pickOpacity }}
+      >
+        {pick === 0 ? C.topicsRight : C.topicsWrong(inSentence(topics[pick]!.displayName))}
+      </div>
+      <h2 className={cx(wrap.head, styles.lead)}>{C.topicsLead}</h2>
+      <ol className={styles.list}>
+        <li
+          className={styles.top}
+          style={{ opacity: f.topOpacity, transform: `translateY(${f.topY.toFixed(1)}px)` }}
+        >
+          <div className={styles.topHead}>
+            <span className={wrap.mono}>{C.topicsTop}</span>
+            {pick === 0 && <span className={cx(wrap.mono, styles.topChip)}>{C.yourGuess}</span>}
+          </div>
+          <div className={styles.topBody}>
+            <div>
+              <Icon name={topicIcon(top!.slug)} size={28} />
+              <div className={cx(wrap.head, styles.topName)}>{top!.displayName}</div>
+            </div>
+            <div className={cx(wrap.disp, styles.topPct)}>{f.topPct}%</div>
+          </div>
+        </li>
+        {rest.map((x, j) => (
+          <li key={x.slug}>
+            <div className={styles.row}>
+              <span className={cx(wrap.mono, styles.rank)} aria-hidden>
+                {rank(j + 2)}
+              </span>
+              <span className={styles.name}>{x.displayName}</span>
+              {pick === j + 1 && guess}
+              <span className={cx(wrap.head, styles.pct)}>{f.rest[j]!.pct}%</span>
+            </div>
+            <div className={styles.track} aria-hidden>
+              <div className={styles.bar} style={{ width: `${f.rest[j]!.width.toFixed(1)}%` }} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

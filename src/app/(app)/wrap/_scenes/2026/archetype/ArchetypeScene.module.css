@@ -1,0 +1,187 @@
+/* Scene 10, the archetype (LetterV2/V3.dc.html v10), on the 390×780 canvas.
+   Navy ground, gold from t ≥ .47 (the shell's ground); the radial gold here
+   is the light on top of it. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gold {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 34%,
+    var(--wrap-gold-100) 0%,
+    var(--wrap-gold-350) 34%,
+    var(--wrap-gold-500) 62%,
+    var(--wrap-gold-600) 100%
+  );
+}
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 254px;
+  width: 820px;
+  height: 820px;
+  margin: -410px 0 0 -410px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.55) 0deg 5deg,
+    transparent 5deg 16deg
+  );
+  mask-image: radial-gradient(circle, black 10%, transparent 60%);
+  --wrap-anim-duration: 50s;
+}
+.sparkles {
+  position: absolute;
+  inset: 0;
+}
+.spark {
+  position: absolute;
+  display: block;
+  fill: var(--white);
+}
+
+.call {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 250px;
+}
+.callText {
+  margin: 0;
+  font-size: var(--wrap-text-46);
+  color: var(--white);
+}
+.likeYou {
+  font-size: var(--wrap-text-50);
+  color: var(--wrap-gold-500);
+}
+
+.drum {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 300px;
+  text-align: center;
+}
+.drumText {
+  margin: 0;
+  font-size: var(--wrap-text-44);
+  color: var(--white);
+}
+.drumDots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.drumDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  /* Up and back in 0.5 s (the design's bob, as one alternate swing). */
+  --wrap-anim-duration: 0.25s;
+}
+.drumBlue {
+  background: var(--blue-500);
+}
+.drumMint {
+  background: var(--wrap-mint-bright);
+}
+.drumGold {
+  background: var(--wrap-gold-500);
+}
+
+.badge {
+  position: absolute;
+  left: 65px;
+  top: 98px;
+  width: 260px;
+  height: 312px;
+  filter: drop-shadow(0 26px 30px rgba(90, 60, 0, 0.45));
+}
+.perf {
+  position: relative;
+  width: 260px;
+  height: 312px;
+  padding: 11px;
+  box-sizing: border-box;
+  background: var(--white);
+}
+.face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--blue-500);
+}
+.face svg {
+  position: absolute;
+  inset: 0;
+}
+.frame,
+.frameInner {
+  fill: none;
+  stroke: var(--white);
+}
+.frame {
+  stroke-width: 1.6;
+}
+.frameInner {
+  stroke-opacity: 0.5;
+  stroke-width: 0.7;
+}
+.halo {
+  fill: var(--white);
+  fill-opacity: 0.08;
+}
+.pin {
+  fill: var(--wrap-gold-500);
+}
+/* The archetype's glyph, drawn up to the stamp's art size by transform. */
+.glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  color: var(--white);
+  transform: translate(-50%, -50%) scale(3.2);
+}
+
+.reveal {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 432px;
+  text-align: center;
+  color: var(--navy-900);
+}
+.signature {
+  font-size: var(--wrap-text-10);
+}
+.name {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-64);
+  white-space: nowrap;
+}
+.word {
+  font-size: var(--wrap-text-70);
+  letter-spacing: -0.02em;
+  color: var(--blue-700);
+}
+.nameLong {
+  font-size: var(--wrap-text-50);
+}
+.nameLong .word {
+  font-size: var(--wrap-text-58);
+}
+.line {
+  max-width: 300px;
+  margin: 14px auto 0;
+  font-size: var(--wrap-text-17);
+  line-height: 1.45;
+}

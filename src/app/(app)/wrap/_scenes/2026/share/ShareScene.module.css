@@ -1,0 +1,158 @@
+/* Scene 7, your share (LetterV2.dc.html v7q / v7a), on the 390×780 canvas.
+   Ink is the ground's (white on green). */
+
+.ask,
+.answer {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.ask {
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+}
+.answer {
+  transform-origin: 50% 0;
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+}
+.question {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-30);
+}
+.you {
+  font-size: var(--wrap-text-33);
+}
+
+.card {
+  position: relative;
+  margin-top: var(--space-7);
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--navy-900);
+  box-shadow: 0 24px 40px -22px rgba(9, 22, 35, 0.55);
+}
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px var(--space-1) var(--space-3);
+  font-size: var(--wrap-text-9);
+}
+.hint {
+  color: var(--green-700);
+}
+.area {
+  position: relative;
+  height: 162px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--mint-50);
+}
+.under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.oneIn {
+  font-size: var(--wrap-text-76);
+  color: var(--green-700);
+}
+.oneInSub {
+  margin-top: var(--space-1);
+  font-size: var(--wrap-text-14);
+  font-weight: var(--weight-semibold);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.or {
+  margin: 18px 0 0;
+  font-size: var(--wrap-text-14);
+  text-align: center;
+}
+/* The design's text link, held to a 44px target. */
+.reveal {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pct {
+  margin-top: 6px;
+  font-size: var(--wrap-text-116);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.pctSign {
+  font-size: var(--wrap-text-64);
+}
+.ofAll {
+  margin-top: var(--space-1);
+  font-size: var(--wrap-text-22);
+}
+.pie {
+  display: block;
+  margin: var(--space-3) auto 0;
+  overflow: visible;
+}
+.pieRing {
+  fill: none;
+  stroke: var(--white);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+.pieRest {
+  fill: var(--green-400);
+}
+.pieWedge {
+  fill: var(--mint-400);
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 12px rgba(103, 253, 176, 0.7));
+}
+.pieYou {
+  font-size: var(--wrap-text-32);
+  fill: var(--navy-900);
+}
+.means {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-18);
+  line-height: 1.45;
+}
+.mark {
+  padding: 1px 6px 2px;
+  border-radius: var(--radius-md);
+  background: var(--mint-400);
+  color: var(--navy-900);
+  font-weight: var(--weight-bold);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

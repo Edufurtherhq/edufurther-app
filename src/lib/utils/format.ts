@@ -31,6 +31,14 @@ export function formatDuration(seconds: number): string {
   return `${days} ${days === '1' ? 'day' : 'days'}`;
 }
 
+/** One decimal place, always shown: 33.6, 5.0 (the wrap's share and rating). */
+export function formatTenths(n: number): string {
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(n);
+}
+
 /** A whole-number count with thousands separators: 7320 → "7,320". */
 export function formatCount(n: number): string {
   return Math.round(n).toLocaleString('en-US');
