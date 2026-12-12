@@ -70,7 +70,9 @@
 .mail {
   font-size: var(--wrap-text-52);
   letter-spacing: -0.01em;
-  color: var(--wrap-gold-500);
+  /* The design's gold-500 is 2.5:1 on --blue-500, short of 3:1 for large
+     text; gold-300 (the seal's highlight) is 3.2:1. */
+  color: var(--wrap-gold-300);
 }
 
 .body {
@@ -78,7 +80,8 @@
   max-width: 500px;
   font-size: var(--text-p-md);
   line-height: 1.5;
-  color: var(--blue-50);
+  /* White, not the design's --blue-50: 4.3:1 on --blue-500, short of 4.5:1. */
+  color: var(--white);
 }
 
 .actions {
