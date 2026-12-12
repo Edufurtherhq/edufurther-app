@@ -51,11 +51,13 @@
   font-size: var(--text-p-xs);
   font-weight: var(--weight-bold);
 }
-/* The design's .mono is regular weight; wrap.mono is medium. */
+/* The design's .mono is regular weight; wrap.mono is medium. White, not the
+   design's --blue-50: that is 4.3:1 on the banner's blue, short of 4.5:1 for
+   11px text (axe, CI page review). */
 .eyebrow {
   font-size: var(--wrap-text-11);
   font-weight: 400;
-  color: var(--blue-50);
+  color: var(--white);
 }
 
 .title {
