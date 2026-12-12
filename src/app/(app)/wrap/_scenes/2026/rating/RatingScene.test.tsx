@@ -21,7 +21,7 @@ describe('RatingScene', () => {
     render(<RatingScene t={1} reduced view={selectRating(muhammad())} ctl={mockCtl()} />);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('heading')).toHaveTextContent('Your mentee had kind words for you.');
-    expect(screen.getByText('Mentee review · 2026')).toBeInTheDocument();
+    expect(screen.getByText('Mentee review')).toBeInTheDocument();
   });
 
   it('renders a note as plain text, markup and all', () => {
