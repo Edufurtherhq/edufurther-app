@@ -162,21 +162,26 @@
 }
 
 /* ── Wide (wide-screen PR 1; TEMPORARY with the layout switch, _shell/
-   wrapLayout.ts): the 1200×780 canvas, words in the left column, the letter in the
-   right (the phone drawing's 390 at x 720, WIDE_PICTURE_X). ── */
+   wrapLayout.ts): the 1200×780 canvas. The letter is the page here: centred,
+   as large as fits (--wide-fit, LetterScene wideFit) with the hint below it,
+   so it reads at 1194. `scale` composes with the inline rise (transform). ── */
 @container wrap-scene (min-width: 800px) {
   .card {
-    left: 738px;
+    left: 50%;
     right: auto;
     width: 354px;
+    margin-left: -177px;
+    top: calc((780px - var(--card-h) * var(--wide-fit) - 56px) / 2);
+    transform-origin: 50% 0;
+    scale: var(--wide-fit);
   }
   .hint,
   .hintLow {
-    left: 64px;
+    left: 50%;
     right: auto;
-    width: 480px;
-    top: 340px;
-    text-align: left;
-    font-size: var(--wrap-text-24);
+    width: 520px;
+    margin-left: -260px;
+    top: calc((780px + var(--card-h) * var(--wide-fit) - 56px) / 2 + 20px);
+    font-size: var(--wrap-text-17);
   }
 }

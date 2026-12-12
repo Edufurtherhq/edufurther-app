@@ -1,6 +1,7 @@
-/* The review-only layout toggle (TEMPORARY, wrapLayout.ts): a small pill over
-   the letter, clear of its chrome. Card: above the letter at the window's top.
-   Wide: centred on the bottom row, between Download and the arrows. */
+/* The review-only layout toggle (TEMPORARY, wrapLayout.ts), on wide windows
+   only: a small pill clear of the letter's chrome. Card: above the letter at
+   the window's top. Wide: centred on the bottom row, between Download and
+   the arrows. */
 .switch {
   position: fixed;
   top: var(--space-1);

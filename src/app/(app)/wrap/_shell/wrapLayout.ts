@@ -44,13 +44,26 @@ export function canOverrideLayout(production: boolean, previewing: boolean): boo
   return !production || previewing;
 }
 
+/** A window the wide page is for: 1024+ and wider than tall. */
+export function isWideWindow(viewW: number, viewH: number): boolean {
+  return viewW >= WIDE_MIN_W && viewW > viewH;
+}
+
+/**
+ * The Layout toggle shows where the override works and only on a wide
+ * window: below it Card and Wide look alike, and the toggle covers the card.
+ */
+export function showLayoutToggle(canOverride: boolean, viewW: number, viewH: number): boolean {
+  return canOverride && isWideWindow(viewW, viewH);
+}
+
 export function decideLayout(
   setting: WrapLayoutOverride,
   viewW: number,
   viewH: number,
 ): WrapLayout {
   if (setting !== 'auto') return setting;
-  return viewW >= WIDE_MIN_W && viewW > viewH ? 'wide' : 'card';
+  return isWideWindow(viewW, viewH) ? 'wide' : 'card';
 }
 
 /** The setting in force: the URL's, where it may override, else the team's. */

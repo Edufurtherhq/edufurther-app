@@ -6,6 +6,7 @@ import {
   isProductionBuild,
   layoutSetting,
   parseLayoutParam,
+  showLayoutToggle,
 } from './wrapLayout';
 
 describe('decideLayout', () => {
@@ -65,5 +66,22 @@ describe('the ?wrapLayout= override', () => {
     expect(isProductionBuild('production', 'development')).toBe(false);
     expect(isProductionBuild('development', 'production')).toBe(false);
     expect(isProductionBuild('test', undefined)).toBe(false);
+  });
+});
+
+describe('showLayoutToggle', () => {
+  it('shows where the override works, on a wide window', () => {
+    expect(showLayoutToggle(true, 1440, 900)).toBe(true);
+    expect(showLayoutToggle(true, 1194, 834)).toBe(true);
+  });
+
+  it('hides below 1024 and on a portrait screen, where Card and Wide look alike', () => {
+    expect(showLayoutToggle(true, 390, 844)).toBe(false);
+    expect(showLayoutToggle(true, WIDE_MIN_W - 1, 700)).toBe(false);
+    expect(showLayoutToggle(true, 1024, 1366)).toBe(false);
+  });
+
+  it('hides where the override does not work', () => {
+    expect(showLayoutToggle(false, 1440, 900)).toBe(false);
   });
 });

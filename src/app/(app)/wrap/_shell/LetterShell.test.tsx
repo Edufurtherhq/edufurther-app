@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { SILENT, type SceneEntry } from '../_engine/types';
 import { LetterShell } from './LetterShell';
@@ -199,7 +199,7 @@ describe('LetterShell', () => {
     it('the toggle shows the layout in force and sets the param, keeping the rest of the query', () => {
       h.search = 'wrap=2026&wrapLayout=wide';
       window.history.replaceState(null, '', '/dashboard?wrap=2026&wrapLayout=wide');
-      open(390, 844);
+      open(1194, 834);
       expect(frame()).toHaveAttribute('data-layout', 'wide');
       const group = screen.getByRole('group', { name: 'Layout' });
       expect(group).toBeInTheDocument();
@@ -207,6 +207,21 @@ describe('LetterShell', () => {
       expect(screen.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'false');
       fireEvent.click(screen.getByRole('button', { name: 'Card' }));
       expect(h.replaceQuery).toHaveBeenCalledWith('/dashboard?wrap=2026&wrapLayout=card');
+    });
+
+    it('no toggle on a phone or a portrait tablet, where Card and Wide look alike', () => {
+      open(390, 844);
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+      cleanup();
+      open(1024, 1366);
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+    });
+
+    it('a forced layout on a phone still applies, without the toggle', () => {
+      h.search = 'wrap=2026&wrapLayout=wide';
+      open(390, 844);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
     });
 
     it('production: no toggle, and the param is ignored', () => {

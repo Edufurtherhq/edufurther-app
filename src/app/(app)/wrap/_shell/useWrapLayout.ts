@@ -11,12 +11,13 @@ import {
   decideLayout,
   isProductionBuild,
   layoutSetting,
+  showLayoutToggle,
   type WrapLayout,
 } from './wrapLayout';
 
 export type WrapLayoutState = {
   layout: WrapLayout;
-  /** The Layout toggle shows: staging, dev, or an admin in Preview as user. */
+  /** The Layout toggle shows: staging, dev, or an admin in Preview as user, on a wide window. */
   canSwitch: boolean;
   /** Sets ?wrapLayout= (only where it may be overridden). */
   choose: (layout: WrapLayout) => void;
@@ -32,8 +33,9 @@ export function useWrapLayout(): WrapLayoutState {
   const params = useSearchParams();
   const pathname = usePathname();
   const previewing = usePreview().sessionId !== null;
-  const canSwitch = canOverrideLayout(isProductionBuild(), previewing);
-  const layout = decideLayout(layoutSetting(params?.get(LAYOUT_PARAM) ?? null, canSwitch), w, h);
+  const canOverride = canOverrideLayout(isProductionBuild(), previewing);
+  const layout = decideLayout(layoutSetting(params?.get(LAYOUT_PARAM) ?? null, canOverride), w, h);
+  const canSwitch = showLayoutToggle(canOverride, w, h);
   const choose = useCallback(
     (next: WrapLayout) => {
       const q = new URLSearchParams(window.location.search);
