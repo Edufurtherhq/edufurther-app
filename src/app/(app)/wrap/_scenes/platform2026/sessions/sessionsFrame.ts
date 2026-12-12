@@ -14,6 +14,17 @@ export const SESSIONS_SECONDS = 10.2;
  */
 export const GRID_MAX = 430;
 
+/**
+ * Reduced motion draws the scene still, in its two phases: phase A at rest
+ * (the count, the grid and the share, at 5.1 s) for the first half of the
+ * page's reading time, then phase B at rest (the clock, its last frame). A
+ * cut, no movement. The scene's reading time (registry minDwellSeconds) gives
+ * each half at least 6 s.
+ */
+export const REDUCED_DWELL_SECONDS = 12;
+const PHASE_A_REST = 5.1 / 10.2;
+export const reducedTime = (dwell: number) => (dwell < 0.5 ? PHASE_A_REST : 1);
+
 /** A clock face is an hour: a longer average fills the face, its count stays exact. */
 const HOUR = 60;
 

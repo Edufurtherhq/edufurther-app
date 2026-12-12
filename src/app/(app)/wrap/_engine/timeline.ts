@@ -86,7 +86,10 @@ export function tick(s: ClockState, now: number, cfg: ClockConfig): TickResult {
   let dwell = s.dwell;
   const dt = Math.max(0, now - s.dwellAt);
   const moving = !s.paused && cfg.autoAdvance;
-  if (s.mode === 'dwell' && moving) {
+  // The reading time runs whenever the page isn't paused, as a timeline does;
+  // only moving on waits for auto-advance. A scene drawn in phases under
+  // reduced motion (the Platform wrap's sessions) reads it to cut between them.
+  if (s.mode === 'dwell' && !s.paused) {
     const hold = Math.max(cfg.slideSeconds, cfg.minDwellSeconds) * 1000;
     dwell = clamp01(dwell + dt / hold);
   }
@@ -110,7 +113,7 @@ export function isIdle(
 ): boolean {
   if (s.t < 1) return false;
   const moving = cfg.autoAdvance && !s.paused;
-  if (s.mode === 'dwell' && moving && s.dwell < 1) return false;
+  if (s.mode === 'dwell' && !s.paused && s.dwell < 1) return false;
   // A timeline that ended while paused moves on at the first frame after Play.
   if (s.mode === 'timeline' && moving && cfg.hasNext) return false;
   return true;

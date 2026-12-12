@@ -63,6 +63,19 @@ describe('letter clock', () => {
     expect(tick(base, 2000, { ...cfg, autoAdvance: false }).advance).toBe(false);
   });
 
+  it('auto-advance off: the reading time still runs, unless paused, but never turns the page', () => {
+    const s = startTimeline(base, 0, 9000, true);
+    const off = { ...cfg, autoAdvance: false };
+    const r = tick(s, 3000, off);
+    expect(r.state.dwell).toBeGreaterThan(0);
+    expect(r.advance).toBe(false);
+    expect(isIdle(r.state, off)).toBe(false);
+    expect(tick({ ...s, paused: true }, 3000, off).state.dwell).toBe(0);
+    const done = tick(s, 999_999, off);
+    expect(done).toMatchObject({ advance: false, state: { dwell: 1 } });
+    expect(isIdle(done.state, off)).toBe(true);
+  });
+
   it('reduced motion: every timeline is already at its end', () => {
     const s = startTimeline(base, 100, 9000, true);
     expect(s.t).toBe(1);

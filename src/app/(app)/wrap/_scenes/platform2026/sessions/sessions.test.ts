@@ -1,6 +1,6 @@
 import { toPlatformWrap } from '@/lib/api/data/platformWrap';
 import { platformWrapFixture } from '@/lib/api/mock/platformWrap';
-import { GRID_MAX, gridCells, selectSessions, sessionsFrame } from './sessionsFrame';
+import { GRID_MAX, gridCells, reducedTime, selectSessions, sessionsFrame } from './sessionsFrame';
 
 /** The design's year: 370 booked in 2026, 60 before (2024–25), 86%, 45 minutes. */
 function designWrap() {
@@ -85,6 +85,30 @@ describe('sessions scene', () => {
     expect(f.turn).toBeCloseTo(0.75);
     expect(f.clockScale).toBeCloseTo(1);
     expect(f).toMatchObject({ avgLineOpacity: 1, captionOpacity: 1, captionY: 0 });
+  });
+
+  it('reduced motion: phase A at rest for the first half of the reading time, then phase B', () => {
+    const v = { booked: 370, avgMinutes: 45, cells: { earlier: 60, year: 370 } };
+    const a = sessionsFrame(reducedTime(0), v);
+    expect(a).toMatchObject({
+      count: 370,
+      aOpacity: 1,
+
+      shareOpacity: 1,
+      shareY: 0,
+      bOpacity: 0,
+    });
+    expect(a.aY).toBeCloseTo(0);
+    expect(a.cells.every((o) => o === 1)).toBe(true);
+    expect(sessionsFrame(reducedTime(0.49), v)).toEqual(a);
+    const b = sessionsFrame(reducedTime(0.5), v);
+    expect(b).toMatchObject({
+      aOpacity: 0,
+      bOpacity: 1,
+      avg: 45,
+      avgLineOpacity: 1,
+      captionOpacity: 1,
+    });
   });
 
   it('fills the face for an average over an hour; the count stays exact', () => {

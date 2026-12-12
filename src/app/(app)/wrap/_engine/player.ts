@@ -30,6 +30,8 @@ export type PlayerConfig = {
 export type PlayerView = {
   index: number;
   t: number;
+  /** 0..1 of the reading time, in `dwell` mode (every timeline, under reduced motion). */
+  dwell: number;
   mode: SceneMode;
   paused: boolean;
   wipe: Wipe | null;
@@ -241,6 +243,7 @@ export class Player<L> {
     return {
       index: c.index,
       t: c.t,
+      dwell: c.dwell,
       mode: c.mode,
       paused: c.paused,
       wipe: this.wipeRun

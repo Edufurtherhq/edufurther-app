@@ -36,10 +36,26 @@ describe('SessionsScene', () => {
     expect(Number(count.style.getPropertyValue('--wrap-fit'))).toBeCloseTo(3 / 4.6);
   });
 
-  it('reduced motion: the last frame at once (the clock)', () => {
-    render(<SessionsScene t={0} reduced view={view} ctl={mockCtl()} />);
-    expect(screen.getByText('in the average session.')).toHaveStyle({ opacity: '1' });
+  it('reduced motion: each phase still, the booked count first, then the average', () => {
+    const opacityOf = (text: string) => {
+      let o = 1;
+      for (let e: HTMLElement | null = screen.getByText(text); e; e = e.parentElement)
+        o *= Number(e.style.opacity || 1);
+      return o;
+    };
+    const { rerender } = render(
+      <SessionsScene t={1} reduced dwell={0} view={view} ctl={mockCtl()} />,
+    );
+    // Phase A at rest: the count, its line and the share, no clock yet.
+    expect(screen.getByText('5,218', { exact: false })).toBeInTheDocument();
+    expect(opacityOf('sessions booked in 2026.')).toBe(1);
+    expect(opacityOf('61%')).toBe(1);
+    expect(opacityOf('in the average session.')).toBe(0);
+    // Half way through the reading time it cuts to phase B at rest.
+    rerender(<SessionsScene t={1} reduced dwell={0.6} view={view} ctl={mockCtl()} />);
+    expect(opacityOf('in the average session.')).toBe(1);
     expect(screen.getByText('42')).toBeInTheDocument();
+    expect(opacityOf('sessions booked in 2026.')).toBe(0);
   });
 
   it('draws no earlier-years key without earlier years', () => {

@@ -9,7 +9,7 @@ import { MENTORS_SECONDS, selectMentors } from './mentors/mentorsFrame';
 import { PairsScene } from './pairs/PairsScene';
 import { PAIRS_SECONDS, selectPairs } from './pairs/pairsFrame';
 import { SessionsScene } from './sessions/SessionsScene';
-import { SESSIONS_SECONDS, selectSessions } from './sessions/sessionsFrame';
+import { REDUCED_DWELL_SECONDS, SESSIONS_SECONDS, selectSessions } from './sessions/sessionsFrame';
 import { TitleScene } from './title/TitleScene';
 import { TITLE_SECONDS, selectTitle } from './title/titleFrame';
 import { TopicsScene } from './topics/TopicsScene';
@@ -90,6 +90,8 @@ export const PLATFORM_2026: PlatformDesign = {
       key: 'sessions',
       durationMs: SESSIONS_SECONDS * 1000,
       initialMode: 'timeline',
+      // Under reduced motion it reads in two still halves (reducedTime).
+      minDwellSeconds: REDUCED_DWELL_SECONDS,
       wipe: 'l',
       ground: () => 'mintBright',
       select: selectSessions,

@@ -85,6 +85,12 @@ export type SceneProps<V> = {
   t: number;
   /** prefers-reduced-motion: no count-ups, wipes or typing; text in full. */
   reduced: boolean;
+  /**
+   * 0..1 of the page's reading time while it dwells (under reduced motion,
+   * every timeline does). A scene drawn in phases cuts between them on it,
+   * still, rather than show only its last frame. Absent: 0.
+   */
+  dwell?: number;
   view: V;
   ctl: SceneControls;
 };
@@ -126,7 +132,13 @@ export type SceneDef<L, V = unknown> = {
  * the scene's own view type, so one list can hold scenes of different views.
  */
 export type SceneEntry<L> = Omit<SceneDef<L>, 'select' | 'Component'> & {
-  render: (args: { t: number; reduced: boolean; letter: L; ctl: SceneControls }) => ReactNode;
+  render: (args: {
+    t: number;
+    reduced: boolean;
+    dwell?: number;
+    letter: L;
+    ctl: SceneControls;
+  }) => ReactNode;
 };
 
 /** Register a scene. Its view is selected once per letter, not every frame. */
@@ -143,8 +155,8 @@ export function defineScene<L extends object, V>(def: SceneDef<L, V>): SceneEntr
   };
   return {
     ...timing,
-    render: ({ t, reduced, letter, ctl }) =>
-      createElement(Component, { t, reduced, view: viewOf(letter), ctl }),
+    render: ({ t, reduced, dwell, letter, ctl }) =>
+      createElement(Component, { t, reduced, dwell, view: viewOf(letter), ctl }),
   };
 }
 

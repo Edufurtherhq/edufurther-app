@@ -10,7 +10,7 @@ import { Figure } from '../Figure';
 import { figureFit, px } from '../motion';
 import ty from '../type.module.css';
 import { Clock } from './Clock';
-import { sessionsFrame, type SessionsView } from './sessionsFrame';
+import { reducedTime, sessionsFrame, type SessionsView } from './sessionsFrame';
 import styles from './SessionsScene.module.css';
 
 /**
@@ -19,10 +19,11 @@ import styles from './SessionsScene.module.css';
  * this year's share of them; then the average session as a clock. Booked
  * sessions only, as drawn (owner): the payload's held count is not shown.
  * Read as one heading; the drawn pieces are hidden from screen readers.
- * Reduced motion: the last frame (the clock); the heading carries both.
+ * Reduced motion: each phase at rest, cut from one to the other half way
+ * through the page's reading time (reducedTime).
  */
-export function SessionsScene({ t, reduced, view }: SceneProps<SessionsView>) {
-  const f = sessionsFrame(reduced ? 1 : t, view);
+export function SessionsScene({ t, reduced, dwell = 0, view }: SceneProps<SessionsView>) {
+  const f = sessionsFrame(reduced ? reducedTime(dwell) : t, view);
   const booked = formatCount(view.booked);
   const avg = formatCount(view.avgMinutes);
   const earlierCells = view.cells.earlier;
