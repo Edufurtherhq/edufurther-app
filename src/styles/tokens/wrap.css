@@ -74,4 +74,51 @@
     var(--wrap-mint-bright) 34px 46px,
     var(--white) 46px 51px
   );
+
+  /* Type sizes on the letter's fixed 390x780 canvas (LetterV2.dc.html). Not the
+     --text-* scale: that steps down on phones, and the letter scales as one
+     drawing instead, so a size here is the design's px at 100%. A test
+     (wrapTokens.test.ts) fails if any wrap CSS uses one that isn't here. */
+  --wrap-text-9: 9px;
+  --wrap-text-10: 10px;
+  --wrap-text-11: 11px;
+  --wrap-text-12: 12px;
+  --wrap-text-13: 13px;
+  --wrap-text-14: 14px;
+  --wrap-text-15: 15px;
+  --wrap-text-16: 16px;
+  --wrap-text-17: 17px;
+  --wrap-text-18: 18px;
+  --wrap-text-19: 19px;
+  --wrap-text-20: 20px;
+  --wrap-text-22: 22px;
+  --wrap-text-24: 24px;
+  --wrap-text-26: 26px;
+  --wrap-text-28: 28px;
+  --wrap-text-30: 30px;
+  --wrap-text-32: 32px;
+  --wrap-text-34: 34px;
+  --wrap-text-36: 36px;
+  --wrap-text-38: 38px;
+  --wrap-text-40: 40px;
+  --wrap-text-44: 44px;
+  --wrap-text-46: 46px;
+  --wrap-text-48: 48px;
+  --wrap-text-50: 50px;
+  --wrap-text-52: 52px;
+  --wrap-text-58: 58px;
+  --wrap-text-64: 64px;
+  --wrap-text-66: 66px;
+  --wrap-text-70: 70px;
+  --wrap-text-72: 72px;
+  --wrap-text-74: 74px;
+  --wrap-text-76: 76px;
+  --wrap-text-104: 104px;
+  --wrap-text-116: 116px;
+  --wrap-text-124: 124px;
+  --wrap-text-128: 128px;
+  --wrap-text-150: 150px;
+  --wrap-text-168: 168px;
+  --wrap-text-190: 190px;
+  --wrap-text-210: 210px;
 }
