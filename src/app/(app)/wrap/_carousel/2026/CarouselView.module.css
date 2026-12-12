@@ -1,0 +1,228 @@
+/* The LinkedIn carousel board in the letter dialog (CarouselV2/V3.dc.html,
+   its 1280×960 board). Wide: the design's two columns, the preview at 432px.
+   Below 900px it stacks (not drawn): the preview scales to the window. */
+
+.board {
+  position: relative;
+  align-self: start;
+  justify-self: stretch;
+  box-sizing: border-box;
+  min-height: 100%;
+  background: var(--wrap-page);
+  color: var(--navy-900);
+  font-family: var(--font-ui);
+  --board-pad: clamp(var(--space-5), 5vw, var(--space-16));
+}
+
+/* Not in the design: the way back to the letter, above the board. */
+.bar {
+  max-width: 1280px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--space-4) var(--board-pad) 0;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target-min);
+  margin-left: calc(-1 * var(--space-3));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--navy-900);
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-15);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.back:hover {
+  background: rgba(9, 22, 35, 0.06);
+}
+
+.sheet {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--space-11) var(--board-pad) var(--space-16);
+  display: grid;
+  grid-template-columns: 432px minmax(0, 1fr);
+  grid-template-rows: 108px auto;
+  column-gap: var(--space-16);
+}
+
+.head {
+  grid-column: 1 / -1;
+  align-self: start;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--blue-700);
+}
+.head .title {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-40);
+  outline: none;
+}
+.title .titleItal {
+  font-size: var(--wrap-text-44);
+  color: var(--blue-500);
+}
+.counter {
+  margin: 0;
+  max-width: 380px;
+  font-size: var(--wrap-text-14);
+  line-height: 1.45;
+  color: var(--wrap-slate-800);
+  text-align: right;
+}
+
+.left {
+  min-width: 0;
+}
+/* The preview at its drawn size, scaled when the board stacks. */
+.previewFit {
+  width: calc(432px * var(--preview-scale, 1));
+  height: calc(540px * var(--preview-scale, 1));
+}
+.preview {
+  position: relative;
+  width: 432px;
+  height: 540px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 50px -28px rgba(9, 22, 35, 0.55);
+  transform: scale(var(--preview-scale, 1));
+  transform-origin: top left;
+}
+.wipe {
+  position: absolute;
+  inset: 0;
+}
+.nav {
+  width: calc(432px * var(--preview-scale, 1));
+  margin-top: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.arrow {
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--navy-900);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(9, 22, 35, 0.22);
+  transition: width 0.3s ease;
+}
+.dot.dotOn {
+  width: 22px;
+  background: var(--blue-500);
+}
+
+.right {
+  min-width: 0;
+}
+.allPages {
+  font-size: var(--wrap-text-10);
+  color: var(--wrap-slate-700);
+}
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: var(--space-3);
+}
+.thumb {
+  width: 64px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.thumb[data-ground='paper'],
+.thumb[data-ground='blueTint'] {
+  box-shadow: inset 0 0 0 1px rgba(9, 22, 35, 0.15);
+}
+.thumb[aria-current='true'] {
+  box-shadow:
+    0 0 0 3px var(--wrap-page),
+    0 0 0 5px var(--blue-500);
+}
+.thumbs .thumbN {
+  font-size: var(--wrap-text-9);
+  letter-spacing: 0.06em;
+}
+
+/* The toast's frame: the window (the board scrolls under it), clicks passing
+   through everywhere but the toast itself. */
+.toast {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  --snackbar-bottom: var(--space-10);
+}
+.toast > * {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: var(--space-6);
+    padding-top: var(--space-5);
+  }
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .counter {
+    text-align: left;
+  }
+  .head .title {
+    font-size: var(--wrap-text-32);
+  }
+  .title .titleItal {
+    font-size: var(--wrap-text-36);
+  }
+}

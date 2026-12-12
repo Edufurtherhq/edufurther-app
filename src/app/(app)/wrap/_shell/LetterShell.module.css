@@ -24,6 +24,15 @@
   outline: none;
 }
 
+/* The letter's layer: laid out as if it weren't there, gone while the
+   carousel is open (it stays mounted, so it comes back where it was). */
+.letterLayer {
+  display: contents;
+}
+.letterLayer[hidden] {
+  display: none;
+}
+
 .bottom {
   position: absolute;
   left: var(--space-5);

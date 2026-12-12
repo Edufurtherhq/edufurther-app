@@ -1,0 +1,48 @@
+/* The post text and its buttons (CarouselV2/V3.dc.html, the board's right column). */
+
+.label {
+  display: block;
+  margin-top: 30px;
+  font-size: var(--wrap-text-10);
+  color: var(--wrap-slate-700);
+}
+.box {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 300px;
+  margin-top: 10px;
+  padding: var(--space-4) 18px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(9, 22, 35, 0.18);
+  background: var(--white);
+  color: var(--navy-900);
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-14);
+  line-height: 1.55;
+  resize: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 18px;
+}
+/* The design's .btn, outlined (Copy post text). */
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--navy-900);
+  box-shadow: inset 0 0 0 2px var(--navy-900);
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-16);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}

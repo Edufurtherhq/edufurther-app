@@ -135,6 +135,66 @@ describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
   });
 });
 
+describe('Share: the LinkedIn carousel in the letter (PRD 32 PR 6c)', () => {
+  // Reduced motion: pages turn at once, with no wipe to wait out.
+  const realMatch = window.matchMedia;
+  beforeEach(() => {
+    window.matchMedia = (query: string) =>
+      ({
+        ...realMatch(query),
+        matches: query.includes('reduce'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as MediaQueryList;
+  });
+  afterEach(() => {
+    window.matchMedia = realMatch;
+  });
+
+  /** Through the envelope to the first page with the bottom bar. */
+  function toTheBar() {
+    fireEvent.click(screen.getByRole('button', { name: /Open my envelope/ }));
+    for (let i = 0; i < 20 && !screen.queryByRole('button', { name: 'Share your letter' }); i++)
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  }
+  const noShare = () =>
+    expect(screen.queryByRole('button', { name: 'Share your letter' })).toBeNull();
+
+  it('loading and failed: no Share (the letter is not there yet)', () => {
+    h.letter = { ...h.letter, data: null, isLoading: true };
+    const { unmount } = render(
+      <WrapLetterDialog userId="u1" year={2026} entry="email" onClose={vi.fn()} />,
+    );
+    noShare();
+    unmount();
+    h.letter = { ...h.letter, data: null, isLoading: false, error: new Error('x') };
+    open();
+    noShare();
+  });
+
+  it('no page this letter can draw: no Share button', () => {
+    h.letter = { ...h.letter, data: { ...letter, carouselPages: [] } };
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /Open my envelope/ }));
+    for (let i = 0; i < 20 && !screen.queryByRole('button', { name: /download/i }); i++)
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    // The bar is up (Download is on it), and Share is not.
+    expect(screen.getByRole('button', { name: /download/i })).toBeInTheDocument();
+    noShare();
+  });
+
+  it('the carousel opens in place of the letter; Escape comes back to Share, not out', () => {
+    const onClose = open();
+    toTheBar();
+    fireEvent.click(screen.getByRole('button', { name: 'Share your letter' }));
+    expect(screen.getByRole('heading', { name: "Goodness's 2026, page by page." })).toHaveFocus();
+    expect(screen.getByRole('group', { name: /^Page 1 of \d+: Letter$/ })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Share your letter' })).toHaveFocus();
+  });
+});
+
 describe('writeOutcome', () => {
   it('reads the write answers the scenes act on', async () => {
     const { writeOutcome } = await import('./WrapLetterDialog');

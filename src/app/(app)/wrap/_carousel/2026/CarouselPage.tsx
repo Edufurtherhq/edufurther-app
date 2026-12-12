@@ -21,6 +21,15 @@ export type CarouselGround =
 /** Grounds with white ink and the white logo. */
 const DARK: ReadonlySet<CarouselGround> = new Set(['blue', 'blueDeep', 'violet', 'forest', 'navy']);
 
+/** A ground and its ink as attributes: spread on the page, a thumbnail or the wipe. */
+export function groundAttrs(ground: CarouselGround) {
+  return {
+    className: styles.ground,
+    'data-ground': ground,
+    'data-tone': DARK.has(ground) ? 'dark' : 'light',
+  } as const;
+}
+
 /**
  * One 2026 carousel page (CarouselV2/V3.dc.html): its ground, its drawing and
  * the footer every page carries (the logo, "Goodness · 2026 · 3/9"). Drawn on
@@ -43,12 +52,11 @@ export function CarouselPage({
   m: PageMotion;
   className?: string;
 }) {
-  const tone = DARK.has(page.ground) ? 'dark' : 'light';
+  const g = groundAttrs(page.ground);
   return (
     <div
-      className={cx(styles.page, className)}
-      data-ground={page.ground}
-      data-tone={tone}
+      {...g}
+      className={cx(styles.page, g.className, className)}
       role="group"
       aria-roledescription="slide"
       aria-label={C.pageOf(n, of, page.label)}

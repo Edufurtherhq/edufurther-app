@@ -8,40 +8,45 @@
   inset: 0;
   overflow: hidden;
   font-family: var(--font-ui);
+}
+
+/* The ground and its ink, on their own: the page, the board's thumbnails and
+   its wipe all take them from here. */
+.ground {
   color: var(--navy-900);
 }
-.page[data-tone='dark'] {
+.ground[data-tone='dark'] {
   color: var(--white);
 }
 
-.page[data-ground='blue'] {
+.ground[data-ground='blue'] {
   background: var(--blue-500);
 }
-.page[data-ground='blueDeep'] {
+.ground[data-ground='blueDeep'] {
   background: var(--blue-700);
 }
-.page[data-ground='mint'] {
+.ground[data-ground='mint'] {
   background: var(--mint-400);
 }
-.page[data-ground='blueTint'] {
+.ground[data-ground='blueTint'] {
   background: var(--blue-50);
 }
-.page[data-ground='violet'] {
+.ground[data-ground='violet'] {
   background: var(--wrap-violet-500);
 }
-.page[data-ground='forest'] {
+.ground[data-ground='forest'] {
   background: var(--green-700);
 }
-.page[data-ground='mintTint'] {
+.ground[data-ground='mintTint'] {
   background: var(--mint-50);
 }
-.page[data-ground='paper'] {
+.ground[data-ground='paper'] {
   background: var(--wrap-paper);
 }
-.page[data-ground='gold'] {
+.ground[data-ground='gold'] {
   background: var(--wrap-gold-500);
 }
-.page[data-ground='navy'] {
+.ground[data-ground='navy'] {
   background: var(--navy-900);
 }
 

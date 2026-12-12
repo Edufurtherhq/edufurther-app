@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
@@ -53,8 +53,12 @@ export type LetterShellProps<L> = {
   onAnswer?: (key: string, answer: number | string) => void;
   /** Saves the letter (PNG). Absent: no download button (switch off). Resolves once saved. */
   onDownload?: () => Promise<void>;
-  /** Opens the carousel. Absent: no share button. */
-  onShare?: () => void;
+  /**
+   * The LinkedIn carousel, drawn in the letter's place when Share is pressed;
+   * `back` returns to the letter where it was. Absent (no page to draw): no
+   * Share button.
+   */
+  carousel?: (back: () => void) => ReactNode;
   /** The goals and seal writes. Absent: kept here only (Storybook, tests). */
   writes?: LetterWrites;
 };
@@ -84,11 +88,22 @@ export function LetterShell<L>({
   onSceneEnter,
   onAnswer,
   onDownload,
-  onShare,
+  carousel,
   writes,
 }: LetterShellProps<L>) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(dialogRef, onClose);
+
+  // Share swaps the carousel in; the letter stays mounted, paused, hidden.
+  // Back (or Escape) puts it back as it was, with focus on Share again.
+  const [sharing, setSharing] = useState(false);
+  const shareRef = useRef<HTMLButtonElement>(null);
+  const back = useCallback(() => setSharing(false), []);
+  const wasSharing = useRef(false);
+  useEffect(() => {
+    if (wasSharing.current && !sharing) shareRef.current?.focus({ preventScroll: true });
+    wasSharing.current = sharing;
+  }, [sharing]);
+  useFocusTrap(dialogRef, sharing ? back : onClose);
   const barAt = scenes.findIndex((s) => s.key === barFrom);
   const { layout, canSwitch, choose } = useWrapLayout();
 
@@ -118,62 +133,67 @@ export function LetterShell<L>({
         tabIndex={-1}
         className={styles.dialog}
       >
-        <StoryFrame
-          story={letter}
-          scenes={scenes}
-          slideSeconds={slideSeconds}
-          autoAdvance={autoAdvance}
-          reduced={reduced}
-          sound={sound}
-          script={LETTER_SOUND}
-          copy={LETTER_FRAME_COPY}
-          focusHome={dialogRef}
-          onClose={onClose}
-          onSceneEnter={onSceneEnter}
-          onAnswer={onAnswer}
-          writes={writes}
-          layout={layout}
-          bottom={({ layout: at, index, mode, isLast, say }) =>
-            barAt >= 0 &&
-            index >= barAt &&
-            mode !== 'wait' &&
-            (!!onDownload || !!onShare) && (
-              <div className={cx(styles.bottom, at === 'wide' && styles.bottomWide)}>
-                {onDownload && (
-                  <button
-                    type="button"
-                    className={cx(styles.download, wrap.focus)}
-                    // Wide: the label is drawn (OptionB), and names it.
-                    aria-label={at === 'wide' ? undefined : C.download}
-                    aria-busy={busy || undefined}
-                    onClick={() => void download(say)}
-                  >
-                    <Icon name="download" size={24} />
-                    {at === 'wide' && C.download}
-                  </button>
-                )}
-                {onShare && (
-                  <button
-                    type="button"
-                    className={cx(
-                      styles.share,
-                      wrap.focus,
-                      sealed && isLast && styles.sharePrimary,
-                    )}
-                    onClick={() => {
-                      sound.play(EVENT_CUES.tap);
-                      onShare();
-                    }}
-                  >
-                    <Icon name="ios_share" size={22} />
-                    {C.share}
-                  </button>
-                )}
-              </div>
-            )
-          }
-        />
-        {canSwitch && <LayoutSwitch layout={layout} onChoose={choose} />}
+        <div className={styles.letterLayer} hidden={sharing}>
+          <StoryFrame
+            story={letter}
+            scenes={scenes}
+            slideSeconds={slideSeconds}
+            autoAdvance={autoAdvance}
+            reduced={reduced}
+            sound={sound}
+            script={LETTER_SOUND}
+            copy={LETTER_FRAME_COPY}
+            focusHome={dialogRef}
+            onClose={onClose}
+            onSceneEnter={onSceneEnter}
+            onAnswer={onAnswer}
+            writes={writes}
+            layout={layout}
+            suspended={sharing}
+            bottom={({ layout: at, index, mode, isLast, say }) =>
+              barAt >= 0 &&
+              index >= barAt &&
+              mode !== 'wait' &&
+              (!!onDownload || !!carousel) && (
+                <div className={cx(styles.bottom, at === 'wide' && styles.bottomWide)}>
+                  {onDownload && (
+                    <button
+                      type="button"
+                      className={cx(styles.download, wrap.focus)}
+                      // Wide: the label is drawn (OptionB), and names it.
+                      aria-label={at === 'wide' ? undefined : C.download}
+                      aria-busy={busy || undefined}
+                      onClick={() => void download(say)}
+                    >
+                      <Icon name="download" size={24} />
+                      {at === 'wide' && C.download}
+                    </button>
+                  )}
+                  {carousel && (
+                    <button
+                      ref={shareRef}
+                      type="button"
+                      className={cx(
+                        styles.share,
+                        wrap.focus,
+                        sealed && isLast && styles.sharePrimary,
+                      )}
+                      onClick={() => {
+                        sound.play(EVENT_CUES.tap);
+                        setSharing(true);
+                      }}
+                    >
+                      <Icon name="ios_share" size={22} />
+                      {C.share}
+                    </button>
+                  )}
+                </div>
+              )
+            }
+          />
+          {canSwitch && <LayoutSwitch layout={layout} onChoose={choose} />}
+        </div>
+        {sharing && carousel?.(back)}
       </div>
     </div>,
     document.body,

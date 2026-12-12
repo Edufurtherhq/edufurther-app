@@ -19,6 +19,9 @@ import { useLatest } from '@/lib/utils/useLatest';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useWrapFontsReady } from '@/styles/wrap';
 import type { LetterWrites, WriteOutcome } from '../_engine/types';
+import { CarouselView } from '../_carousel/2026/CarouselView';
+import { carouselFor } from '../_carousel';
+import { resolvePages } from '../_carousel/types';
 import { designFor, resolveScenes } from '../_scenes';
 import { LetterShell } from './LetterShell';
 import { LetterStatus } from './LetterStatus';
@@ -82,6 +85,14 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     () => (letter.data && design ? resolveScenes(design.registry, letter.data.scenes) : []),
     [letter.data, design],
   );
+
+  // The carousel's pages this letter can draw: none, no Share button.
+  const pages = useMemo(() => {
+    const registry = letter.data ? carouselFor(letter.data.edition.designVersion) : null;
+    return letter.data && registry
+      ? resolvePages(registry, letter.data.carouselPages, letter.data)
+      : [];
+  }, [letter.data]);
 
   // Nothing to show: close, so Home is as it was.
   const settledEmpty =
@@ -184,6 +195,11 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
       onSceneEnter={onSceneEnter}
       writes={writes}
       onDownload={canDownload ? onDownload : undefined}
+      carousel={
+        pages.length > 0
+          ? (back) => <CarouselView letter={l} pages={pages} reduced={reduced} onBack={back} />
+          : undefined
+      }
       onAnswer={onAnswer}
     />
   );

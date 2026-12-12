@@ -112,6 +112,12 @@ export type StoryFrameProps<L> = {
    * card. TEMPORARY with the layout switch (wrapLayout.ts).
    */
   layout?: WrapLayout;
+  /**
+   * Something else is on screen in its place (the letter's carousel): the
+   * player pauses, the music stops and the arrow keys are left alone. Back,
+   * it plays on from the same moment, as it was (a reader's own pause stays).
+   */
+  suspended?: boolean;
 };
 
 /**
@@ -139,6 +145,7 @@ export function StoryFrame<L>({
   writes = LOCAL_WRITES,
   chrome = LETTER_CHROME,
   layout = 'card',
+  suspended = false,
 }: StoryFrameProps<L>) {
   const platform = chrome.kind === 'platform' ? chrome : null;
   const wide = layout === 'wide' && !platform;
@@ -192,6 +199,28 @@ export function StoryFrame<L>({
     run(script.crossing(scene.key, prev.t, t, player.getCue()));
   }, [index, t, scene, script, run, player]);
 
+  // Suspended: hold the player and the music; back, restore them as they were.
+  const now = useLatest({ paused: view.paused, key: scene?.key ?? null });
+  const held = useRef<{ paused: boolean; key: string | null } | null>(null);
+  useEffect(() => {
+    if (suspended) {
+      if (held.current) return;
+      held.current = now.current;
+      if (!now.current.paused) player.togglePause();
+      sound.music(false);
+      return;
+    }
+    const h = held.current;
+    if (!h) return;
+    held.current = null;
+    if (!h.paused) player.togglePause();
+    const m = h.key ? script?.music(h.key) : null;
+    if (m) {
+      sound.music(m.on);
+      sound.intensity(m.intensity);
+    }
+  }, [suspended, now, player, sound, script]);
+
   // Closing fades the music and lets the audio context sleep (once, on unmount).
   const release = useLatest(sound.release);
   useEffect(() => () => release.current(), [release]);
@@ -234,8 +263,10 @@ export function StoryFrame<L>({
   // own control that turns the page unmounts with it, and focus would
   // otherwise land outside and leave the keys dead.
   const turnLatest = useLatest(turn);
+  const suspendedLatest = useLatest(suspended);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (suspendedLatest.current) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const el = e.target as HTMLElement | null;
       if (el?.closest?.('input, textarea, select, [role="slider"]')) return;
@@ -244,7 +275,7 @@ export function StoryFrame<L>({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [turnLatest]);
+  }, [turnLatest, suspendedLatest]);
 
   // Focus never falls out of the story: a control that removes itself (Open
   // my envelope, a quiz answer) would leave it on <body>, and browsers don't

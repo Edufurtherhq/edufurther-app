@@ -1,4 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
+import type { IconName } from '@/components/atoms/Icon/iconNames';
 
 /**
  * The LinkedIn carousel's page vocabulary (PRD 32): a design registers each
@@ -25,6 +26,8 @@ export type CarouselPageDef<L, G extends string = string> = {
   ground: G;
   /** Its short name ("Minutes"): the thumbnails and "Page 2 of 9: Minutes". */
   label: string;
+  /** Its thumbnail's glyph (the design's META icon), or the letter's own (the archetype's). */
+  icon: IconName | ((letter: L) => IconName);
   /** Selects this letter's view and returns its drawing, or null when the letter can't draw it. */
   prepare: (letter: L) => ((m: PageMotion, ctx: PageContext) => ReactNode) | null;
 };
@@ -38,15 +41,17 @@ export function definePage<L, V, G extends string>(def: {
   key: string;
   ground: G;
   label: string;
+  icon: IconName | ((letter: L) => IconName);
   /** Null: nothing to draw for this letter (the page is skipped and the rest renumber). */
   select: (letter: L) => V | null;
   Component: ComponentType<PageProps<V>>;
 }): CarouselPageDef<L, G> {
-  const { key, ground, label, select, Component } = def;
+  const { key, ground, label, icon, select, Component } = def;
   return {
     key,
     ground,
     label,
+    icon,
     prepare: (letter) => {
       const view = select(letter);
       if (view === null) return null;
@@ -60,8 +65,12 @@ export type ResolvedPage<G extends string = string> = {
   key: string;
   ground: G;
   label: string;
+  icon: IconName;
   draw: (m: PageMotion, ctx: PageContext) => ReactNode;
 };
+
+const glyph = <L>(icon: IconName | ((letter: L) => IconName), letter: L) =>
+  typeof icon === 'function' ? icon(letter) : icon;
 
 /**
  * The pages to draw: the backend's list in its order (it has applied every
@@ -76,6 +85,8 @@ export function resolvePages<L, G extends string>(
   return keys.flatMap((k) => {
     const def = registry[k];
     const draw = def?.prepare(letter);
-    return def && draw ? [{ key: k, ground: def.ground, label: def.label, draw }] : [];
+    return def && draw
+      ? [{ key: k, ground: def.ground, label: def.label, icon: glyph(def.icon, letter), draw }]
+      : [];
   });
 }
