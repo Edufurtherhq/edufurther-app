@@ -139,7 +139,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
           sub: 'Est. 2024',
           caption_1: 'You were here from the very first year of EduFurther.',
           caption_2: 'We say thank you.',
-          icon: 'workspace_premium',
+          icon: null,
         },
         {
           slot: 2,
@@ -147,15 +147,15 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
           sub: 'Jan – Apr 2026',
           caption_1: 'Your 2026 started bright.',
           caption_2: 'Your busiest stretch was January to April.',
-          icon: 'wb_sunny',
+          icon: null,
         },
         {
           slot: 3,
           name: 'Midweek Ally',
           sub: 'Wednesday · 33%',
           caption_1: 'Right in the middle of a busy week, you made time.',
-          caption_2: '',
-          icon: 'event_available',
+          caption_2: null,
+          icon: null,
         },
       ],
       letter: [
@@ -200,6 +200,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
           recommend_score: 10,
         },
       ],
+      carousel_quote_review_id: '0192f0c4-0000-7000-8000-000000000001',
     },
     state: wrapStateFixture(state),
   };
@@ -275,7 +276,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
           sub: 'Est. 2025',
           caption_1: 'You joined when EduFurther was still finding its feet.',
           caption_2: 'Thank you for building it with us.',
-          icon: 'explore',
+          icon: null,
         },
         {
           slot: 2,
@@ -283,15 +284,15 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
           sub: 'May – Nov 2026',
           caption_1: 'Your year built up, month by month.',
           caption_2: 'November was your strongest yet.',
-          icon: 'trending_up',
+          icon: null,
         },
         {
           slot: 3,
           name: 'Weekend Hero',
           sub: 'Saturday · 60%',
           caption_1: 'You gave your Saturdays to someone else’s future.',
-          caption_2: '',
-          icon: 'weekend',
+          caption_2: null,
+          icon: null,
         },
       ],
       letter: [
@@ -323,6 +324,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
           recommend_score: 9,
         },
       ],
+      carousel_quote_review_id: '0192f0c4-0000-7000-8000-000000000011',
     },
     state: wrapStateFixture(state),
   };
@@ -376,7 +378,8 @@ const stamp = () => new Date().toISOString();
 export function mockPatchWrapState(p: WireWrapStatePatch): WireWrapState {
   saved = {
     ...saved,
-    first_opened_at: saved.first_opened_at ?? stamp(),
+    // As BE #788: a scene or quiz answer opens the letter; Remind me later alone doesn't.
+    first_opened_at: saved.first_opened_at ?? (p.last_scene_key || p.quiz_answer ? stamp() : null),
     last_scene_key: p.last_scene_key ?? saved.last_scene_key,
     banner_dismissed: p.banner_dismissed ? true : saved.banner_dismissed,
   };

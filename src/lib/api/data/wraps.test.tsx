@@ -30,6 +30,7 @@ vi.mock('./session', () => ({
 
 const {
   publicQuoteByline,
+  localStatePatch,
   toPublicQuote,
   toWrapLetter,
   usePatchWrapState,
@@ -368,6 +369,18 @@ describe('wrap writes', () => {
   });
 });
 
+describe('localStatePatch (as BE #788)', () => {
+  const base = toWrapLetter(goodnessLetter()).state;
+  it('Remind me later alone does not mark the letter opened', () => {
+    expect(localStatePatch(base, { bannerDismissed: true }, 'now').firstOpenedAt).toBeNull();
+  });
+  it('a scene marks it opened once, and keeps the first time', () => {
+    const a = localStatePatch(base, { lastSceneKey: 'envelope' }, 't1');
+    expect(a.firstOpenedAt).toBe('t1');
+    expect(localStatePatch(a, { lastSceneKey: 'letter' }, 't2').firstOpenedAt).toBe('t1');
+  });
+});
+
 describe('publicQuoteByline (PRD 32 guardrail)', () => {
   it('never shows a mentee’s first name on a public page', () => {
     const quotes = [goodnessLetter(), muhammadLetter()].flatMap(
@@ -384,6 +397,22 @@ describe('publicQuoteByline (PRD 32 guardrail)', () => {
 
   it('holds for the public payload too (first_name null)', () => {
     expect(publicQuoteByline({ firstName: null })).toBe('A mentee');
+  });
+
+  it('carousel page 7 takes the PM’s pick by id; an id not among the quotes is no quote', () => {
+    const w = goodnessLetter();
+    const picked = w.content.quotes[1]!;
+    const l = toWrapLetter({
+      ...w,
+      content: { ...w.content, carousel_quote_review_id: picked.review_id },
+    });
+    expect(l.content.carouselQuote?.text).toBe(picked.text);
+    expect(l.content.quotes[0]!.text).toBe(w.content.quotes[0]!.text);
+    const none = toWrapLetter({
+      ...w,
+      content: { ...w.content, carousel_quote_review_id: 'gone' },
+    });
+    expect(none.content.carouselQuote).toBeNull();
   });
 
   it('a public quote carries no first name at all, only the byline', () => {

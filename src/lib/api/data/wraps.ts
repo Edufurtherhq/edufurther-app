@@ -126,8 +126,8 @@ export type WrapStamp = {
   name: string;
   sub: string;
   caption1: string;
-  caption2: string;
-  icon: string;
+  caption2: string | null;
+  icon: string | null;
 };
 
 type Range = [number, number];
@@ -147,6 +147,8 @@ export type WrapContent = {
   carouselPost: string;
   bannerBody: string;
   quotes: WrapQuote[];
+  /** Carousel page 7: the PM's pick from quotes, or null (no page-7 quote). */
+  carouselQuote: WrapQuote | null;
 };
 
 export type WrapLetter = {
@@ -308,6 +310,11 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       carouselPost: c.carousel_post,
       bannerBody: c.banner_body,
       quotes: c.quotes.map(toQuote),
+      // An id that isn't one of the quotes is no quote, never a guess.
+      carouselQuote: (() => {
+        const q = c.quotes.find((x) => x.review_id === c.carousel_quote_review_id);
+        return q ? toQuote(q) : null;
+      })(),
     },
     state: toWrapState(w.state),
   };
@@ -346,14 +353,16 @@ export function toPublicQuote({ firstName: _dropped, ...q }: WrapQuote): PublicW
 
 // ---- Local state (Preview as user) ------------------------------------------
 
-/** The server sets first_opened_at on the first State write; the local copy does the same. */
-const opened = (s: WrapState, now: string) => s.firstOpenedAt ?? now;
+/** The server sets first_opened_at on the first scene or quiz answer, never on
+ *  Remind me later alone (BE #788); the local copy does the same. */
+const opened = (s: WrapState, p: WrapStatePatch, now: string) =>
+  s.firstOpenedAt ?? (p.lastSceneKey || p.quizAnswer ? now : null);
 
 /** A State patch applied here, as the server would apply it (quiz answers are kept for metrics only). */
 export function localStatePatch(s: WrapState, p: WrapStatePatch, now: string): WrapState {
   return {
     ...s,
-    firstOpenedAt: opened(s, now),
+    firstOpenedAt: opened(s, p, now),
     lastSceneKey: p.lastSceneKey ?? s.lastSceneKey,
     bannerDismissed: p.bannerDismissed ? true : s.bannerDismissed,
   };
