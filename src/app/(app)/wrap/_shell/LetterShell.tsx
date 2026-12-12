@@ -172,8 +172,23 @@ export function LetterShell<L>({
     return () => document.removeEventListener('keydown', onKey);
   }, [turnLatest]);
 
-  // A page turn: say so, and if focus fell out with the old page (its button
-  // went), bring it back to the letter rather than leave it on <body>.
+  // Focus never falls out of the letter: a control that removes itself (Open
+  // my envelope, a quiz answer, Set my goals) would leave it on <body>, and
+  // browsers don't reliably fire focusout for a removed element. So: after
+  // any removal inside the letter, if focus is on <body>, take it back.
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    const watch = new MutationObserver((records) => {
+      if (!records.some((r) => r.removedNodes.length > 0)) return;
+      const at = document.activeElement;
+      if (!at || at === document.body) d.focus({ preventScroll: true });
+    });
+    watch.observe(d, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+
+  // A page turn: say so, and if focus fell out with the old page, bring it back.
   const [pageNote, setPageNote] = useState<{ text: string; id: number } | null>(null);
   const shownIndex = useRef(index);
   useEffect(() => {

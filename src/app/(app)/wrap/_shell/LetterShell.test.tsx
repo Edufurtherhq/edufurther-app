@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { SILENT, type SceneEntry } from '../_engine/types';
 import { LetterShell } from './LetterShell';
 
@@ -59,5 +60,36 @@ describe('LetterShell', () => {
   it('the sound toggle keeps one name; its state is pressed or not', () => {
     open();
     expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('a scene control that removes itself keeps focus in the letter, not on <body>', async () => {
+    const Vanishing = () => {
+      const [gone, setGone] = useState(false);
+      return gone ? (
+        <p>opened</p>
+      ) : (
+        <button type="button" onClick={() => setGone(true)}>
+          Open it
+        </button>
+      );
+    };
+    render(
+      <LetterShell
+        letter={{}}
+        year={2026}
+        scenes={[{ ...scene('envelope'), render: () => <Vanishing /> }]}
+        slideSeconds={6}
+        autoAdvance
+        reduced
+        barFrom="minutes"
+        sealed={false}
+        sound={SILENT}
+        onClose={() => {}}
+      />,
+    );
+    const btn = screen.getByRole('button', { name: 'Open it' });
+    btn.focus();
+    fireEvent.click(btn);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('dialog')));
   });
 });
