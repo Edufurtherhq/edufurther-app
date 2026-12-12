@@ -264,6 +264,11 @@
     grid-area: 2 / 1;
     font-size: var(--wrap-text-14);
   }
+  /* The design's tracking and weight, for this scene only (scoped, #793). */
+  .ask .kicker,
+  .answer .kicker {
+    letter-spacing: 0.16em;
+  }
   .question {
     grid-area: 3 / 1;
     font-size: var(--wrap-text-40);
@@ -278,12 +283,14 @@
     margin-top: 22px;
     font-size: var(--wrap-text-40);
     line-height: 1.1;
-    color: var(--wrap-gold-250);
+    /* The design's #FFD866: 3.7:1 on blue-500, large text. */
+    color: var(--wrap-yellow-300);
   }
   .answer .minutes {
     grid-area: 4 / 1;
     margin: 22px 0 0;
     font-size: var(--wrap-text-200);
+    font-weight: var(--weight-bold);
     line-height: 0.85;
   }
   .reveal {
@@ -293,6 +300,7 @@
   /* The design's straight 300×7 bar, still drawn left to right. */
   .underline path {
     d: path('M3.5,8 L296.5,8');
+    stroke: var(--wrap-mint-500);
     stroke-width: 7;
   }
   .spent {
@@ -323,6 +331,9 @@
     background: none;
     color: var(--navy-900);
   }
+  .ticketHead > span {
+    letter-spacing: 0.12em;
+  }
   .total {
     color: var(--navy-900);
   }
@@ -332,6 +343,10 @@
   }
   .unitCount {
     font-size: var(--wrap-text-72);
+  }
+  .unitRow .unitCount,
+  .card .cardN {
+    font-weight: var(--weight-bold);
   }
   .unitName {
     font-size: var(--wrap-text-24);
