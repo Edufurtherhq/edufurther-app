@@ -120,6 +120,7 @@ export function WrapHomeEntry({
         <WrapBanner
           year={edition.year}
           firstName={edition.banner.firstName}
+          archetypeKey={edition.banner.archetypeKey}
           archetypeIcon={edition.banner.archetypeIcon}
           body={edition.banner.body}
           onOpen={() => open('banner')}

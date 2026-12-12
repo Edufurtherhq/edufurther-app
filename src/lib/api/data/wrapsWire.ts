@@ -94,6 +94,27 @@ export type WirePlatformCountry = S['PlatformCountryRead'];
    Omits the generated field it overrides, so the regenerated spec can't
    intersect with these into something neither side sends. */
 
+/**
+ * The Home banner (v2, backend #794): `archetype_key` is new and always sent,
+ * the same keys as `content.archetype.key`; it and `archetype_icon` are null
+ * when the letter has no archetype. A server before #794 sends no key.
+ * TODO(backend #794): drop for `S['WrapBannerRead']` once the spec has the key.
+ */
+export type WireWrapBannerV2 = Omit<S['WrapBannerRead'], 'archetype_icon' | 'archetype_key'> & {
+  archetype_icon: string | null;
+  archetype_key: string | null;
+};
+
+/** A /current edition with the v2 banner. */
+export type WireWrapEditionSummaryV2 = Omit<WireWrapEditionSummary, 'banner'> & {
+  banner: WireWrapBannerV2 | null;
+};
+
+/** /current with v2 banners. */
+export type WireWrapsCurrentV2 = Omit<WireWrapsCurrent, 'editions'> & {
+  editions: WireWrapEditionSummaryV2[];
+};
+
 /** "active" | "light": drives variants only, never shown. */
 export type WireWrapTier = 'active' | 'light';
 

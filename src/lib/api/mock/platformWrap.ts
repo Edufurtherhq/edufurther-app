@@ -2,7 +2,7 @@ import avatars from './avatars/manifest.json';
 import type {
   WirePlatformMentor,
   WirePlatformWrap,
-  WireWrapEditionSummary,
+  WireWrapEditionSummaryV2,
 } from '@/lib/api/data/wrapsWire';
 import { mockWrapMentor } from './wraps';
 
@@ -176,7 +176,7 @@ export const mockPlatformOn = () => mockWrapMentor() !== null;
 export const mockPublicBusy = () => process.env.MOCK_PLATFORM_WRAP === 'busy';
 
 /** /current's row for the Platform wrap (kind `platform`): no letter, no banner. */
-export function platformEditionFixture(): WireWrapEditionSummary {
+export function platformEditionFixture(): WireWrapEditionSummaryV2 {
   const w = platformWrapFixture();
   return {
     key: w.edition.key,

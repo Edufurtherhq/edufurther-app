@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import type { WireWrapsCurrent } from '@/lib/api/data/wrapsWire';
 import { ok } from '@/lib/api/mock/respond';
 import {
   mockWrapLetter,
@@ -20,5 +21,7 @@ export async function GET() {
   const current = wrapsCurrentFixture(letters);
   // The Platform wrap is listed beside the letter while the mock's wrap is on.
   if (who) current.editions.push(platformEditionFixture());
-  return ok('/api/v1/wraps/current', 'get', current);
+  // The v2 banner (a key, nulls with no archetype) isn't in the spec until
+  // backend #794 lands (the v2 shapes are hand-written).
+  return ok('/api/v1/wraps/current', 'get', current as WireWrapsCurrent);
 }

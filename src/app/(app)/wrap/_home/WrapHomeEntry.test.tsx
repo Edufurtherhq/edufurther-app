@@ -113,13 +113,49 @@ describe('WrapHomeEntry (PRD 32, Mentor Home)', () => {
     expect(screen.queryByText('not_an_icon')).toBeNull();
   });
 
-  it('no archetype (a null icon, contract v2): the stamp shows the letter, never a blank', async () => {
-    const none = { ...letter, banner: { ...letter.banner!, archetypeIcon: null } };
-    render(<WrapHomeEntry editions={[none]} now={now} />);
+  it("no archetype (a null key and icon, contract v2): the stamp shows the letter in the Anchor's colours, never a blank", async () => {
+    const none = {
+      ...letter,
+      banner: { ...letter.banner!, archetypeKey: null, archetypeIcon: null },
+    };
+    const { container } = render(<WrapHomeEntry editions={[none]} now={now} />);
     await screen.findByRole('region');
     await act(async () => {});
     expect(screen.getByText('mail')).toBeInTheDocument();
     expect(screen.queryByText('null')).toBeNull();
+    expect(container.querySelector('[data-archetype]')).toHaveAttribute('data-archetype', 'anchor');
+  });
+
+  it('the stamp takes its colours from the archetype key (backend #794)', async () => {
+    const guide = {
+      ...letter,
+      banner: { ...letter.banner!, archetypeKey: 'trusted_guide', archetypeIcon: 'handshake' },
+    };
+    const { container } = render(<WrapHomeEntry editions={[guide]} now={now} />);
+    await screen.findByRole('region');
+    await act(async () => {});
+    expect(container.querySelector('[data-archetype]')).toHaveAttribute(
+      'data-archetype',
+      'trusted_guide',
+    );
+    expect(screen.getByText('handshake')).toBeInTheDocument();
+  });
+
+  it('with no key (an older server) or an unknown one, the stamp goes by the icon', async () => {
+    for (const archetypeKey of [null, 'bridge_builder']) {
+      const v = {
+        ...letter,
+        banner: { ...letter.banner!, archetypeKey, archetypeIcon: 'edit_note' },
+      };
+      const { container, unmount } = render(<WrapHomeEntry editions={[v]} now={now} />);
+      await screen.findByRole('region');
+      await act(async () => {});
+      expect(container.querySelector('[data-archetype]')).toHaveAttribute(
+        'data-archetype',
+        'wordsmith',
+      );
+      unmount();
+    }
   });
 });
 

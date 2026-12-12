@@ -1,12 +1,12 @@
 import { activeLetterV2, lightLetterV2 } from './wrapsV2';
 import type {
-  WireWrapEditionSummary,
+  WireWrapEditionSummaryV2,
   WireWrapGoals,
   WireWrapLetter,
   WireWrapLetterV2,
   WireWrapState,
   WireWrapStatePatch,
-  WireWrapsCurrent,
+  WireWrapsCurrentV2,
 } from '@/lib/api/data/wrapsWire';
 
 /**
@@ -351,8 +351,8 @@ export const mockWrapLetter = (
 /** /current's edition for a letter and its state. */
 export function wrapEditionFixture(
   letter: WireWrapLetter | WireWrapLetterV2,
-  over: Partial<WireWrapEditionSummary> = {},
-): WireWrapEditionSummary {
+  over: Partial<WireWrapEditionSummaryV2> = {},
+): WireWrapEditionSummaryV2 {
   const s = letter.state;
   return {
     key: letter.edition.key,
@@ -368,8 +368,9 @@ export function wrapEditionFixture(
     banner_dismissed: s.banner_dismissed,
     banner: {
       first_name: letter.mentor.first_name,
-      // v2's archetype may be null (no archetype): the banner then has no icon to show.
-      archetype_icon: letter.content.archetype?.icon ?? '',
+      // v2 (backend #794): no archetype, no key and no icon. A v1 letter has no key.
+      archetype_key: (letter as WireWrapLetterV2).content.archetype?.key ?? null,
+      archetype_icon: letter.content.archetype?.icon ?? null,
       body: letter.content.banner_body,
     },
     ...over,
@@ -378,7 +379,7 @@ export function wrapEditionFixture(
 
 export function wrapsCurrentFixture(
   letters: (WireWrapLetter | WireWrapLetterV2)[],
-): WireWrapsCurrent {
+): WireWrapsCurrentV2 {
   return { editions: letters.map((l) => wrapEditionFixture(l)) };
 }
 

@@ -32,6 +32,7 @@ const {
   publicQuoteByline,
   localStatePatch,
   toPublicQuote,
+  toWrapEdition,
   toWrapLetter,
   usePatchWrapState,
   usePutWrapGoals,
@@ -107,7 +108,28 @@ describe('useWrapsCurrent', () => {
       designVersion: 'v2',
       hasLetter: true,
       sealed: false,
-      banner: { firstName: 'Goodness', archetypeIcon: 'anchor' },
+      // Goodness is a v1 letter: no archetype key, so the banner has none.
+      banner: { firstName: 'Goodness', archetypeKey: null, archetypeIcon: 'anchor' },
+    });
+  });
+
+  it('reads the v2 banner: its archetype key, nulls with no archetype, and no key from an older server', () => {
+    const base = wrapsCurrentFixture([goodnessLetter()]).editions[0]!;
+    const withKey = { ...base, banner: { ...base.banner!, archetype_key: 'pathfinder' } };
+    expect(toWrapEdition(withKey).banner).toMatchObject({
+      archetypeKey: 'pathfinder',
+      archetypeIcon: 'anchor',
+    });
+    const none = {
+      ...base,
+      banner: { ...base.banner!, archetype_key: null, archetype_icon: null },
+    };
+    expect(toWrapEdition(none).banner).toMatchObject({ archetypeKey: null, archetypeIcon: null });
+    // A server before backend #794 sends no key at all.
+    const { archetype_key: _gone, ...older } = base.banner!;
+    expect(toWrapEdition({ ...base, banner: older } as typeof base).banner).toMatchObject({
+      archetypeKey: null,
+      archetypeIcon: 'anchor',
     });
   });
 

@@ -12,6 +12,7 @@ import {
   WRAP_CAROUSEL_PAGES,
   WRAP_SCENE_KEYS,
   type WireWrapEditionSummary,
+  type WireWrapEditionSummaryV2,
   type WireWrapFlags,
   type WireWrapGoals,
   type WireWrapLetter,
@@ -62,8 +63,17 @@ export type WrapEdition = {
   sealed: boolean;
   sealedAt: string | null;
   bannerDismissed: boolean;
-  /** `archetypeIcon` null: the letter has no archetype (contract v2). */
-  banner: { firstName: string; archetypeIcon: string | null; body: string } | null;
+  /**
+   * `archetypeIcon` and `archetypeKey` null: the letter has no archetype
+   * (contract v2). `archetypeKey` is also null from a server before backend
+   * #794, which sends no key; the stamp then goes by the icon.
+   */
+  banner: {
+    firstName: string;
+    archetypeKey: string | null;
+    archetypeIcon: string | null;
+    body: string;
+  } | null;
 };
 
 export type WrapState = {
@@ -236,7 +246,9 @@ const isScene = (k: string): k is WrapSceneKey => SCENES.has(k);
 const KINDS: ReadonlySet<string> = new Set<WrapEdition['kind']>(['mentor_letter', 'platform']);
 const isPage = (k: string): k is WrapCarouselPage => PAGES.has(k);
 
-export function toWrapEdition(e: WireWrapEditionSummary): WrapEdition {
+export function toWrapEdition(w: WireWrapEditionSummary | WireWrapEditionSummaryV2): WrapEdition {
+  // The v2 banner (backend #794): a key, and nulls with no archetype.
+  const e = w as WireWrapEditionSummaryV2;
   return {
     key: e.key,
     kind: e.kind,
@@ -252,8 +264,9 @@ export function toWrapEdition(e: WireWrapEditionSummary): WrapEdition {
     banner: e.banner
       ? {
           firstName: e.banner.first_name,
-          // Nullable in v2 (backend #794); typed so until the spec says so.
-          archetypeIcon: (e.banner.archetype_icon as string | null) ?? null,
+          // Absent from a server before #794: read as "no key".
+          archetypeKey: e.banner.archetype_key ?? null,
+          archetypeIcon: e.banner.archetype_icon ?? null,
           body: e.banner.body,
         }
       : null,
