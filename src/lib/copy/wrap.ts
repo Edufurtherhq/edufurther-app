@@ -84,7 +84,7 @@ export const WRAP_COPY = {
   stampOf: (n: number, of: number) => `Stamp ${n} of ${of}`,
   earned: ' earned you ',
   something: 'something.',
-  // Reach.
+  // Reach and returning.
   reachKicker: 'Mentees mentored',
   reachSub: (n: number) =>
     n === 1
@@ -267,6 +267,14 @@ export const WRAP_COPY = {
   reachSaid: (n: number) =>
     `${n} ${n === 1 ? 'mentee' : 'mentees'} trusted you with their academic goals.`,
 
+  returningKicker: 'Came back for more',
+  returningSub: (n: number) =>
+    n === 1
+      ? 'mentee came back for more sessions with you.'
+      : 'mentees came back for more sessions with you.',
+  returningSaid: (n: number) =>
+    `${n} ${n === 1 ? 'mentee' : 'mentees'} came back for more sessions with you.`,
+
   // Consistency as a calendar (rules.month_view 'calendar').
   calendarMonth: (month: string, days: string) =>
     days ? `${month}: sessions on ${days}` : `${month}: no dates`,
@@ -287,6 +295,19 @@ export const WRAP_COPY = {
   // Archetype.
   archetypeSaid: (article: string, word: string, line: string) =>
     `Your mentor signature: ${article ? `${article} ` : ''}${word}. ${line}`,
+
+  // Reviews (v2, in rating's place): stars and a date, never a name.
+  tileReviews: 'Reviews',
+  reviewStars: (n: number) => `Rated ${n} out of 5`,
+  reviewsSaid: (n: number) =>
+    n === 1 ? 'A mentee wrote you a review.' : `${n} mentees wrote you reviews.`,
+
+  // Stamps on the envelope, before the archetype.
+  stampsKicker: 'Your stamps',
+  stampsLead: 'Your year, ',
+  stampsEm: 'stamped.',
+  stampsSub: 'Every stamp you earned, on one envelope.',
+  stampsSaid: (names: string) => `Your stamps: ${names}.`,
 } as const;
 
 /**

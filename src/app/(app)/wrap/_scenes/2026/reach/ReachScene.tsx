@@ -4,6 +4,7 @@ import { cx } from '@/lib/utils/cx';
 import { formatCount } from '@/lib/utils/format';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
+import { PersonFigure } from '../shared/PersonFigure';
 import { reachFrame, type ReachView } from './reachFrame';
 import styles from './ReachScene.module.css';
 
@@ -50,10 +51,7 @@ export function ReachScene({ t, reduced, view }: SceneProps<ReachView>) {
                   data-gold={d.gold || undefined}
                   style={{ opacity: d.opacity, transform: `scale(${d.scale.toFixed(3)})` }}
                 >
-                  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
-                    <circle cx="17" cy="10" r="6.5" />
-                    <path d="M5,32 C5,23 10,18.5 17,18.5 C24,18.5 29,23 29,32 Z" />
-                  </svg>
+                  <PersonFigure />
                 </div>
               ))}
             </div>

@@ -6,8 +6,8 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import { typed } from '../../../_engine/timeline';
-import { WrapSeal } from '../../../_parts/WrapSeal';
 import type { SceneProps } from '../../../_engine/types';
+import { EnvelopeFront, FLAP } from './EnvelopeFront';
 import { envelopeFrame } from './envelopeFrame';
 import styles from './EnvelopeScene.module.css';
 
@@ -21,7 +21,6 @@ export type EnvelopeView = {
   dated: string;
 };
 
-const FLAP = 'M0,8 Q0,0 8,0 L312,0 Q320,0 320,8 L170,112 Q160,119 150,112 Z';
 
 /**
  * Scene 0, the envelope (LetterV2.dc.html, as drawn). It waits on "Open my
@@ -114,22 +113,10 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
 
       {/* The envelope's front, flap and seal: over the letter. */}
       <div className={styles.envelope} style={env} aria-hidden>
-        <div className={cx(wrap.air, styles.front)} />
-        <div className={styles.frontPaper} />
-        <svg width="320" height="210" viewBox="0 0 320 210" className={styles.folds}>
-          <path d="M9,201 L140,104 M311,201 L180,104" />
-        </svg>
-        <div className={styles.flap} style={flap(true)}>
-          <svg width="320" height="120" viewBox="0 0 320 120" className={styles.flapShadow}>
-            <path d={FLAP} className={styles.flapFront} />
-            <path d="M10,6 L160,108 L310,6" className={styles.flapLine} />
-          </svg>
-        </div>
-        <WrapSeal
+        <EnvelopeFront
           year={view.year}
-          size="lg"
-          className={styles.seal}
-          style={{
+          flapStyle={flap(true)}
+          sealStyle={{
             opacity: f.sealOpacity,
             transform: `scale(${f.sealScale.toFixed(3)}) rotate(${f.sealRotate.toFixed(1)}deg)`,
           }}

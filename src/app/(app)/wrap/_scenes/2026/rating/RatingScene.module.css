@@ -162,3 +162,13 @@
   font-size: var(--wrap-text-9);
   color: var(--wrap-slate-700);
 }
+
+/* v2 reviews: the note's stars where a quote has its name; the row says its
+   rating in words (aria-label). */
+.reviewStars {
+  display: flex;
+  gap: 2px;
+  /* Blue, not the rating's gold: these small stars carry the rating on a
+     white card, where gold-500 (and gold-700) fall short of 3:1. */
+  color: var(--blue-500);
+}
