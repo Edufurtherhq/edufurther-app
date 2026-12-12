@@ -1,0 +1,33 @@
+/* A postage stamp (LetterV2.dc.html): 200×240 white paper, perforated edge,
+   10px margin round the art. A scene scales it down where the design does. */
+
+.stamp {
+  position: relative;
+  width: 200px;
+  height: 240px;
+}
+
+/* The drop shadow (design: drop-shadow 0 6–24px 10–32px navy at .35–.18),
+   drawn once and moved with the lift. */
+.shadow {
+  position: absolute;
+  inset: 6px;
+  background: var(--navy-900);
+  filter: blur(9px);
+}
+
+.paper {
+  position: relative;
+  width: 200px;
+  height: 240px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--white);
+}
+
+.art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}

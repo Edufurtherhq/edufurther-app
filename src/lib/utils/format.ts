@@ -93,6 +93,19 @@ export function formatLetterDate(isoDate: string, month: 'long' | 'short' = 'lon
 }
 
 /**
+ * A calendar date (YYYY-MM-DD) as its weekday and month: { weekday: "Friday",
+ * monthYear: "September 2024" } (the wrap letter's "Member since"). UTC, as
+ * `formatLetterDate`, so it never moves a day; null for anything not a date.
+ */
+export function formatWeekdayMonth(isoDate: string): { weekday: string; monthYear: string } | null {
+  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  const fmt = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(d);
+  return { weekday: fmt({ weekday: 'long' }), monthYear: fmt({ month: 'long', year: 'numeric' }) };
+}
+
+/**
  * An instant as "Mon, Sep 28" in the given zone — the weekday matters in a
  * confirm dialog, where "Sep 28" alone makes someone open a calendar to check
  * which day they are giving up.

@@ -1,0 +1,172 @@
+/* Scene 2, member since and stamp 1 (LetterV2.dc.html), on the 390×780
+   canvas. What moves is set inline from memberSinceFrame(). */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ── the figures, on the pale ground ── */
+.intro {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--blue-700);
+}
+.headline {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-34);
+}
+.month {
+  font-size: var(--wrap-text-38);
+  color: var(--blue-500);
+}
+.sub {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-16);
+  line-height: 1.45;
+  color: var(--wrap-slate-800);
+}
+.stats {
+  margin-top: 22px;
+  border-top: 2px solid var(--navy-900);
+}
+.stat {
+  padding: 10px 0 var(--space-3);
+  border-bottom: 1px solid rgba(9, 22, 35, 0.18);
+}
+.figure {
+  margin: 0;
+  font-size: var(--wrap-text-64);
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-500);
+}
+.figureLabel {
+  margin: 6px 0 0;
+  font-size: var(--wrap-text-15);
+  line-height: 1.3;
+  font-weight: var(--weight-semibold);
+}
+.counting {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-26);
+  text-align: right;
+  color: var(--blue-700);
+}
+
+/* ── the deep-blue circle: circle(130% at 50% 62%) of the canvas, drawn at
+   full size (radius 801.6px about 195, 483.6) and scaled up from nothing ── */
+.circle {
+  position: absolute;
+  left: -606.6px;
+  top: -318px;
+  width: 1603.2px;
+  height: 1603.2px;
+  border-radius: 50%;
+  background: var(--blue-700);
+}
+
+/* ── the stamp half ── */
+.found {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+  bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.line {
+  align-self: stretch;
+  margin: 0;
+  font-size: var(--wrap-text-40);
+  color: var(--white);
+}
+.toYou {
+  font-size: var(--wrap-text-44);
+  color: var(--wrap-gold-500);
+}
+.label {
+  align-self: stretch;
+  margin-top: 14px;
+  min-height: 14px;
+  font-size: var(--wrap-text-11);
+  color: var(--wrap-mint-bright);
+}
+.stamp {
+  margin-top: 26px;
+  flex-shrink: 0;
+}
+.caption1 {
+  max-width: 300px;
+  margin: var(--space-7) 0 0;
+  font-size: var(--wrap-text-26);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--white);
+}
+.caption2 {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-14);
+  line-height: 1.45;
+  color: var(--white);
+}
+
+/* ── stamp 1's art ── */
+.art {
+  position: absolute;
+  inset: 0;
+  background: var(--wrap-gold-500);
+  color: var(--navy-900);
+}
+.artLines {
+  position: absolute;
+  inset: 0;
+}
+.glow {
+  fill: var(--white);
+  fill-opacity: 0.32;
+}
+.dots,
+.frame,
+.rule {
+  fill: none;
+  stroke: var(--navy-900);
+}
+.dots {
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+}
+.frame {
+  stroke-width: 1.5;
+}
+.rule {
+  stroke-width: 1;
+}
+.artName,
+.artNumeral,
+.artSub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.artName {
+  top: 18px;
+  font-size: var(--wrap-text-10);
+}
+.artNumeral {
+  top: 40px;
+  font-size: var(--wrap-text-150);
+  line-height: 1;
+}
+.artSub {
+  bottom: 12px;
+  font-size: var(--wrap-text-10);
+}

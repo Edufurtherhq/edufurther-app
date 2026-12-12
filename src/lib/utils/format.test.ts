@@ -4,6 +4,7 @@ import {
   formatLetterDate,
   formatLongDay,
   formatShortDate,
+  formatWeekdayMonth,
   timeAgo,
   viewerZone,
 } from './format';
@@ -104,5 +105,13 @@ describe('formatLetterDate', () => {
     expect(formatLetterDate('2026-12-01')).toBe('1 December 2026');
     expect(formatLetterDate('2026-12-01T00:00:00Z', 'short')).toBe('1 Dec 2026');
     expect(formatLetterDate('soon')).toBe('soon');
+  });
+});
+
+describe('formatWeekdayMonth', () => {
+  it('names the weekday and month of a date, without moving the day', () => {
+    expect(formatWeekdayMonth('2024-09-13')).toEqual({ weekday: 'Friday', monthYear: 'September 2024' });
+    expect(formatWeekdayMonth('2025-03-04T23:30:00Z')).toEqual({ weekday: 'Tuesday', monthYear: 'March 2025' });
+    expect(formatWeekdayMonth('soon')).toBeNull();
   });
 });
