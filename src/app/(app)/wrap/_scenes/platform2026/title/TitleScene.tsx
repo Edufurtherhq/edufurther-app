@@ -4,10 +4,9 @@ import { PLATFORM_WRAP_COPY as C } from '@/lib/copy/platformWrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
+import { px } from '../motion';
 import { titleFrame, type TitleView } from './titleFrame';
 import styles from './TitleScene.module.css';
-
-const px = (n: number) => `${n.toFixed(1)}px`;
 
 /**
  * Scene 1, the title (PlatformWrap.dc.html s1): "EduFurther presents", the
@@ -27,7 +26,7 @@ export function TitleScene({ t, reduced, view }: SceneProps<TitleView>) {
         <div className={cx(styles.stripeRun, !reduced && wrap.drift)} />
       </div>
 
-      <h1 className="sr-only">{C.titleHeading(view.year)}</h1>
+      <h2 className="sr-only">{C.titleHeading(view.year)}</h2>
 
       <div
         className={cx(wrap.mono, styles.kicker)}

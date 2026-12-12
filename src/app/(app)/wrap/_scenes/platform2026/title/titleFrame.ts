@@ -1,5 +1,6 @@
 import type { PlatformWrap } from '@/lib/api/data/platformWrap';
-import { easeOut, segment } from '../../../_engine/timeline';
+import { easeOut } from '../../../_engine/timeline';
+import { beats } from '../motion';
 
 /** The title scene's length (PlatformWrap.dc.html s1: 4.8 s). */
 export const TITLE_SECONDS = 4.8;
@@ -18,8 +19,7 @@ export const selectTitle = (w: PlatformWrap): TitleView => {
  * line in place and shown.
  */
 export function titleFrame(t: number) {
-  const sec = t * TITLE_SECONDS;
-  const at = (a: number, b: number) => segment(sec, a, b);
+  const { at } = beats(t, TITLE_SECONDS);
   return {
     kickerOpacity: at(0.2, 0.6),
     /** px: "20" slides in from the left. */

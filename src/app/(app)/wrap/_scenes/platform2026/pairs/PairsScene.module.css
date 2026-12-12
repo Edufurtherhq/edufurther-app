@@ -1,0 +1,83 @@
+/* PlatformWrap.dc.html s2, on the 540×960 canvas (px are the design's).
+   White ink on the blue-700 ground (the frame sets it); the mint kicker is
+   6.5:1 on it. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.head {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 96px;
+}
+.kicker {
+  font-size: var(--wrap-text-13);
+  color: var(--mint-400);
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: var(--space-3);
+}
+.count {
+  font-size: calc(var(--wrap-text-150) * var(--wrap-fit, 1));
+}
+.unit {
+  font-size: var(--wrap-text-32);
+}
+
+.net {
+  position: absolute;
+  inset: 0;
+}
+.line {
+  stroke: var(--mint-400);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+.mentee {
+  fill: var(--white);
+}
+.mentor {
+  fill: var(--mint-400);
+}
+.hub {
+  fill: var(--wrap-gold-500);
+}
+
+/* The cream disc with the mark, over the gold hub. */
+.mark {
+  position: absolute;
+  left: 224px;
+  top: 539px;
+  width: 92px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.disc {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--wrap-seal-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.disc img {
+  display: block;
+}
+
+.caption {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 836px;
+  font-size: var(--wrap-text-30);
+  text-align: center;
+}

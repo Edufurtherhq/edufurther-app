@@ -151,6 +151,12 @@
   --wrap-text-220: 220px;
   /* The Platform wrap's title numerals (PlatformWrap.dc.html s1, on its 540x960 canvas). */
   --wrap-text-330: 330px;
+  /* Its mentees, mentors and pairs scenes (s2b, s2m, s2). */
+  --wrap-text-54: 54px;
+  --wrap-text-56: 56px;
+  --wrap-text-60: 60px;
+  --wrap-text-270: 270px;
+  --wrap-text-420: 420px;
   --wrap-envelope-line: #c9d7ee;
   --wrap-note-line: #cce0ff;
 }

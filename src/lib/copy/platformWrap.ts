@@ -40,4 +40,31 @@ export const PLATFORM_WRAP_COPY = {
   /** The title as one heading for screen readers (the drawn pieces are hidden). */
   titleHeading: (year: number) =>
     `EduFurther presents ${year} Wrapped. A year of getting further, together.`,
+  // Mentees (scene 2). Counts arrive formatted ("2,184").
+  menteesKicker: (year: number) => `Mentees served in ${year}`,
+  menteesLine: 'students got one step closer to ',
+  menteesLineEnd: 'studying abroad.',
+  menteesCaption: 'One conversation at a time.',
+  menteesHeading: (n: string, year: number) =>
+    `${n} mentees served in ${year}. Students got one step closer to studying abroad, one conversation at a time.`,
+  // Mentors worldwide (scene 3).
+  mentorsGave: 'mentors gave',
+  mentorsTime: 'their time.',
+  mentorsCount: (n: string) => `${n} mentors`,
+  mentorsWorld: 'mentoring from all over ',
+  mentorsWorldEnd: 'the world.',
+  mentorsCaption: 'Different time zones. One mission.',
+  /** The pill for countries the globe has no pin for. */
+  moreCountries: (n: number) => `+${n} more`,
+  mentorsHeading: (n: string, countries: readonly string[]) =>
+    countries.length > 0
+      ? `${n} mentors gave their time, mentoring from all over the world: ${new Intl.ListFormat('en-GB').format(countries)}. Different time zones. One mission.`
+      : `${n} mentors gave their time. Different time zones. One mission.`,
+  // Pairs (scene 4).
+  pairsKicker: (mentors: string, mentees: string) => `${mentors} mentors · ${mentees} mentees`,
+  pairsUnit: 'mentor–mentee',
+  pairsUnitEnd: 'pairs matched.',
+  pairsCaption: 'Every line, a conversation that moved someone forward.',
+  pairsHeading: (pairs: string, mentors: string, mentees: string) =>
+    `${pairs} mentor–mentee pairs matched, between ${mentors} mentors and ${mentees} mentees. Every line, a conversation that moved someone forward.`,
 } as const;
