@@ -120,11 +120,7 @@ export const GOLD_CONFETTI: readonly Particle[] = (() => {
  * The burst `tau` seconds after it fired, on a canvas `width` wide. Nothing
  * before it fires or once it has fallen away (3.6 s).
  */
-export function confettiAt(
-  set: readonly Particle[],
-  tau: number,
-  width = 390,
-): ConfettiPiece[] {
+export function confettiAt(set: readonly Particle[], tau: number, width = 390): ConfettiPiece[] {
   if (tau <= 0 || tau > 3.6) return [];
   return set.map((p) => {
     const u = Math.max(0, tau - p.delay);

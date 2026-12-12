@@ -67,7 +67,11 @@ export function RecapScene({ t, reduced, view }: SceneProps<RecapView>) {
                 <Icon name={tile.icon} size={arch ? 40 : 18} />
                 <span>
                   <span
-                    className={cx(wrap.disp, styles.stat, !arch && tile.stat.length > 4 && styles.statLong)}
+                    className={cx(
+                      wrap.disp,
+                      styles.stat,
+                      !arch && tile.stat.length > 4 && styles.statLong,
+                    )}
                   >
                     {tile.stat}
                   </span>

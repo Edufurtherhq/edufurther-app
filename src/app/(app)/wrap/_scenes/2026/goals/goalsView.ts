@@ -38,7 +38,8 @@ const ROWS: { key: GoalKey; icon: IconName; tint: GoalRow['tint'] }[] = [
 /** This year's figure per goal: mentees, hours (minutes / 60, one decimal), sessions. */
 function lastYear(l: WrapLetter, key: GoalKey): number | null {
   const f = l.figures;
-  const v = key === 'mentees' ? f.mentees : key === 'hours' ? Math.round(f.minutes / 6) / 10 : f.sessions;
+  const v =
+    key === 'mentees' ? f.mentees : key === 'hours' ? Math.round(f.minutes / 6) / 10 : f.sessions;
   return v > 0 ? v : null;
 }
 

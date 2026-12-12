@@ -33,6 +33,12 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
   const [saved, setSaved] = useState<LetterGoals | null>(view.saved);
   const [sealed, setSealed] = useState(view.sealed);
   const [busy, setBusy] = useState(false);
+  // Goals switched off (the write answers 404): retrying can't work, so only Skip stays.
+  const [off, setOff] = useState(false);
+  // Said aloud once the goals lock in; focus moves to the answer, since the
+  // Set button it was on is gone.
+  const [said, setSaid] = useState('');
+  const answerRef = useRef<HTMLDivElement>(null);
   const done = saved !== null;
   const f = goalsFrame(reduced ? 1 : t, done);
 
@@ -64,8 +70,18 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
     setBusy(false);
     if (outcome === 'ok') {
       setSaved(values);
+      setSaid(
+        C.goalsLockedSaid(
+          C.goalValue(formatCount(values.mentees), C.goalUnit.mentees),
+          C.goalValue(formatCount(values.hours), C.goalUnit.hours),
+          C.goalValue(formatCount(values.sessions), C.goalUnit.sessions),
+        ),
+      );
       ctl.cueState({ done: true });
       ctl.setMode('timeline', SET_MS);
+    } else if (outcome === 'off') {
+      setOff(true);
+      ctl.toast(C.goalsOff);
     } else if (outcome === 'sealed') {
       setSealed(true);
       ctl.toast(C.goalsSealed);
@@ -74,6 +90,11 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
       ctl.toast(outcome === 'invalid' ? C.goalsInvalid : C.goalsFailed);
     }
   };
+
+  // After a save the Set button unmounts: focus goes to the answer, not <body>.
+  useEffect(() => {
+    if (said) answerRef.current?.focus({ preventScroll: true });
+  }, [said]);
 
   const skip = () => {
     ctl.cue(EVENT_CUES.tap);
@@ -122,8 +143,8 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
             {headline}
           </p>
         </div>
-        <p className={styles.sub} style={{ opacity: sealed && !done ? 1 : f.subOpacity }}>
-          {sealed && !done ? C.goalsSealed : C.goalsSub}
+        <p className={styles.sub} style={{ opacity: (sealed || off) && !done ? 1 : f.subOpacity }}>
+          {sealed && !done ? C.goalsSealed : off && !done ? C.goalsOff : C.goalsSub}
         </p>
       </div>
 
@@ -206,14 +227,16 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
               className={styles.cta}
               style={{ opacity: f.ctaOpacity, pointerEvents: f.ctaLive ? 'auto' : 'none' }}
             >
-              <button
-                type="button"
-                className={cx(wrap.btn, wrap.btnMint)}
-                aria-busy={busy || undefined}
-                onClick={set}
-              >
-                {C.setGoals(next)}
-              </button>
+              {!off && (
+                <button
+                  type="button"
+                  className={cx(wrap.btn, wrap.btnMint)}
+                  aria-busy={busy || undefined}
+                  onClick={set}
+                >
+                  {C.setGoals(next)}
+                </button>
+              )}
               <button type="button" className={cx(styles.skip, wrap.focus)} onClick={skip}>
                 {C.skipGoals}
               </button>
@@ -223,7 +246,7 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
       )}
 
       {done && saved && (
-        <div className={styles.done}>
+        <div className={styles.done} ref={answerRef} tabIndex={-1}>
           <div
             className={styles.stamp}
             style={{
@@ -262,6 +285,9 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
         </div>
       )}
 
+      <p className="sr-only" role="status">
+        {said}
+      </p>
       {!reduced && <Confetti pieces={f.confetti} />}
     </div>
   );

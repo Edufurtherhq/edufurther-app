@@ -300,3 +300,7 @@
 .stampFace .stampYear {
   letter-spacing: -0.05em;
 }
+/* Focus lands here after a save (the Set button is gone); it isn't a control. */
+.done:focus {
+  outline: none;
+}
