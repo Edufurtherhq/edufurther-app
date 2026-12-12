@@ -227,6 +227,66 @@ export const WRAP_COPY = {
   sameTimeIn: (unit: string) => `The same time, in ${unit}`,
   unitMin: (n: string) => `${n} min`,
   eachUnit: (n: string) => `${n} minutes each`,
+  // ---- Contract v2 (the engineering handoff, 12 Dec) ------------------------
+  // Plain words. Never "only" or "just", no comparisons with other mentors, and
+  // never the words active, light or tier.
+
+  // Minutes: what the time would fly (rules.travel), in the lecture ticket's place.
+  travelHead: 'The same time, in flights',
+  travelRoute: {
+    lagos_accra: 'Lagos to Accra',
+    lagos_london: 'Lagos to London',
+    round_trip: 'Lagos to London, return',
+  },
+  travelEach: {
+    lagos_accra: 'about 1 hour each way',
+    lagos_london: 'about 6½ hours each way',
+    round_trip: 'about 13 hours each',
+  },
+  travelLine: (
+    route: 'lagos_accra' | 'lagos_london' | 'round_trip',
+    n: number,
+    almost: boolean,
+  ) => {
+    const about = almost ? 'almost ' : '';
+    if (route === 'round_trip')
+      return `That's ${about}${n} ${n === 1 ? 'round trip' : 'round trips'} between Lagos and London.`;
+    const to = route === 'lagos_accra' ? 'Accra' : 'London';
+    return `That's ${about}${n} ${n === 1 ? 'flight' : 'flights'} from Lagos to ${to}.`;
+  },
+  minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
+
+  // Member since, when the all-time figures are hidden: the first session's date.
+  firstSession: 'Your first session',
+  firstSessionOn: (weekday: string, date: string) => `${weekday}, ${date}.`,
+  firstSessionSub: 'The day your story on EduFurther started.',
+  memberSinceSaid: (monthYear: string) => `You have been on EduFurther since ${monthYear}.`,
+  firstSessionSaid: (date: string) => `Your first session on EduFurther was on ${date}.`,
+
+  // Reach.
+  reachSaid: (n: number) =>
+    `${n} ${n === 1 ? 'mentee' : 'mentees'} trusted you with their academic goals.`,
+
+  // Consistency as a calendar (rules.month_view 'calendar').
+  calendarMonth: (month: string, days: string) =>
+    days ? `${month}: sessions on ${days}` : `${month}: no dates`,
+  calendarChart: (parts: string) => `Your sessions by date. ${parts}.`,
+  consistencySaid: (n: number, busiest: string) =>
+    `You showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year, and ${busiest} was your busiest.`,
+
+  // Rhythm with no guess (rules.day_guess false).
+  dayLead: 'The day you mentored most:',
+  rhythmSaid: (day: string) => `You mentored most on ${day}.`,
+
+  // Topics (v2): the top topic and its sessions.
+  topicSessions: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`,
+  topicsSaid: (topic: string, n: number) =>
+    `People needed your help most with ${topic}: ${n} ${n === 1 ? 'session' : 'sessions'}.`,
+  tileTopTopic: (topic: string) => `sessions on ${topic.toLowerCase()}`,
+
+  // Archetype.
+  archetypeSaid: (article: string, word: string, line: string) =>
+    `Your mentor signature: ${article ? `${article} ` : ''}${word}. ${line}`,
 } as const;
 
 /**

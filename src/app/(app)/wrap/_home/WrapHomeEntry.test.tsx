@@ -112,6 +112,15 @@ describe('WrapHomeEntry (PRD 32, Mentor Home)', () => {
     await act(async () => {});
     expect(screen.queryByText('not_an_icon')).toBeNull();
   });
+
+  it('no archetype (a null icon, contract v2): the stamp shows the letter, never a blank', async () => {
+    const none = { ...letter, banner: { ...letter.banner!, archetypeIcon: null } };
+    render(<WrapHomeEntry editions={[none]} now={now} />);
+    await screen.findByRole('region');
+    await act(async () => {});
+    expect(screen.getByText('mail')).toBeInTheDocument();
+    expect(screen.queryByText('null')).toBeNull();
+  });
 });
 
 describe('useWrapHomeReady (Home holds its skeleton, so the banner never pushes it down)', () => {

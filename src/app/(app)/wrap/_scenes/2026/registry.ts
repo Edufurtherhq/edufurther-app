@@ -1,4 +1,4 @@
-import type { WrapLetter } from '@/lib/api/data/wraps';
+import type { WrapLetter, WrapSceneKey } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
@@ -137,7 +137,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     minDwellSeconds: 10,
     ground: () => 'mint',
     tile: { label: C.reachKicker, icon: 'groups' },
-    select: selectReach,
+    select: (l: WrapLetter) => selectReach(l, playsScene(l, 'returning')),
     Component: ReachScene,
   }),
   consistency: defineScene({
@@ -199,6 +199,11 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     Component: LetterScene,
   }),
 };
+
+/** The letter plays `key`: this design has the scene and the server listed it. */
+export function playsScene(l: WrapLetter, key: WrapSceneKey): boolean {
+  return Object.hasOwn(REGISTRY_2026, key) && l.scenes.includes(key);
+}
 
 /** The scene the Download / Share bar starts on (the design: from Minutes). */
 export const BAR_FROM_2026 = 'minutes';

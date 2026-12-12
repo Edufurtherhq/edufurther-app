@@ -15,7 +15,9 @@ const view: RhythmView = {
     sub: 'Wednesday · 33%',
     caption1: 'Right in the middle of a busy week, you made time.',
     caption2: null,
+    icon: null,
   },
+  dayGuess: true,
 };
 
 describe('RhythmScene', () => {

@@ -19,8 +19,10 @@ const DRUM = [styles.drumBlue, styles.drumMint, styles.drumGold, styles.drumMint
  * its name and line. The stamp carries the archetype's own glyph (the design
  * drew each archetype's art by hand; the content file names an icon).
  */
-export function ArchetypeScene({ t, view }: SceneProps<ArchetypeView>) {
-  const f = archetypeFrame(t);
+export function ArchetypeScene({ t, reduced, view }: SceneProps<ArchetypeView | null>) {
+  // Reduced motion: the badge at rest, named (the final frame).
+  const f = archetypeFrame(reduced ? 1 : t);
+  if (!view) return null;
   const long = isLongWord(view.word);
   return (
     <div className={styles.scene}>
@@ -108,6 +110,8 @@ export function ArchetypeScene({ t, view }: SceneProps<ArchetypeView>) {
         <p className={styles.line} style={{ opacity: f.lineOpacity }}>
           {view.line}
         </p>
+        {/* One sentence for a screen reader, whatever has faded in so far. */}
+        <p className="sr-only">{C.archetypeSaid(view.article, view.word, view.line)}</p>
       </div>
     </div>
   );

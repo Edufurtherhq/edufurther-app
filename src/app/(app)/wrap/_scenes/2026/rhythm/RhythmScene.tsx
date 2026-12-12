@@ -11,6 +11,7 @@ import { Stamp } from '../stamp/Stamp';
 import { splitLastWord } from '../stamp/stampView';
 import { ANSWER_MS, fractionOf, rhythmFrame, weekdayBars, type RhythmView } from './rhythmFrame';
 import { useEarlierAnswer } from '../shared/useEarlierAnswer';
+import { useRevealOnly } from '../shared/useRevealOnly';
 import styles from './RhythmScene.module.css';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -58,7 +59,10 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
     ctl.setMode('timeline', ANSWER_MS);
   });
   const [picked, setPicked] = useState<number | null>(typeof earlier === 'number' ? earlier : null);
-  const answered = picked !== null;
+  // v2 rules.day_guess false: no question; the day is stated, with no guess to react to.
+  const direct = !view.dayGuess;
+  useRevealOnly(ctl, direct, ANSWER_MS);
+  const answered = picked !== null || direct;
   const f = rhythmFrame(reduced ? 1 : t, answered);
   const day = weekdayName(view.favouriteDay);
 
@@ -102,7 +106,12 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
     );
   }
 
-  const react = picked === view.favouriteDay ? C.dayRight : C.dayWrong(weekdayName(picked));
+  const react =
+    picked === null
+      ? C.dayLead
+      : picked === view.favouriteDay
+        ? C.dayRight
+        : C.dayWrong(weekdayName(picked));
   const share = C.dayShare(fractionOf(view.favouriteDayPct), view.favouriteDayPct, day);
   const stamp = view.stamp;
   const [nameLead, nameLast] = stamp ? splitLastWord(stamp.name) : ['', ''];
@@ -111,6 +120,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   return (
     <div className={styles.scene}>
       <div className={cx(wrap.mono, styles.kicker)}>{C.rhythmKicker}</div>
+      <p className="sr-only">{C.rhythmSaid(day)}</p>
       <div className={styles.answer}>
         <div
           className={styles.first}
@@ -123,6 +133,8 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
           <div
             className={cx(wrap.disp, styles.dayName)}
             style={{ opacity: f.dayOpacity, transform: `translateY(${f.dayY.toFixed(1)}px)` }}
+            // Said by the summary above.
+            aria-hidden
           >
             {day}.
           </div>
@@ -158,6 +170,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
               tilt={-3}
               drop={f.drop}
               art={<WeekArt weekdays={view.weekdays} favourite={view.favouriteDay} />}
+              icon={stamp.icon}
             />
             <div
               className={cx(wrap.disp, styles.name)}

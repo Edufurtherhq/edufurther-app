@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ok, problem } from '@/lib/api/mock/respond';
+import type { WireWrapLetter } from '@/lib/api/data/wrapsWire';
 import { mockWrapLetterFor } from '@/lib/api/mock/wraps';
 
 /**
@@ -12,5 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
   const letter = mockWrapLetterFor((await params).key);
   if (!letter) return problem(404, { title: 'Not Found' });
   await new Promise((r) => setTimeout(r, 250));
-  return ok('/api/v1/wraps/{key}/me', 'get', letter);
+  // A v2 letter's content may hold a null archetype, which the spec doesn't
+  // allow until the backend PR lands (the v2 shapes are hand-written).
+  return ok('/api/v1/wraps/{key}/me', 'get', letter as WireWrapLetter);
 }

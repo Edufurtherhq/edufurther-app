@@ -43,6 +43,27 @@ export function recapView(l: WrapLetter): RecapView {
   const momentum = l.scenes.includes('momentum');
   const hasShare = f.sharePct !== null;
   const top = f.topics[0];
+  // v2 names the top topic by sessions, never a percentage.
+  const topTopic = f.topTopic;
+  const arch = l.content.archetype;
+  const monthsTile: RecapTile = {
+    icon: 'calendar_month',
+    stat: formatCount(f.activeMonths),
+    label: C.tileMonths,
+    tone: 'blueTint',
+  };
+  const busiestTile: RecapTile = {
+    icon: 'trending_up',
+    stat: monthName(f.busiestMonth, 'short'),
+    label: C.tileBusiestMonth,
+    tone: 'blueTint',
+  };
+  const stampsTile = (tone: TileTone): RecapTile => ({
+    icon: 'workspace_premium',
+    stat: formatCount(l.content.stamps.length),
+    label: C.tileStamps,
+    tone,
+  });
 
   const tiles: RecapTile[] = [
     {
@@ -53,25 +74,11 @@ export function recapView(l: WrapLetter): RecapView {
     },
     { icon: 'schedule', stat: formatCount(f.minutes), label: C.tileMinutes, tone: 'blue' },
     { icon: 'groups', stat: formatCount(f.mentees), label: C.tileMentees, tone: 'mint' },
-    momentum
-      ? {
-          icon: 'trending_up',
-          stat: monthName(f.busiestMonth, 'short'),
-          label: C.tileBusiestMonth,
-          tone: 'blueTint',
-        }
-      : {
-          icon: 'calendar_month',
-          stat: formatCount(f.activeMonths),
-          label: C.tileMonths,
-          tone: 'blueTint',
-        },
-    {
-      icon: icon(l.content.archetype.icon, 'anchor'),
-      stat: l.content.archetype.name,
-      label: C.tileSignature,
-      tone: 'gold',
-    },
+    momentum ? busiestTile : monthsTile,
+    // No archetype (v2): the stamps take the middle, so the green tile can't repeat them.
+    arch
+      ? { icon: icon(arch.icon, 'anchor'), stat: arch.name, label: C.tileSignature, tone: 'gold' }
+      : stampsTile('gold'),
     {
       icon: 'event_repeat',
       stat: weekdayName(f.favouriteDay, 'short'),
@@ -85,13 +92,17 @@ export function recapView(l: WrapLetter): RecapView {
           label: C.recapShare,
           tone: 'green',
         }
-      : {
-          icon: 'workspace_premium',
-          stat: formatCount(l.content.stamps.length),
-          label: C.tileStamps,
-          tone: 'green',
-        },
-    top
+      : arch
+        ? stampsTile('green')
+        : { ...(momentum ? monthsTile : busiestTile), tone: 'green' },
+    topTopic
+      ? {
+          icon: 'lightbulb',
+          stat: formatCount(topTopic.sessions),
+          label: C.tileTopTopic(topTopic.displayName),
+          tone: 'mintTint',
+        }
+      : top && topTopic === undefined
       ? {
           icon: 'lightbulb',
           stat: `${Math.round(top.pct)}%`,

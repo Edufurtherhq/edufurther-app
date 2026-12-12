@@ -52,6 +52,7 @@ export function StampBlock({
         drop={drop}
         small
         art={art}
+        icon={stamp.icon}
       />
       <div className={cx(wrap.ital, styles.cap1)} style={{ opacity: cap1 }}>
         {stamp.caption1}

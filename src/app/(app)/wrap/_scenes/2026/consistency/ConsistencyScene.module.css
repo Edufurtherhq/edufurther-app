@@ -148,3 +148,45 @@
 .sunrise .sun {
   fill: var(--wrap-gold-500);
 }
+
+/* v2's calendar (month_view 'calendar'), in the bars' place: no design yet.
+   The months side by side on the bars' baseline, each at most 150px wide. */
+.calendar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  min-height: 168px;
+}
+.cal {
+  flex: 1 1 0;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.calMonth {
+  font-size: var(--wrap-text-10);
+  color: var(--navy-900);
+}
+/* Navy on the blue-tint ground: the busiest month's name, underlined in gold. */
+.calMonth[data-busiest] {
+  text-decoration: underline 2px var(--wrap-gold-500);
+  text-underline-offset: 3px;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.calDay {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--navy-900) 10%, transparent);
+}
+.calInk {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: var(--blue-500);
+}

@@ -35,16 +35,18 @@ const FOUNDING_ART = (
  */
 export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceView>) {
   const f = memberSinceFrame(reduced ? 1 : t);
-  const stats = [
-    { n: view.allTime.months, label: C.allTimeMonths },
-    { n: view.allTime.mentees, label: C.allTimeMentees },
-    { n: view.allTime.sessions, label: C.allTimeSessions },
-  ];
+  const { stats, firstSession: first } = view;
   const s = view.stamp;
+  const said = first
+    ? C.firstSessionSaid(`${first.weekday}, ${first.date}`)
+    : view.since
+      ? C.memberSinceSaid(view.since.monthYear)
+      : null;
   const of = s ? C.stampOf(s.slot, s.of) : '';
 
   return (
     <div className={styles.scene}>
+      {said && <p className="sr-only">{said}</p>}
       {/* Covered by the circle (opacity 0): not read out then. */}
       <div
         className={styles.intro}
@@ -52,33 +54,49 @@ export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceVie
         aria-hidden={f.introOpacity === 0}
       >
         <div className={cx(wrap.mono, styles.kicker)} style={fade(f.kicker)}>
-          {C.memberSince}
+          {first ? C.firstSession : C.memberSince}
         </div>
-        {view.since && (
-          <h2 className={cx(wrap.head, styles.headline)} style={fade(f.headline, f.headlineY)}>
-            {C.storyStarted(view.since.weekday)}
+        {first ? (
+          <h2
+            className={cx(wrap.head, styles.headline)}
+            style={fade(f.headline, f.headlineY)}
+            aria-hidden
+          >
             <span className={cx(wrap.ital, styles.month)}>
-              {C.storyMonth(view.since.monthYear)}
+              {C.firstSessionOn(first.weekday, first.date)}
             </span>
           </h2>
+        ) : (
+          view.since && (
+            <h2 className={cx(wrap.head, styles.headline)} style={fade(f.headline, f.headlineY)}>
+              {C.storyStarted(view.since.weekday)}
+              <span className={cx(wrap.ital, styles.month)}>
+                {C.storyMonth(view.since.monthYear)}
+              </span>
+            </h2>
+          )
         )}
         <p className={styles.sub} style={fade(f.sub)}>
-          {C.knowYou}
+          {first ? C.firstSessionSub : C.knowYou}
         </p>
-        <div className={styles.stats}>
-          {stats.map((st, i) => {
-            const at = f.stats[i] ?? { p: 1, opacity: 1 };
-            return (
-              <div key={st.label} className={styles.stat} style={fade(at.opacity)}>
-                <p className={cx(wrap.disp, styles.figure)}>{formatCount(countUp(st.n, at.p))}</p>
-                <p className={styles.figureLabel}>{st.label}</p>
-              </div>
-            );
-          })}
-        </div>
-        <p className={cx(wrap.ital, styles.counting)} style={fade(f.stillCounting)}>
-          {C.stillCounting}
-        </p>
+        {stats.length > 0 && (
+          <div className={styles.stats}>
+            {stats.map((st, i) => {
+              const at = f.stats[i] ?? { p: 1, opacity: 1 };
+              return (
+                <div key={st.label} className={styles.stat} style={fade(at.opacity)}>
+                  <p className={cx(wrap.disp, styles.figure)}>{formatCount(countUp(st.n, at.p))}</p>
+                  <p className={styles.figureLabel}>{st.label}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {stats.length > 0 && (
+          <p className={cx(wrap.ital, styles.counting)} style={fade(f.stillCounting)}>
+            {C.stillCounting}
+          </p>
+        )}
       </div>
 
       {s && (
@@ -108,6 +126,7 @@ export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceVie
               tilt={-3}
               drop={f.stamp}
               art={FOUNDING_ART}
+              icon={s.icon}
             />
             <p className={cx(wrap.ital, styles.caption1)} style={fade(f.caption1)}>
               {s.caption1}
