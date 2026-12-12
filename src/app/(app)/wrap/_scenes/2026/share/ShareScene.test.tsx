@@ -19,6 +19,9 @@ describe('ShareScene', () => {
     expect(screen.getByRole('img', { name: /33\.6% of all mentoring time/ })).toBeInTheDocument();
     expect(screen.getByText('1 in every 3 minutes')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'tap to reveal' })).toBeNull();
+    // Focus moves to the answer, which reads the final figure, not the count-up.
+    const answer = screen.getByText('33.6%').parentElement!.parentElement!;
+    expect(answer).toHaveFocus();
   });
 
   it('with no share, asks nothing and lets the letter move on', () => {

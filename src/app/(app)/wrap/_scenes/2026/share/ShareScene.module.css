@@ -18,6 +18,10 @@
 .answer {
   transform-origin: 50% 0;
 }
+/* Focused by script on reveal, to be read out; not a control, so no ring. */
+.answer:focus {
+  outline: none;
+}
 
 .kicker {
   font-size: var(--wrap-text-11);

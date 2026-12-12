@@ -11,6 +11,7 @@ describe('TopicsScene', () => {
     const { rerender } = render(<TopicsScene t={1} reduced={false} view={view} ctl={ctl} />);
     fireEvent.click(screen.getByRole('button', { name: 'Interview prep' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
+    expect(ctl.answer).toHaveBeenCalledWith('interview-preparation');
     expect(ctl.setMode).toHaveBeenCalledWith('dwell', ANSWER_MS);
 
     rerender(<TopicsScene t={1} reduced={false} view={view} ctl={ctl} />);
@@ -26,6 +27,17 @@ describe('TopicsScene', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Document preparation' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: false });
     expect(screen.getByText('You knew it.')).toBeInTheDocument();
+  });
+
+  it('lists the options A to Z, not by rank', () => {
+    render(<TopicsScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      expect.stringContaining('Document preparation'),
+      expect.stringContaining('Interview prep'),
+      expect.stringContaining('Scholarships & funding'),
+      expect.stringContaining('School & program selection'),
+      expect.stringContaining('Test prep'),
+    ]);
   });
 
   it('reads the whole question while it is still being typed', () => {

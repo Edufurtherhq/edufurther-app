@@ -16,6 +16,16 @@ const ICONS: Readonly<Record<string, IconName>> = {
   'interview-preparation': 'forum',
   'test-preparation': 'edit_note',
 };
+/**
+ * The quiz's options, as indexes into the ranked topics, in label order. The
+ * design lists them by rank, which always puts the answer first; the owner
+ * chose a stable A–Z order instead (2026-12-11). The answer still ranks by pct.
+ */
+export const optionOrder = (topics: readonly WrapTopic[]): number[] =>
+  topics
+    .map((_, i) => i)
+    .sort((a, b) => topics[a]!.displayName.localeCompare(topics[b]!.displayName, 'en'));
+
 export const topicIcon = (slug: string): IconName => ICONS[slug] ?? 'lightbulb';
 
 /** The question, typed in while the scene waits (4.2 s, LetterV2 scene 8 v8q). */

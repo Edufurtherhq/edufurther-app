@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { formatTenths } from '@/lib/utils/format';
@@ -22,7 +22,13 @@ export const REVEAL_MS = 3400;
 export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
   const [revealed, setRevealed] = useState(false);
   const [cleared, setCleared] = useState(0);
+  const answerRef = useRef<HTMLDivElement>(null);
   const pct = view.sharePct;
+
+  // The card goes when revealed: the answer takes the focus, and is read out.
+  useEffect(() => {
+    if (revealed) answerRef.current?.focus();
+  }, [revealed]);
 
   // No share (the backend leaves the scene out then): nothing to ask, move on.
   useEffect(() => {
@@ -81,13 +87,19 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
   const shown = reduced ? pct : f.shown;
   return (
     <div
+      ref={answerRef}
+      tabIndex={-1}
       className={styles.answer}
       style={{ transform: `scale(${(reduced ? 1 : f.zoom).toFixed(3)})` }}
     >
       <div className={cx(wrap.mono, styles.kicker)}>{C.shareKicker}</div>
+      {/* The figure counts up; a screen reader hears the final one. */}
       <div className={cx(wrap.disp, styles.pct)}>
-        {formatTenths(shown)}
-        <span className={styles.pctSign}>%</span>
+        <span className="sr-only">{`${formatTenths(pct)}%`}</span>
+        <span aria-hidden>
+          {formatTenths(shown)}
+          <span className={styles.pctSign}>%</span>
+        </span>
       </div>
       <div className={cx(wrap.head, styles.ofAll)}>{C.shareOfAll}</div>
       <svg

@@ -8,7 +8,7 @@ import { inSentence } from '@/lib/utils/format';
 import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
-import { answerFrame, askFrame, topicIcon, type TopicsView } from './topicsFrame';
+import { answerFrame, askFrame, optionOrder, topicIcon, type TopicsView } from './topicsFrame';
 import styles from './TopicsScene.module.css';
 
 /** The answer's length once a topic is picked (LetterV2 anim(4200)). */
@@ -41,6 +41,7 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
     ctl.firstTap();
     ctl.cue(EVENT_CUES.tap);
     ctl.cueState({ done: true, wrong: k !== 0 });
+    ctl.answer(topics[k]!.slug);
     setPick(k);
     ctl.setMode('dwell', ANSWER_MS);
   };
@@ -63,17 +64,20 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
           // Not reachable before it's shown.
           inert={f.optionsOpacity === 0}
         >
-          {topics.map((x, k) => (
-            <button
-              key={x.slug}
-              type="button"
-              className={cx(styles.opt, wrap.focus)}
-              onClick={() => choose(k)}
-            >
-              <Icon name={topicIcon(x.slug)} size={22} />
-              {x.displayName}
-            </button>
-          ))}
+          {optionOrder(topics).map((k) => {
+            const x = topics[k]!;
+            return (
+              <button
+                key={x.slug}
+                type="button"
+                className={cx(styles.opt, wrap.focus)}
+                onClick={() => choose(k)}
+              >
+                <Icon name={topicIcon(x.slug)} size={22} />
+                {x.displayName}
+              </button>
+            );
+          })}
         </div>
       </div>
     );
