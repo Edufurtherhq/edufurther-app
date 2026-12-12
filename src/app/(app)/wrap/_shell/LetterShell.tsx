@@ -47,6 +47,8 @@ export type LetterShellProps<L> = {
   sound: SoundPort;
   onClose: () => void;
   onSceneEnter?: (key: string, index: number) => void;
+  /** A scene's quiz answer (minutes, rhythm, topics), for the state write. */
+  onAnswer?: (key: string, answer: number | string) => void;
   /** Saves the letter (PNG). Absent: no download button (switch off). Resolves once saved. */
   onDownload?: () => Promise<void>;
   /** Opens the carousel. Absent: no share button. */
@@ -76,6 +78,7 @@ export function LetterShell<L>({
   sound,
   onClose,
   onSceneEnter,
+  onAnswer,
   onDownload,
   onShare,
 }: LetterShellProps<L>) {
@@ -135,6 +138,10 @@ export function LetterShell<L>({
   const release = useLatest(sound.release);
   useEffect(() => () => release.current(), [release]);
 
+  // The answer goes with the scene on screen when it is given.
+  const answerTo = useLatest((a: number | string) => {
+    if (scene) onAnswer?.(scene.key, a);
+  });
   const ctl: SceneControls = useMemo(
     () => ({
       setMode: player.setMode,
@@ -144,8 +151,9 @@ export function LetterShell<L>({
       cueState: player.setCue,
       firstTap: sound.firstTap,
       toast: say,
+      answer: (a) => answerTo.current(a),
     }),
-    [player, sound, say],
+    [player, sound, say, answerTo],
   );
 
   // A tap anywhere also wakes sound (LetterV2 wake()).

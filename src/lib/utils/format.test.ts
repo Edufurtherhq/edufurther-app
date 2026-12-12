@@ -4,8 +4,10 @@ import {
   formatLetterDate,
   formatLongDay,
   formatShortDate,
+  monthName,
   timeAgo,
   viewerZone,
+  weekdayName,
 } from './format';
 import { newestFirst } from './reviewable';
 
@@ -104,5 +106,21 @@ describe('formatLetterDate', () => {
     expect(formatLetterDate('2026-12-01')).toBe('1 December 2026');
     expect(formatLetterDate('2026-12-01T00:00:00Z', 'short')).toBe('1 Dec 2026');
     expect(formatLetterDate('soon')).toBe('soon');
+  });
+});
+
+describe('monthName / weekdayName', () => {
+  it('names a month by its number, at each width', () => {
+    expect(monthName(1)).toBe('January');
+    expect(monthName(11, 'short')).toBe('Nov');
+    expect(monthName(9, 'short')).toBe('Sep');
+    expect(monthName(2, 'narrow')).toBe('F');
+  });
+
+  it('names an ISO weekday, Monday first', () => {
+    expect(weekdayName(1)).toBe('Monday');
+    expect(weekdayName(3)).toBe('Wednesday');
+    expect(weekdayName(7, 'short')).toBe('Sun');
+    expect(weekdayName(6, 'narrow')).toBe('S');
   });
 });

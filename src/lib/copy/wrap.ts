@@ -31,6 +31,60 @@ export const WRAP_COPY = {
   sealRing: (year: number) => `EDUFURTHER MENTOR WRAP ${year} ·`,
   open: 'Open my envelope',
   letterhead: 'EduFurther',
+  // The stamps (consistency or momentum, rhythm; member since has the first).
+  stampOf: (n: number, of: number) => `Stamp ${n} of ${of}`,
+  earned: ' earned you ',
+  something: 'something.',
+  // Reach.
+  reachKicker: 'Mentees mentored',
+  reachSub: (n: number) =>
+    n === 1
+      ? 'mentee who trusted you with their academic goals.'
+      : 'mentees who trusted you with their academic goals.',
+  cameBack: (n: number) => `${n} came back`,
+  cameBackRest: ' for more sessions with you.',
+  reachCaption: "People don't book a second and third session unless the first one helped.",
+  reachDots: (mentees: number, returning: number) =>
+    returning > 0
+      ? `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}, ${returning} of whom came back`
+      : `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}`,
+  reachCards: (n: number) =>
+    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Future 01 to Future ${String(n).padStart(2, '0')}`,
+  future: 'Future',
+  // Consistency.
+  consistencyKicker: 'Monthly consistency',
+  showedUp: (n: number) => `you showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year.`,
+  busiestMonth: (month: string) => `And ${month} was your busiest month.`,
+  // Which stretch of the year was busiest: the line before the stamp.
+  stretch: {
+    early: 'That early rush in the year',
+    late: 'That late surge',
+    middle: 'That busy stretch',
+  },
+  monthsChart: (parts: string) => `Sessions by month: ${parts}.`,
+  monthPart: (month: string, n: number) => `${month} ${n}`,
+  // Momentum (V3).
+  momentumKicker: 'Your momentum',
+  builtUpTo: (year: number) => `Your ${year} built up to`,
+  // A strong finish only when the busiest month came late in the year.
+  momentumSub: {
+    late: 'Your busiest month, and you finished the year stronger than you started it.',
+    other: 'Your busiest month of the year.',
+  },
+  busiestNode: (month: string) => `${month} · busiest`,
+  momentumChart: (parts: string) => `Your year building up: ${parts}.`,
+  // Rhythm.
+  rhythmKicker: 'Your mentoring rhythm',
+  dayAsk: 'One more guess. Which day did you mentor the most?',
+  tapDay: 'Tap a day',
+  dayRight: 'You guessed it. Of course you did.',
+  dayWrong: (day: string) => `You guessed ${day}. Close, but…`,
+  // "A third of your sessions (33%) happened on a Wednesday."
+  dayShare: (fraction: string | null, pct: number, day: string) =>
+    fraction
+      ? { lead: `${fraction} of your sessions `, pct: `(${pct}%)`, rest: ` happened on a ${day}.` }
+      : { lead: '', pct: `${pct}%`, rest: ` of your sessions happened on a ${day}.` },
+  makesYou: 'That makes you a…',
 } as const;
 
 /**

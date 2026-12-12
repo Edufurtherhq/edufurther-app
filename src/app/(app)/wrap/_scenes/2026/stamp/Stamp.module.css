@@ -1,0 +1,78 @@
+/* A 2026 stamp (LetterV2/V3.dc.html): a 200×240 perforated white edge around
+   a coloured face, its name at the top and its line at the bottom. The art is
+   the scene's own SVG, drawn on the 180×220 face. */
+
+.holder {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
+  width: 200px;
+  height: 240px;
+}
+/* Consistency and momentum draw it at 80%: a 160×192 box. */
+.small {
+  width: 160px;
+  height: 192px;
+}
+.small .shrink {
+  transform: scale(0.8);
+  transform-origin: 0 0;
+}
+
+.paper {
+  position: relative;
+  width: 200px;
+  height: 240px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--white);
+}
+.face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--navy-900);
+}
+.face[data-face='blue'] {
+  background: var(--blue-500);
+  color: var(--white);
+}
+.face[data-face='gold'] {
+  background: var(--wrap-gold-500);
+}
+.face[data-face='mint'] {
+  background: var(--wrap-mint-bright);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+}
+
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20px;
+  margin: 0;
+  text-align: center;
+}
+.name[data-size='22'] {
+  font-size: var(--wrap-text-22);
+}
+.name[data-size='24'] {
+  font-size: var(--wrap-text-24);
+}
+.name[data-size='26'] {
+  top: 22px;
+  font-size: var(--wrap-text-26);
+}
+
+.sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: var(--wrap-text-10);
+}

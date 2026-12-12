@@ -100,6 +100,14 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     [editionKey, mutate],
   );
 
+  // A quiz answer, for metrics only: a failed save is not the mentor's problem.
+  const onAnswer = useCallback(
+    (key: string, answer: number | string) => {
+      if (isWrapSceneKey(key)) mutate({ quizAnswer: { sceneKey: key, answer } }, { onError: () => {} });
+    },
+    [mutate],
+  );
+
   // An error only while there is nothing to show: a background refetch that
   // fails mid-read keeps the letter on screen.
   const currentFailed = !!current.error && current.data === null;
@@ -125,6 +133,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
       sound={sound}
       onClose={onClose}
       onSceneEnter={onSceneEnter}
+      onAnswer={onAnswer}
     />
   );
 }

@@ -1,7 +1,15 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
+import { ConsistencyScene } from './consistency/ConsistencyScene';
+import { selectConsistency } from './consistency/consistencyFrame';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
+import { MomentumScene } from './momentum/MomentumScene';
+import { selectMomentum } from './momentum/momentumFrame';
+import { ReachScene } from './reach/ReachScene';
+import { selectReach } from './reach/reachFrame';
+import { RhythmScene } from './rhythm/RhythmScene';
+import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
 
 /**
  * The 2026 design's scenes (Mentor Wrap 2026 · Airmail, LetterV2/V3.dc.html),
@@ -24,6 +32,41 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
       dated: formatLetterDate(l.edition.letterDate),
     }),
     Component: EnvelopeScene,
+  }),
+  reach: defineScene({
+    key: 'reach',
+    durationMs: 5000,
+    initialMode: 'dwell',
+    minDwellSeconds: 10,
+    ground: () => 'mint',
+    select: selectReach,
+    Component: ReachScene,
+  }),
+  consistency: defineScene({
+    key: 'consistency',
+    durationMs: 16000,
+    initialMode: 'timeline',
+    ground: () => 'blueTint',
+    select: selectConsistency,
+    Component: ConsistencyScene,
+  }),
+  // V3's lighter year: in consistency's place (the backend sends one or the other).
+  momentum: defineScene({
+    key: 'momentum',
+    durationMs: 16000,
+    initialMode: 'timeline',
+    ground: () => 'blueTint',
+    select: selectMomentum,
+    Component: MomentumScene,
+  }),
+  rhythm: defineScene({
+    key: 'rhythm',
+    durationMs: ASK_MS,
+    initialMode: 'wait',
+    asks: true,
+    ground: () => 'violet',
+    select: selectRhythm,
+    Component: RhythmScene,
   }),
 };
 

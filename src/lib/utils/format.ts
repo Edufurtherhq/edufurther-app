@@ -249,3 +249,22 @@ export function timeAgo(isoInstant: string, now = new Date()): string {
         : [Math.floor(mins / 1440), 'day'];
   return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
 }
+
+/**
+ * A month of the year by number (1 = January): "November", "Sep" or "N".
+ * UTC on a fixed day, so no zone moves it. en-US: en-GB shortens September
+ * to "Sept", and the wrap's labels are three letters.
+ */
+export function monthName(month: number, width: 'long' | 'short' | 'narrow' = 'long'): string {
+  const d = new Date(Date.UTC(2026, month - 1, 15));
+  return new Intl.DateTimeFormat('en-US', { month: width, timeZone: 'UTC' }).format(d);
+}
+
+/**
+ * A day of the week by ISO number (1 = Monday … 7 = Sunday): "Wednesday",
+ * "Wed" or "W". 5 Jan 2026 is a Monday.
+ */
+export function weekdayName(isoDay: number, width: 'long' | 'short' | 'narrow' = 'long'): string {
+  const d = new Date(Date.UTC(2026, 0, 4 + isoDay));
+  return new Intl.DateTimeFormat('en-GB', { weekday: width, timeZone: 'UTC' }).format(d);
+}
