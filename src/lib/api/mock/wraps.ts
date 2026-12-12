@@ -378,7 +378,8 @@ const stamp = () => new Date().toISOString();
 export function mockPatchWrapState(p: WireWrapStatePatch): WireWrapState {
   saved = {
     ...saved,
-    first_opened_at: saved.first_opened_at ?? stamp(),
+    // As BE #788: a scene or quiz answer opens the letter; Remind me later alone doesn't.
+    first_opened_at: saved.first_opened_at ?? (p.last_scene_key || p.quiz_answer ? stamp() : null),
     last_scene_key: p.last_scene_key ?? saved.last_scene_key,
     banner_dismissed: p.banner_dismissed ? true : saved.banner_dismissed,
   };

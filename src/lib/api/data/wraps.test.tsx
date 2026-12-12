@@ -30,6 +30,7 @@ vi.mock('./session', () => ({
 
 const {
   publicQuoteByline,
+  localStatePatch,
   toPublicQuote,
   toWrapLetter,
   usePatchWrapState,
@@ -365,6 +366,18 @@ describe('wrap writes', () => {
       await expect(result.current.mutateAsync()).rejects.toMatchObject({ status: 403 });
     });
     expect(cachedState()?.sealedAt).toBeNull();
+  });
+});
+
+describe('localStatePatch (as BE #788)', () => {
+  const base = toWrapLetter(goodnessLetter()).state;
+  it('Remind me later alone does not mark the letter opened', () => {
+    expect(localStatePatch(base, { bannerDismissed: true }, 'now').firstOpenedAt).toBeNull();
+  });
+  it('a scene marks it opened once, and keeps the first time', () => {
+    const a = localStatePatch(base, { lastSceneKey: 'envelope' }, 't1');
+    expect(a.firstOpenedAt).toBe('t1');
+    expect(localStatePatch(a, { lastSceneKey: 'letter' }, 't2').firstOpenedAt).toBe('t1');
   });
 });
 
