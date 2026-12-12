@@ -77,11 +77,8 @@
 
   /* Type sizes on the letter's fixed 390x780 canvas (LetterV2.dc.html). Not the
      --text-* scale: that steps down on phones, and the letter scales as one
-     drawing instead, so a size here is the design's px at 100%. Restored: a
-     merge into the letter shell branch had dropped them, leaving every
-     var(--wrap-text-*) unset. 8 and 220 are the Home banner's stamp year and
-     background numeral (Main.dc.html). */
-  --wrap-text-8: 8px;
+     drawing instead, so a size here is the design's px at 100%. A test
+     (wrapTokens.test.ts) fails if any wrap CSS uses one that isn't here. */
   --wrap-text-9: 9px;
   --wrap-text-10: 10px;
   --wrap-text-11: 11px;
@@ -124,10 +121,12 @@
   --wrap-text-168: 168px;
   --wrap-text-190: 190px;
   --wrap-text-210: 210px;
-  --wrap-text-220: 220px;
 
-  /* Home banner (Main.dc.html): the envelope's fold line, and the slim bar's
-     hairline (between --blue-50 and --blue-100, which the DS doesn't name). */
+  /* Home banner (Main.dc.html): the stamp's year and the outlined numeral,
+     the envelope's fold line, and the slim bar's hairline (between --blue-50
+     and --blue-100, which the DS doesn't name). */
+  --wrap-text-8: 8px;
+  --wrap-text-220: 220px;
   --wrap-envelope-line: #c9d7ee;
   --wrap-note-line: #cce0ff;
 }
