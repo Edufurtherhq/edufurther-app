@@ -1,13 +1,14 @@
 import type { MapPin } from '@/lib/api/data/platformWrap';
+import { CENTROIDS } from './centroids';
 
 /**
  * Where a country's pin sits on the mentors' globe (PlatformWrap.dc.html
  * s2m): a circle at (270, 560), radius 196, on the 540×960 canvas.
  *
  * The design places seven countries by hand; those keep its places. Any other
- * country is projected from its centroid (a small static table, only the
- * countries the wrap's data has held) and nudged clear of the pins already
- * down. A country with no centroid, or no free place, gets no pin: the scene
+ * country is projected from its centroid (centroids.ts, every ISO 3166-1
+ * alpha-2 country) and nudged clear of the pins already down. A code with no
+ * centroid (not ISO), or a pin with no free place, gets no pin: the scene
  * counts it in a "+N more" pill instead.
  */
 
@@ -25,18 +26,6 @@ const DRAWN: Readonly<Record<string, readonly [number, number]>> = {
   US: [140, 540],
   MY: [360, 660],
   NZ: [250, 740],
-};
-
-/**
- * Country centroids, [latitude, longitude] in degrees (rounded), for the
- * countries in the data that the design does not place (the 2026 mock and
- * dev mentors). Add a row when a mentor lives somewhere new; until then that
- * country is counted, not pinned.
- */
-const CENTROIDS: Readonly<Record<string, readonly [number, number]>> = {
-  NG: [9.6, 8.1],
-  IE: [53.2, -8.1],
-  NL: [52.2, 5.6],
 };
 
 /** The globe's face: longitude halved round 10° E, so the whole world is on show. */
