@@ -2,6 +2,8 @@
    canvas. What moves is set inline from memberSinceFrame(). */
 
 .scene {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -97,7 +99,9 @@
   margin-top: 14px;
   min-height: 14px;
   font-size: var(--wrap-text-11);
-  color: var(--wrap-mint-bright);
+  /* Contrast: the design's mint (#00D66D) is 4.4:1 on blue-700, under 4.5:1
+     for 11px text, so white, as every small line on a blue ground. */
+  color: var(--white);
 }
 .stamp {
   margin-top: 26px;
@@ -118,23 +122,13 @@
   color: var(--white);
 }
 
-/* ── stamp 1's art ── */
-.art {
-  position: absolute;
-  inset: 0;
-  background: var(--wrap-gold-500);
-  color: var(--navy-900);
-}
-.artLines {
-  position: absolute;
-  inset: 0;
-}
+/* ── stamp 1's art (the Stamp draws the face, name, figure and line) ── */
 .glow {
   fill: var(--white);
   fill-opacity: 0.32;
 }
 .dots,
-.frame,
+.frameLine,
 .rule {
   fill: none;
   stroke: var(--navy-900);
@@ -143,30 +137,9 @@
   stroke-width: 1.2;
   stroke-dasharray: 2 5;
 }
-.frame {
+.frameLine {
   stroke-width: 1.5;
 }
 .rule {
   stroke-width: 1;
-}
-.artName,
-.artNumeral,
-.artSub {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: center;
-}
-.artName {
-  top: 18px;
-  font-size: var(--wrap-text-10);
-}
-.artNumeral {
-  top: 40px;
-  font-size: var(--wrap-text-150);
-  line-height: 1;
-}
-.artSub {
-  bottom: 12px;
-  font-size: var(--wrap-text-10);
 }

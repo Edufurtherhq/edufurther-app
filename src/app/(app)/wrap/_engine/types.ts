@@ -1,3 +1,4 @@
+import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { CueName, CueOpts, SceneCueState, WrapSound } from '@/lib/wrap/sound';
 import type { SceneMode } from './timeline';
@@ -39,6 +40,35 @@ export type SceneControls = {
   firstTap: () => void;
   /** A short message in the letter's toast. */
   toast: (message: string) => void;
+  /**
+   * Record this scene's quiz answer (PRD 32: kept for metrics only). The
+   * letter sends it for the scene on screen; a preview sends nothing.
+   */
+  answer: (answer: number | string) => void;
+  /** Saves the mentor's goals for next year (the goals scene). */
+  saveGoals: (goals: LetterGoals) => Promise<WriteOutcome>;
+  /** Seals the letter (the final letter's seal). Idempotent. */
+  seal: () => Promise<WriteOutcome>;
+};
+
+/** Next year's goals, as a scene sets them. */
+export type LetterGoals = { mentees: number; hours: number; sessions: number };
+
+/**
+ * How a scene's write went, already read for the scene so it never sees an
+ * HTTP error: `sealed` the letter is sealed, nothing changes any more (409);
+ * `invalid` outside the limits (422); `off` that part is switched off (404);
+ * `failed` anything else (offline, 5xx): worth trying again.
+ */
+export type WriteOutcome = 'ok' | 'sealed' | 'invalid' | 'off' | 'failed';
+
+/** The letter's writes, as the page provides them to the shell. */
+export type LetterWrites = Pick<SceneControls, 'saveGoals' | 'seal'>;
+
+/** No server: every write "succeeds" here (Storybook, tests). */
+export const LOCAL_WRITES: LetterWrites = {
+  saveGoals: async () => 'ok',
+  seal: async () => 'ok',
 };
 
 /** What every scene is rendered with. `V` is the scene's own view of the letter. */
@@ -69,7 +99,7 @@ export type SceneDef<L, V = unknown> = {
   /** The bottom bar (Download / Share) is hidden on this scene while it waits for an answer. */
   asks?: boolean;
   /** Shown in the contents grid; the scene's tile label and icon. */
-  tile?: { label: string; icon: string };
+  tile?: { label: string; icon: IconName };
   /** The scene's slice of the letter. Pure, so it's tested without rendering. */
   select: (letter: L) => V;
   Component: ComponentType<SceneProps<V>>;
@@ -109,7 +139,10 @@ export type SceneRegistry<L> = Readonly<Record<string, SceneEntry<L>>>;
  * What the letter needs from the sound layer: the slice of lib/wrap/sound's
  * WrapSound it uses, so the shell renders and tests without audio.
  */
-export type SoundPort = Pick<WrapSound, 'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'>;
+export type SoundPort = Pick<
+  WrapSound,
+  'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'
+>;
 
 /** Silent: Storybook and tests. */
 export const SILENT: SoundPort = {

@@ -1,19 +1,21 @@
-/* A postage stamp (LetterV2.dc.html): 200×240 white paper, perforated edge,
-   10px margin round the art. A scene scales it down where the design does. */
+/* A 2026 stamp (LetterV2/V3.dc.html): a 200×240 perforated white edge around
+   a coloured face, its name at the top and its line at the bottom. The art is
+   the scene's own SVG, drawn on the 180×220 face. */
 
-.stamp {
-  position: relative;
+.holder {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
   width: 200px;
   height: 240px;
 }
-
-/* The drop shadow (design: drop-shadow 0 6–24px 10–32px navy at .35–.18),
-   drawn once and moved with the lift. */
-.shadow {
-  position: absolute;
-  inset: 6px;
-  background: var(--navy-900);
-  filter: blur(9px);
+/* Consistency and momentum draw it at 80%: a 160×192 box. */
+.small {
+  width: 160px;
+  height: 192px;
+}
+.small .shrink {
+  transform: scale(0.8);
+  transform-origin: 0 0;
 }
 
 .paper {
@@ -24,10 +26,70 @@
   box-sizing: border-box;
   background: var(--white);
 }
-
-.art {
+.face {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  color: var(--navy-900);
+}
+.face[data-face='blue'] {
+  background: var(--blue-500);
+  color: var(--white);
+}
+.face[data-face='gold'] {
+  background: var(--wrap-gold-500);
+}
+.face[data-face='mint'] {
+  background: var(--wrap-mint-bright);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+}
+
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20px;
+  margin: 0;
+  text-align: center;
+}
+.name[data-size='22'] {
+  font-size: var(--wrap-text-22);
+}
+.name[data-size='24'] {
+  font-size: var(--wrap-text-24);
+}
+.name[data-size='26'] {
+  top: 22px;
+  font-size: var(--wrap-text-26);
+}
+/* Stamp 1 (member since): the name small at the top, its figure large. */
+.name[data-size='kicker'] {
+  top: 18px;
+  font-size: var(--wrap-text-10);
+}
+.figure {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  text-align: center;
+  font-size: var(--wrap-text-150);
+  line-height: 1;
+}
+
+.sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: var(--wrap-text-10);
+}
+.name[data-size='kicker'] ~ .sub {
+  bottom: 12px;
 }

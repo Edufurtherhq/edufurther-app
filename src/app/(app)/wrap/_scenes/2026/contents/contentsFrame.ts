@@ -1,6 +1,6 @@
 import { warpContentsTime } from '@/lib/wrap/sound';
 import { easeBack, easeInOut, easeOut, segment } from '../../../_engine/timeline';
-import { confettiAt, makeConfetti, type ConfettiAt } from '../frame';
+import { CONTENTS_CONFETTI, confettiAt, type ConfettiPiece } from '../frame';
 
 /**
  * Contents at a moment (LetterV2.dc.html scene 3, its maths as drawn). 18 s on
@@ -25,17 +25,6 @@ export const BREAK_LINES = [
   { role: 'disp', size: 124, lh: 0.86, mt: 6 },
 ] as const;
 
-/** The burst under the break: 48 pieces, six colours (the scene's CSS names them). */
-const BURST = makeConfetti({
-  seed: 11,
-  count: 48,
-  colours: 6,
-  angle: [48, 84],
-  speed: [760, 1280],
-  drift: [150, 280],
-  maxDelay: 0.12,
-});
-
 export type TileFrame = {
   opacity: number;
   y: number;
@@ -57,7 +46,7 @@ export type ContentsFrame = {
   shallRotate: number;
   headOpacity: number;
   tiles: TileFrame[];
-  confetti: ConfettiAt[];
+  confetti: ConfettiPiece[];
 };
 
 /** The grid at rest (raw t): every tile in, the heading up, not yet growing. */
@@ -79,7 +68,7 @@ export function contentsFrame(t: number, tileCount: number): ContentsFrame {
       y: (1 - easeOut(p)) * 24,
       labels: first ? 1 - sg(0.86, 0.9) : 1,
       active: p > 0.5 && t < 0.84,
-      grow: first ? { x: -x * Z, y: -y * Z, sx, sy, rx: r / sx, ry: r / sy } : null,
+      grow: first ? { x: 0 - x * Z, y: 0 - y * Z, sx, sy, rx: r / sx, ry: r / sy } : null,
     };
   });
   const tau = t * 18 - 0.27 * 15;
@@ -96,6 +85,6 @@ export function contentsFrame(t: number, tileCount: number): ContentsFrame {
     shallRotate: -30 * (1 - easeOut(sg(0.27, 0.36))),
     headOpacity: sg(0.49, 0.53) * fadeGrid,
     tiles,
-    confetti: confettiAt(BURST, tau, { fadeAt: 2.4, until: 3.4 }),
+    confetti: confettiAt(CONTENTS_CONFETTI, tau, CANVAS.w, { fadeAt: 2.4, until: 3.4 }),
   };
 }

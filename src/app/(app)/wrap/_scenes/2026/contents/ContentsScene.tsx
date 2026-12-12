@@ -9,6 +9,7 @@ import { wrap } from '@/styles/wrap';
 import { GROUND_TONE } from '../../../_engine/grounds';
 import grounds from '../../../_engine/grounds.module.css';
 import type { SceneProps } from '../../../_engine/types';
+import { Confetti } from '../shared/Confetti';
 import { BREAK_LINES, CONTENTS_REST_T, contentsFrame, tileAt } from './contentsFrame';
 import type { ContentsView } from './contentsView';
 import styles from './ContentsScene.module.css';
@@ -144,23 +145,7 @@ export function ContentsScene({ t, reduced, view, ctl }: SceneProps<ContentsView
         );
       })}
 
-      {f.confetti.length > 0 && (
-        <div className={styles.confetti} aria-hidden>
-          {f.confetti.map((c, i) => (
-            <span
-              key={i}
-              className={cx(styles.piece, c.round && styles.round)}
-              data-colour={c.colour}
-              style={{
-                width: `${c.w}px`,
-                height: `${c.h}px`,
-                opacity: c.opacity,
-                transform: `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) rotate(${c.rotate.toFixed(1)}deg) scaleX(${c.flipX.toFixed(3)})`,
-              }}
-            />
-          ))}
-        </div>
-      )}
+      <Confetti pieces={f.confetti} />
     </div>
   );
 }

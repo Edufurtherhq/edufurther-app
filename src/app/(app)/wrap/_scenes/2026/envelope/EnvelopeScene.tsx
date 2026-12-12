@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useState, type CSSProperties } from 'react';
-import { BrandLogo } from '@/components/atoms/BrandLogo/BrandLogo';
+import { useState, type CSSProperties } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import { typed } from '../../../_engine/timeline';
+import { WrapSeal } from '../../../_parts/WrapSeal';
 import type { SceneProps } from '../../../_engine/types';
 import { envelopeFrame } from './envelopeFrame';
 import styles from './EnvelopeScene.module.css';
@@ -30,7 +30,6 @@ const FLAP = 'M0,8 Q0,0 8,0 L312,0 Q320,0 320,8 L170,112 Q160,119 150,112 Z';
  */
 export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView>) {
   const [opened, setOpened] = useState(false);
-  const ringId = useId();
   const f = envelopeFrame(t, opened);
   const px = (n: number) => `${n.toFixed(1)}px`;
 
@@ -126,23 +125,15 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
             <path d="M10,6 L160,108 L310,6" className={styles.flapLine} />
           </svg>
         </div>
-        <div
+        <WrapSeal
+          year={view.year}
+          size="lg"
           className={styles.seal}
           style={{
             opacity: f.sealOpacity,
             transform: `scale(${f.sealScale.toFixed(3)}) rotate(${f.sealRotate.toFixed(1)}deg)`,
           }}
-        >
-          <svg width="128" height="128" viewBox="0 0 128 128" className={styles.ring}>
-            <path id={ringId} d="M64,64 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" fill="none" />
-            <text textLength="280" lengthAdjust="spacing">
-              <textPath href={`#${ringId}`}>{C.sealRing(view.year)}</textPath>
-            </text>
-          </svg>
-          <div className={styles.sealCentre}>
-            <BrandLogo variant="mark" width={54} height={23} />
-          </div>
-        </div>
+        />
       </div>
 
       <div className={styles.action} style={{ opacity: f.coverOpacity }}>

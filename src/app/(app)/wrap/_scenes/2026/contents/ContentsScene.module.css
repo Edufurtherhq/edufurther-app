@@ -2,6 +2,8 @@
    canvas. What moves is set inline from contentsFrame(). */
 
 .scene {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -156,38 +158,4 @@
 .tileLabel {
   font-size: var(--wrap-text-16);
   line-height: 1.08;
-}
-
-/* ── confetti ── */
-.confetti {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  pointer-events: none;
-}
-.piece {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 1.5px;
-}
-.round {
-  border-radius: 50%;
-}
-.piece[data-colour='0'] {
-  background: var(--wrap-mint-bright);
-}
-.piece[data-colour='1'],
-.piece[data-colour='5'] {
-  background: var(--wrap-gold-500);
-}
-.piece[data-colour='2'] {
-  background: var(--white);
-}
-.piece[data-colour='3'] {
-  background: var(--mint-400);
-}
-.piece[data-colour='4'] {
-  background: var(--mint-200);
 }

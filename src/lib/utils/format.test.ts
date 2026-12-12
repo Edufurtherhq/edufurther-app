@@ -2,11 +2,14 @@ import { REVIEW_COPY } from '@/lib/copy/profile';
 import {
   formatDuration,
   formatLetterDate,
+  formatMonthYear,
+  formatDecimal,
   formatLongDay,
   formatShortDate,
-  formatWeekdayMonth,
+  monthName,
   timeAgo,
   viewerZone,
+  weekdayName,
 } from './format';
 import { newestFirst } from './reviewable';
 
@@ -108,10 +111,33 @@ describe('formatLetterDate', () => {
   });
 });
 
-describe('formatWeekdayMonth', () => {
-  it('names the weekday and month of a date, without moving the day', () => {
-    expect(formatWeekdayMonth('2024-09-13')).toEqual({ weekday: 'Friday', monthYear: 'September 2024' });
-    expect(formatWeekdayMonth('2025-03-04T23:30:00Z')).toEqual({ weekday: 'Tuesday', monthYear: 'March 2025' });
-    expect(formatWeekdayMonth('soon')).toBeNull();
+describe('wrap date and number helpers', () => {
+  it('formatMonthYear: "Sept 2024" short, "September 2024" long, in UTC', () => {
+    expect(formatMonthYear('2024-09-13')).toBe('Sept 2024');
+    expect(formatMonthYear('2024-09-01', 'long')).toBe('September 2024');
+    expect(formatMonthYear('soon')).toBe('soon');
+  });
+
+  it('formatDecimal: separators, at most the given decimals', () => {
+    expect(formatDecimal(2160)).toBe('2,160');
+    expect(formatDecimal(33.6)).toBe('33.6');
+    expect(formatDecimal(2.5)).toBe('2.5');
+    expect(formatDecimal(36)).toBe('36');
+  });
+});
+
+describe('monthName / weekdayName', () => {
+  it('names a month by its number, at each width', () => {
+    expect(monthName(1)).toBe('January');
+    expect(monthName(11, 'short')).toBe('Nov');
+    expect(monthName(9, 'short')).toBe('Sep');
+    expect(monthName(2, 'narrow')).toBe('F');
+  });
+
+  it('names an ISO weekday, Monday first', () => {
+    expect(weekdayName(1)).toBe('Monday');
+    expect(weekdayName(3)).toBe('Wednesday');
+    expect(weekdayName(7, 'short')).toBe('Sun');
+    expect(weekdayName(6, 'narrow')).toBe('S');
   });
 });

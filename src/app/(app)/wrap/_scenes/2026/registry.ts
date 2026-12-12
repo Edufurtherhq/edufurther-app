@@ -1,7 +1,36 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
+import { GOLD_AT, selectArchetype } from './archetype/archetypeFrame';
+import { ArchetypeScene } from './archetype/ArchetypeScene';
+import { selectConsistency } from './consistency/consistencyFrame';
+import { ConsistencyScene } from './consistency/ConsistencyScene';
+import { ContentsScene } from './contents/ContentsScene';
+import { selectContents } from './contents/contentsView';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
+import { GoalsScene } from './goals/GoalsScene';
+import { goalsView } from './goals/goalsView';
+import { LetterScene } from './letter/LetterScene';
+import { MEMBER_SINCE_TURN, selectMemberSince } from './member_since/memberSinceFrame';
+import { MemberSinceScene } from './member_since/MemberSinceScene';
+import { ASK_MS as MINUTES_ASK_MS, selectMinutes } from './minutes/minutesFrame';
+import { MinutesScene } from './minutes/MinutesScene';
+import { letterView } from './letter/letterView';
+import { selectMomentum } from './momentum/momentumFrame';
+import { MomentumScene } from './momentum/MomentumScene';
+import { selectRating } from './rating/ratingFrame';
+import { RatingScene } from './rating/RatingScene';
+import { selectReach } from './reach/reachFrame';
+import { ReachScene } from './reach/ReachScene';
+import { RecapScene } from './recap/RecapScene';
+import { recapView } from './recap/recapView';
+import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
+import { RhythmScene } from './rhythm/RhythmScene';
+import { selectShare } from './share/shareFrame';
+import { ShareScene } from './share/ShareScene';
+import { selectTopics } from './topics/topicsFrame';
+import { TopicsScene } from './topics/TopicsScene';
 
 /**
  * The 2026 design's scenes (Mentor Wrap 2026 · Airmail, LetterV2/V3.dc.html),
@@ -24,6 +53,150 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
       dated: formatLetterDate(l.edition.letterDate),
     }),
     Component: EnvelopeScene,
+  }),
+  // The figures on the pale ground; deep blue once the circle has opened for stamp 1.
+  member_since: defineScene({
+    key: 'member_since',
+    durationMs: 15000,
+    initialMode: 'timeline',
+    ground: (t) => (t >= MEMBER_SINCE_TURN ? 'blueDeep' : 'blueTint'),
+    select: selectMemberSince,
+    Component: MemberSinceScene,
+  }),
+  // The break, then the grid: a tile per scene this letter plays (each scene's `tile`).
+  contents: defineScene({
+    key: 'contents',
+    durationMs: 18000,
+    initialMode: 'timeline',
+    ground: () => 'blueDeep',
+    // Read when a letter opens, after the registry exists.
+    select: (l: WrapLetter) => selectContents(l, REGISTRY_2026),
+    Component: ContentsScene,
+  }),
+  // The minutes quiz: the question types in (4.2 s), a guess restarts it on the answer (11 s).
+  minutes: defineScene({
+    key: 'minutes',
+    durationMs: MINUTES_ASK_MS,
+    initialMode: 'wait',
+    minDwellSeconds: 12,
+    asks: true,
+    ground: () => 'blue',
+    tile: { label: C.minutesKicker, icon: 'schedule' },
+    select: selectMinutes,
+    Component: MinutesScene,
+  }),
+  // Asks first (scratch card); revealed, it restarts (3.4 s) and dwells.
+  share: defineScene({
+    key: 'share',
+    durationMs: 900,
+    initialMode: 'wait',
+    minDwellSeconds: 6,
+    asks: true,
+    ground: () => 'green',
+    tile: { label: C.tileShare, icon: 'pie_chart' },
+    select: selectShare,
+    Component: ShareScene,
+  }),
+  // The topics quiz: the question types in (4.2 s), a pick restarts it (4.2 s) and dwells.
+  topics: defineScene({
+    key: 'topics',
+    durationMs: 4200,
+    initialMode: 'wait',
+    minDwellSeconds: 10,
+    asks: true,
+    ground: () => 'mintTint',
+    tile: { label: C.tileTopics, icon: 'lightbulb' },
+    select: selectTopics,
+    Component: TopicsScene,
+  }),
+  rating: defineScene({
+    key: 'rating',
+    durationMs: 12000,
+    initialMode: 'dwell',
+    minDwellSeconds: 16,
+    ground: () => 'blueTint',
+    tile: { label: C.tileRating, icon: 'star' },
+    select: selectRating,
+    Component: RatingScene,
+  }),
+  archetype: defineScene({
+    key: 'archetype',
+    durationMs: 8000,
+    initialMode: 'dwell',
+    minDwellSeconds: 13,
+    ground: (t) => (t >= GOLD_AT ? 'gold' : 'navy'),
+    // The tile is per design, not per letter: a generic badge, not one archetype's glyph.
+    tile: { label: C.tileArchetype, icon: 'workspace_premium' },
+    select: selectArchetype,
+    Component: ArchetypeScene,
+  }),
+  reach: defineScene({
+    key: 'reach',
+    durationMs: 5000,
+    initialMode: 'dwell',
+    minDwellSeconds: 10,
+    ground: () => 'mint',
+    tile: { label: C.reachKicker, icon: 'groups' },
+    select: selectReach,
+    Component: ReachScene,
+  }),
+  consistency: defineScene({
+    key: 'consistency',
+    durationMs: 16000,
+    initialMode: 'timeline',
+    ground: () => 'blueTint',
+    tile: { label: C.consistencyKicker, icon: 'calendar_month' },
+    select: selectConsistency,
+    Component: ConsistencyScene,
+  }),
+  // V3's lighter year: in consistency's place (the backend sends one or the other).
+  momentum: defineScene({
+    key: 'momentum',
+    durationMs: 16000,
+    initialMode: 'timeline',
+    ground: () => 'blueTint',
+    tile: { label: C.momentumKicker, icon: 'trending_up' },
+    select: selectMomentum,
+    Component: MomentumScene,
+  }),
+  rhythm: defineScene({
+    key: 'rhythm',
+    durationMs: ASK_MS,
+    initialMode: 'wait',
+    asks: true,
+    ground: () => 'violet',
+    tile: { label: C.rhythmTile, icon: 'event_repeat' },
+    select: selectRhythm,
+    Component: RhythmScene,
+  }),
+  // The year at a glance: gold for its first beat, then navy.
+  recap: defineScene({
+    key: 'recap',
+    durationMs: 11000,
+    initialMode: 'timeline',
+    ground: (t) => (t < 0.12 ? 'gold' : 'navy'),
+    select: recapView,
+    Component: RecapScene,
+  }),
+  // Next year's goals: asks, then a 7 s answer once set (GoalsScene).
+  goals: defineScene({
+    key: 'goals',
+    durationMs: 4200,
+    initialMode: 'wait',
+    asks: true,
+    ground: () => 'navy',
+    select: goalsView,
+    Component: GoalsScene,
+  }),
+  // The final letter: holds; its bar is full.
+  letter: defineScene({
+    key: 'letter',
+    durationMs: 1700,
+    initialMode: 'hold',
+    ground: () => 'paper',
+    tile: { label: C.letterTile, icon: 'mail' },
+    select: letterView,
+    Component: LetterScene,
   }),
 };
 

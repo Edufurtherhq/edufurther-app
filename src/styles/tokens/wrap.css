@@ -28,6 +28,8 @@
   --wrap-mint-bright-hover: #00c463;
 
   --wrap-violet-500: #5b3cf5;
+  /* The scratch card's light corner (its gradient runs on to --blue-500, --blue-700). */
+  --wrap-blue-400: #2a7dff;
   --wrap-yellow-200: #ffe98a;
   /* The navy button's hover, one step up from --navy-900. */
   --wrap-navy-800: #14283c;
@@ -75,9 +77,10 @@
     var(--white) 46px 51px
   );
 
-  /* Type sizes on the letter's fixed 390×780 canvas (LetterV2.dc.html). Not the
+  /* Type sizes on the letter's fixed 390x780 canvas (LetterV2.dc.html). Not the
      --text-* scale: that steps down on phones, and the letter scales as one
-     drawing instead, so a size here is the design's px at 100%. */
+     drawing instead, so a size here is the design's px at 100%. A test
+     (wrapTokens.test.ts) fails if any wrap CSS uses one that isn't here. */
   --wrap-text-9: 9px;
   --wrap-text-10: 10px;
   --wrap-text-11: 11px;
@@ -90,12 +93,15 @@
   --wrap-text-18: 18px;
   --wrap-text-19: 19px;
   --wrap-text-20: 20px;
+  --wrap-text-21: 21px;
   --wrap-text-22: 22px;
   --wrap-text-24: 24px;
   --wrap-text-26: 26px;
+  --wrap-text-27: 27px;
   --wrap-text-28: 28px;
   --wrap-text-30: 30px;
   --wrap-text-32: 32px;
+  --wrap-text-33: 33px;
   --wrap-text-34: 34px;
   --wrap-text-36: 36px;
   --wrap-text-38: 38px;
@@ -108,6 +114,7 @@
   --wrap-text-58: 58px;
   --wrap-text-64: 64px;
   --wrap-text-66: 66px;
+  --wrap-text-68: 68px;
   --wrap-text-70: 70px;
   --wrap-text-72: 72px;
   --wrap-text-74: 74px;
@@ -120,4 +127,16 @@
   --wrap-text-168: 168px;
   --wrap-text-190: 190px;
   --wrap-text-210: 210px;
+  /* Half sizes: the final letter's "With thanks from" line (8.5px) and the
+     recap tile labels and goals stamp (9.5px), LetterV2.dc.html. */
+  --wrap-text-8-5: 8.5px;
+  --wrap-text-9-5: 9.5px;
+
+  /* Home banner (Main.dc.html): the stamp's year and the outlined numeral,
+     the envelope's fold line, and the slim bar's hairline (between --blue-50
+     and --blue-100, which the DS doesn't name). */
+  --wrap-text-8: 8px;
+  --wrap-text-220: 220px;
+  --wrap-envelope-line: #c9d7ee;
+  --wrap-note-line: #cce0ff;
 }

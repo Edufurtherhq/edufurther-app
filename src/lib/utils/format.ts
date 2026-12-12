@@ -31,6 +31,14 @@ export function formatDuration(seconds: number): string {
   return `${days} ${days === '1' ? 'day' : 'days'}`;
 }
 
+/** One decimal place, always shown: 33.6, 5.0 (the wrap's share and rating). */
+export function formatTenths(n: number): string {
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(n);
+}
+
 /** A whole-number count with thousands separators: 7320 → "7,320". */
 export function formatCount(n: number): string {
   return Math.round(n).toLocaleString('en-US');
@@ -93,16 +101,18 @@ export function formatLetterDate(isoDate: string, month: 'long' | 'short' = 'lon
 }
 
 /**
- * A calendar date (YYYY-MM-DD) as its weekday and month: { weekday: "Friday",
- * monthYear: "September 2024" } (the wrap letter's "Member since"). UTC, as
- * `formatLetterDate`, so it never moves a day; null for anything not a date.
+ * A calendar date (YYYY-MM-DD) as its month and year: "Sept 2024" short (the
+ * wrap's "Mentor since"), "September 2024" long. UTC, as `formatLetterDate`.
  */
-export function formatWeekdayMonth(isoDate: string): { weekday: string; monthYear: string } | null {
+export function formatMonthYear(isoDate: string, month: 'long' | 'short' = 'short'): string {
   const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return null;
-  const fmt = (o: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(d);
-  return { weekday: fmt({ weekday: 'long' }), monthYear: fmt({ month: 'long', year: 'numeric' }) };
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('en-GB', { month, year: 'numeric', timeZone: 'UTC' }).format(d);
+}
+
+/** A number with at most `digits` decimals and separators: 2160 → "2,160", 33.6 → "33.6". */
+export function formatDecimal(n: number, digits = 1): string {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(n);
 }
 
 /**
@@ -261,4 +271,23 @@ export function timeAgo(isoInstant: string, now = new Date()): string {
         ? [Math.floor(mins / 60), 'hour']
         : [Math.floor(mins / 1440), 'day'];
   return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+}
+
+/**
+ * A month of the year by number (1 = January): "November", "Sep" or "N".
+ * UTC on a fixed day, so no zone moves it. en-US: en-GB shortens September
+ * to "Sept", and the wrap's labels are three letters.
+ */
+export function monthName(month: number, width: 'long' | 'short' | 'narrow' = 'long'): string {
+  const d = new Date(Date.UTC(2026, month - 1, 15));
+  return new Intl.DateTimeFormat('en-US', { month: width, timeZone: 'UTC' }).format(d);
+}
+
+/**
+ * A day of the week by ISO number (1 = Monday … 7 = Sunday): "Wednesday",
+ * "Wed" or "W". 5 Jan 2026 is a Monday.
+ */
+export function weekdayName(isoDay: number, width: 'long' | 'short' | 'narrow' = 'long'): string {
+  const d = new Date(Date.UTC(2026, 0, 4 + isoDay));
+  return new Intl.DateTimeFormat('en-GB', { weekday: width, timeZone: 'UTC' }).format(d);
 }

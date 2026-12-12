@@ -4,38 +4,73 @@ import { wrap } from '@/styles/wrap';
 import type { StampDrop } from '../frame';
 import styles from './Stamp.module.css';
 
-export type StampProps = {
+export type StampFace = 'blue' | 'gold' | 'mint';
+
+type StampProps = {
+  name: string;
+  sub: string;
+  face: StampFace;
+  /**
+   * The name as drawn: a heading at 22, 24 or 26; or `kicker`, small capitals
+   * at the top over a big `figure` (stamp 1, "Founding mentor" over its 1).
+   */
+  nameSize: 22 | 24 | 26 | 'kicker';
+  /** Stamp 1's figure under a kicker name: its slot, drawn large. */
+  figure?: string;
+  /** Its resting tilt, deg (the design: -3 or 3). */
+  tilt: number;
   /** Where the drop is (frame.ts stampDrop). */
   drop: StampDrop;
-  /** The stamp's own tilt at rest, degrees (stamp 1: -3, stamp 2: 3). */
-  tilt: number;
-  /** Read out in place of the art: "Founding mentor, Est. 2024". */
-  label: string;
-  /** The art inside the perforated paper edge (180×220 at full size). */
-  children: ReactNode;
+  /** Drawn at 80% (160×192), as consistency and momentum. */
+  small?: boolean;
+  /** The face's picture: a 180×220 SVG, decorative. */
+  art: ReactNode;
   className?: string;
 };
 
 /**
- * One of the letter's three postage stamps (LetterV2.dc.html .pf stamps), as
- * it drops onto the page. The paper, the perforated edge and the shadow are
- * here; each stamp's art is its scene's. The shadow is its own blurred layer
- * that rises and fades with the lift, so the drop is transform and opacity.
+ * One of the letter's three stamps (LetterV2/V3.dc.html), dropped onto the
+ * page. Its name and line are text, so they are read out; the art is not.
  */
-export function Stamp({ drop, tilt, label, children, className }: StampProps) {
+export function Stamp({
+  name,
+  sub,
+  face,
+  nameSize,
+  figure,
+  tilt,
+  drop,
+  small,
+  art,
+  className,
+}: StampProps) {
   const style: CSSProperties = {
     opacity: drop.opacity,
     transform: `translateY(${drop.y.toFixed(1)}px) rotate(${tilt}deg) rotate(${drop.rotate.toFixed(2)}deg) scale(${drop.scale.toFixed(3)})`,
-  };
-  const shadow: CSSProperties = {
-    opacity: 0.35 - 0.17 * drop.lift,
-    transform: `translateY(${(6 + 18 * drop.lift).toFixed(1)}px) scale(${(1 + 0.06 * drop.lift).toFixed(3)})`,
+    filter: `drop-shadow(0 ${drop.shadowY.toFixed(1)}px ${drop.shadowBlur.toFixed(1)}px rgba(9, 22, 35, ${drop.shadowAlpha.toFixed(3)}))`,
   };
   return (
-    <div className={cx(styles.stamp, className)} style={style} role="img" aria-label={label}>
-      <div className={styles.shadow} style={shadow} aria-hidden />
-      <div className={cx(wrap.pf, styles.paper)} aria-hidden>
-        <div className={styles.art}>{children}</div>
+    <div className={cx(styles.holder, small && styles.small, className)} style={style}>
+      <div className={styles.shrink}>
+        <div className={cx(wrap.pf, styles.paper)}>
+          <div className={styles.face} data-face={face}>
+            <svg width="180" height="220" viewBox="0 0 180 220" className={styles.art} aria-hidden>
+              {art}
+            </svg>
+            <p
+              className={cx(nameSize === 'kicker' ? wrap.mono : wrap.head, styles.name)}
+              data-size={nameSize}
+            >
+              {name}
+            </p>
+            {figure && (
+              <div className={cx(wrap.disp, styles.figure)} aria-hidden>
+                {figure}
+              </div>
+            )}
+            <div className={cx(wrap.mono, styles.sub)}>{sub}</div>
+          </div>
+        </div>
       </div>
     </div>
   );

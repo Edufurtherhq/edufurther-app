@@ -1,5 +1,31 @@
+import type { WrapLetter } from '@/lib/api/data/wraps';
+import { formatMonthYear, weekdayName } from '@/lib/utils/format';
 import { easeInOut, easeOut, segment } from '../../../_engine/timeline';
 import { stampDrop, type StampDrop } from '../frame';
+import { selectStamp, type StampView } from '../stamp/stampView';
+
+export type MemberSinceView = {
+  /** The day they joined, in words; null if the date didn't parse. */
+  since: { weekday: string; monthYear: string } | null;
+  allTime: { months: number; mentees: number; sessions: number };
+  /** Stamp 1, or null when the content file has none in slot 1. */
+  stamp: StampView | null;
+};
+
+export function selectMemberSince(l: WrapLetter): MemberSinceView {
+  const d = new Date(`${l.mentor.memberSince.slice(0, 10)}T12:00:00Z`);
+  return {
+    since: Number.isNaN(d.getTime())
+      ? null
+      : {
+          // getUTCDay is 0 for Sunday; ISO counts it 7.
+          weekday: weekdayName(d.getUTCDay() || 7),
+          monthYear: formatMonthYear(l.mentor.memberSince, 'long'),
+        },
+    allTime: { ...l.figures.allTime },
+    stamp: selectStamp(l, 1),
+  };
+}
 
 /**
  * Member since at a moment (LetterV2.dc.html scene 2, its maths as drawn).

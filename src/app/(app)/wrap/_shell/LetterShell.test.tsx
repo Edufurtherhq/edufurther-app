@@ -92,4 +92,34 @@ describe('LetterShell', () => {
     fireEvent.click(btn);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('dialog')));
   });
+
+  it("sends a scene's quiz answer with that scene's key", () => {
+    const onAnswer = vi.fn();
+    render(
+      <LetterShell
+        letter={{}}
+        year={2026}
+        scenes={[
+          {
+            ...scene('rhythm'),
+            render: ({ ctl }) => (
+              <button type="button" onClick={() => ctl.answer(3)}>
+                Wednesday
+              </button>
+            ),
+          },
+        ]}
+        slideSeconds={6}
+        autoAdvance
+        reduced
+        barFrom="minutes"
+        sealed={false}
+        sound={SILENT}
+        onClose={() => {}}
+        onAnswer={onAnswer}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
+    expect(onAnswer).toHaveBeenCalledWith('rhythm', 3);
+  });
 });

@@ -23,7 +23,13 @@ import {
 import { wrap, wrapRootClassName } from '@/styles/wrap';
 import { GROUND_TONE } from '../_engine/grounds';
 import { wipeClip } from '../_engine/timeline';
-import type { SceneControls, SceneEntry, SoundPort } from '../_engine/types';
+import {
+  LOCAL_WRITES,
+  type LetterWrites,
+  type SceneControls,
+  type SceneEntry,
+  type SoundPort,
+} from '../_engine/types';
 import { usePlayer } from '../_engine/usePlayer';
 import { useFit } from './useFit';
 import styles from './LetterShell.module.css';
@@ -47,10 +53,14 @@ export type LetterShellProps<L> = {
   sound: SoundPort;
   onClose: () => void;
   onSceneEnter?: (key: string, index: number) => void;
+  /** A scene's quiz answer (minutes, rhythm, topics), for the state write. */
+  onAnswer?: (key: string, answer: number | string) => void;
   /** Saves the letter (PNG). Absent: no download button (switch off). Resolves once saved. */
   onDownload?: () => Promise<void>;
   /** Opens the carousel. Absent: no share button. */
   onShare?: () => void;
+  /** The goals and seal writes. Absent: kept here only (Storybook, tests). */
+  writes?: LetterWrites;
 };
 
 /**
@@ -76,8 +86,10 @@ export function LetterShell<L>({
   sound,
   onClose,
   onSceneEnter,
+  onAnswer,
   onDownload,
   onShare,
+  writes = LOCAL_WRITES,
 }: LetterShellProps<L>) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, onClose);
@@ -135,6 +147,10 @@ export function LetterShell<L>({
   const release = useLatest(sound.release);
   useEffect(() => () => release.current(), [release]);
 
+  // The answer goes with the scene on screen when it is given.
+  const answerTo = useLatest((a: number | string) => {
+    if (scene) onAnswer?.(scene.key, a);
+  });
   const ctl: SceneControls = useMemo(
     () => ({
       setMode: player.setMode,
@@ -144,8 +160,11 @@ export function LetterShell<L>({
       cueState: player.setCue,
       firstTap: sound.firstTap,
       toast: say,
+      saveGoals: writes.saveGoals,
+      seal: writes.seal,
+      answer: (a) => answerTo.current(a),
     }),
-    [player, sound, say],
+    [player, sound, say, writes, answerTo],
   );
 
   // A tap anywhere also wakes sound (LetterV2 wake()).
