@@ -1,11 +1,14 @@
-import { toWrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter } from '@/lib/api/mock/wraps';
+import { goodness } from '../sceneTestKit';
 import { fractionOf, rhythmFrame, selectRhythm, weekdayBars } from './rhythmFrame';
 
 describe('selectRhythm', () => {
   it('takes the favourite day, its share, the week and stamp 3', () => {
-    const v = selectRhythm(toWrapLetter(goodnessLetter()));
-    expect(v).toMatchObject({ favouriteDay: 3, favouriteDayPct: 33, weekdays: [6, 5, 12, 5, 4, 2, 2] });
+    const v = selectRhythm(goodness());
+    expect(v).toMatchObject({
+      favouriteDay: 3,
+      favouriteDayPct: 33,
+      weekdays: [6, 5, 12, 5, 4, 2, 2],
+    });
     expect(v.stamp).toMatchObject({ slot: 3, name: 'Midweek Ally' });
   });
 });

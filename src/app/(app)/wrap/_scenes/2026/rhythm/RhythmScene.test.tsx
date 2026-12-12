@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi } from 'vitest';
-import type { SceneControls } from '../../../_engine/types';
+import { mockCtl } from '../sceneTestKit';
 import { RhythmScene } from './RhythmScene';
 import type { RhythmView } from './rhythmFrame';
 
@@ -19,23 +18,12 @@ const view: RhythmView = {
   },
 };
 
-const controls = (): SceneControls => ({
-  setMode: vi.fn(),
-  next: vi.fn(),
-  goTo: vi.fn(),
-  cue: vi.fn(),
-  cueState: vi.fn(),
-  firstTap: vi.fn(),
-  toast: vi.fn(),
-  answer: vi.fn(),
-  saveGoals: vi.fn(),
-  seal: vi.fn(),
-});
-
 describe('RhythmScene', () => {
   it('asks with seven named day buttons', () => {
-    render(<RhythmScene t={1} reduced={false} view={view} ctl={controls()} />);
-    expect(screen.getByRole('heading', { name: /which day did you mentor the most/i })).toBeInTheDocument();
+    render(<RhythmScene t={1} reduced={false} view={view} ctl={mockCtl()} />);
+    expect(
+      screen.getByRole('heading', { name: /which day did you mentor the most/i }),
+    ).toBeInTheDocument();
     const days = screen.getAllByRole('button');
     expect(days.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Monday',
@@ -49,7 +37,7 @@ describe('RhythmScene', () => {
   });
 
   it('a wrong pick restarts the timeline on the answer and records the ISO day', async () => {
-    const ctl = controls();
+    const ctl = mockCtl();
     render(<RhythmScene t={1} reduced={false} view={view} ctl={ctl} />);
     await userEvent.click(screen.getByRole('button', { name: 'Friday' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
@@ -61,7 +49,7 @@ describe('RhythmScene', () => {
   });
 
   it('a right pick is not wrong', async () => {
-    const ctl = controls();
+    const ctl = mockCtl();
     render(<RhythmScene t={1} reduced={false} view={view} ctl={ctl} />);
     await userEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: false });

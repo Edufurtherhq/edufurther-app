@@ -1,0 +1,35 @@
+import { goodness, muhammad } from '../sceneTestKit';
+import { clearedFraction, oneIn, pie, selectShare, shareFrame, underZoom } from './shareFrame';
+
+describe('share scene maths', () => {
+  it('selects the share and the year; null when the mentor has none', () => {
+    expect(selectShare(goodness())).toEqual({ sharePct: 33.6, year: 2026 });
+    expect(selectShare(muhammad()).sharePct).toBeNull();
+  });
+
+  it('reads a share as one minute in N', () => {
+    expect(oneIn(33.6)).toBe(3);
+    expect(oneIn(12.5)).toBe(8);
+    expect(oneIn(90)).toBe(1);
+  });
+
+  it('counts the cleared pixels and grows the number under the card', () => {
+    const alpha = new Uint8Array(64 * 4).fill(255);
+    for (let i = 3; i < alpha.length / 2; i += 64) alpha[i] = 0;
+    expect(clearedFraction(alpha)).toBe(0.5);
+    expect(underZoom(0)).toBe(0.84);
+    expect(underZoom(1)).toBe(1);
+  });
+
+  it('draws the wedge as large as the share, past half with the long arc', () => {
+    expect(pie(33.6, 0).wedge).toContain(' 0 0 1 ');
+    expect(pie(60, 0).wedge).toContain(' 0 1 1 ');
+  });
+
+  it('ends on the full share, the pie and the copy shown', () => {
+    const end = shareFrame(1, 33.6);
+    expect(end.shown).toBe(33.6);
+    expect(end).toMatchObject({ zoom: 1, pieOpacity: 1, youOpacity: 1, copyOpacity: 1 });
+    expect(shareFrame(0, 33.6).shown).toBe(0);
+  });
+});

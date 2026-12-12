@@ -14,7 +14,8 @@ import styles from './RhythmScene.module.css';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
 // The star over the favourite bar: from its top, 6px right of its centre, as drawn (LetterV2).
-const STAR = '0,-29 2.7,-21.7 10.5,-21.4 4.4,-16.6 6.5,-9.1 0,-13.4 -6.5,-9.1 -4.4,-16.6 -10.5,-21.4 -2.7,-21.7';
+const STAR =
+  '0,-29 2.7,-21.7 10.5,-21.4 4.4,-16.6 6.5,-9.1 0,-13.4 -6.5,-9.1 -4.4,-16.6 -10.5,-21.4 -2.7,-21.7';
 
 /** Stamp 3 (LetterV2 "Midweek Ally"): the week's seven bars, the favourite dark with a star. */
 function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite: number }) {

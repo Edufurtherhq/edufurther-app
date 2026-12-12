@@ -1,5 +1,4 @@
-import { toWrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
+import { goodness, muhammad } from '../sceneTestKit';
 import { KEY_SCALE, recapFrame } from './recapFrame';
 import { recapView } from './recapView';
 
@@ -36,7 +35,7 @@ describe('recapFrame', () => {
 
 describe('recapView', () => {
   it('Goodness (V2): the design tiles from her figures; the share stays on the poster', () => {
-    const v = recapView(toWrapLetter(goodnessLetter()));
+    const v = recapView(goodness());
     expect(v.memberSince).toBe('Sept 2024');
     expect(v.tiles.map((t) => t.stat)).toEqual([
       '2024',
@@ -54,7 +53,7 @@ describe('recapView', () => {
   });
 
   it('a lighter year (V3): busiest month, stamps earned, and the day stays instead', () => {
-    const v = recapView(toWrapLetter(muhammadLetter()));
+    const v = recapView(muhammad());
     expect(v.tiles[3]?.icon).toBe('trending_up');
     expect(v.tiles[6]?.label).toBe('stamps earned');
     expect(v.keys).toEqual([1, 5, 2, 4]);

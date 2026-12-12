@@ -1,9 +1,8 @@
-import { goodnessLetter } from '@/lib/api/mock/wraps';
-import { toWrapLetter } from '@/lib/api/data/wraps';
+import { goodness } from '../sceneTestKit';
 import { goalsFrame } from './goalsFrame';
 import { goalDelta, goalsView, stepGoal } from './goalsView';
 
-const letter = () => toWrapLetter(goodnessLetter());
+const letter = () => goodness();
 
 describe('goalsView', () => {
   it('reads three rows with this year to compare and the content limits', () => {

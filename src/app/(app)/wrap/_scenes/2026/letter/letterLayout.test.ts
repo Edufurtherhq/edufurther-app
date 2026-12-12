@@ -1,5 +1,4 @@
-import { goodnessLetter } from '@/lib/api/mock/wraps';
-import { toWrapLetter } from '@/lib/api/data/wraps';
+import { goodness } from '../sceneTestKit';
 import { airmailBands, gradientLine, layoutLetter, wrapLines, HINT_TOP } from './letterLayout';
 import { letterFrame, letterView, psBody } from './letterView';
 
@@ -65,7 +64,7 @@ describe('letterView', () => {
     expect(psBody('P.S.')).toBeNull();
   });
   it('reads the page from the letter', () => {
-    const v = letterView(toWrapLetter(goodnessLetter()));
+    const v = letterView(goodness());
     expect(v.dated).toBe('1 Dec 2026');
     expect(v.paragraphs[0]).toBe('To whom it may concern,');
     expect(v.thanks).toMatch(/^With thanks from \d+ mentees?$/);

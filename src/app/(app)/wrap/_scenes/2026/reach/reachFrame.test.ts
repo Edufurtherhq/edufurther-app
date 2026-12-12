@@ -1,10 +1,9 @@
-import { toWrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
+import { goodness, muhammad } from '../sceneTestKit';
 import { dotCounts, goldIndices, reachFrame, selectReach } from './reachFrame';
 
 describe('selectReach', () => {
   it('takes the mentees and who came back, and the grid for a bigger year', () => {
-    expect(selectReach(toWrapLetter(goodnessLetter()))).toEqual({
+    expect(selectReach(goodness())).toEqual({
       mentees: 21,
       returning: 6,
       layout: 'dots',
@@ -12,10 +11,7 @@ describe('selectReach', () => {
   });
 
   it('gives a year of five or fewer one card each', () => {
-    expect(selectReach(toWrapLetter(muhammadLetter()))).toMatchObject({
-      mentees: 4,
-      layout: 'cards',
-    });
+    expect(selectReach(muhammad())).toMatchObject({ mentees: 4, layout: 'cards' });
   });
 });
 
