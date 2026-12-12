@@ -1,6 +1,8 @@
+import type { PlatformWrap } from '@/lib/api/data/platformWrap';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import type { SceneEntry, SceneRegistry } from '../_engine/types';
 import { BAR_FROM_2026, REGISTRY_2026 } from './2026/registry';
+import { PLATFORM_2026 } from './platform2026/registry';
 
 type Design = {
   registry: SceneRegistry<WrapLetter>;
@@ -36,4 +38,43 @@ export function resolveScenes(
   keys: readonly string[],
 ): SceneEntry<WrapLetter>[] {
   return keys.flatMap((k) => (registry[k] ? [registry[k]] : []));
+}
+
+// ---- The Platform wrap (PRD 32 PR 7) ----------------------------------------
+
+/**
+ * A Platform wrap design: its scenes by key, and the order it plays them in
+ * (the platform payload has no scene list; the design decides). `shows` drops
+ * a scene the year has nothing for (no quotes, no rating).
+ */
+export type PlatformDesign = {
+  registry: SceneRegistry<PlatformWrap>;
+  order: readonly string[];
+  shows?: (key: string, wrap: PlatformWrap) => boolean;
+};
+
+/**
+ * 2026 has one Platform design (PlatformWrap.dc.html). The platform edition's
+ * design_version is the team's to set, so the versions the letters use pick
+ * it too; a 2027 design adds its folder and its own versions here.
+ */
+const PLATFORM_DESIGNS: Readonly<Record<string, PlatformDesign>> = {
+  v1: PLATFORM_2026,
+  v2: PLATFORM_2026,
+  v3: PLATFORM_2026,
+};
+
+export function platformDesignFor(version: string): PlatformDesign | null {
+  return PLATFORM_DESIGNS[version] ?? null;
+}
+
+/** The design's scenes in its order, without the ones this year has nothing for. */
+export function resolvePlatformScenes(
+  design: PlatformDesign,
+  wrap: PlatformWrap,
+): SceneEntry<PlatformWrap>[] {
+  return design.order.flatMap((k) => {
+    const s = design.registry[k];
+    return s && (design.shows?.(k, wrap) ?? true) ? [s] : [];
+  });
 }

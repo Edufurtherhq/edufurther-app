@@ -3,7 +3,7 @@ import { OTHER_ROUTE, routeTemplate } from '@/lib/analytics/route';
 /**
  * Pages a signed-out visitor may open (owner, 2026-11-12): Explore and mentor
  * profiles (browse, and book as a guest), invite links, thank-you video
- * links, and the ways in. `/`
+ * links, the Platform wrap, and the ways in. `/`
  * routes each viewer to their own home itself.
  */
 const PUBLIC_PAGES = new Set([
@@ -15,6 +15,8 @@ const PUBLIC_PAGES = new Set([
   '/invite/[code]',
   // The thank-you video link: the token is the credential (decision 372).
   '/thank-you/[token]',
+  // The Platform wrap's public page (PRD 32 PR 7): anyone, signed in or not.
+  '/wrapped/[year]',
   '/login',
   '/signup',
 ]);

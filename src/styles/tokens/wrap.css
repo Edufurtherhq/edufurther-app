@@ -77,6 +77,18 @@
     var(--white) 46px 51px
   );
 
+  /* The Platform wrap's wider stripe (PlatformWrap.dc.html .air): 14px bands,
+     6px gaps, a 60px period (its drift moves one period). */
+  --wrap-airmail-stripe-wide: repeating-linear-gradient(
+    135deg,
+    var(--blue-500) 0 14px,
+    var(--white) 14px 20px,
+    var(--wrap-gold-500) 20px 34px,
+    var(--white) 34px 40px,
+    var(--wrap-mint-bright) 40px 54px,
+    var(--white) 54px 60px
+  );
+
   /* Type sizes on the letter's fixed 390x780 canvas (LetterV2.dc.html). Not the
      --text-* scale: that steps down on phones, and the letter scales as one
      drawing instead, so a size here is the design's px at 100%. A test
@@ -137,6 +149,8 @@
      and --blue-100, which the DS doesn't name). */
   --wrap-text-8: 8px;
   --wrap-text-220: 220px;
+  /* The Platform wrap's title numerals (PlatformWrap.dc.html s1, on its 540x960 canvas). */
+  --wrap-text-330: 330px;
   --wrap-envelope-line: #c9d7ee;
   --wrap-note-line: #cce0ff;
 }

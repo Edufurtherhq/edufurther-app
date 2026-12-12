@@ -194,6 +194,8 @@ export const SHARED_ROUTES: readonly string[] = [
   '/invite',
   // The thank-you video link: anyone holding it, signed in or not.
   '/thank-you',
+  // The Platform wrap: every role and guests read the same year.
+  '/wrapped',
   // Old app profile links: they only redirect to /mentors.
   '/profile',
   // Any role may be a platform admin; the admin layout lets only admins in.

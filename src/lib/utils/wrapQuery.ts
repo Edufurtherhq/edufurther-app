@@ -39,8 +39,10 @@ export function withWrapQuery(
 }
 
 /**
- * The Platform wrap's page (PRD 32 PR 7), `/wrapped/<year>`. Off until that
- * route ships: Home shows no link that would land on a 404. PR 7 turns it on.
+ * The Platform wrap's page (PRD 32 PR 7), `/wrapped/<year>`: one address for
+ * signed-in mentors and the public. The route exists from PR 7a, but Home
+ * links to it only once this is on: the owner's call, at go-live (until the
+ * backend's switch is on, the page is the 404).
  */
 export const PLATFORM_WRAP_PAGE_LIVE = false;
 export const platformWrapHref = (year: number) => `/wrapped/${year}`;

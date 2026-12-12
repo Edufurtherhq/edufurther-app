@@ -1,0 +1,67 @@
+/* PlatformWrap.dc.html s1, on the 540×960 canvas (px are the design's). */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--white);
+}
+
+.stripe {
+  position: absolute;
+  top: 832px;
+  left: -80px;
+  right: -80px;
+  height: 26px;
+  overflow: hidden;
+}
+.stripeRun {
+  --wrap-drift-by: -60px;
+  --wrap-anim-duration: 2s;
+  width: 900px;
+  height: 26px;
+  background: var(--wrap-airmail-stripe-wide);
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+  letter-spacing: 0.16em;
+}
+
+.year {
+  position: absolute;
+  top: 134px;
+  font-size: var(--wrap-text-330);
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+.head {
+  left: 28px;
+}
+/* The design's gold (#DCB42E) is about 2.3:1 on the blue: the lighter gold
+   clears 3:1 for large text (recorded divergence). */
+.tail {
+  top: 404px;
+  right: 28px;
+  color: var(--wrap-gold-300);
+}
+
+.wrapped {
+  position: absolute;
+  left: 40px;
+  top: 682px;
+  font-size: var(--wrap-text-104);
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+
+.sub {
+  position: absolute;
+  left: 42px;
+  top: 786px;
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-22);
+  font-weight: var(--weight-medium);
+}

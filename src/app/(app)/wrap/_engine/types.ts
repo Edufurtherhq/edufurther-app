@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { CueName, CueOpts, SceneCueState, WrapSound } from '@/lib/wrap/sound';
-import type { SceneMode } from './timeline';
+import type { SceneMode, WipeDir } from './timeline';
 
 /**
  * The ground a scene stands on. The scene says which; the shell turns it into
@@ -103,6 +103,8 @@ export type SceneDef<L, V = unknown> = {
   minDwellSeconds?: number;
   /** The frame's ground at `t` (some scenes change it mid-way). */
   ground: (t: number) => Ground;
+  /** The wipe this scene comes in with (PlatformWrap's own per scene); else the letter's rotation. */
+  wipe?: WipeDir;
   /** The bottom bar (Download / Share) is hidden on this scene while it waits for an answer. */
   asks?: boolean;
   /** Shown in the contents grid; the scene's tile label and icon. */
