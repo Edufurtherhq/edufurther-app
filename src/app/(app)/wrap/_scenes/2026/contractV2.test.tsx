@@ -150,6 +150,8 @@ describe('consistency (v2)', () => {
     expect(
       screen.getByRole('img', { name: /May: sessions on 9\. October: sessions on 5, 13/ }),
     ).toBeInTheDocument();
+    // The letter keeps its shared baseline; only the carousel top-aligns.
+    expect(screen.getByRole('img', { name: /sessions on 9/ })).not.toHaveAttribute('data-align');
     // Stamp 2 stays.
     expect(screen.getAllByText('Stamp 2 of 3').length).toBeGreaterThan(0);
   });

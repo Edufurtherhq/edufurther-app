@@ -1,0 +1,69 @@
+/* Page 1, the letter (CarouselV2/V3.dc.html pg0), on the blue ground. */
+
+.stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 10px;
+}
+.kicker {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+}
+.words {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 96px;
+}
+.concern {
+  margin: 0;
+  font-size: var(--wrap-text-30);
+}
+.recommend {
+  margin: 14px 0 0;
+  font-size: var(--wrap-text-44);
+}
+.name {
+  color: var(--wrap-gold-500);
+}
+/* V3: the founding mentor's first stamp, as a quiet chip. */
+.chip {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 7px var(--space-3);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.14);
+}
+.chipText {
+  font-size: var(--wrap-text-9);
+}
+/* Doubled: its tracking must beat the display role's, whatever loads last. */
+.year.year {
+  position: absolute;
+  left: 22px;
+  bottom: 50px;
+  font-size: var(--wrap-text-150);
+  letter-spacing: -0.06em;
+  color: rgba(255, 255, 255, 0.12);
+}
+.sealAt {
+  position: absolute;
+  right: 30px;
+  bottom: 120px;
+  width: 96px;
+  height: 96px;
+}
+.seal {
+  left: 0;
+  top: 0;
+}
+.swipe {
+  position: absolute;
+  left: 32px;
+  bottom: 62px;
+  font-size: var(--wrap-text-10);
+}

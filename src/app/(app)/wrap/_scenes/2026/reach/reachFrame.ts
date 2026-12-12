@@ -83,12 +83,15 @@ export function dotCounts(mentees: number, returning: number) {
   return { count, gold };
 }
 
+/** The cards' colourings, left to right (LetterV3 CB); v2's sixth card is mint. */
+export const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue', 'mint'] as const;
+
 // The fan as drawn for five cards, by place from left (-1) to right (1).
 const FAN_X = [-118, -60, 0, 60, 118];
 const FAN_R = [-15, -7.5, 0, 7.5, 15];
 const FAN_Y = [26, 8, 0, 8, 26];
-/** The fan's value at place `u` (-1..1), between the drawn five. */
-function fan(table: readonly number[], u: number) {
+/** The fan's value at place `u` (-1..1), between the drawn five (the carousel draws its own five). */
+export function fan(table: readonly number[], u: number) {
   const x = (u + 1) * 2;
   const i = Math.min(3, Math.floor(x));
   const f = x - i;

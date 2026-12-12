@@ -1,0 +1,70 @@
+import { WRAP_COPY } from '@/lib/copy/wrap';
+import { WRAP_CAROUSEL_COPY as C } from '@/lib/copy/wrapCarousel';
+import { cx } from '@/lib/utils/cx';
+import { formatCount, monthName } from '@/lib/utils/format';
+import { wrap } from '@/styles/wrap';
+import {
+  consistencyFrame,
+  type ConsistencyView,
+} from '../../../_scenes/2026/consistency/consistencyFrame';
+import { MonthCalendar } from '../../../_scenes/2026/consistency/MonthCalendar';
+import type { PageProps } from '../../types';
+import { riseStyle } from '../pageMotion';
+import styles from './ConsistencyPage.module.css';
+
+/**
+ * Page 4, consistency (CarouselV2): the active months, then the year as the
+ * letter's consistency scene draws it, bars a month, the busiest in gold;
+ * or, in a year of four active months or fewer (`rules.month_view`), the
+ * calendar with each session's date inked. V3's momentum line is not drawn.
+ */
+export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyView>) {
+  const bars = consistencyFrame(1, view).bars;
+  const chart = C.monthsChart(
+    ctx.first,
+    view.months.map((n, i) => WRAP_COPY.monthPart(monthName(i + 1), n)).join(', '),
+  );
+  return (
+    <>
+      <div className={cx(wrap.mono, styles.kicker)}>{WRAP_COPY.consistencyKicker}</div>
+      <div className={styles.top} style={riseStyle(m.e1)}>
+        <div className={cx(wrap.disp, styles.count)}>{formatCount(view.activeMonths)}</div>
+        <p className={cx(wrap.head, styles.showed)}>{C.showedUp(view.activeMonths, ctx.first)}</p>
+      </div>
+      {view.calendar ? (
+        <MonthCalendar
+          months={view.calendar}
+          busiest={view.busiestMonth}
+          ink={m.e2.opacity}
+          className={styles.calendar}
+          alignTop
+          chartLabel={(parts) => C.calendarChart(ctx.first, parts)}
+        />
+      ) : (
+        <div className={styles.bars} role="img" aria-label={chart}>
+          {bars.map((b, i) => (
+            <div key={i} className={styles.col}>
+              <div className={styles.well}>
+                <div
+                  className={styles.bar}
+                  data-empty={b.empty || undefined}
+                  data-busiest={b.busiest || undefined}
+                  style={{
+                    height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
+                    transform: `scaleY(${m.e2.opacity.toFixed(3)})`,
+                  }}
+                />
+              </div>
+              <span className={cx(wrap.mono, styles.month)} aria-hidden>
+                {monthName(i + 1, 'narrow')}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className={cx(wrap.ital, styles.busiest)} style={riseStyle(m.e3)}>
+        {C.busiest(monthName(view.busiestMonth), ctx.first)}
+      </p>
+    </>
+  );
+}

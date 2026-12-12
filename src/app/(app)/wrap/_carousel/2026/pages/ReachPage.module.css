@@ -1,0 +1,114 @@
+/* Page 3, mentees (CarouselV2/V3.dc.html pg2), on the mint ground. */
+
+.kicker {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+}
+.top {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 56px;
+}
+.top .count {
+  margin-left: -6px;
+  font-size: var(--wrap-text-170);
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+/* V3: a handful of mentees, the figure drawn larger. */
+.top[data-layout='cards'] {
+  top: 52px;
+}
+.top[data-layout='cards'] .count {
+  font-size: var(--wrap-text-180);
+}
+.trusted {
+  margin: var(--space-1) 0 0;
+  font-size: var(--wrap-text-22);
+}
+
+/* V2: seven to a row, the ones who came back in gold. */
+.dots {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 320px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 10px;
+  justify-items: center;
+}
+.dot {
+  width: 26px;
+  height: 26px;
+  fill: var(--navy-900);
+}
+.dot[data-gold] {
+  fill: var(--wrap-gold-500);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--wrap-gold-500) 90%, transparent));
+}
+.dot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.back {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 440px;
+  margin: 0;
+  font-size: var(--wrap-text-20);
+}
+.pill {
+  display: inline-block;
+  padding: 0 var(--space-2) 2px;
+  border-radius: var(--radius-lg);
+  background: var(--navy-900);
+  color: var(--mint-400);
+}
+
+/* V3: a card per mentee, fanned. */
+.fan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 300px;
+  height: 220px;
+}
+.card {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  width: 112px;
+  height: 160px;
+  margin-left: calc(-1 * var(--space-14));
+  padding-top: var(--space-5);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-2xl);
+  transform-origin: 50% 120%;
+  box-shadow:
+    0 14px 26px -12px rgba(9, 22, 35, 0.55),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
+}
+.person {
+  display: block;
+  width: 56px;
+  height: 54px;
+}
+.card .future {
+  margin-top: var(--space-3);
+  font-size: var(--wrap-text-9);
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+}
+.card .cardNo {
+  margin-top: 2px;
+  font-size: var(--wrap-text-32);
+}

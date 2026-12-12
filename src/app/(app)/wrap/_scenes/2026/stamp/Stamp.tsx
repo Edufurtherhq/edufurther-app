@@ -23,8 +23,8 @@ type StampProps = {
   tilt: number;
   /** Where the drop is (frame.ts stampDrop). */
   drop: StampDrop;
-  /** Drawn at 80% (160×192), as consistency and momentum. */
-  small?: boolean;
+  /** `small`: 80% (160×192), as consistency and momentum; `card`: 70% (140×168), the carousel's. */
+  size?: 'small' | 'card';
   /** The face's picture: a 180×220 SVG, decorative. The generic art when `icon` is null. */
   art: ReactNode;
   /**
@@ -47,7 +47,7 @@ export function Stamp({
   figure,
   tilt,
   drop,
-  small,
+  size,
   art,
   icon,
   className,
@@ -58,7 +58,7 @@ export function Stamp({
     filter: `drop-shadow(0 ${drop.shadowY.toFixed(1)}px ${drop.shadowBlur.toFixed(1)}px rgba(9, 22, 35, ${drop.shadowAlpha.toFixed(3)}))`,
   };
   return (
-    <div className={cx(styles.holder, small && styles.small, className)} style={style}>
+    <div className={cx(styles.holder, size && styles[size], className)} style={style}>
       <div className={styles.shrink}>
         <div className={cx(wrap.pf, styles.paper)}>
           <div className={styles.face} data-face={face}>

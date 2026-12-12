@@ -17,6 +17,15 @@
   transform: scale(0.8);
   transform-origin: 0 0;
 }
+/* The carousel's rhythm page draws it at 70%: a 140×168 box. */
+.card {
+  width: 140px;
+  height: 168px;
+}
+.card .shrink {
+  transform: scale(0.7);
+  transform-origin: 0 0;
+}
 
 .paper {
   position: relative;

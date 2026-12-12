@@ -1,0 +1,88 @@
+/* Page 4, consistency (CarouselV2.dc.html pg3), on the blue-tint ground. */
+
+.kicker {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+  color: var(--blue-700);
+}
+.top {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 60px;
+}
+.top .count {
+  margin-left: calc(-1 * var(--space-1));
+  font-size: var(--wrap-text-150);
+  letter-spacing: -0.06em;
+  color: var(--blue-500);
+  font-variant-numeric: tabular-nums;
+}
+.showed {
+  margin: var(--space-1) 0 0;
+  font-size: var(--wrap-text-22);
+}
+
+.bars {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 290px;
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+}
+.col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.well {
+  width: 100%;
+  height: 110px;
+  display: flex;
+  align-items: flex-end;
+}
+.bar {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
+  background: var(--blue-500);
+  transform-origin: 50% 100%;
+}
+.bar[data-empty] {
+  height: 5px;
+  background: transparent;
+  border: 1.5px dashed color-mix(in srgb, var(--navy-900) 45%, transparent);
+}
+.bar[data-busiest] {
+  background: var(--wrap-gold-500);
+  border: 2px solid var(--navy-900);
+}
+.col .month {
+  font-size: var(--wrap-text-9);
+  letter-spacing: 0;
+}
+
+/* month_view 'calendar': the months side by side where the bars would be. */
+.calendar {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 270px;
+  height: 140px;
+}
+
+.busiest {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 432px;
+  margin: 0;
+  font-size: var(--wrap-text-24);
+  color: var(--blue-700);
+}

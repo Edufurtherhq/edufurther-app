@@ -76,7 +76,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       first_name: 'Goodness',
       handle: 'goodness-ajamu',
       profile_url:
-        'https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026',
+        'https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       member_since: '2024-09-13',
     },
     scenes: [
@@ -181,7 +181,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         limits: LIMITS,
       },
       carousel_post:
-        'EduFurther wrote me a letter of recommendation for 2026. Swipe through it, one page at a time.',
+        'EduFurther wrote me a letter of recommendation for 2026. Swipe through it, one page at a time.\n\nApplying to study abroad? Book a session with me: https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       banner_body: 'Goodness, your 2026 letter has arrived.',
       quotes: [
         {
@@ -217,7 +217,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       first_name: 'Muhammad',
       handle: 'muhammad-bello',
       profile_url:
-        'https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026',
+        'https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       member_since: '2025-03-04',
     },
     scenes: [
@@ -317,7 +317,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         limits: LIMITS,
       },
       carousel_post:
-        'EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.',
+        'EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.\n\nApplying to study abroad? Book a session with me: https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       banner_body: 'Muhammad, your 2026 letter has arrived.',
       quotes: [
         {

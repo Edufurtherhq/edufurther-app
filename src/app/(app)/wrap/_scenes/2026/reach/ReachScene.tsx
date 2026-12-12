@@ -5,11 +5,16 @@ import { formatCount } from '@/lib/utils/format';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { PersonFigure } from '../shared/PersonFigure';
+import { MenteeCard } from './MenteeCard';
 import { reachFrame, type ReachView } from './reachFrame';
 import styles from './ReachScene.module.css';
 
-/** The cards' colourings, left to right (LetterV3 CB); v2's sixth card is mint. */
-const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue', 'mint'] as const;
+const CARD_CLASSES = {
+  card: styles.card ?? '',
+  person: styles.person ?? '',
+  future: styles.future ?? '',
+  number: styles.cardNo ?? '',
+};
 
 /**
  * Scene 5, reach (LetterV2 dots / LetterV3 cards; see reachFrame). It holds
@@ -71,22 +76,7 @@ export function ReachScene({ t, reduced, view }: SceneProps<ReachView>) {
               opacity: c.shown ? 1 : 0,
               transform: `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) rotate(${c.rotate.toFixed(2)}deg)`,
             };
-            return (
-              <div key={i} className={styles.card} data-tone={CARD_TONES[i]} style={style}>
-                <svg
-                  width="72"
-                  height="70"
-                  viewBox="0 0 72 70"
-                  aria-hidden
-                  className={styles.person}
-                >
-                  <circle cx="36" cy="20" r="17" opacity="0.85" />
-                  <path d="M4,70 C4,48 18,40 36,40 C54,40 68,48 68,70 Z" />
-                </svg>
-                <div className={cx(wrap.mono, styles.future)}>{C.future}</div>
-                <div className={cx(wrap.disp, styles.cardNo)}>{String(i + 1).padStart(2, '0')}</div>
-              </div>
-            );
+            return <MenteeCard key={i} index={i} classes={CARD_CLASSES} style={style} />;
           })}
         </div>
       )}
