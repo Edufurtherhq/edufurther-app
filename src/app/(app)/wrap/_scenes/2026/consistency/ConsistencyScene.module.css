@@ -23,7 +23,7 @@
   right: 0;
   top: 24px;
 }
-.count {
+.scene .count {
   margin-left: -6px;
   font-size: var(--wrap-text-190);
   letter-spacing: -0.06em;
@@ -91,7 +91,7 @@
 .bar[data-busiest] .glow {
   box-shadow: 0 0 22px 4px color-mix(in srgb, var(--wrap-gold-500) 70%, transparent);
 }
-.month {
+.scene .month {
   font-size: var(--wrap-text-10);
   letter-spacing: 0;
   color: var(--navy-900);

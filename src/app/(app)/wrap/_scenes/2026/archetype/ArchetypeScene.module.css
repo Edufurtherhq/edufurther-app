@@ -170,7 +170,7 @@
   font-size: var(--wrap-text-64);
   white-space: nowrap;
 }
-.word {
+.name .word {
   font-size: var(--wrap-text-70);
   letter-spacing: -0.02em;
   color: var(--blue-700);

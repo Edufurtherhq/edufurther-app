@@ -19,7 +19,7 @@
   font-size: var(--wrap-text-11);
 }
 
-.count {
+.scene .count {
   margin-top: 2px;
   margin-left: calc(-1 * var(--space-2));
   font-size: var(--wrap-text-210);
@@ -129,13 +129,13 @@
 .person {
   display: block;
 }
-.future {
+.card .future {
   margin-top: var(--space-4);
   font-size: var(--wrap-text-11);
   letter-spacing: 0.2em;
   opacity: 0.8;
 }
-.cardNo {
+.card .cardNo {
   margin-top: var(--space-1);
   font-size: var(--wrap-text-40);
   letter-spacing: -0.03em;

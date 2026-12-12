@@ -2,6 +2,8 @@
    What moves is set inline from goalsFrame(); these are the fixed parts. */
 
 .scene {
+  /* Reset the app body's 1.45: the design measures from normal, like every other scene. */
+  line-height: normal;
   position: absolute;
   inset: 0;
   overflow: hidden;

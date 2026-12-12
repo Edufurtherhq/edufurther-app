@@ -113,7 +113,7 @@
   inset: -13px -6px;
 }
 
-.pct {
+.answer .pct {
   margin-top: 6px;
   font-size: var(--wrap-text-116);
   letter-spacing: -0.05em;
