@@ -1,4 +1,3 @@
-import type { WrapSceneKey } from '@/lib/api/data/pendingWraps';
 import type { CueName, CueOpts, MusicIntensity } from './cueNames';
 
 /**
@@ -6,9 +5,25 @@ import type { CueName, CueOpts, MusicIntensity } from './cueNames';
  * (LetterV2.dc.html, cues(a, b)). A cue fires when the scene's progress t
  * crosses its threshold. Keys are the PRD 32 scene_key names.
  */
-// The scene keys are the data layer's one list (PRD 32 scene_key), not a copy.
-export { WRAP_SCENE_KEYS as SCENE_KEYS } from '@/lib/api/data/pendingWraps';
-export type SceneKey = WrapSceneKey;
+export const SCENE_KEYS = [
+  'envelope',
+  'member_since',
+  'contents',
+  'minutes',
+  'reach',
+  'consistency',
+  'momentum',
+  'rhythm',
+  'share',
+  'topics',
+  'rating',
+  'archetype',
+  'recap',
+  'goals',
+  'letter',
+] as const;
+
+export type SceneKey = (typeof SCENE_KEYS)[number];
 
 /**
  * Where the scene stands. `done` is the scene's one action: the envelope
