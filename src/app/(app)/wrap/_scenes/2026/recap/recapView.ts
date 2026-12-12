@@ -12,15 +12,7 @@ import {
 
 /** A tile's colours, by the design's mosaic (RECAP bg / fg), as a class key. */
 export type TileTone =
-  | 'blueDeep'
-  | 'blue'
-  | 'mint'
-  | 'blueTint'
-  | 'gold'
-  | 'violet'
-  | 'green'
-  | 'mintTint'
-  | 'white';
+  'blueDeep' | 'blue' | 'mint' | 'blueTint' | 'gold' | 'violet' | 'green' | 'mintTint' | 'white';
 
 export type RecapTile = { icon: IconName; stat: string; label: string; tone: TileTone };
 
@@ -90,7 +82,7 @@ export function recapView(l: WrapLetter): RecapView {
       ? {
           icon: 'pie_chart',
           stat: `${formatDecimal(f.sharePct ?? 0)}%`,
-          label: C.tileShare,
+          label: C.recapShare,
           tone: 'green',
         }
       : {
@@ -100,7 +92,12 @@ export function recapView(l: WrapLetter): RecapView {
           tone: 'green',
         },
     top
-      ? { icon: 'lightbulb', stat: `${Math.round(top.pct)}%`, label: top.displayName, tone: 'mintTint' }
+      ? {
+          icon: 'lightbulb',
+          stat: `${Math.round(top.pct)}%`,
+          label: `${C.topicsTop} · ${top.displayName.toLowerCase()}`,
+          tone: 'mintTint',
+        }
       : {
           icon: 'event_repeat',
           stat: formatCount(f.returning),
@@ -108,7 +105,7 @@ export function recapView(l: WrapLetter): RecapView {
           tone: 'mintTint',
         },
     f.rating
-      ? { icon: 'star', stat: formatRating(f.rating.value), label: C.tileRating, tone: 'white' }
+      ? { icon: 'star', stat: formatRating(f.rating.value), label: C.ratingLabel, tone: 'white' }
       : {
           icon: 'event_available',
           stat: formatCount(f.sessions),

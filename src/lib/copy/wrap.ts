@@ -148,9 +148,8 @@ export const WRAP_COPY = {
   tileBusiestMonth: 'your busiest month',
   tileSignature: 'your mentor signature',
   tileDay: (pct: number) => `busiest day · ${pct}%`,
-  tileShare: 'of all mentoring time',
+  recapShare: 'of all mentoring time',
   tileStamps: 'stamps earned',
-  tileRating: 'average rating',
   tileSessions: 'sessions this year',
   tileReturning: 'came back for more',
 
