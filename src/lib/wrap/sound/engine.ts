@@ -111,8 +111,10 @@ export function setEnabled(value: boolean, rememberChoice: boolean): void {
   emit();
 }
 
+// Flips what the button shows: after release() sound is on but asleep, and
+// reads off, so one press must turn it on, not save "off".
 export function toggle(): void {
-  setEnabled(!on, true);
+  setEnabled(!isOn(), true);
 }
 
 export function setMusic(value: boolean): void {

@@ -202,6 +202,46 @@ describe('wrap sound engine', () => {
     vi.useRealTimers();
   });
 
+  it('after release the speaker reads off, and one press turns sound on (not "off" saved)', async () => {
+    const { sound } = await load();
+    sound.firstTap();
+    sound.release();
+    expect(sound.isOn()).toBe(false);
+    sound.toggle();
+    expect(sound.isOn()).toBe(true);
+    expect(sessionStorage.getItem('efSound')).not.toBe('off');
+  });
+
+  it('a music file loop that stops fades on its own gain and is cut, so a restart never doubles it', async () => {
+    vi.useFakeTimers();
+    const { Music } = await import('./music');
+    const c = new FakeAudioContext();
+    const e = { ctx: c, musBus: c.createGain() };
+    const m = new Music({ engine: () => e as never, file: () => Promise.resolve(null) });
+    const stopSrc = vi.fn();
+    const player = (
+      m as unknown as {
+        fromFile: (
+          e: unknown,
+          s: unknown,
+        ) => { stop: () => void; fileGain: { gain: { linearRampToValueAtTime: unknown } } };
+      }
+    ).fromFile;
+    c.createBufferSource = (() => ({
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: stopSrc,
+      loop: false,
+      buffer: null,
+    })) as never;
+    const p = player.call(m, e, { buffer: {}, gain: 1 });
+    p.stop();
+    expect(p.fileGain.gain.linearRampToValueAtTime).toHaveBeenCalled();
+    vi.advanceTimersByTime(2700);
+    expect(stopSrc).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   it('a second release, or a letter reopened in time, leaves no sleep timer to fire later', async () => {
     vi.useFakeTimers();
     const { sound } = await load();
