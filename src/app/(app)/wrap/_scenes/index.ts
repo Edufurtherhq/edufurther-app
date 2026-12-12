@@ -2,16 +2,7 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
 import type { SceneEntry, SceneRegistry } from '../_engine/types';
 import { BAR_FROM_2026, REGISTRY_2026 } from './2026/registry';
 
-type Design = {
-  registry: SceneRegistry<WrapLetter>;
-  barFrom: string;
-  /** Saves the final letter page as an image (the Download button). */
-  saveLetter?: (letter: WrapLetter) => Promise<void>;
-};
-
-/** The 2026 letter's PNG: its drawing code loads only when Download is pressed. */
-const saveLetter2026 = (l: WrapLetter) =>
-  import('./2026/letter/letterPng').then((m) => m.downloadLetterPng(l));
+type Design = { registry: SceneRegistry<WrapLetter>; barFrom: string };
 
 /**
  * Each edition's `design_version` picks its design (PRD 32: "chosen by the
@@ -19,8 +10,8 @@ const saveLetter2026 = (l: WrapLetter) =>
  * 2026 stays as it is for its archive.
  */
 const DESIGNS: Readonly<Record<string, Design>> = {
-  v2: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
-  v3: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
+  v2: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026 },
+  v3: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026 },
 };
 
 export function designFor(version: string): Design | null {
