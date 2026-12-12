@@ -148,3 +148,80 @@
   font-size: var(--wrap-text-17);
   line-height: 1.45;
 }
+
+/* ── Wide (wide-screen PR 3; TEMPORARY with the layout switch, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns (OptionB.dc.html,
+   552 | 96 | 552), vertically centred: the words left (the call, the
+   drumroll, then the signature, name and line), the stamp right at 1.5×
+   with its rays and sparkles around it (column centre x 924). ── */
+@container wrap-scene (min-width: 800px) {
+  /* The gold light spreads across the whole window, not the canvas's box. */
+  .scene {
+    overflow: visible;
+  }
+  .gold {
+    inset: -200px -700px -260px;
+  }
+  .rays {
+    left: 924px;
+    top: 390px;
+    width: 1100px;
+    height: 1100px;
+    margin: -550px 0 0 -550px;
+  }
+  /* The phone drawing's sparkle field (390×780), centred on the column. */
+  .sparkles {
+    left: 729px;
+    right: auto;
+    width: 390px;
+  }
+  /* The 260×312 badge centred in the right column, drawn up 1.5×. */
+  .badge {
+    left: 794px;
+    top: 234px;
+    scale: 1.5;
+  }
+
+  .call,
+  .drum,
+  .reveal {
+    left: 0;
+    right: auto;
+    width: var(--wrap-wide-col);
+    top: 50%;
+    translate: 0 -50%;
+    text-align: left;
+  }
+  .callText {
+    font-size: var(--wrap-text-56);
+  }
+  .likeYou {
+    font-size: var(--wrap-text-60);
+  }
+  .drumText {
+    font-size: var(--wrap-text-56);
+  }
+  .drumDots {
+    justify-content: flex-start;
+  }
+  .signature {
+    font-size: var(--wrap-text-14);
+  }
+  .name {
+    font-size: var(--wrap-text-72);
+  }
+  .name .word {
+    font-size: var(--wrap-text-76);
+  }
+  .nameLong {
+    font-size: var(--wrap-text-58);
+  }
+  .nameLong .word {
+    font-size: var(--wrap-text-64);
+  }
+  .line {
+    max-width: 460px;
+    margin: var(--space-5) 0 0;
+    font-size: var(--wrap-text-22);
+  }
+}
