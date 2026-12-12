@@ -1,0 +1,160 @@
+/* Scene 3, the break and the contents (LetterV2.dc.html), on the 390×780
+   canvas. What moves is set inline from contentsFrame(). */
+
+.scene {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--mint-200);
+}
+
+/* ── the break ── */
+.break {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 100px;
+}
+.lines {
+  margin: 0;
+}
+.lineClip {
+  display: block;
+  overflow: hidden;
+  padding-bottom: var(--space-1);
+}
+.line {
+  display: block;
+  white-space: nowrap;
+  transform-origin: 0 100%;
+}
+.size38 {
+  font-size: var(--wrap-text-38);
+}
+.size44 {
+  font-size: var(--wrap-text-44);
+}
+.size66 {
+  font-size: var(--wrap-text-66);
+}
+.size124 {
+  font-size: var(--wrap-text-124);
+}
+.line[data-tone='white'] {
+  color: var(--white);
+}
+.line[data-tone='mint'] {
+  color: var(--wrap-mint-bright);
+}
+.line[data-tone='paleMint'] {
+  color: var(--mint-200);
+}
+.line[data-tone='gold'] {
+  color: var(--wrap-gold-500);
+}
+
+/* ── "Shall we?" ── */
+.shall {
+  position: absolute;
+  right: 30px;
+  top: 548px;
+  width: 156px;
+  height: 156px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  --wrap-anim-duration: 14s;
+}
+.ring text {
+  font-family: var(--font-wrap-mono);
+  font-size: var(--wrap-text-13);
+  font-weight: 500;
+  fill: var(--white);
+}
+.disc {
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--wrap-gold-500);
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy-900);
+}
+.arrow {
+  display: flex;
+  /* The design's 1.4 s there-and-back, as one way of an alternating run. */
+  --wrap-anim-duration: 0.7s;
+}
+
+/* ── the grid ── */
+.head {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.title {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-32);
+  color: var(--white);
+}
+.lookingBack {
+  font-size: var(--wrap-text-36);
+  color: var(--wrap-gold-500);
+}
+
+.tile {
+  position: absolute;
+  z-index: 3;
+  width: 108px;
+  height: 120px;
+  padding: var(--space-3);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: transparent;
+  color: var(--navy-900);
+  text-align: left;
+  cursor: pointer;
+}
+.tile[data-tone='dark'] {
+  color: var(--white);
+}
+.first {
+  z-index: 5;
+}
+/* The tile's ground, its own layer: the first tile's grows to the page. */
+.tileGround {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--ground);
+  transform-origin: 0 0;
+}
+.tileGround[data-ground='navy'] {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.tileIcon,
+.tile .tileLabel {
+  position: relative;
+  display: flex;
+}
+.tile .tileLabel {
+  font-size: var(--wrap-text-16);
+  line-height: 1.08;
+}

@@ -10,8 +10,13 @@ type StampProps = {
   name: string;
   sub: string;
   face: StampFace;
-  /** The name's size as drawn: 22, 24 or 26. */
-  nameSize: 22 | 24 | 26;
+  /**
+   * The name as drawn: a heading at 22, 24 or 26; or `kicker`, small capitals
+   * at the top over a big `figure` (stamp 1, "Founding mentor" over its 1).
+   */
+  nameSize: 22 | 24 | 26 | 'kicker';
+  /** Stamp 1's figure under a kicker name: its slot, drawn large. */
+  figure?: string;
   /** Its resting tilt, deg (the design: -3 or 3). */
   tilt: number;
   /** Where the drop is (frame.ts stampDrop). */
@@ -32,6 +37,7 @@ export function Stamp({
   sub,
   face,
   nameSize,
+  figure,
   tilt,
   drop,
   small,
@@ -51,9 +57,17 @@ export function Stamp({
             <svg width="180" height="220" viewBox="0 0 180 220" className={styles.art} aria-hidden>
               {art}
             </svg>
-            <p className={cx(wrap.head, styles.name)} data-size={nameSize}>
+            <p
+              className={cx(nameSize === 'kicker' ? wrap.mono : wrap.head, styles.name)}
+              data-size={nameSize}
+            >
               {name}
             </p>
+            {figure && (
+              <div className={cx(wrap.disp, styles.figure)} aria-hidden>
+                {figure}
+              </div>
+            )}
             <div className={cx(wrap.mono, styles.sub)}>{sub}</div>
           </div>
         </div>

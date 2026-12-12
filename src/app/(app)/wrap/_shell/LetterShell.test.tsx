@@ -122,4 +122,40 @@ describe('LetterShell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
     expect(onAnswer).toHaveBeenCalledWith('rhythm', 3);
   });
+
+  it('keeps an answer for the playback; one kept only is not sent', () => {
+    const onAnswer = vi.fn();
+    let read: (() => unknown) | undefined;
+    render(
+      <LetterShell
+        letter={{}}
+        year={2026}
+        scenes={[
+          {
+            ...scene('share'),
+            render: ({ ctl }) => {
+              read = () => ctl.answered('share');
+              return (
+                <button type="button" onClick={() => ctl.answer(1, { send: false })}>
+                  Reveal
+                </button>
+              );
+            },
+          },
+        ]}
+        slideSeconds={6}
+        autoAdvance
+        reduced
+        barFrom="minutes"
+        sealed={false}
+        sound={SILENT}
+        onClose={() => {}}
+        onAnswer={onAnswer}
+      />,
+    );
+    expect(read?.()).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal' }));
+    expect(read?.()).toBe(1);
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
 });

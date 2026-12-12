@@ -6,10 +6,16 @@ import { GOLD_AT, selectArchetype } from './archetype/archetypeFrame';
 import { ArchetypeScene } from './archetype/ArchetypeScene';
 import { selectConsistency } from './consistency/consistencyFrame';
 import { ConsistencyScene } from './consistency/ConsistencyScene';
+import { ContentsScene } from './contents/ContentsScene';
+import { selectContents } from './contents/contentsView';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
 import { GoalsScene } from './goals/GoalsScene';
 import { goalsView } from './goals/goalsView';
 import { LetterScene } from './letter/LetterScene';
+import { MEMBER_SINCE_TURN, selectMemberSince } from './member_since/memberSinceFrame';
+import { MemberSinceScene } from './member_since/MemberSinceScene';
+import { ASK_MS as MINUTES_ASK_MS, MINUTES_KEY, selectMinutes } from './minutes/minutesFrame';
+import { MinutesScene } from './minutes/MinutesScene';
 import { letterView } from './letter/letterView';
 import { selectMomentum } from './momentum/momentumFrame';
 import { MomentumScene } from './momentum/MomentumScene';
@@ -47,6 +53,37 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
       dated: formatLetterDate(l.edition.letterDate),
     }),
     Component: EnvelopeScene,
+  }),
+  // The figures on the pale ground; deep blue once the circle has opened for stamp 1.
+  member_since: defineScene({
+    key: 'member_since',
+    durationMs: 15000,
+    initialMode: 'timeline',
+    ground: (t) => (t >= MEMBER_SINCE_TURN ? 'blueDeep' : 'blueTint'),
+    select: selectMemberSince,
+    Component: MemberSinceScene,
+  }),
+  // The break, then the grid: a tile per scene this letter plays (each scene's `tile`).
+  contents: defineScene({
+    key: 'contents',
+    durationMs: 18000,
+    initialMode: 'timeline',
+    ground: () => 'blueDeep',
+    // Read when a letter opens, after the registry exists.
+    select: (l: WrapLetter) => selectContents(l, REGISTRY_2026),
+    Component: ContentsScene,
+  }),
+  // The minutes quiz: the question types in (4.2 s), a guess restarts it on the answer (11 s).
+  minutes: defineScene({
+    key: MINUTES_KEY,
+    durationMs: MINUTES_ASK_MS,
+    initialMode: 'wait',
+    minDwellSeconds: 12,
+    asks: true,
+    ground: () => 'blue',
+    tile: { label: C.minutesKicker, icon: 'schedule' },
+    select: selectMinutes,
+    Component: MinutesScene,
   }),
   // Asks first (scratch card); revealed, it restarts (3.4 s) and dwells.
   share: defineScene({
@@ -99,6 +136,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     initialMode: 'dwell',
     minDwellSeconds: 10,
     ground: () => 'mint',
+    tile: { label: C.reachKicker, icon: 'groups' },
     select: selectReach,
     Component: ReachScene,
   }),
@@ -107,6 +145,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     durationMs: 16000,
     initialMode: 'timeline',
     ground: () => 'blueTint',
+    tile: { label: C.consistencyKicker, icon: 'calendar_month' },
     select: selectConsistency,
     Component: ConsistencyScene,
   }),
@@ -116,6 +155,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     durationMs: 16000,
     initialMode: 'timeline',
     ground: () => 'blueTint',
+    tile: { label: C.momentumKicker, icon: 'trending_up' },
     select: selectMomentum,
     Component: MomentumScene,
   }),
@@ -125,6 +165,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     initialMode: 'wait',
     asks: true,
     ground: () => 'violet',
+    tile: { label: C.rhythmTile, icon: 'event_repeat' },
     select: selectRhythm,
     Component: RhythmScene,
   }),

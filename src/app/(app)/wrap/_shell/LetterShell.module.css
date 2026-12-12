@@ -67,36 +67,10 @@
   border-radius: 30px;
 }
 
-/* ── grounds: the letter and the wipe both carry .ground ── */
-.ground[data-ground='blue'] {
-  --ground: var(--blue-500);
-}
-.ground[data-ground='blueDeep'] {
-  --ground: var(--blue-700);
-}
-.ground[data-ground='blueTint'] {
-  --ground: var(--blue-50);
-}
-.ground[data-ground='mint'] {
-  --ground: var(--mint-400);
-}
-.ground[data-ground='mintTint'] {
-  --ground: var(--mint-50);
-}
-.ground[data-ground='violet'] {
-  --ground: var(--wrap-violet-500);
-}
-.ground[data-ground='green'] {
-  --ground: var(--green-700);
-}
-.ground[data-ground='navy'] {
-  --ground: var(--navy-900);
-}
-.ground[data-ground='gold'] {
-  --ground: var(--wrap-gold-500);
-}
-.ground[data-ground='paper'] {
-  --ground: var(--wrap-paper);
+/* ── grounds: the letter and the wipe both carry .ground; the colours are
+   the engine's (grounds.module.css), shared with the contents tiles ── */
+.ground {
+  composes: ground from '../_engine/grounds.module.css';
 }
 
 .letter {

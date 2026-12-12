@@ -9,6 +9,7 @@ import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { answerFrame, askFrame, optionOrder, topicIcon, type TopicsView } from './topicsFrame';
+import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import styles from './TopicsScene.module.css';
 
 /** The answer's length once a topic is picked (LetterV2 anim(4200)). */
@@ -22,9 +23,17 @@ const rank = (n: number) => String(n).padStart(2, '0');
  * pick marked "Your guess".
  */
 export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
-  const [pick, setPick] = useState<number | null>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
   const { topics } = view;
+  // Back on the quiz after a pick in this playback: the pick (kept as its slug), as left.
+  const earlier = useEarlierAnswer(ctl, 'topics', (slug) => {
+    ctl.cueState({ done: true, wrong: topics.findIndex((x) => x.slug === slug) !== 0 });
+    ctl.setMode('dwell', ANSWER_MS);
+  });
+  const [pick, setPick] = useState<number | null>(() => {
+    const k = topics.findIndex((x) => x.slug === earlier);
+    return k >= 0 ? k : null;
+  });
+  const answerRef = useRef<HTMLDivElement>(null);
   const empty = topics.length === 0;
 
   useEffect(() => {

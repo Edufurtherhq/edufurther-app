@@ -46,4 +46,17 @@ describe('TopicsScene', () => {
       'What do you think people needed your help with most this year?',
     );
   });
+
+  it('going back after a pick opens on the ranking, the pick kept as its slug', () => {
+    const ctl = mockCtl();
+    ctl.answered.mockImplementation((key) =>
+      key === 'topics' ? 'interview-preparation' : undefined,
+    );
+    render(<TopicsScene t={1} reduced={false} view={view} ctl={ctl} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent('Interview prep');
+    expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
+    expect(ctl.setMode).toHaveBeenCalledWith('dwell', ANSWER_MS);
+    expect(ctl.answer).not.toHaveBeenCalled();
+  });
 });

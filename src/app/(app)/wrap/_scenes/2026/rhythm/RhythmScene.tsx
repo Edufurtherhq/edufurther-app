@@ -10,6 +10,7 @@ import type { SceneProps } from '../../../_engine/types';
 import { Stamp } from '../stamp/Stamp';
 import { splitLastWord } from '../stamp/stampView';
 import { ANSWER_MS, fractionOf, rhythmFrame, weekdayBars, type RhythmView } from './rhythmFrame';
+import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import styles from './RhythmScene.module.css';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -51,7 +52,12 @@ function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite: numbe
  * reacts, names the real day with its share, and drops stamp 3.
  */
 export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
-  const [picked, setPicked] = useState<number | null>(null);
+  // Back on the quiz after a pick in this playback: the pick, as left.
+  const earlier = useEarlierAnswer(ctl, 'rhythm', (iso) => {
+    ctl.cueState({ done: true, wrong: iso !== view.favouriteDay });
+    ctl.setMode('timeline', ANSWER_MS);
+  });
+  const [picked, setPicked] = useState<number | null>(typeof earlier === 'number' ? earlier : null);
   const answered = picked !== null;
   const f = rhythmFrame(reduced ? 1 : t, answered);
   const day = weekdayName(view.favouriteDay);

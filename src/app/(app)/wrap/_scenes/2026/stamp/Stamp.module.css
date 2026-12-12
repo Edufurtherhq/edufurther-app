@@ -67,6 +67,20 @@
   top: 22px;
   font-size: var(--wrap-text-26);
 }
+/* Stamp 1 (member since): the name small at the top, its figure large. */
+.name[data-size='kicker'] {
+  top: 18px;
+  font-size: var(--wrap-text-10);
+}
+.face .figure {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  text-align: center;
+  font-size: var(--wrap-text-150);
+  line-height: 1;
+}
 
 .sub {
   position: absolute;
@@ -75,4 +89,7 @@
   bottom: 14px;
   text-align: center;
   font-size: var(--wrap-text-10);
+}
+.name[data-size='kicker'] ~ .sub {
+  bottom: 12px;
 }

@@ -1,3 +1,4 @@
+import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { CueName, CueOpts, SceneCueState, WrapSound } from '@/lib/wrap/sound';
 import type { SceneMode } from './timeline';
@@ -41,9 +42,16 @@ export type SceneControls = {
   toast: (message: string) => void;
   /**
    * Record this scene's quiz answer (PRD 32: kept for metrics only). The
-   * letter sends it for the scene on screen; a preview sends nothing.
+   * letter sends it for the scene on screen; a preview sends nothing. It is
+   * also kept for this playback (`answered`); `{ send: false }` only keeps it
+   * (a reveal, which is not a quiz answer).
    */
-  answer: (answer: number | string) => void;
+  answer: (answer: number | string, opts?: { send?: boolean }) => void;
+  /**
+   * The answer a scene was given earlier in this playback, if any: going back
+   * to a quiz opens on its answer, as the design does, not on the question.
+   */
+  answered: (sceneKey: string) => number | string | undefined;
   /** Saves the mentor's goals for next year (the goals scene). */
   saveGoals: (goals: LetterGoals) => Promise<WriteOutcome>;
   /** Seals the letter (the final letter's seal). Idempotent. */
@@ -98,7 +106,7 @@ export type SceneDef<L, V = unknown> = {
   /** The bottom bar (Download / Share) is hidden on this scene while it waits for an answer. */
   asks?: boolean;
   /** Shown in the contents grid; the scene's tile label and icon. */
-  tile?: { label: string; icon: string };
+  tile?: { label: string; icon: IconName };
   /** The scene's slice of the letter. Pure, so it's tested without rendering. */
   select: (letter: L) => V;
   Component: ComponentType<SceneProps<V>>;

@@ -190,6 +190,41 @@ export const WRAP_COPY = {
   sealDone: 'Letter sealed',
   sealFailed: "Couldn't seal your letter. Try again.",
   letterFile: (year: number) => `edufurther-${year}-letter.png`,
+  // Member since (scene 2): the date, the all-time figures, stamp 1.
+  memberSince: 'Member since',
+  storyStarted: (weekday: string) => `Our story started on a ${weekday} in `,
+  storyMonth: (monthYear: string) => `${monthYear}.`,
+  knowYou: 'Long enough to know exactly what kind of mentor you are.',
+  allTimeMonths: 'months on EduFurther',
+  allTimeMentees: 'mentees mentored so far',
+  allTimeSessions: 'sessions so far',
+  stillCounting: '…and still counting.',
+  belongs: 'So this belongs ',
+  toYou: 'to you.',
+  // Contents (scene 3): the break, then the grid of what's inside.
+  beforeWeBegin: 'Before we begin',
+  /** The break's lines, as drawn; the year follows. */
+  breakLines: ["Now let's take", 'a moment to', 'celebrate', 'what you made', 'possible in'],
+  breakYear: (year: number) => `${year}.`,
+  shallWe: 'SHALL WE? · SHALL WE? · SHALL WE? ·',
+  insideLetter: 'Inside your letter',
+  worthLooking: 'A few things worth ',
+  lookingBack: 'looking back on',
+  goTo: (label: string) => `Go to ${label}`,
+  rhythmTile: 'Mentoring rhythm',
+  // Minutes (scene 4): the guess, then the answer.
+  minutesKicker: 'Mentoring minutes',
+  minutesAsk: 'Before I continue: how many minutes do you think you gave this year?',
+  iGave: 'I gave about',
+  minutesWord: 'minutes.',
+  minutesValue: (n: string) => `${n} minutes`,
+  letsSee: "Let's see",
+  guessedClose: (n: string) => `You guessed ${n}. Almost exactly right.`,
+  guessedOff: (n: string) => `You guessed ${n}. The real number:`,
+  minutesSpent: 'minutes spent helping someone get closer to their study-abroad goals.',
+  sameTimeIn: (unit: string) => `The same time, in ${unit}`,
+  unitMin: (n: string) => `${n} min`,
+  eachUnit: (n: string) => `${n} minutes each`,
 } as const;
 
 /**
