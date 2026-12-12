@@ -8,14 +8,8 @@ import { inSentence } from '@/lib/utils/format';
 import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
-import {
-  answerFrame,
-  askFrame,
-  optionOrder,
-  quizOf,
-  topicIcon,
-  type TopicsView,
-} from './topicsFrame';
+import { answerFrame, askFrame, optionOrder, quizOf, type TopicsView } from './topicsFrame';
+import { topicIcon } from '../../topicIcons';
 import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import styles from './TopicsScene.module.css';
 

@@ -179,7 +179,7 @@ export function StoryFrame<L>({
     reduced,
     onEnter: enter,
   });
-  const { index, t, mode } = view;
+  const { index, t, mode, dwell } = view;
   const scene = scenes[index];
 
   // The cues the timeline crossed since the last frame. A restarted timeline
@@ -346,7 +346,7 @@ export function StoryFrame<L>({
 
   const sceneLayer = (
     <div className={styles.scene} key={`${index}`}>
-      {scene.render({ t, reduced, letter: story, ctl })}
+      {scene.render({ t, reduced, dwell, letter: story, ctl })}
     </div>
   );
 
