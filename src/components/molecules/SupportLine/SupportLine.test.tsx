@@ -13,4 +13,9 @@ describe('SupportLine', () => {
       'mailto:a@b.c',
     );
   });
+
+  it('with no lead, is the link alone', () => {
+    const { container } = render(<SupportLine linkLabel="Contact support" href="mailto:a@b.c" />);
+    expect(container.querySelector('p')).toHaveTextContent(/^Contact support$/);
+  });
 });

@@ -36,6 +36,26 @@ export const LOBBY_COPY = {
   /** Between the end and the attendance ruling (the settling phase). */
   settlingNote:
     'You’ve finished this session. We’re confirming who joined. Your booking updates when that’s done.',
+  /**
+   * Join's label once the call's tab has closed by itself twice: Join opens in
+   * this tab instead (owner, 12 Dec 2026, after the 11 Dec Android incident).
+   */
+  joinInThisTab: 'Join in this tab',
+} as const;
+
+/**
+ * The line under Join when the call didn't open (owner, 12 Dec 2026): the
+ * call's tab closed by itself within seconds, or there was still no link.
+ */
+export const JOIN_PROBLEM_COPY = {
+  /** The call's tab closed by itself, the first time. */
+  bounced: 'The call didn’t open. Press Join to try again.',
+  /** The second time and after: Join now opens in this tab. */
+  bouncedAgain: 'The call still didn’t open. Join in this tab instead.',
+  /** A second "no way in" on the same page. */
+  nolinkAgain: 'There’s still no way into this call. Contact support and we’ll get you in.',
+  /** Before the support link, after a repeated problem. */
+  stillStuck: 'Still stuck?',
 } as const;
 
 export const SUPPORT_FOOTER_COPY = {

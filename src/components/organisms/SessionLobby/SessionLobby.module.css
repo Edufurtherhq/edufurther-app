@@ -90,6 +90,9 @@
   width: 100%;
   max-width: 360px;
   text-align: left;
+  /* The problem, then its support line when there is one. */
+  display: grid;
+  gap: var(--space-1);
 }
 
 .links {

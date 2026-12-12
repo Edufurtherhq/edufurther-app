@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { enterSession } from '@/lib/api/data/sessionEnter';
+import { enterSession, type EnterStatuses } from '@/lib/api/data/sessionEnter';
 import { safeReturnTo } from '@/lib/utils/safeReturnTo';
 import {
   ENTER_PARAM,
@@ -7,6 +7,7 @@ import {
   OPEN_PARAM,
   SESSION_ID,
   safariHandoff,
+  type EnterProblem,
 } from '@/lib/utils/sessionEnter';
 import { ACCESS_TOKEN_HEADER } from '@/lib/vendor/supabase/server';
 import { safeDecode } from '@/lib/utils/text';
@@ -27,21 +28,37 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const { id: raw } = await ctx.params;
   const id = safeDecode(raw) ?? raw;
   // The proxy only cleans paths without a dot, so act on nothing else.
-  if (!SESSION_ID.test(id)) return see(request, '/bookings');
+  // Its id isn't logged: one that fails the check is the request's text, not ours.
+  if (!SESSION_ID.test(id)) {
+    logEnter({ branch: 'refused' });
+    return see(request, '/bookings');
+  }
   const page = `/sessions/${encodeURIComponent(id)}`;
 
   // Older browsers send no Sec-Fetch-Site; every current one does.
   const site = request.headers.get('sec-fetch-site');
-  if (site && site !== 'same-origin' && site !== 'none') return see(request, page);
+  if (site && site !== 'same-origin' && site !== 'none') {
+    logEnter({ branch: 'refused', session_id: id });
+    return see(request, page);
+  }
   // A prefetch or prerender (a browser's speculation, a link preview) is not
   // someone arriving: record nothing.
   const purpose = `${request.headers.get('sec-purpose') ?? ''} ${request.headers.get('purpose') ?? ''}`;
-  if (/prefetch/i.test(purpose)) return see(request, page);
+  if (/prefetch/i.test(purpose)) {
+    logEnter({ branch: 'prefetch', session_id: id });
+    return see(request, page);
+  }
 
   const outcome = await enterSession({
     sessionId: id,
     accessToken: request.headers.get(ACCESS_TOKEN_HEADER),
     origin: request.nextUrl.origin,
+  });
+  logEnter({
+    branch: outcome.to,
+    session_id: id,
+    ...(outcome.to === 'page' && outcome.problem ? { problem: outcome.problem } : {}),
+    ...statusFields(outcome.statuses),
   });
   switch (outcome.to) {
     case 'call': {
@@ -55,6 +72,30 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     case 'page':
       return see(request, outcome.problem ? `${page}?${ENTER_PARAM}=${outcome.problem}` : page);
   }
+}
+
+/**
+ * One line per request, so a Join that never reached the call can be traced
+ * (the 11 Dec incident: nine presses, nine links, no call). Built field by
+ * field from what is safe: never the call link, the token or any header.
+ */
+type EnterLog = {
+  branch: 'call' | 'page' | 'login' | 'refused' | 'prefetch';
+  session_id?: string;
+  problem?: EnterProblem;
+  joinStatus?: number;
+  doorStatus?: number;
+};
+
+function logEnter(entry: EnterLog) {
+  console.info(JSON.stringify({ evt: 'session_enter', ...entry }));
+}
+
+function statusFields(s: EnterStatuses): Pick<EnterLog, 'joinStatus' | 'doorStatus'> {
+  return {
+    ...(s.join === undefined ? {} : { joinStatus: s.join }),
+    ...(s.door === undefined ? {} : { doorStatus: s.door }),
+  };
 }
 
 /** 303: the browser follows with a GET, and nothing here may be cached. */

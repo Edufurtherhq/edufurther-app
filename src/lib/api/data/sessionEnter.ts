@@ -19,6 +19,15 @@ export type EnterOutcome =
   | { to: 'login' };
 
 /**
+ * The backend's status for each step this request sent, for the route's log
+ * line (the 11 Dec Join incident). Numbers only: never the link or the token.
+ */
+export type EnterStatuses = { join?: number; door?: number };
+
+/** Where to go, and what the backend answered on the way. */
+export type EnterResult = EnterOutcome & { statuses: EnterStatuses };
+
+/**
  * The whole budget for /join and, after a 409, /door: one deadline shared by
  * both, so the person waits at most this long. /join can create the Meet
  * link, which is the slow part.
@@ -40,15 +49,16 @@ export async function enterSession({
   accessToken: string | null;
   /** This app's origin, for the mock. */
   origin: string;
-}): Promise<EnterOutcome> {
+}): Promise<EnterResult> {
+  const statuses: EnterStatuses = {};
   const target = backend(origin);
   if (target?.mock) {
     // The mock viewer stands in for sign-in; a guest has none.
-    if (process.env.NEXT_PUBLIC_MOCK_VIEWER === 'guest') return { to: 'login' };
+    if (process.env.NEXT_PUBLIC_MOCK_VIEWER === 'guest') return { to: 'login', statuses };
   } else if (!accessToken) {
-    return { to: 'login' };
+    return { to: 'login', statuses };
   }
-  if (!target) return { to: 'page', problem: 'failed' };
+  if (!target) return { to: 'page', problem: 'failed', statuses };
 
   // The server's own instance, per request, as in home.ts.
   const api = createClient<paths>({ baseUrl: target.base });
@@ -70,6 +80,7 @@ export async function enterSession({
       cache: 'no-store',
       signal: deadline,
     });
+    statuses[step] = response.status;
     const body = (error && typeof error === 'object' ? error : {}) as { type?: unknown };
     return {
       status: response.status,
@@ -83,11 +94,12 @@ export async function enterSession({
     // server saying "not an arrival": someone coming back, or one too early or
     // late, which the door decides.
     const join = await call('join');
-    if (join.status === 409) return answered(await call('door'), true);
-    return answered(join, false);
+    if (join.status === 409) return { ...answered(await call('door'), true), statuses };
+    return { ...answered(join, false), statuses };
   } catch {
-    // Network error or timeout. Never logged: the request carries the token.
-    return { to: 'page', problem: 'failed' };
+    // Network error or timeout. The error itself is never logged: the
+    // request carries the token. The statuses say which step it got to.
+    return { to: 'page', problem: 'failed', statuses };
   }
 }
 
