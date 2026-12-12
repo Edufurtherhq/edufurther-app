@@ -7,17 +7,15 @@
  *
  * Now: the onboarding completion's `409` body (the spec types it empty; the
  * codes are `components['schemas']['OnboardingRequirement']`), Admin
- * Analytics (`pendingAnalytics.ts`, nothing left), Mentor Wrap 2026
- * (`pendingWraps.ts`, contract v1 until backend PR 3).
+ * Analytics (`pendingAnalytics.ts`, nothing left),.
  */
 import type { PendingAnalyticsResponses } from './pendingAnalytics';
-import type { PendingWrapsBodies, PendingWrapsResponses } from './pendingWraps';
 
 /** #3: the completion refusal names what is missing. */
 export type PendingIncomplete = { missing?: unknown };
 
 /** "METHOD path" → its success body, for each pending call. */
-export type PendingResponses = PendingAnalyticsResponses & PendingWrapsResponses;
+export type PendingResponses = PendingAnalyticsResponses;
 
 /** "METHOD path" → its request body, for the pending calls that send one. */
-export type PendingBodies = PendingWrapsBodies;
+export type PendingBodies = Record<never, never>;
