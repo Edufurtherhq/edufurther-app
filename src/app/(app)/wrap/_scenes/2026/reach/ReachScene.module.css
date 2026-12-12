@@ -146,3 +146,76 @@
   font-size: var(--wrap-text-40);
   letter-spacing: -0.03em;
 }
+
+/* ── Wide (wide-screen PR 2; TEMPORARY with the layout switch, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html): the number and its words left, the people right.
+   Returning draws with these classes too. ── */
+@container wrap-scene (min-width: 800px) {
+  /* Dots: .top holds every piece, so it is the grid. */
+  .scene[data-layout='dots'] .top {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  .scene .count {
+    grid-area: 3 / 1;
+  }
+  .sub {
+    grid-area: 4 / 1;
+    font-size: var(--wrap-text-32);
+  }
+  .back {
+    grid-area: 5 / 1;
+    font-size: var(--wrap-text-26);
+  }
+  .caption {
+    grid-area: 6 / 1;
+    max-width: 440px;
+    font-size: var(--wrap-text-19);
+  }
+  .dots {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    grid-template-columns: repeat(7, 60px);
+    row-gap: var(--space-5);
+    margin-top: 0;
+  }
+  .dot {
+    width: 60px;
+    height: 60px;
+  }
+  .dot svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Cards: the words left, the fan right, both centred. */
+  .scene[data-layout='cards'] {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    column-gap: var(--wrap-wide-gutter);
+    align-items: center;
+  }
+  .scene[data-layout='cards'] .top,
+  .fan {
+    position: relative;
+    inset: auto;
+  }
+  .scene[data-layout='cards'] .top {
+    grid-area: 1 / 1;
+  }
+  .fan {
+    grid-area: 1 / 2;
+    height: 320px;
+  }
+}

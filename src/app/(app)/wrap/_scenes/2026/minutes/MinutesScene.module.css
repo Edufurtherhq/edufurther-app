@@ -237,3 +237,129 @@
   font-size: var(--wrap-text-15);
   line-height: 1.4;
 }
+
+/* ── Wide (wide-screen PR 2; TEMPORARY with the layout switch, _shell/
+   wrapLayout.ts): OptionB.dc.html on the 1200×780 canvas. Two columns,
+   vertically centred: the words and the figure left, the slider (asking)
+   or the ticket (answered) right. The 1fr rows above and below centre the
+   left column; the right one spans them. ── */
+@container wrap-scene (min-width: 800px) {
+  .ask,
+  .answer {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .ask {
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+  .answer {
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  .question {
+    grid-area: 3 / 1;
+    font-size: var(--wrap-text-40);
+  }
+  .controls {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    margin-top: 0;
+  }
+  .said {
+    grid-area: 3 / 1;
+    margin-top: 22px;
+    font-size: var(--wrap-text-40);
+    line-height: 1.1;
+    color: var(--wrap-gold-250);
+  }
+  .answer .minutes {
+    grid-area: 4 / 1;
+    margin: 22px 0 0;
+    font-size: var(--wrap-text-200);
+    line-height: 0.85;
+  }
+  .reveal {
+    grid-area: 5 / 1;
+    margin-top: 22px;
+  }
+  /* The design's straight 300×7 bar, still drawn left to right. */
+  .underline path {
+    d: path('M3.5,8 L296.5,8');
+    stroke-width: 7;
+  }
+  .spent {
+    grid-area: 6 / 1;
+    max-width: 520px;
+    margin-top: 22px;
+    font-size: var(--wrap-text-26);
+    line-height: 1.3;
+  }
+
+  /* The ticket, as the design's white card, held level (rotate undoes the
+     inline tilt). */
+  .ticket {
+    rotate: 1.5deg;
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+    padding: var(--space-8);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--navy-900) 30%, transparent);
+  }
+  .ticketHead {
+    padding: 0;
+    font-size: var(--wrap-text-12);
+    background: none;
+    color: var(--navy-900);
+  }
+  .total {
+    color: var(--navy-900);
+  }
+  .unitRow {
+    padding: 0;
+    gap: 14px;
+  }
+  .unitCount {
+    font-size: var(--wrap-text-72);
+  }
+  .unitName {
+    font-size: var(--wrap-text-24);
+  }
+  .blocks,
+  .cards {
+    padding: 0;
+  }
+  .cards {
+    grid-template-columns: repeat(3, 150px);
+    gap: var(--space-4);
+  }
+  .card {
+    height: 120px;
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .cardN {
+    font-size: var(--wrap-text-38);
+  }
+  .cards .cardMin {
+    font-size: var(--wrap-text-12);
+  }
+  .block {
+    height: 28px;
+  }
+  .closing {
+    padding: 0;
+    font-size: var(--wrap-text-19);
+  }
+}

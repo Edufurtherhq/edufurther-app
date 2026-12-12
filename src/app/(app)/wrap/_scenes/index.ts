@@ -16,14 +16,25 @@ const saveLetter2026 = (l: WrapLetter) =>
   import('./2026/letter/letterPng').then((m) => m.downloadLetterPng(l));
 
 /**
- * The 2026 scenes with a wide arrangement (wide-screen PR 1 of 2). Kept here,
- * not in the registry, while the other scenes are being changed elsewhere;
- * PR 2 adds the rest. TEMPORARY with the layout switch (_shell/wrapLayout.ts).
+ * The 2026 scenes with a wide arrangement (wide-screen PRs 1 and 2). Kept
+ * here, not in the registry, while scenes are being changed elsewhere. Not
+ * wide: archetype (being rebuilt), and momentum and rating (the server no
+ * longer sends them); they show their phone drawing, centred. TEMPORARY with
+ * the layout switch (_shell/wrapLayout.ts).
  */
 export const WIDE_2026: ReadonlySet<string> = new Set([
   'envelope',
+  'member_since',
   'contents',
+  'minutes',
   'share',
+  'reach',
+  'returning',
+  'consistency',
+  'rhythm',
+  'topics',
+  'reviews',
+  'stamps',
   'recap',
   'goals',
   'letter',

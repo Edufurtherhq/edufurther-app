@@ -73,3 +73,51 @@
   font-size: var(--wrap-text-11);
   color: var(--white);
 }
+
+/* ── Wide (wide-screen PR 2; TEMPORARY with the layout switch, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html): the words left, the envelope with its stamps right,
+   drawn larger. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+    overflow: visible;
+  }
+  .head,
+  .foot,
+  .envelope {
+    position: relative;
+    inset: auto;
+  }
+  .head {
+    grid-area: 2 / 1;
+  }
+  .kicker {
+    font-size: var(--wrap-text-14);
+  }
+  .title {
+    font-size: var(--wrap-text-64);
+  }
+  .foot {
+    grid-area: 3 / 1;
+    margin-top: var(--space-8);
+    text-align: left;
+  }
+  .sub {
+    max-width: 440px;
+    font-size: var(--wrap-text-22);
+  }
+  .names {
+    font-size: var(--wrap-text-14);
+  }
+  /* The 320×210 front at 1.5 (480×315), centred in its column. */
+  .envelope {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    justify-self: center;
+    scale: 1.5;
+  }
+}
