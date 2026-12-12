@@ -38,9 +38,11 @@ export async function pendingCall<K extends PendingOp>(
   op: K,
   init: PendingInit<K>,
 ): Promise<PendingResult<K>> {
-  const space = op.indexOf(' ');
-  const method = op.slice(0, space) as Method;
-  const { data, error, response } = await untyped[method](op.slice(space + 1), init);
+  // A plain string here: with no pending call left, the op union is empty.
+  const o: string = op;
+  const space = o.indexOf(' ');
+  const method = o.slice(0, space) as Method;
+  const { data, error, response } = await untyped[method](o.slice(space + 1), init);
   // The pending.ts entry is the contract for this body until the spec types it.
   return { data: data as PendingResponses[K] | undefined, error, response };
 }

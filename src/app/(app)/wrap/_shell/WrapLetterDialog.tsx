@@ -7,7 +7,7 @@ import {
   useWrapsCurrent,
   type WrapEdition,
 } from '@/lib/api/data/wraps';
-import { isWrapSceneKey } from '@/lib/api/data/pendingWraps';
+import { isWrapSceneKey } from '@/lib/api/data/wrapsWire';
 import type { WrapEntry } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';

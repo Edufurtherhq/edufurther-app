@@ -9,7 +9,7 @@ import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { isWrapSceneKey as isSceneKey } from '@/lib/api/data/pendingWraps';
+import { isWrapSceneKey as isSceneKey } from '@/lib/api/data/wrapsWire';
 import { cx } from '@/lib/utils/cx';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { useLatest } from '@/lib/utils/useLatest';

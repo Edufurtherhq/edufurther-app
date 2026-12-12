@@ -1,0 +1,68 @@
+import type { components } from '@/lib/api/generated/schema';
+
+/**
+ * Mentor Wrap 2026 (PRD 32): the scene and carousel-page vocabulary this
+ * build knows, and the wire shapes as the published spec types them (BE #788).
+ * Conventions: months 1–12, ISO weekdays 1 = Monday … 7 = Sunday,
+ * percentages 0–100, ISO timestamps.
+ */
+
+/** Every scene a letter can play, by its PRD 32 `scene_key`. */
+export const WRAP_SCENE_KEYS = [
+  'envelope',
+  'member_since',
+  'contents',
+  'minutes',
+  'reach',
+  'consistency',
+  'momentum',
+  'rhythm',
+  'share',
+  'topics',
+  'rating',
+  'archetype',
+  'recap',
+  'goals',
+  'letter',
+] as const;
+export type WrapSceneKey = (typeof WRAP_SCENE_KEYS)[number];
+
+const KNOWN_SCENES: ReadonlySet<string> = new Set(WRAP_SCENE_KEYS);
+/** A scene key this build knows (the one list: data, sound and scenes all read it). */
+export function isWrapSceneKey(key: string): key is WrapSceneKey {
+  return KNOWN_SCENES.has(key);
+}
+
+/** Every LinkedIn carousel page (contract `carousel_pages`). */
+export const WRAP_CAROUSEL_PAGES = [
+  'letter',
+  'minutes',
+  'reach',
+  'consistency',
+  'momentum',
+  'rhythm',
+  'share',
+  'topics',
+  'rating',
+  'archetype',
+  'ps',
+] as const;
+export type WrapCarouselPage = (typeof WRAP_CAROUSEL_PAGES)[number];
+
+type S = components['schemas'];
+
+/* The wire shapes are the published spec's (BE #788). These names are the
+   seam the mappers in wraps.ts read; nothing here is hand-typed any more. */
+export type WireWrapKind = S['WrapKind'];
+export type WireWrapEditionSummary = S['WrapEditionSummaryRead'];
+export type WireWrapsCurrent = S['WrapsCurrentRead'];
+export type WireWrapFlags = S['WrapFlagsRead'];
+export type WireWrapGoals = S['WrapGoals'];
+export type WireWrapState = S['WrapStateRead'];
+export type WireWrapQuote = S['WrapQuoteRead'];
+export type WireWrapFigures = S['WrapFiguresRead'];
+export type WireWrapStamp = S['WrapStampRead'];
+export type WireWrapContent = S['WrapContentRead'];
+export type WireWrapLetter = S['WrapLetterRead'];
+export type WireWrapQuizAnswer = S['WrapQuizAnswer'];
+export type WireWrapStatePatch = S['WrapStatePatch'];

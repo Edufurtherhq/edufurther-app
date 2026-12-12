@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { WireWrapStatePatch } from '@/lib/api/data/pendingWraps';
+import type { WireWrapStatePatch } from '@/lib/api/data/wrapsWire';
 import { ok, problem } from '@/lib/api/mock/respond';
 import { mockPatchWrapState, mockWrapLetterFor } from '@/lib/api/mock/wraps';
 

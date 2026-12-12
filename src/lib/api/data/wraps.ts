@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import type { Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { keys } from './keys';
-import { pendingCall, type PendingResult } from './pendingCall';
+import { api } from './http';
 import { PROBLEM_READ_ONLY } from './previewMiddleware';
 import { isPreviewing } from './previewStore';
 import { sessionKey, useSession } from './session';
@@ -19,16 +19,14 @@ import {
   type WireWrapStatePatch,
   type WrapCarouselPage,
   type WrapSceneKey,
-} from './pendingWraps';
+} from './wrapsWire';
 
 /**
  * Mentor Wrap 2026 (PRD 32): the editions on offer (GET /wraps/current), one
  * mentor's letter (GET /wraps/{key}/me), and its three writes.
  *
- * **Types are HAND-WRITTEN to contract v1** (pendingWraps.ts) until backend
- * PR 3 publishes the endpoints. The swap: regenerate the client, alias the
- * wire types in pendingWraps.ts to `components['schemas'][…]`, and move the
- * calls below from `pendingCall` to `api.*`. The app-facing shapes here stay.
+ * Wire types are the published spec's (wrapsWire.ts aliases, BE #788); the
+ * mappers below turn them into the app's camelCase shapes.
  *
  * Preview as user (owner rule): no write leaves the browser. A quiz answer,
  * goals and the seal update the cached letter only, so the admin can walk the
@@ -36,7 +34,7 @@ import {
  * local update. A 404 on a read is "no wrap" (`none`), never an error state.
  */
 
-export type { WrapCarouselPage, WrapSceneKey } from './pendingWraps';
+export type { WrapCarouselPage, WrapSceneKey } from './wrapsWire';
 
 // ---- App-facing shapes ------------------------------------------------------
 
@@ -302,9 +300,9 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
         start: { ...c.goals.start },
         step: { ...c.goals.step },
         limits: {
-          mentees: [...c.goals.limits.mentees],
-          hours: [...c.goals.limits.hours],
-          sessions: [...c.goals.limits.sessions],
+          mentees: range(c.goals.limits.mentees),
+          hours: range(c.goals.limits.hours),
+          sessions: range(c.goals.limits.sessions),
         },
       },
       carouselPost: c.carousel_post,
@@ -401,9 +399,7 @@ export function useWrapsCurrent(userId: string | null, active = true): Remote<Wr
     ...previewFreshness(),
     retry: retryOnce,
     queryFn: async ({ signal }): Promise<WrapEdition[]> => {
-      const { data, error, response } = await pendingCall('GET /api/v1/wraps/current', {
-        signal,
-      });
+      const { data, error, response } = await api.GET('/api/v1/wraps/current', { signal });
       if (response.status === 404) return [];
       if (!data) throw apiError(response.status, error, response);
       // A kind a newer backend adds is skipped until this build knows it.
@@ -433,13 +429,15 @@ export function useWrapLetter(key: string | null, userId: string | null): WrapLe
     ...previewFreshness(),
     retry: retryOnce,
     queryFn: async ({ signal }): Promise<WrapLetter | null> => {
-      const { data, error, response } = await pendingCall('GET /api/v1/wraps/{key}/me', {
+      const { data, error, response } = await api.GET('/api/v1/wraps/{key}/me', {
         params: { path: { key: key! } },
         signal,
       });
       if (response.status === 404) return null;
       if (!data) throw apiError(response.status, error, response);
-      return toWrapLetter(data);
+      // openapi-fetch widens the schema's [min, max] pairs to number[]; the
+      // body is the schema's WrapLetterRead, and range() reads the pairs.
+      return toWrapLetter(data as WireWrapLetter);
     },
   });
   return {
@@ -479,11 +477,13 @@ export function setWrapState(qc: QueryClient, key: string, who: string, state: W
   );
 }
 
-type WireStateResult = PendingResult<
-  | 'PATCH /api/v1/wraps/{key}/me/state'
-  | 'PUT /api/v1/wraps/{key}/me/goals'
-  | 'POST /api/v1/wraps/{key}/me/seal'
->;
+/** The spec types a [min, max] pair as number[]; the contract sends two. */
+function range(r: readonly number[]): Range {
+  return [r[0] ?? 0, r[1] ?? 0];
+}
+
+/** What each write's client call resolves to: State on success. */
+type WireStateResult = { data?: WireWrapState; error?: unknown; response: Response };
 
 /**
  * One wrap write. Resolves to the State now cached, or null when there was
@@ -536,7 +536,7 @@ export function usePatchWrapState(key: string) {
   return useWrapWrite<WrapStatePatch>(
     key,
     (k, p) =>
-      pendingCall('PATCH /api/v1/wraps/{key}/me/state', {
+      api.PATCH('/api/v1/wraps/{key}/me/state', {
         params: path(k),
         body: toWireStatePatch(p),
       }),
@@ -550,7 +550,7 @@ export function usePutWrapGoals(key: string) {
   return useWrapWrite<WrapGoals>(
     key,
     (k, goals) =>
-      pendingCall('PUT /api/v1/wraps/{key}/me/goals', {
+      api.PUT('/api/v1/wraps/{key}/me/goals', {
         params: path(k),
         body: toWireGoals(goals),
       }),
@@ -562,7 +562,7 @@ export function usePutWrapGoals(key: string) {
 export function useSealWrapLetter(key: string) {
   return useWrapWrite<void>(
     key,
-    (k) => pendingCall('POST /api/v1/wraps/{key}/me/seal', { params: path(k) }),
+    (k) => api.POST('/api/v1/wraps/{key}/me/seal', { params: path(k) }),
     (s, _v, now) => localSeal(s, now),
     (e, _v, now) => ({ ...e, sealed: true, sealedAt: e.sealedAt ?? now }),
   );
