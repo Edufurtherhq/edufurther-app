@@ -39,6 +39,10 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
   // Set button it was on is gone.
   const [said, setSaid] = useState('');
   const answerRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
+  const subRef = useRef<HTMLParagraphElement>(null);
+  // Sealed mid-visit (409): Set and Skip go, so focus goes to the line saying why.
+  const [sealedNow, setSealedNow] = useState(false);
   const done = saved !== null;
   const f = goalsFrame(reduced ? 1 : t, done);
 
@@ -84,6 +88,7 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
       ctl.toast(C.goalsOff);
     } else if (outcome === 'sealed') {
       setSealed(true);
+      setSealedNow(true);
       ctl.toast(C.goalsSealed);
       ctl.setMode('dwell');
     } else {
@@ -95,6 +100,13 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
   useEffect(() => {
     if (said) answerRef.current?.focus({ preventScroll: true });
   }, [said]);
+  useEffect(() => {
+    if (sealedNow) subRef.current?.focus({ preventScroll: true });
+  }, [sealedNow]);
+  // Goals off: Set is gone, so focus goes to Skip, the one way on.
+  useEffect(() => {
+    if (off) skipRef.current?.focus({ preventScroll: true });
+  }, [off]);
 
   const skip = () => {
     ctl.cue(EVENT_CUES.tap);
@@ -143,7 +155,12 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
             {headline}
           </p>
         </div>
-        <p className={styles.sub} style={{ opacity: (sealed || off) && !done ? 1 : f.subOpacity }}>
+        <p
+          ref={subRef}
+          tabIndex={-1}
+          className={styles.sub}
+          style={{ opacity: (sealed || off) && !done ? 1 : f.subOpacity }}
+        >
           {sealed && !done ? C.goalsSealed : off && !done ? C.goalsOff : C.goalsSub}
         </p>
       </div>
@@ -237,7 +254,12 @@ export function GoalsScene({ t, reduced, view, ctl }: SceneProps<GoalsView>) {
                   {C.setGoals(next)}
                 </button>
               )}
-              <button type="button" className={cx(styles.skip, wrap.focus)} onClick={skip}>
+              <button
+                type="button"
+                ref={skipRef}
+                className={cx(styles.skip, wrap.focus)}
+                onClick={skip}
+              >
                 {C.skipGoals}
               </button>
             </div>

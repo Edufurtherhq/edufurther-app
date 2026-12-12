@@ -3,7 +3,7 @@ import { goodness, mockCtl } from '../sceneTestKit';
 import { GoalsScene } from './GoalsScene';
 import { goalsView } from './goalsView';
 
-function setup(outcome: 'ok' | 'off') {
+function setup(outcome: 'ok' | 'off' | 'sealed') {
   const l = goodness();
   const view = goalsView({ ...l, state: { ...l.state, goals: null } });
   const ctl = mockCtl();
@@ -25,11 +25,19 @@ describe('GoalsScene', () => {
 
   it('goals switched off (404): says so, hides Set, keeps Skip', async () => {
     const ctl = setup('off');
-    await act(async () =>
-      fireEvent.click(screen.getByRole('button', { name: /Set my 2027 goals/ })),
-    );
+    const set = screen.getByRole('button', { name: /Set my 2027 goals/ });
+    set.focus();
+    await act(async () => fireEvent.click(set));
     expect(ctl.toast).toHaveBeenCalledWith(expect.stringMatching(/aren't available/));
     expect(screen.queryByRole('button', { name: /Set my 2027 goals/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Skip/ })).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Skip/ }));
+  });
+
+  it('sealed mid-visit (409): focus goes to the line saying the goals stay as they are', async () => {
+    setup('sealed');
+    const set = screen.getByRole('button', { name: /Set my 2027 goals/ });
+    set.focus();
+    await act(async () => fireEvent.click(set));
+    expect(document.activeElement?.textContent).toMatch(/sealed/);
   });
 });
