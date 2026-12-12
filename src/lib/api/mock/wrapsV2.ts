@@ -21,11 +21,11 @@ import { goodnessLetter, muhammadLetter } from './wraps';
  */
 
 const CANONICAL = [
-  'document-preparation',
-  'interview-preparation',
-  'test-preparation',
-  'school-program-selection',
-  'scholarships-financial-aid',
+  { key: 'document-preparation', display_name: 'Document preparation' },
+  { key: 'interview-preparation', display_name: 'Interview preparation' },
+  { key: 'test-preparation', display_name: 'Test preparation' },
+  { key: 'school-program-selection', display_name: 'School and program selection' },
+  { key: 'scholarships-financial-aid', display_name: 'Scholarships and financial aid' },
 ];
 
 /** A session date per session, month by month (a fixture's stand-in for the server's list). */
@@ -44,16 +44,19 @@ const stamp = (s: Omit<WireWrapStampV2, 'caption_2'>): WireWrapStampV2 => ({
 
 const ACTIVE_REVIEWS: WireWrapReview[] = [
   {
+    id: 'rv-adaeze-1',
     text: 'Adaeze went through my statement line by line and showed me what to cut. I submitted it the next week.',
     stars: 5,
     written_on: '2026-11-28',
   },
   {
+    id: 'rv-adaeze-2',
     text: 'Patient, clear and honest about what my application needed.',
     stars: 5,
     written_on: '2026-10-14',
   },
   {
+    id: 'rv-adaeze-3',
     text: 'I left with a plan and a deadline I could meet.',
     stars: 4,
     written_on: '2026-08-02',
@@ -95,48 +98,50 @@ export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLett
         display_name: 'Document preparation',
         sessions: 15,
       },
-      topic_options: [...CANONICAL],
+      topic_options: CANONICAL.map((o) => ({ ...o })),
       no_show_sessions: 2,
     },
     tier: 'active',
-    archetype: {
-      key: 'anchor',
-      name: 'The Anchor',
-      line: 'The steady presence the whole community leans on. When students needed someone, you were already there.',
-      icon: 'anchor',
+    content: {
+      ...base.content,
+      archetype: {
+        key: 'anchor',
+        name: 'The Anchor',
+        line: 'The steady presence the whole community leans on. When students needed someone, you were already there.',
+        icon: 'anchor',
+      },
+      stamps: [
+        stamp({
+          key: 'founding_mentor',
+          category: 'joining',
+          slot: 1,
+          name: 'Founding Mentor',
+          sub: 'Joined 2024',
+          caption_1:
+            'You were here from the very first year, helping build EduFurther from the ground up.',
+          icon: 'foundation',
+        }),
+        stamp({
+          key: 'first_light',
+          category: 'activity',
+          slot: 2,
+          name: 'First Light',
+          sub: 'Jan–Apr',
+          caption_1:
+            'Your year started bright. You were there for students from the very first months.',
+          icon: 'wb_twilight',
+        }),
+        stamp({
+          key: 'midweek_mvp',
+          category: 'day',
+          slot: 3,
+          name: 'Midweek MVP',
+          sub: 'Tue–Thu',
+          caption_1: 'Right in the middle of a busy week, you made time for someone else’s future.',
+          icon: 'star',
+        }),
+      ],
     },
-    stamps: [
-      stamp({
-        key: 'founding_mentor',
-        category: 'joining',
-        slot: 1,
-        name: 'Founding Mentor',
-        sub: 'Joined 2024',
-        caption_1:
-          'You were here from the very first year, helping build EduFurther from the ground up.',
-        icon: 'foundation',
-      }),
-      stamp({
-        key: 'first_light',
-        category: 'activity',
-        slot: 2,
-        name: 'First Light',
-        sub: 'Jan–Apr',
-        caption_1:
-          'Your year started bright. You were there for students from the very first months.',
-        icon: 'wb_twilight',
-      }),
-      stamp({
-        key: 'midweek_mvp',
-        category: 'day',
-        slot: 3,
-        name: 'Midweek MVP',
-        sub: 'Tue–Thu',
-        caption_1:
-          'Right in the middle of a busy week, you made time for someone else’s future.',
-        icon: 'star',
-      }),
-    ],
     rules: {
       minutes_guess: true,
       day_guess: true,
@@ -156,7 +161,12 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
   return {
     ...base,
     edition: { ...base.edition, design_version: 'v3' },
-    mentor: { ...base.mentor, first_name: 'Tolu', handle: 'tolu-adeyemi', member_since: '2026-04-22' },
+    mentor: {
+      ...base.mentor,
+      first_name: 'Tolu',
+      handle: 'tolu-adeyemi',
+      member_since: '2026-04-22',
+    },
     scenes: [
       'envelope',
       'member_since',
@@ -173,7 +183,16 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       'goals',
       'letter',
     ],
-    carousel_pages: ['letter', 'minutes', 'reach', 'consistency', 'rhythm', 'topics', 'archetype', 'ps'],
+    carousel_pages: [
+      'letter',
+      'minutes',
+      'reach',
+      'consistency',
+      'rhythm',
+      'topics',
+      'archetype',
+      'ps',
+    ],
     figures: {
       ...base.figures,
       sessions: 4,
@@ -194,47 +213,49 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       first_session_date: '2026-05-09',
       session_dates: ['2026-05-09', '2026-10-05', '2026-10-13', '2026-11-19'],
       top_topic: { key: 'document-preparation', display_name: 'Document preparation', sessions: 3 },
-      topic_options: [...CANONICAL],
+      topic_options: CANONICAL.map((o) => ({ ...o })),
       no_show_sessions: 0,
     },
     tier: 'light',
-    archetype: {
-      key: 'wordsmith',
-      name: 'The Wordsmith',
-      line: 'You help students find the right words when the words matter most.',
-      icon: 'edit_note',
+    content: {
+      ...base.content,
+      archetype: {
+        key: 'wordsmith',
+        name: 'The Wordsmith',
+        line: 'You help students find the right words when the words matter most.',
+        icon: 'edit_note',
+      },
+      stamps: [
+        stamp({
+          key: 'class_of',
+          category: 'joining',
+          slot: 1,
+          name: 'Class of 2026',
+          sub: 'Joined 2026',
+          caption_1: 'You joined this year and made it count from the start.',
+          icon: 'school',
+        }),
+        stamp({
+          key: 'momentum_maker',
+          category: 'activity',
+          slot: 2,
+          name: 'Momentum Maker',
+          sub: 'Aug–Dec',
+          caption_1:
+            'You saved your strongest months for last, carrying students into deadline season.',
+          icon: 'bolt',
+        }),
+        stamp({
+          key: 'midweek_mvp',
+          category: 'day',
+          slot: 3,
+          name: 'Midweek MVP',
+          sub: 'Tue–Thu',
+          caption_1: 'Right in the middle of a busy week, you made time for someone else’s future.',
+          icon: 'star',
+        }),
+      ],
     },
-    stamps: [
-      stamp({
-        key: 'class_of',
-        category: 'joining',
-        slot: 1,
-        name: 'Class of 2026',
-        sub: 'Joined 2026',
-        caption_1: 'You joined this year and made it count from the start.',
-        icon: 'school',
-      }),
-      stamp({
-        key: 'momentum_maker',
-        category: 'activity',
-        slot: 2,
-        name: 'Momentum Maker',
-        sub: 'Aug–Dec',
-        caption_1:
-          'You saved your strongest months for last, carrying students into deadline season.',
-        icon: 'bolt',
-      }),
-      stamp({
-        key: 'midweek_mvp',
-        category: 'day',
-        slot: 3,
-        name: 'Midweek MVP',
-        sub: 'Tue–Thu',
-        caption_1:
-          'Right in the middle of a busy week, you made time for someone else’s future.',
-        icon: 'star',
-      }),
-    ],
     rules: {
       minutes_guess: false,
       day_guess: false,
@@ -246,6 +267,7 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
     },
     reviews: [
       {
+        id: 'rv-tolu-1',
         text: 'Tolu helped me rewrite my personal statement so it finally sounded like me.',
         stars: 5,
         written_on: '2026-11-20',

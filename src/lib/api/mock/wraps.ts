@@ -350,7 +350,7 @@ export const mockWrapLetter = (
 
 /** /current's edition for a letter and its state. */
 export function wrapEditionFixture(
-  letter: WireWrapLetter,
+  letter: WireWrapLetter | WireWrapLetterV2,
   over: Partial<WireWrapEditionSummary> = {},
 ): WireWrapEditionSummary {
   const s = letter.state;
@@ -368,16 +368,17 @@ export function wrapEditionFixture(
     banner_dismissed: s.banner_dismissed,
     banner: {
       first_name: letter.mentor.first_name,
-      // v2 sends the archetype beside the content file; null falls back to it.
-      archetype_icon:
-        (letter as WireWrapLetterV2).archetype?.icon ?? letter.content.archetype.icon,
+      // v2's archetype may be null (no archetype): the banner then has no icon to show.
+      archetype_icon: letter.content.archetype?.icon ?? '',
       body: letter.content.banner_body,
     },
     ...over,
   };
 }
 
-export function wrapsCurrentFixture(letters: WireWrapLetter[]): WireWrapsCurrent {
+export function wrapsCurrentFixture(
+  letters: (WireWrapLetter | WireWrapLetterV2)[],
+): WireWrapsCurrent {
   return { editions: letters.map((l) => wrapEditionFixture(l)) };
 }
 

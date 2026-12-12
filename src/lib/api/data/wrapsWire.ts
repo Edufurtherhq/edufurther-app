@@ -86,19 +86,26 @@ export type WirePlatformCountry = S['PlatformCountryRead'];
    HAND-WRITTEN until the backend PR lands in the spec: replace these with
    `S[...]` aliases then. Every v2 field is optional here, so a v1 letter
    (BE #788) still type-checks and plays as it did; the mapper in wraps.ts
-   falls back to v1 behaviour field by field. Names follow the draft contract
-   and may move with the backend PR. */
+   falls back to v1 behaviour field by field. Placement and shapes follow the
+   backend's answer (feat/wrap-doc-rules, not merged): tier, rules and reviews
+   top-level; the archetype and stamps stay in `content`, now computed. */
 
 /** "active" | "light": drives variants only, never shown. */
 export type WireWrapTier = 'active' | 'light';
 
-/** The server's archetype (v2): null means the archetype scene is skipped. */
-export type WireWrapArchetypeV2 = { key: string; name: string; line: string; icon: string };
+/** `content.archetype` (v2: computed): null means the archetype scene is skipped. */
+export type WireWrapArchetypeV2 = { key?: string; name: string; line: string; icon: string };
 
-/** A v2 stamp: the v1 stamp plus its badge key and category (slot 1, 2, 3). */
+/** A `content.stamps` entry: v2 adds its badge key and category (slot 1, 2, 3). */
 export type WireWrapStampV2 = WireWrapStamp & {
-  key: string;
-  category: 'joining' | 'activity' | 'day';
+  key?: string;
+  category?: 'joining' | 'activity' | 'day';
+};
+
+/** The content file as v2 sends it: the archetype may be null, stamps carry keys. */
+export type WireWrapContentV2 = Omit<WireWrapContent, 'archetype' | 'stamps'> & {
+  archetype: WireWrapArchetypeV2 | null;
+  stamps: WireWrapStampV2[];
 };
 
 export type WireWrapTravel = {
@@ -121,29 +128,32 @@ export type WireWrapRules = {
   travel: WireWrapTravel | null;
 };
 
-/** A written review (v2): the mentee is never named. Newest first, up to 3. */
-export type WireWrapReview = { text: string; stars: number; written_on: string };
+/**
+ * A written review (v2): the mentee is never named. Newest first, up to 3.
+ * `id` is in the same id space as `content.quotes[].review_id`; coming, so optional.
+ */
+export type WireWrapReview = { id?: string; text: string; stars: number; written_on: string };
 
 export type WireWrapTopTopic = { key: string; display_name: string; sessions: number };
 
-/** A quiz option: the draft names the canonical keys; a display name may come with it. */
-export type WireWrapTopicOption = string | { key: string; display_name: string };
+/** A quiz option. */
+export type WireWrapTopicOption = { key: string; display_name: string };
 
 export type WireWrapFiguresV2 = WireWrapFigures & {
   first_session_date?: string | null;
   session_dates?: string[];
   top_topic?: WireWrapTopTopic | null;
-  topic_options?: WireWrapTopicOption[];
+  /** Objects; a bare key (the draft's shape) is still read, as a fallback. */
+  topic_options?: (WireWrapTopicOption | string)[];
   /** Mapped, not shown yet: its wording needs the owner. */
   no_show_sessions?: number;
 };
 
 /** The letter as v2 sends it: v1 plus optional v2 fields. */
-export type WireWrapLetterV2 = Omit<WireWrapLetter, 'figures'> & {
+export type WireWrapLetterV2 = Omit<WireWrapLetter, 'figures' | 'content'> & {
   figures: WireWrapFiguresV2;
+  content: WireWrapContentV2;
   tier?: WireWrapTier;
-  archetype?: WireWrapArchetypeV2 | null;
-  stamps?: WireWrapStampV2[];
   rules?: WireWrapRules;
   reviews?: WireWrapReview[];
 };

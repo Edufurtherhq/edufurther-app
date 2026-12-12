@@ -58,6 +58,7 @@ describe('toWrapLetter, contract v2', () => {
     expect(l.figures.topPct).toBeNull();
     expect(l.scenes).toEqual(expect.arrayContaining(['returning', 'reviews', 'stamps']));
     expect(l.reviews[0]).toEqual({
+      id: 'rv-adaeze-1',
       text: expect.any(String),
       stars: 5,
       writtenOn: '2026-11-28',
@@ -66,7 +67,7 @@ describe('toWrapLetter, contract v2', () => {
 
   it('a null archetype leaves the scene out, even when the list still has it', () => {
     const w = lightLetterV2();
-    w.archetype = null;
+    w.content.archetype = null;
     const l = toWrapLetter(w);
     expect(l.content.archetype).toBeNull();
     expect(l.scenes).not.toContain('archetype');
@@ -75,7 +76,7 @@ describe('toWrapLetter, contract v2', () => {
   it('a review never carries a name, whatever the payload sends', () => {
     const w = activeLetterV2();
     w.reviews = [{ ...w.reviews![0]!, first_name: 'Blessing' } as never];
-    expect(Object.keys(toWrapLetter(w).reviews[0]!)).toEqual(['text', 'stars', 'writtenOn']);
+    expect(Object.keys(toWrapLetter(w).reviews[0]!)).toEqual(['id', 'text', 'stars', 'writtenOn']);
   });
 
   it('keeps at most three reviews', () => {
@@ -84,10 +85,24 @@ describe('toWrapLetter, contract v2', () => {
     expect(toWrapLetter(w).reviews).toHaveLength(3);
   });
 
-  it('an option sent as an object keeps its name; an unknown bare key is dropped', () => {
+  it('a review without an id (sent before ids land) maps it to null', () => {
+    const w = activeLetterV2();
+    w.reviews = w.reviews!.map(({ id: _id, ...r }) => r);
+    expect(toWrapLetter(w).reviews.map((r) => r.id)).toEqual([null, null, null]);
+  });
+
+  it('options come as objects; a bare key still reads, and one the table lacks still shows', () => {
     const w = lightLetterV2();
-    w.figures.topic_options = [{ key: 'x', display_name: 'X topic' }, 'not-a-topic'];
-    expect(toWrapLetter(w).figures.topicOptions).toEqual([{ key: 'x', displayName: 'X topic' }]);
+    w.figures.topic_options = [
+      { key: 'x', display_name: 'X topic' },
+      'test-preparation',
+      'visa-interview_prep',
+    ];
+    expect(toWrapLetter(w).figures.topicOptions).toEqual([
+      { key: 'x', displayName: 'X topic' },
+      { key: 'test-preparation', displayName: 'Test preparation' },
+      { key: 'visa-interview_prep', displayName: 'Visa interview prep' },
+    ]);
   });
 
   it('a v2 letter with a null top topic says so (null), not v1 (undefined)', () => {

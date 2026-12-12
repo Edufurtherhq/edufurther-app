@@ -22,16 +22,18 @@ export const CARD_MAX = 6;
 export const DOT_LIMIT = 21;
 
 /**
- * v2: the server picks the drawing (`rules.mentees_view`), and a letter that
- * plays the returning scene leaves "came back" to it, so it isn't said twice.
+ * v2: the server picks the drawing (`rules.mentees_view`). `returningPlays`:
+ * the returning scene is registered and in this letter's list, so it says
+ * "came back" and reach leaves it out, not saying it twice. When it doesn't
+ * play, reach keeps the figure: no other page would show it.
  */
-export function selectReach(l: WrapLetter): ReachView {
+export function selectReach(l: WrapLetter, returningPlays = false): ReachView {
   const { mentees, returning } = l.figures;
   const r = l.rules;
   const cards = r ? r.menteesView === 'cards' : mentees <= CARD_LIMIT;
   return {
     mentees,
-    returning: l.scenes.includes('returning') ? 0 : returning,
+    returning: returningPlays ? 0 : returning,
     layout: cards ? 'cards' : 'dots',
   };
 }

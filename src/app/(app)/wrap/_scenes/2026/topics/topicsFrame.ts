@@ -19,8 +19,13 @@ export const selectTopics = (l: WrapLetter): TopicsView => {
   const f = l.figures;
   if (f.topTopic === undefined) return { topics: f.topics, options: [] };
   const top = f.topTopic;
-  // No options sent: the top topic alone, so the quiz still has its answer.
-  const options = f.topicOptions?.length ? f.topicOptions : top ? [top] : [];
+  // The answer is always an option: the top topic is added when the server
+  // left it out (or sent no options), else every guess would read as wrong.
+  const sent = f.topicOptions ?? [];
+  const options =
+    top && !sent.some((o) => o.key === top.key)
+      ? [...sent, { key: top.key, displayName: top.displayName }]
+      : sent;
   return { topics: [], top: top && { ...top }, options: options.map((o) => ({ ...o })) };
 };
 

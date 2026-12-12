@@ -18,6 +18,7 @@ import { selectStamp, stampGlyph } from './stamp/stampView';
 import { selectTopics } from './topics/topicsFrame';
 import { TopicsScene } from './topics/TopicsScene';
 import { recapView } from './recap/recapView';
+import { playsScene, REGISTRY_2026 } from './registry';
 
 /** Contract v2's variants, scene by scene, and the old letter playing as before. */
 
@@ -91,9 +92,24 @@ describe('member since (v2)', () => {
 });
 
 describe('reach (v2)', () => {
-  it('follows mentees_view, and leaves "came back" to the returning scene', () => {
+  it('follows mentees_view', () => {
     expect(selectReach(light())).toMatchObject({ layout: 'cards', mentees: 3 });
-    expect(selectReach(active())).toMatchObject({ layout: 'dots', returning: 0 });
+    expect(selectReach(active())).toMatchObject({ layout: 'dots' });
+  });
+
+  it('leaves "came back" to the returning scene only when that scene plays', () => {
+    expect(selectReach(active(), true).returning).toBe(0);
+    expect(selectReach(active(), false).returning).toBe(6);
+  });
+
+  it('keeps "came back" while this design has no returning scene, though the letter lists it', () => {
+    const l = active();
+    expect(l.scenes).toContain('returning');
+    expect(playsScene(l, 'returning')).toBe(false);
+    const { container } = render(
+      <>{REGISTRY_2026.reach!.render({ t: 1, reduced: true, letter: l, ctl: mockCtl() })}</>,
+    );
+    expect(container.textContent).toContain('came back');
   });
 
   it('six mentees as cards draws six', () => {
@@ -170,6 +186,27 @@ describe('topics (v2)', () => {
     expect(screen.queryByText(/%/)).toBeNull();
   });
 
+  it('the top topic is always an option, even when the server left it out', () => {
+    const l = active();
+    l.figures.topicOptions = l.figures.topicOptions!.filter(
+      (o) => o.key !== 'document-preparation',
+    );
+    const view = selectTopics(l);
+    expect(view.options.map((o) => o.key)).toContain('document-preparation');
+    const ctl = mockCtl();
+    render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Document preparation' }));
+    expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: false });
+  });
+
+  it('no options sent: the top topic alone', () => {
+    const l = light();
+    l.figures.topicOptions = null;
+    expect(selectTopics(l).options).toEqual([
+      { key: 'document-preparation', displayName: 'Document preparation' },
+    ]);
+  });
+
   it('the right pick', () => {
     const ctl = mockCtl();
     render(<TopicsScene t={1} reduced view={selectTopics(light())} ctl={ctl} />);
@@ -183,9 +220,7 @@ describe('archetype and stamps (v2)', () => {
     const l = light();
     l.content.archetype = null;
     expect(selectArchetype(l)).toBeNull();
-    const { container } = render(
-      <ArchetypeScene t={1} reduced view={null} ctl={mockCtl()} />,
-    );
+    const { container } = render(<ArchetypeScene t={1} reduced view={null} ctl={mockCtl()} />);
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -197,11 +232,13 @@ describe('archetype and stamps (v2)', () => {
 
   it('recap: the top topic by sessions, and the stamps in the middle with no archetype', () => {
     const l = light();
-    expect(recapView(l).tiles[7]).toMatchObject({ stat: '3', label: 'sessions on document preparation' });
+    expect(recapView(l).tiles[7]).toMatchObject({
+      stat: '3',
+      label: 'sessions on document preparation',
+    });
     l.content.archetype = null;
     const tiles = recapView(l).tiles;
     expect(tiles[4]).toMatchObject({ label: 'stamps earned', tone: 'gold' });
     expect(tiles.filter((x) => x.label === 'stamps earned')).toHaveLength(1);
   });
 });
-

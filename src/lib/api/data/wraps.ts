@@ -126,7 +126,8 @@ export type WrapRules = {
 };
 
 /** v2: a written review. No mentee name, by contract and by type. */
-export type WrapReview = { text: string; stars: number; writtenOn: string };
+/** `id` matches a quote's reviewId; null until the backend sends it. */
+export type WrapReview = { id: string | null; text: string; stars: number; writtenOn: string };
 
 export type WrapFigures = {
   sessions: number;
@@ -302,10 +303,15 @@ const TOPIC_NAMES: Readonly<Record<string, string>> = {
   'scholarships-financial-aid': 'Scholarships and financial aid',
 };
 
-const toTopicOption = (o: WireWrapTopicOption): WrapTopicOption | null => {
+/** "visa-interview-prep" -> "Visa interview prep": a key the table doesn't know still shows. */
+const nameFromKey = (key: string) => {
+  const words = key.split(/[-_]+/).filter(Boolean).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+const toTopicOption = (o: WireWrapTopicOption | string): WrapTopicOption => {
   if (typeof o !== 'string') return { key: o.key, displayName: o.display_name };
-  const name = TOPIC_NAMES[o];
-  return name ? { key: o, displayName: name } : null;
+  return { key: o, displayName: TOPIC_NAMES[o] ?? nameFromKey(o) };
 };
 
 /**
@@ -316,12 +322,13 @@ const toTopicOption = (o: WireWrapTopicOption): WrapTopicOption | null => {
 export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
   const v2 = w as WireWrapLetterV2;
   const { edition: e, figures: f, content: c } = v2;
-  // v2 moves the archetype and stamps out of the content file; null is "none".
-  const archetype =
-    v2.archetype === undefined
-      ? { key: null, ...c.archetype }
-      : v2.archetype && { ...v2.archetype };
-  const stamps = v2.stamps ?? c.stamps.map((s) => ({ ...s, key: null, category: null }));
+  // Both stay in the content file; v2 computes them. A null archetype is "none".
+  const archetype = c.archetype && {
+    key: c.archetype.key ?? null,
+    name: c.archetype.name,
+    line: c.archetype.line,
+    icon: c.archetype.icon,
+  };
   const r = v2.rules;
   return {
     edition: {
@@ -369,18 +376,16 @@ export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
           sessions: f.top_topic.sessions,
         },
       }),
-      topicOptions: f.topic_options
-        ? f.topic_options.flatMap((o) => toTopicOption(o) ?? [])
-        : null,
+      topicOptions: f.topic_options ? f.topic_options.map(toTopicOption) : null,
       noShowSessions: f.no_show_sessions ?? null,
     },
     content: {
       archetype,
-      stamps: [...stamps]
+      stamps: [...c.stamps]
         .sort((a, b) => a.slot - b.slot)
         .map((s) => ({
-          key: s.key,
-          category: s.category,
+          key: s.key ?? null,
+          category: s.category ?? null,
           slot: s.slot,
           name: s.name,
           sub: s.sub,
@@ -427,10 +432,10 @@ export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
           travel: r.travel && { ...r.travel },
         }
       : null,
-    // Text, stars and date only: a name the payload might carry is never read.
+    // Id, text, stars and date only: a name the payload might carry is never read.
     reviews: (v2.reviews ?? [])
       .slice(0, 3)
-      .map((x) => ({ text: x.text, stars: x.stars, writtenOn: x.written_on })),
+      .map((x) => ({ id: x.id ?? null, text: x.text, stars: x.stars, writtenOn: x.written_on })),
   };
 }
 
