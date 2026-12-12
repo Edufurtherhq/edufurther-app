@@ -28,6 +28,8 @@ const controls = (): SceneControls => ({
   firstTap: vi.fn(),
   toast: vi.fn(),
   answer: vi.fn(),
+  saveGoals: vi.fn(),
+  seal: vi.fn(),
 });
 
 describe('RhythmScene', () => {

@@ -93,6 +93,21 @@ export function formatLetterDate(isoDate: string, month: 'long' | 'short' = 'lon
 }
 
 /**
+ * A calendar date (YYYY-MM-DD) as its month and year: "Sept 2024" short (the
+ * wrap's "Mentor since"), "September 2024" long. UTC, as `formatLetterDate`.
+ */
+export function formatMonthYear(isoDate: string, month: 'long' | 'short' = 'short'): string {
+  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('en-GB', { month, year: 'numeric', timeZone: 'UTC' }).format(d);
+}
+
+/** A number with at most `digits` decimals and separators: 2160 → "2,160", 33.6 → "33.6". */
+export function formatDecimal(n: number, digits = 1): string {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(n);
+}
+
+/**
  * An instant as "Mon, Sep 28" in the given zone — the weekday matters in a
  * confirm dialog, where "Sep 28" alone makes someone open a calendar to check
  * which day they are giving up.

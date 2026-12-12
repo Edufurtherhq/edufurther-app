@@ -1,8 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { ApiError } from '@/lib/api/data/errors';
 import {
   usePatchWrapState,
+  usePutWrapGoals,
+  useSealWrapLetter,
   useWrapLetter,
   useWrapsCurrent,
   type WrapEdition,
@@ -15,6 +18,7 @@ import { AIRMAIL_PACK, useWrapSound } from '@/lib/wrap/sound';
 import { useLatest } from '@/lib/utils/useLatest';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useWrapFontsReady } from '@/styles/wrap';
+import type { LetterWrites, WriteOutcome } from '../_engine/types';
 import { designFor, resolveScenes } from '../_scenes';
 import { LetterShell } from './LetterShell';
 import { LetterStatus } from './LetterStatus';
@@ -36,6 +40,18 @@ export function letterEdition(editions: readonly WrapEdition[] | null, year: num
 }
 
 /**
+ * A write's answer, as a scene needs it: 409 (the letter is sealed, the goals
+ * are fixed), 422 (outside the limits), 404 (the switch is off), else failed.
+ */
+export function writeOutcome(e: unknown): WriteOutcome {
+  if (!(e instanceof ApiError)) return 'failed';
+  if (e.status === 409) return 'sealed';
+  if (e.status === 422) return 'invalid';
+  if (e.status === 404) return 'off';
+  return 'failed';
+}
+
+/**
  * The year-end letter over Home (PRD 32). It reads the edition from
  * /wraps/current and the letter from /wraps/{key}/me, and renders the four
  * states: loading and failed in the letter's own dialog; no letter (switch
@@ -50,6 +66,8 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
   const edition = letterEdition(current.data, year);
   const letter = useWrapLetter(edition?.key ?? null, userId);
   const patch = usePatchWrapState(edition?.key ?? '');
+  const putGoals = usePutWrapGoals(edition?.key ?? '');
+  const sealLetter = useSealWrapLetter(edition?.key ?? '');
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const sound = useWrapSound();
   // Opens once its faces are in (or 2.5 s): no reflow in front of the reader.
@@ -100,6 +118,25 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     [editionKey, mutate],
   );
 
+  // The goals and the seal, for the scenes: each answers with its outcome.
+  const saveGoalsAsync = putGoals.mutateAsync;
+  const sealAsync = sealLetter.mutateAsync;
+  const writes = useMemo<LetterWrites>(
+    () => ({
+      saveGoals: (goals) =>
+        saveGoalsAsync(goals).then(
+          () => 'ok' as const,
+          (e: unknown) => writeOutcome(e),
+        ),
+      seal: () =>
+        sealAsync().then(
+          () => 'ok' as const,
+          (e: unknown) => writeOutcome(e),
+        ),
+    }),
+    [saveGoalsAsync, sealAsync],
+  );
+
   // A quiz answer, for metrics only: a failed save is not the mentor's problem.
   const onAnswer = useCallback(
     (key: string, answer: number | string) => {
@@ -133,6 +170,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
       sound={sound}
       onClose={onClose}
       onSceneEnter={onSceneEnter}
+      writes={writes}
       onAnswer={onAnswer}
     />
   );

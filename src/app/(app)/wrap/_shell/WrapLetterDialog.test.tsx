@@ -23,6 +23,8 @@ const h = vi.hoisted(() => ({
     none: boolean;
   },
   mutate: vi.fn(),
+  putGoals: vi.fn(),
+  seal: vi.fn(),
   track: vi.fn(),
   firstTap: vi.fn(),
 }));
@@ -31,6 +33,8 @@ vi.mock('@/lib/api/data/wraps', async (orig) => ({
   useWrapsCurrent: () => h.current,
   useWrapLetter: () => h.letter,
   usePatchWrapState: () => ({ mutate: h.mutate }),
+  usePutWrapGoals: () => ({ mutateAsync: h.putGoals }),
+  useSealWrapLetter: () => ({ mutateAsync: h.seal }),
 }));
 vi.mock('@/lib/analytics/track', () => ({ track: h.track }));
 // Silent: no audio context in jsdom; only the first tap is checked.
@@ -128,5 +132,17 @@ describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
     const onClose = open();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('writeOutcome', () => {
+  it('reads the write answers the scenes act on', async () => {
+    const { writeOutcome } = await import('./WrapLetterDialog');
+    const { ApiError } = await import('@/lib/api/data/errors');
+    expect(writeOutcome(new ApiError(409, 'Sealed', '/problems/wrap-letter-sealed'))).toBe('sealed');
+    expect(writeOutcome(new ApiError(422))).toBe('invalid');
+    expect(writeOutcome(new ApiError(404))).toBe('off');
+    expect(writeOutcome(new ApiError(500))).toBe('failed');
+    expect(writeOutcome(new Error('offline'))).toBe('failed');
   });
 });

@@ -23,7 +23,13 @@ import {
 import { wrap, wrapRootClassName } from '@/styles/wrap';
 import { GROUND_TONE } from '../_engine/grounds';
 import { wipeClip } from '../_engine/timeline';
-import type { SceneControls, SceneEntry, SoundPort } from '../_engine/types';
+import {
+  LOCAL_WRITES,
+  type LetterWrites,
+  type SceneControls,
+  type SceneEntry,
+  type SoundPort,
+} from '../_engine/types';
 import { usePlayer } from '../_engine/usePlayer';
 import { useFit } from './useFit';
 import styles from './LetterShell.module.css';
@@ -53,6 +59,8 @@ export type LetterShellProps<L> = {
   onDownload?: () => Promise<void>;
   /** Opens the carousel. Absent: no share button. */
   onShare?: () => void;
+  /** The goals and seal writes. Absent: kept here only (Storybook, tests). */
+  writes?: LetterWrites;
 };
 
 /**
@@ -81,6 +89,7 @@ export function LetterShell<L>({
   onAnswer,
   onDownload,
   onShare,
+  writes = LOCAL_WRITES,
 }: LetterShellProps<L>) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, onClose);
@@ -151,9 +160,11 @@ export function LetterShell<L>({
       cueState: player.setCue,
       firstTap: sound.firstTap,
       toast: say,
+      saveGoals: writes.saveGoals,
+      seal: writes.seal,
       answer: (a) => answerTo.current(a),
     }),
-    [player, sound, say, answerTo],
+    [player, sound, say, writes, answerTo],
   );
 
   // A tap anywhere also wakes sound (LetterV2 wake()).

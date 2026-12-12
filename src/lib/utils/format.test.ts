@@ -2,6 +2,8 @@ import { REVIEW_COPY } from '@/lib/copy/profile';
 import {
   formatDuration,
   formatLetterDate,
+  formatMonthYear,
+  formatDecimal,
   formatLongDay,
   formatShortDate,
   monthName,
@@ -106,6 +108,21 @@ describe('formatLetterDate', () => {
     expect(formatLetterDate('2026-12-01')).toBe('1 December 2026');
     expect(formatLetterDate('2026-12-01T00:00:00Z', 'short')).toBe('1 Dec 2026');
     expect(formatLetterDate('soon')).toBe('soon');
+  });
+});
+
+describe('wrap date and number helpers', () => {
+  it('formatMonthYear: "Sept 2024" short, "September 2024" long, in UTC', () => {
+    expect(formatMonthYear('2024-09-13')).toBe('Sept 2024');
+    expect(formatMonthYear('2024-09-01', 'long')).toBe('September 2024');
+    expect(formatMonthYear('soon')).toBe('soon');
+  });
+
+  it('formatDecimal: separators, at most the given decimals', () => {
+    expect(formatDecimal(2160)).toBe('2,160');
+    expect(formatDecimal(33.6)).toBe('33.6');
+    expect(formatDecimal(2.5)).toBe('2.5');
+    expect(formatDecimal(36)).toBe('36');
   });
 });
 

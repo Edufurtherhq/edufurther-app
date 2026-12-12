@@ -4,12 +4,16 @@ import { defineScene, type SceneRegistry } from '../../_engine/types';
 import { ConsistencyScene } from './consistency/ConsistencyScene';
 import { selectConsistency } from './consistency/consistencyFrame';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
-import { MomentumScene } from './momentum/MomentumScene';
+import { GoalsScene } from './goals/GoalsScene';
+import { goalsView } from './goals/goalsView';
 import { selectMomentum } from './momentum/momentumFrame';
-import { ReachScene } from './reach/ReachScene';
+import { MomentumScene } from './momentum/MomentumScene';
 import { selectReach } from './reach/reachFrame';
-import { RhythmScene } from './rhythm/RhythmScene';
+import { ReachScene } from './reach/ReachScene';
+import { RecapScene } from './recap/RecapScene';
+import { recapView } from './recap/recapView';
 import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
+import { RhythmScene } from './rhythm/RhythmScene';
 
 /**
  * The 2026 design's scenes (Mentor Wrap 2026 · Airmail, LetterV2/V3.dc.html),
@@ -67,6 +71,25 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     ground: () => 'violet',
     select: selectRhythm,
     Component: RhythmScene,
+  }),
+  // The year at a glance: gold for its first beat, then navy.
+  recap: defineScene({
+    key: 'recap',
+    durationMs: 11000,
+    initialMode: 'timeline',
+    ground: (t) => (t < 0.12 ? 'gold' : 'navy'),
+    select: recapView,
+    Component: RecapScene,
+  }),
+  // Next year's goals: asks, then a 7 s answer once set (GoalsScene).
+  goals: defineScene({
+    key: 'goals',
+    durationMs: 4200,
+    initialMode: 'wait',
+    asks: true,
+    ground: () => 'navy',
+    select: goalsView,
+    Component: GoalsScene,
   }),
 };
 
