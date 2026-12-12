@@ -234,12 +234,12 @@ export const WRAP_COPY = {
   travelRoute: {
     lagos_accra: 'Lagos to Accra',
     lagos_london: 'Lagos to London',
-    round_trip: 'Lagos to London and back',
+    round_trip: 'Lagos to London, return',
   },
   travelEach: {
     lagos_accra: 'about 1 hour each way',
     lagos_london: 'about 6½ hours each way',
-    round_trip: 'about 13 hours there and back',
+    round_trip: 'about 13 hours each',
   },
   travelLine: (
     route: 'lagos_accra' | 'lagos_london' | 'round_trip',
