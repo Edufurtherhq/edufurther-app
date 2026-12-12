@@ -8,8 +8,10 @@
  *
  * Scaling: the design's 17 mentors and 100 mentees are as dense as the rings
  * get, so each is drawn one dot per person up to that and no more past it.
- * The extra lines keep the year's ratio of pairs to mentees (113 / 100 gives
- * 13), at most one per mentee dot. The rings are a picture of the matching,
+ * The lines keep the year's ratio of pairs to mentees at the dots' scale:
+ * one per mentee dot, then the extras (113 / 100 gives 13), at most one per
+ * mentee dot. Fewer pairs than mentees can't happen in real data (every
+ * counted mentee has a pair) but draws fewer lines, and 0 pairs none. The rings are a picture of the matching,
  * hidden from screen readers; the counts above them are the numbers.
  */
 
@@ -54,11 +56,17 @@ export function network(mentorCount: number, menteeCount: number, pairs: number)
     return (p - Math.floor(p) < 0.5 ? Math.floor(p) + 1 : Math.floor(p)) % m;
   };
 
-  const lines = mentees.map((d, i) => lineBetween(mentors[nearest(i)]!, d));
-  const extra =
-    m < 2 || menteeCount <= 0
-      ? 0
-      : Math.min(e, Math.round((e * Math.max(0, pairs - menteeCount)) / menteeCount));
+  // One line per pair, at the dots' scale: a mentee dot per line while there
+  // are at least as many pairs as mentees (always, in real data), fewer spread
+  // evenly round the ring if not, none with no pairs.
+  const pairsAtScale = menteeCount > 0 ? (e * Math.max(0, pairs)) / menteeCount : 0;
+  const base = Math.min(e, Math.round(pairsAtScale));
+  const lines = Array.from({ length: base }, (_, k) => {
+    const i = Math.floor((k * e) / base);
+    return lineBetween(mentors[nearest(i)]!, mentees[i]!);
+  });
+  // The pairs past one per mentee, as lines to a second mentor.
+  const extra = m < 2 || pairs <= menteeCount ? 0 : Math.min(e, Math.round(pairsAtScale - e));
   const step = extra > 0 ? Math.max(1, Math.floor(e / extra)) : 1;
   for (let k = 0; k < extra; k++) {
     const i = (3 + k * step) % e;

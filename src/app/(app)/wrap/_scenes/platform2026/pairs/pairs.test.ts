@@ -51,6 +51,25 @@ describe('pairs network', () => {
     expect(n.lines).toHaveLength(8 + 2);
   });
 
+  it('draws one line per pair when there are fewer pairs than mentees, spread round the ring', () => {
+    const n = network(17, 100, 40);
+    expect(n.mentees).toHaveLength(100);
+    expect(n.lines).toHaveLength(40);
+    // Every line ends at a different mentee dot.
+    const ends = n.lines.map((l) => {
+      const p = end(l);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    });
+    expect(new Set(ends).size).toBe(40);
+  });
+
+  it('draws no lines with no pairs', () => {
+    const n = network(17, 100, 0);
+    expect(n.mentors).toHaveLength(17);
+    expect(n.mentees).toHaveLength(100);
+    expect(n.lines).toEqual([]);
+  });
+
   it('has no lines without mentors, and no extras with one mentor', () => {
     expect(network(0, 10, 10).lines).toEqual([]);
     expect(network(1, 5, 9).lines).toHaveLength(5);
