@@ -5,12 +5,8 @@ import { wrap } from '@/styles/wrap';
 import { typed } from '../../../_engine/timeline';
 import type { SceneProps } from '../../../_engine/types';
 import { StampBlock } from '../stamp/StampBlock';
-import {
-  consistencyFrame,
-  type CalendarMonth,
-  type ConsistencyFrame,
-  type ConsistencyView,
-} from './consistencyFrame';
+import { consistencyFrame, type ConsistencyView } from './consistencyFrame';
+import { MonthCalendar } from './MonthCalendar';
 import styles from './ConsistencyScene.module.css';
 
 /** The first stamp's sunrise (LetterV2 "First Light"): rays, a half sun, its horizon. */
@@ -71,7 +67,13 @@ export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyVie
 
       <div className={styles.chart} style={{ transform: `translateY(${f.chartY.toFixed(1)}px)` }}>
         {view.calendar ? (
-          <Calendar months={view.calendar} busiest={view.busiestMonth} f={f} reduced={reduced} />
+          <MonthCalendar
+            months={view.calendar}
+            busiest={view.busiestMonth}
+            ink={reduced ? 1 : f.ink}
+            className={styles.calendar}
+            monthClassName={styles.calMonth}
+          />
         ) : (
           <div className={styles.bars} role="img" aria-label={chartLabel}>
             {f.bars.map((b, i) => (
@@ -129,69 +131,6 @@ export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyVie
           />
         )}
       </div>
-    </div>
-  );
-}
-
-/**
- * v2 `month_view` 'calendar' (four active months or fewer): a small Monday-first
- * calendar per month, the session dates inked one by one in the bars' time.
- * No design yet (check with the designer). The dates are read out as a list.
- */
-function Calendar({
-  months,
-  busiest,
-  f,
-  reduced,
-}: {
-  months: CalendarMonth[];
-  busiest: number;
-  f: ConsistencyFrame;
-  reduced: boolean;
-}) {
-  const total = months.reduce((n, m) => n + m.inked.length, 0);
-  const label = C.calendarChart(
-    months
-      .map((m) => C.calendarMonth(monthName(m.month), m.inked.map(String).join(', ')))
-      .join('. '),
-  );
-  // Where each month's first inked date falls in the calendar-wide order.
-  const offsets = months.map((_, i) => months.slice(0, i).reduce((n, m) => n + m.inked.length, 0));
-  return (
-    <div className={styles.calendar} role="img" aria-label={label}>
-      {months.map((m, mi) => (
-        <div key={m.month} className={styles.cal}>
-          <span
-            className={cx(wrap.mono, styles.calMonth)}
-            data-busiest={m.month === busiest || undefined}
-          >
-            {monthName(m.month, 'short')}
-          </span>
-          <div className={styles.calGrid}>
-            {Array.from({ length: m.lead }, (_, i) => (
-              <span key={`lead-${i}`} />
-            ))}
-            {Array.from({ length: m.days }, (_, i) => {
-              const day = i + 1;
-              if (!m.inked.includes(day)) return <span key={day} className={styles.calDay} />;
-              // Inked in order across the whole calendar, each with a small pop.
-              const k = (offsets[mi] ?? 0) + m.inked.indexOf(day);
-              const p = reduced ? 1 : Math.min(1, Math.max(0, f.ink * total - k));
-              return (
-                <span key={day} className={styles.calDay}>
-                  <span
-                    className={styles.calInk}
-                    style={{
-                      opacity: p,
-                      transform: `scale(${(0.4 + 0.6 * p + 0.25 * Math.sin(Math.PI * p)).toFixed(3)})`,
-                    }}
-                  />
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

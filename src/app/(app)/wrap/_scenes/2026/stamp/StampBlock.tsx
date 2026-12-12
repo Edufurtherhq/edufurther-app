@@ -50,7 +50,7 @@ export function StampBlock({
         nameSize={nameSize}
         tilt={3}
         drop={drop}
-        small
+        size="small"
         art={art}
         icon={stamp.icon}
       />

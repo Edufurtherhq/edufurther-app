@@ -1,0 +1,33 @@
+/* The mentee cards' colourings (LetterV3 CB), one set for the reach scene and
+   the carousel's page 3: background, ink and the figure's fill, by tone. */
+.tone[data-tone='deep'] {
+  background: var(--blue-700);
+  color: var(--white);
+  fill: var(--mint-400);
+}
+.tone[data-tone='white'] {
+  background: var(--white);
+  color: var(--navy-900);
+  fill: var(--blue-500);
+}
+.tone[data-tone='navy'] {
+  background: var(--navy-900);
+  color: var(--white);
+  fill: var(--wrap-gold-500);
+}
+.tone[data-tone='gold'] {
+  background: var(--wrap-gold-500);
+  color: var(--navy-900);
+  fill: var(--white);
+}
+.tone[data-tone='blue'] {
+  background: var(--blue-500);
+  color: var(--white);
+  fill: var(--mint-200);
+}
+/* v2's sixth card (up to six mentees as cards): no design yet, a ramp colour. */
+.tone[data-tone='mint'] {
+  background: var(--mint-400);
+  color: var(--navy-900);
+  fill: var(--white);
+}

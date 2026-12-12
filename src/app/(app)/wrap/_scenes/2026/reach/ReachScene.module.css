@@ -101,39 +101,10 @@
     0 18px 34px -14px rgba(9, 22, 35, 0.55),
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
 }
-.card[data-tone='deep'] {
-  background: var(--blue-700);
-  color: var(--white);
-  fill: var(--mint-400);
-}
-.card[data-tone='white'] {
-  background: var(--white);
-  color: var(--navy-900);
-  fill: var(--blue-500);
-}
-.card[data-tone='navy'] {
-  background: var(--navy-900);
-  color: var(--white);
-  fill: var(--wrap-gold-500);
-}
-.card[data-tone='gold'] {
-  background: var(--wrap-gold-500);
-  color: var(--navy-900);
-  fill: var(--white);
-}
-.card[data-tone='blue'] {
-  background: var(--blue-500);
-  color: var(--white);
-  fill: var(--mint-200);
-}
-/* v2's sixth card (up to six mentees as cards): no design yet, a ramp colour. */
-.card[data-tone='mint'] {
-  background: var(--mint-400);
-  color: var(--navy-900);
-  fill: var(--white);
-}
 .person {
   display: block;
+  width: 72px;
+  height: 70px;
 }
 .card .future {
   margin-top: var(--space-4);

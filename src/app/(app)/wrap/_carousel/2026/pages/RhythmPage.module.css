@@ -1,0 +1,64 @@
+/* Page 5, rhythm (CarouselV2/V3.dc.html pg4), on the violet ground. */
+
+.kicker {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+  color: var(--mint-200);
+}
+.top {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 70px;
+}
+.ask {
+  margin: 0;
+  font-size: var(--wrap-text-24);
+}
+.day {
+  margin: var(--space-2) 0 0;
+  font-size: var(--wrap-text-76);
+}
+/* V2: "Wednesday." at 64 so the longest day fits the page. */
+.day[data-long] {
+  font-size: var(--wrap-text-64);
+}
+.underline {
+  width: 220px;
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--mint-400);
+}
+.share {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-16);
+  line-height: 1.45;
+}
+.pct {
+  font-weight: 700;
+  color: var(--wrap-gold-500);
+}
+
+.stampAt {
+  position: absolute;
+  right: 36px;
+  bottom: 56px;
+  width: 140px;
+  height: 168px;
+}
+.makes {
+  position: absolute;
+  left: 32px;
+  bottom: 70px;
+  width: 190px;
+  margin: 0;
+  font-size: var(--wrap-text-22);
+}
+.makes .stampName {
+  font-weight: 400;
+  font-size: var(--wrap-text-26);
+  color: var(--mint-400);
+}
