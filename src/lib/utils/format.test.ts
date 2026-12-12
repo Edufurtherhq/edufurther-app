@@ -1,5 +1,12 @@
 import { REVIEW_COPY } from '@/lib/copy/profile';
-import { formatDuration, formatLetterDate, formatLongDay, formatShortDate, timeAgo, viewerZone } from './format';
+import {
+  formatDuration,
+  formatLetterDate,
+  formatLongDay,
+  formatShortDate,
+  timeAgo,
+  viewerZone,
+} from './format';
 import { newestFirst } from './reviewable';
 
 describe('formatShortDate', () => {

@@ -5,7 +5,13 @@ describe('envelopeFrame', () => {
     const start = envelopeFrame(0, false);
     const rest = envelopeFrame(1, false);
     expect(start.envTop).toBeGreaterThan(rest.envTop);
-    expect(rest).toMatchObject({ envTop: 330, envRotate: -3, flapDeg: 0, flapFront: true, sealOpacity: 1 });
+    expect(rest).toMatchObject({
+      envTop: 330,
+      envRotate: -3,
+      flapDeg: 0,
+      flapFront: true,
+      sealOpacity: 1,
+    });
     expect(rest.coverOpacity).toBe(1);
     expect(rest.dear).toBe(0);
   });

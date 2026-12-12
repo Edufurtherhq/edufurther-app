@@ -23,7 +23,9 @@ describe('wrap query', () => {
   });
 
   it('takes the letter off the URL on close and keeps the rest', () => {
-    expect(withoutWrapQuery('/dashboard', p('wrap=2026&from=email&tab=2'))).toBe('/dashboard?tab=2');
+    expect(withoutWrapQuery('/dashboard', p('wrap=2026&from=email&tab=2'))).toBe(
+      '/dashboard?tab=2',
+    );
     expect(withoutWrapQuery('/dashboard', p('wrap=2026'))).toBe('/dashboard');
   });
 });

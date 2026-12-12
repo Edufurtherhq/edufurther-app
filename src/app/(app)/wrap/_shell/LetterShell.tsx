@@ -111,7 +111,12 @@ export function LetterShell<L>({
     },
     [sound, run, onSceneEnter],
   );
-  const { view, player } = usePlayer(scenes, { slideSeconds, autoAdvance, reduced, onEnter: enter });
+  const { view, player } = usePlayer(scenes, {
+    slideSeconds,
+    autoAdvance,
+    reduced,
+    onEnter: enter,
+  });
   const { index, t, mode } = view;
   const scene = scenes[index];
   const barAt = scenes.findIndex((s) => s.key === barFrom);
@@ -247,14 +252,13 @@ export function LetterShell<L>({
                 />
               )}
 
-              <div
-                className={styles.bars}
-                role="img"
-                aria-label={C.page(index + 1, scenes.length)}
-              >
+              <div className={styles.bars} role="img" aria-label={C.page(index + 1, scenes.length)}>
                 {view.bars.map((fill, i) => (
                   <span key={i} className={styles.bar}>
-                    <span className={styles.fill} style={{ width: `${(fill * 100).toFixed(1)}%` }} />
+                    <span
+                      className={styles.fill}
+                      style={{ width: `${(fill * 100).toFixed(1)}%` }}
+                    />
                   </span>
                 ))}
               </div>
@@ -306,7 +310,11 @@ export function LetterShell<L>({
                   {onShare && (
                     <button
                       type="button"
-                      className={cx(styles.share, wrap.focus, sealed && isLast && styles.sharePrimary)}
+                      className={cx(
+                        styles.share,
+                        wrap.focus,
+                        sealed && isLast && styles.sharePrimary,
+                      )}
                       onClick={() => {
                         sound.play(EVENT_CUES.tap);
                         onShare();
@@ -338,4 +346,3 @@ export function LetterShell<L>({
     document.body,
   );
 }
-

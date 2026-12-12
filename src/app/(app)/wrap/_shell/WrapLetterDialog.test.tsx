@@ -1,6 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { goodnessLetter, wrapEditionFixture } from '@/lib/api/mock/wraps';
-import { toWrapEdition, toWrapLetter, type WrapEdition, type WrapLetter } from '@/lib/api/data/wraps';
+import {
+  toWrapEdition,
+  toWrapLetter,
+  type WrapEdition,
+  type WrapLetter,
+} from '@/lib/api/data/wraps';
 
 // The wraps hooks, per test: what /wraps/current and /wraps/{key}/me answered.
 const h = vi.hoisted(() => ({
@@ -98,7 +103,9 @@ describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
   it('the letter: the envelope, named for the mentor; opened, seen and placed once', () => {
     open();
     expect(screen.getByRole('dialog', { name: 'Your 2026 mentor letter' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Goodness, you've got mail\./ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Goodness, you've got mail\./ }),
+    ).toBeInTheDocument();
     const key = letter.edition.key;
     expect(h.track).toHaveBeenCalledWith('wrap_letter_opened', { edition: key });
     expect(h.track).toHaveBeenCalledWith('wrap_entry_viewed', { edition: key, entry: 'email' });

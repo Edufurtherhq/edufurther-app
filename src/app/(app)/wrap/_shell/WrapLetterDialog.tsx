@@ -30,7 +30,9 @@ export type WrapLetterDialogProps = {
 
 /** This mentor's letter edition for the year, if they have one. */
 export function letterEdition(editions: readonly WrapEdition[] | null, year: number) {
-  return editions?.find((e) => e.kind === 'mentor_letter' && e.year === year && e.hasLetter) ?? null;
+  return (
+    editions?.find((e) => e.kind === 'mentor_letter' && e.year === year && e.hasLetter) ?? null
+  );
 }
 
 /**

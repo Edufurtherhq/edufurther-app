@@ -27,7 +27,9 @@ export function WrapLetterFromUrl({ userId }: { userId: string }) {
       userId={userId}
       year={year}
       entry={wrapEntry(params)}
-      onClose={() => replaceQuery(withoutWrapQuery(pathname, new URLSearchParams(window.location.search)))}
+      onClose={() =>
+        replaceQuery(withoutWrapQuery(pathname, new URLSearchParams(window.location.search)))
+      }
     />
   );
 }

@@ -40,7 +40,9 @@ describe('LetterShell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'go from envelope' }));
     const dialog = screen.getByRole('dialog');
     expect(dialog.contains(document.activeElement)).toBe(true);
-    expect(screen.getByText('Page 2 of 2', { selector: '[role="status"] span' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Page 2 of 2', { selector: '[role="status"] span' }),
+    ).toBeInTheDocument();
     act(() => {
       fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
     });
