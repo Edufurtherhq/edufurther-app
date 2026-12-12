@@ -283,6 +283,17 @@ export const keys = {
     invite: (token: string) => ['thank-you', 'invite', token] as const,
   },
   /**
+   * Mentor Wrap (PRD 32, wraps.ts). `who` = the session identity, as every
+   * per-account key here: one mentor's letter, figures and saved state are
+   * never another's. A write sets `letter` from the State it returns and
+   * patches the matching edition in `current`.
+   */
+  wraps: {
+    all: ['wraps'] as const,
+    current: (who: string) => ['wraps', 'current', who] as const,
+    letter: (key: string, who: string) => ['wraps', 'letter', key, who] as const,
+  },
+  /**
    * Help, Feature requests and What's new (app/api/help, from ProductLift).
    * The same for every member of a role, nothing personal, so no viewer id.
    */
