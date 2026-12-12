@@ -199,6 +199,15 @@ export type AnalyticsEvents = {
   // wrap_goals_set and wrap_letter_sealed are server outcomes (outbox), not here.
   /** The banner, the email link or a plain link brought them to the letter. */
   wrap_entry_viewed: { edition: string; entry: WrapEntry };
+  /**
+   * A press on Home's banner or slim bar: open the letter, or "Remind me
+   * later". The banner being seen is wrap_entry_viewed `entry: 'banner'`.
+   */
+  wrap_banner_clicked: {
+    edition: string;
+    surface: 'banner' | 'slim';
+    action: 'open' | 'remind_later';
+  };
   wrap_letter_opened: { edition: string };
   /** `position` counts from 1 in this mentor's own scene list. */
   wrap_scene_viewed: { edition: string; scene_key: string; position: number };

@@ -1,0 +1,13 @@
+/* The plain Platform wrap link (PRD 32): no drawn design, so the app's text link. */
+.platform {
+  margin: 0;
+  font-size: var(--text-p-sm);
+}
+.platform a {
+  color: var(--text-action);
+  font-weight: var(--weight-semibold);
+}
+.platform a:hover {
+  color: var(--text-link-hover);
+  text-decoration: underline;
+}

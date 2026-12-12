@@ -32,3 +32,21 @@ export const WRAP_COPY = {
   open: 'Open my envelope',
   letterhead: 'EduFurther',
 } as const;
+
+/**
+ * Mentor Home's way into the letter (PRD 32, Main.dc.html): the banner, the
+ * slim bar after "Remind me later", and the plain Platform wrap link. The
+ * banner's body comes from the edition (`banner.body`), never from here.
+ */
+export const WRAP_HOME_COPY = {
+  badge: 'New',
+  eyebrow: (year: number) => `EduFurther Mentor Wrap ${year}`,
+  gotMail: (first: string) => `${first}, you’ve got `,
+  mail: 'mail.',
+  open: 'Open your letter',
+  later: 'Remind me later',
+  to: 'To',
+  slimTitle: (year: number) => `Your ${year} letter is waiting.`,
+  slimBody: 'Open it whenever you’re ready.',
+  platform: (year: number) => `See EduFurther’s ${year} Wrapped`,
+} as const;

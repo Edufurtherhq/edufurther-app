@@ -1,0 +1,28 @@
+/* The slim bar (Main.dc.html `bannerOff`, values from its markup). */
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--wrap-note-line);
+  border-radius: 12px;
+  background: var(--blue-50);
+}
+.icon {
+  color: var(--blue-500);
+}
+.text {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: var(--text-p-sm);
+  color: var(--ink-900);
+}
+.text strong {
+  font-weight: var(--weight-semibold);
+}
+/* .btn-sm: 32px, 14px sides, 8px corners (the atom's small is 16px, 6px). */
+.bar .open {
+  padding: 0 14px;
+  border-radius: var(--radius-lg);
+}

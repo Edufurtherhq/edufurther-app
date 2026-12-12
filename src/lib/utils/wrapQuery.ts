@@ -14,10 +14,36 @@ export function wrapYear(params: URLSearchParams): number | null {
   return v && /^\d{4}$/.test(v) ? Number(v) : null;
 }
 
-/** How the URL brought them: the email says so; any other link is a link. */
+const FROM_ENTRIES: ReadonlySet<string> = new Set<WrapEntry>(['email', 'banner', 'home_link']);
+
+/**
+ * How the URL brought them: the email, Home's banner or its slim bar say so
+ * (`from=`); any other link is a link.
+ */
 export function wrapEntry(params: URLSearchParams): WrapEntry {
-  return params.get(FROM_PARAM) === 'email' ? 'email' : 'link';
+  const from = params.get(FROM_PARAM);
+  return from && FROM_ENTRIES.has(from) ? (from as WrapEntry) : 'link';
 }
+
+/** The URL with the letter asked for: Home's banner and slim bar open it so. */
+export function withWrapQuery(
+  pathname: string,
+  params: URLSearchParams,
+  year: number,
+  from: WrapEntry,
+): string {
+  const q = new URLSearchParams(params);
+  q.set(WRAP_PARAM, String(year));
+  q.set(FROM_PARAM, from);
+  return `${pathname}?${q}`;
+}
+
+/**
+ * The Platform wrap's page (PRD 32 PR 7), `/wrapped/<year>`. Off until that
+ * route ships: Home shows no link that would land on a 404. PR 7 turns it on.
+ */
+export const PLATFORM_WRAP_PAGE_LIVE = false;
+export const platformWrapHref = (year: number) => `/wrapped/${year}`;
 
 /** `path` carrying the wrap query from `params`, if there is one. */
 export function keepWrapQuery(path: string, params: URLSearchParams): string {
