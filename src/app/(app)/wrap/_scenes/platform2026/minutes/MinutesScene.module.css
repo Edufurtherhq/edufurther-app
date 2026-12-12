@@ -1,0 +1,79 @@
+/* PlatformWrap.dc.html s3, on the 540×960 canvas (px are the design's).
+   Navy ink on the gold ground (the frame sets it): 9:1. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+}
+
+.ring {
+  position: absolute;
+  left: 60px;
+  top: 150px;
+}
+.track,
+.progress,
+.dots {
+  fill: none;
+}
+.track {
+  stroke: var(--navy-900);
+  stroke-opacity: 0.14;
+  stroke-width: 10;
+}
+.progress {
+  stroke: var(--navy-900);
+  stroke-width: 10;
+}
+.cap {
+  fill: var(--navy-900);
+}
+.dots {
+  stroke: var(--white);
+  stroke-opacity: 0.5;
+  stroke-width: 2;
+  stroke-dasharray: 2 9;
+}
+
+/* The count and its unit, centred in the ring's box. */
+.centre {
+  position: absolute;
+  left: 60px;
+  top: 150px;
+  width: 420px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.count {
+  font-size: calc(var(--wrap-text-116) * var(--wrap-fit, 1));
+}
+.unit {
+  font-size: var(--wrap-text-13);
+  margin-top: var(--space-4);
+}
+
+.lines {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 628px;
+}
+.hours {
+  font-size: var(--wrap-text-60);
+}
+.days {
+  font-size: var(--wrap-text-46);
+  line-height: 1.05;
+  margin-top: 14px;
+}

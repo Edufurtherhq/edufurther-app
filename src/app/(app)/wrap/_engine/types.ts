@@ -13,6 +13,7 @@ export type Ground =
   | 'blueDeep' // --blue-700
   | 'blueTint' // --blue-50
   | 'mint' // --mint-400
+  | 'mintBright' // --wrap-mint-bright (PlatformWrap s4)
   | 'mintTint' // --mint-50
   | 'violet' // --violet-500
   | 'green' // --green-700

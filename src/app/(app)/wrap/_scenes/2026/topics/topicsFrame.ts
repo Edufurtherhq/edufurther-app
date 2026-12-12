@@ -1,4 +1,3 @@
-import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter, WrapTopic, WrapTopicOption, WrapTopTopic } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { easeOut, segment, typed } from '../../../_engine/timeline';
@@ -46,16 +45,6 @@ export function quizOf(view: TopicsView): { options: TopicChoice[]; answer: stri
   };
 }
 
-/** Each help area's glyph (LetterV2 TOPICS); an area the design didn't draw takes the scene's own. */
-const ICONS: Readonly<Record<string, IconName>> = {
-  'document-preparation': 'description',
-  'scholarships-financial-aid': 'payments',
-  'school-selection': 'school',
-  // v2's canonical topic: school and program selection as one.
-  'school-program-selection': 'school',
-  'interview-preparation': 'forum',
-  'test-preparation': 'edit_note',
-};
 /**
  * The quiz's options, as indexes into the ranked topics, in label order. The
  * design lists them by rank, which always puts the answer first; the owner
@@ -65,8 +54,6 @@ export const optionOrder = (topics: readonly { displayName: string }[]): number[
   topics
     .map((_, i) => i)
     .sort((a, b) => topics[a]!.displayName.localeCompare(topics[b]!.displayName, 'en'));
-
-export const topicIcon = (slug: string): IconName => ICONS[slug] ?? 'lightbulb';
 
 /** The question, typed in while the scene waits (4.2 s, LetterV2 scene 8 v8q). */
 export function askFrame(t: number) {

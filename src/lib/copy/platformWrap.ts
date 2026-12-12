@@ -67,4 +67,31 @@ export const PLATFORM_WRAP_COPY = {
   pairsCaption: 'Every line, a conversation that moved someone forward.',
   pairsHeading: (pairs: string, mentors: string, mentees: string) =>
     `${pairs} mentor–mentee pairs matched, between ${mentors} mentors and ${mentees} mentees. Every line, a conversation that moved someone forward.`,
+  // Minutes (scene 5). Figures arrive formatted ("6,435", "4½").
+  minutesKicker: 'Time given',
+  minutesUnit: 'minutes of mentoring',
+  minutesHours: (hours: string, n: number) => `That’s ${hours} ${n === 1 ? 'hour' : 'hours'}.`,
+  minutesDays: (days: string, n: number) =>
+    n === 0.5
+      ? 'Or half a day of nonstop mentoring.'
+      : `Or ${days} ${n === 1 ? 'day' : 'days'} of nonstop mentoring.`,
+  minutesHeading: (minutes: string, hoursLine: string, daysLine: string | null) =>
+    `${minutes} minutes of mentoring given. ${hoursLine}${daysLine ? ` ${daysLine}` : ''}`,
+  // Sessions (scene 6): booked sessions only (owner).
+  sessionsKicker: 'Sessions',
+  sessionsUnit: (year: number, n: number) =>
+    `${n === 1 ? 'session' : 'sessions'} booked in ${year}.`,
+  sessionsShare: 'That’s ',
+  sessionsShareEnd: ' of every',
+  sessionsShareLine: 'session ever booked on EduFurther.',
+  sessionsAvgUnit: (n: number) => (n === 1 ? 'minute' : 'minutes'),
+  sessionsAvgLine: 'in the average session.',
+  sessionsCaption: 'Focused time, helping someone take their next step abroad.',
+  sessionsHeading: (booked: string, n: number, year: number, pct: number, avg: string) =>
+    `${booked} ${n === 1 ? 'session' : 'sessions'} booked in ${year}: ${pct}% of every session ever booked on EduFurther. The average session was ${avg} minutes. Focused time, helping someone take their next step abroad.`,
+  // Topics (scene 7).
+  topicsKicker: 'What mentees needed most',
+  topicsTop: '#1 most booked',
+  topicsHeading: (topics: readonly { name: string; pct: number }[]) =>
+    `What mentees needed most. ${topics.map((x, i) => `${i === 0 ? 'Most booked' : `Number ${i + 1}`}: ${x.name}, ${x.pct}%.`).join(' ')}`,
 } as const;
