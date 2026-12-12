@@ -40,10 +40,12 @@ describe('readFor', () => {
     expect(readFor('member', { data: null, isLoading: true, error: null }, 2026)).toBe('waiting');
     expect(readFor('member', listed([edition()]), 2026)).toBe('member');
   });
-  it('a member without it listed, or whose list failed, reads the public page', () => {
+  it('a member without it listed reads the public page', () => {
     expect(readFor('member', listed([]), 2026)).toBe('public');
+  });
+  it('a member whose list failed reads nothing (Try again), never the public page', () => {
     expect(
       readFor('member', { data: null, isLoading: false, error: { kind: 'server' } }, 2026),
-    ).toBe('public');
+    ).toBe('listFailed');
   });
 });

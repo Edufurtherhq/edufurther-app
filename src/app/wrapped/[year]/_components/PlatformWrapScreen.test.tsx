@@ -142,6 +142,17 @@ describe('PlatformWrapScreen', () => {
     expect(retry).toHaveBeenCalled();
   });
 
+  it('a mentor whose own list failed: Try again asks for the list, never the public 404', () => {
+    const retry = vi.fn();
+    h.viewer = { kind: 'member', id: 'u1' };
+    h.current = { data: null, isLoading: false, error: { kind: 'server' }, retry };
+    render(<PlatformWrapScreen year={2026} />);
+    expect(h.pubYear).toBeNull();
+    expect(screen.getByRole('alert')).toHaveTextContent('We couldn’t open EduFurther’s 2026.');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalled();
+  });
+
   it('busy (429): says when to try again, from Retry-After', () => {
     h.pub = read({ error: { kind: 'rateLimited', message: 'x', retryAfter: 180 } });
     render(<PlatformWrapScreen year={2026} />);

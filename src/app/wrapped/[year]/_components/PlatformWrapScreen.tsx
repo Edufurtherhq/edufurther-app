@@ -81,7 +81,17 @@ export function PlatformWrapScreen({ year }: { year: number }) {
     [editionKey],
   );
 
-  // Error before empty: a failed read with nothing to show.
+  // Error before empty. A member's own list failed: Try again asks for it again.
+  if (read === 'listFailed') {
+    return (
+      <PlatformStatus
+        year={year}
+        onClose={onClose}
+        error={{ message: C.loadFailed(year), retry: current.retry }}
+      />
+    );
+  }
+  // A failed read with nothing to show.
   if (read !== 'waiting' && q.error && !wrap) {
     const busy = q.error.kind === 'rateLimited';
     const message = busy ? C.busy(retryAfterMinutes(q.error.retryAfter)) : C.loadFailed(year);
