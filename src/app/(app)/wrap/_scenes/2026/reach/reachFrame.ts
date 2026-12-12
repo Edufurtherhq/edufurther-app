@@ -61,7 +61,10 @@ export function goldIndices(count: number, gold: number): Set<number> {
 export function dotCounts(mentees: number, returning: number) {
   const count = Math.min(mentees, DOT_LIMIT);
   const back = Math.min(returning, mentees);
-  const gold = mentees <= DOT_LIMIT ? back : Math.round((back * DOT_LIMIT) / Math.max(1, mentees));
+  // Scaled past the limit, but anyone who came back shows as at least one
+  // gold figure: the pill says they did.
+  const scaled = Math.round((back * DOT_LIMIT) / Math.max(1, mentees));
+  const gold = mentees <= DOT_LIMIT ? back : back > 0 ? Math.min(count, Math.max(1, scaled)) : 0;
   return { count, gold };
 }
 

@@ -2,6 +2,7 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
 import { easeBack, easeInOut, easeOut, segment } from '../../../_engine/timeline';
 import { stampDrop, type StampDrop } from '../frame';
 import { selectStamp, type StampView } from '../stamp/stampView';
+import { STRETCH, yearPart, type YearPart } from '../consistency/consistencyFrame';
 
 /**
  * Your momentum (LetterV3 scene 6, in place of consistency in a lighter
@@ -16,6 +17,11 @@ export type MomentumView = {
   nodes: number[];
   /** Sessions in each of those months (the chart's text alternative). */
   counts: number[];
+  /**
+   * Where the run up to the busiest month sits in the year: only a late one
+   * is a strong finish (the drawn copy); earlier peaks get the plain lines.
+   */
+  stretch: YearPart;
   stamp: StampView | null;
 };
 
@@ -41,6 +47,8 @@ export function selectMomentum(l: WrapLetter): MomentumView {
     busiestMonth: f.busiestMonth,
     nodes,
     counts: nodes.map((m) => f.months[m - 1] ?? 0),
+    // The STRETCH months ending on the busiest, as consistency reads its run.
+    stretch: yearPart(Math.max(0, f.busiestMonth - STRETCH)),
     stamp: selectStamp(l, 2),
   };
 }

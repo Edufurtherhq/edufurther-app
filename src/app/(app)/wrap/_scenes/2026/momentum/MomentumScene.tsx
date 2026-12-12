@@ -63,7 +63,7 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
           />
         </svg>
         <div className={styles.sub} style={{ opacity: f.sub }}>
-          {C.momentumSub}
+          {view.stretch === 'late' ? C.momentumSub.late : C.momentumSub.other}
         </div>
       </div>
 
@@ -133,7 +133,7 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
             className={cx(wrap.head, cs.line)}
             style={{ opacity: f.lineOpacity, transform: `translateY(${f.lineY.toFixed(1)}px)` }}
           >
-            {C.stretch.late}
+            {C.stretch[view.stretch]}
             {C.earned}
             <span className={cx(wrap.ital, cs.something)}>{C.something}</span>
           </div>

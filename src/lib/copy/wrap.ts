@@ -113,7 +113,11 @@ export const WRAP_COPY = {
   // Momentum (V3).
   momentumKicker: 'Your momentum',
   builtUpTo: (year: number) => `Your ${year} built up to`,
-  momentumSub: 'Your busiest month, and you finished the year stronger than you started it.',
+  // A strong finish only when the busiest month came late in the year.
+  momentumSub: {
+    late: 'Your busiest month, and you finished the year stronger than you started it.',
+    other: 'Your busiest month of the year.',
+  },
   busiestNode: (month: string) => `${month} · busiest`,
   momentumChart: (parts: string) => `Your year building up: ${parts}.`,
   // Rhythm.
@@ -128,4 +132,22 @@ export const WRAP_COPY = {
       ? { lead: `${fraction} of your sessions `, pct: `(${pct}%)`, rest: ` happened on a ${day}.` }
       : { lead: '', pct: `${pct}%`, rest: ` of your sessions happened on a ${day}.` },
   makesYou: 'That makes you a…',
+} as const;
+
+/**
+ * Mentor Home's way into the letter (PRD 32, Main.dc.html): the banner, the
+ * slim bar after "Remind me later", and the plain Platform wrap link. The
+ * banner's body comes from the edition (`banner.body`), never from here.
+ */
+export const WRAP_HOME_COPY = {
+  badge: 'New',
+  eyebrow: (year: number) => `EduFurther Mentor Wrap ${year}`,
+  gotMail: (first: string) => `${first}, you’ve got `,
+  mail: 'mail.',
+  open: 'Open your letter',
+  later: 'Remind me later',
+  to: 'To',
+  slimTitle: (year: number) => `Your ${year} letter is waiting.`,
+  slimBody: 'Open it whenever you’re ready.',
+  platform: (year: number) => `See EduFurther’s ${year} Wrapped`,
 } as const;

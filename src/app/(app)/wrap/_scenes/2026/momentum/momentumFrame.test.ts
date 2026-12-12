@@ -14,6 +14,19 @@ describe('selectMomentum', () => {
   });
 });
 
+describe('momentum stretch', () => {
+  const at = (busiestMonth: number) => {
+    const l = muhammad();
+    return selectMomentum({ ...l, figures: { ...l.figures, busiestMonth } }).stretch;
+  };
+  it('claims a strong finish only for a late peak', () => {
+    expect(at(11)).toBe('late');
+    expect(at(12)).toBe('late');
+    expect(at(3)).toBe('early');
+    expect(at(7)).toBe('middle');
+  });
+});
+
 describe('momentumNodes', () => {
   it('ends on the busiest month, leaving out months after it', () => {
     expect(momentumNodes([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, 3], 11)).toEqual([5, 9, 10, 11]);
