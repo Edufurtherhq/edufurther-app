@@ -1,0 +1,191 @@
+/* The year at a glance (LetterV2.dc.html scene 14) on the 390×780 canvas.
+   What moves is set inline from recapFrame(); these are the fixed parts. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--white);
+}
+
+.head {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.kicker {
+  margin: 0;
+  font-size: var(--wrap-text-11);
+  color: var(--mint-200);
+}
+.title {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-34);
+}
+.titleEm {
+  font-size: var(--wrap-text-38);
+  color: var(--wrap-gold-500);
+}
+
+.poster {
+  position: absolute;
+  left: var(--space-6);
+  top: 120px;
+  width: 342px;
+  height: 486px;
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--navy-900);
+  overflow: hidden;
+  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 40%;
+}
+.posterStripe {
+  height: 8px;
+}
+.posterHead {
+  padding: 14px 18px 0;
+}
+.posterKicker {
+  margin: 0;
+  font-size: var(--wrap-text-9);
+  color: var(--blue-700);
+}
+.posterName {
+  margin: 6px 0 0;
+  font-size: var(--wrap-text-40);
+}
+.posterFoot {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* The shared wax seal (_parts/WrapSeal, xs) sits in this 34px box. */
+.miniSeal {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+.since {
+  font-size: var(--wrap-text-9);
+  color: var(--wrap-slate-700);
+}
+
+.tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 108px;
+  height: 120px;
+  border-radius: 14px;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.tileBody {
+  position: absolute;
+  inset: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+}
+.arch .tileBody {
+  align-items: center;
+  text-align: center;
+}
+.stat {
+  display: block;
+  font-size: var(--wrap-text-30);
+  white-space: nowrap;
+}
+.statLong {
+  font-size: var(--wrap-text-26);
+}
+/* The archetype's name: the design's 16px, and a longer name may wrap. */
+.arch .stat {
+  font-size: var(--wrap-text-16);
+  white-space: normal;
+}
+.label {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--wrap-text-9-5);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+/* The mosaic's colours (LetterV2 RECAP). */
+.blueDeep {
+  background: var(--blue-700);
+  color: var(--white);
+}
+.blue {
+  background: var(--blue-500);
+  color: var(--white);
+}
+.mint {
+  background: var(--mint-400);
+  color: var(--navy-900);
+}
+.blueTint {
+  background: var(--blue-50);
+  color: var(--navy-900);
+}
+.gold {
+  background: var(--wrap-gold-500);
+  color: var(--navy-900);
+}
+.violet {
+  background: var(--wrap-violet-500);
+  color: var(--white);
+}
+.green {
+  background: var(--green-700);
+  color: var(--white);
+}
+.mintTint {
+  background: var(--mint-50);
+  color: var(--navy-900);
+}
+.white {
+  background: var(--white);
+  color: var(--navy-900);
+}
+.blueTint,
+.mintTint,
+.white {
+  box-shadow: inset 0 0 0 1px rgba(9, 22, 35, 0.08);
+}
+
+.caption {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 622px;
+  margin: 0;
+  text-align: center;
+  font-size: var(--wrap-text-24);
+}
+.your {
+  color: var(--wrap-gold-500);
+}
+.sealArt {
+  left: 0;
+  top: 0;
+}
+/* Tracking that differs from the shared wrap type (wrap.disp / wrap.mono),
+   one class more specific so stylesheet order can't undo it. */
+.tile .stat {
+  letter-spacing: -0.04em;
+}

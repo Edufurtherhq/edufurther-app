@@ -2,23 +2,27 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
-import { ArchetypeScene } from './archetype/ArchetypeScene';
 import { GOLD_AT, selectArchetype } from './archetype/archetypeFrame';
-import { ConsistencyScene } from './consistency/ConsistencyScene';
+import { ArchetypeScene } from './archetype/ArchetypeScene';
 import { selectConsistency } from './consistency/consistencyFrame';
+import { ConsistencyScene } from './consistency/ConsistencyScene';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
-import { MomentumScene } from './momentum/MomentumScene';
+import { GoalsScene } from './goals/GoalsScene';
+import { goalsView } from './goals/goalsView';
 import { selectMomentum } from './momentum/momentumFrame';
-import { RatingScene } from './rating/RatingScene';
+import { MomentumScene } from './momentum/MomentumScene';
 import { selectRating } from './rating/ratingFrame';
-import { ReachScene } from './reach/ReachScene';
+import { RatingScene } from './rating/RatingScene';
 import { selectReach } from './reach/reachFrame';
-import { RhythmScene } from './rhythm/RhythmScene';
+import { ReachScene } from './reach/ReachScene';
+import { RecapScene } from './recap/RecapScene';
+import { recapView } from './recap/recapView';
 import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
-import { ShareScene } from './share/ShareScene';
+import { RhythmScene } from './rhythm/RhythmScene';
 import { selectShare } from './share/shareFrame';
-import { TopicsScene } from './topics/TopicsScene';
+import { ShareScene } from './share/ShareScene';
 import { selectTopics } from './topics/topicsFrame';
+import { TopicsScene } from './topics/TopicsScene';
 
 /**
  * The 2026 design's scenes (Mentor Wrap 2026 · Airmail, LetterV2/V3.dc.html),
@@ -121,6 +125,25 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     ground: () => 'violet',
     select: selectRhythm,
     Component: RhythmScene,
+  }),
+  // The year at a glance: gold for its first beat, then navy.
+  recap: defineScene({
+    key: 'recap',
+    durationMs: 11000,
+    initialMode: 'timeline',
+    ground: (t) => (t < 0.12 ? 'gold' : 'navy'),
+    select: recapView,
+    Component: RecapScene,
+  }),
+  // Next year's goals: asks, then a 7 s answer once set (GoalsScene).
+  goals: defineScene({
+    key: 'goals',
+    durationMs: 4200,
+    initialMode: 'wait',
+    asks: true,
+    ground: () => 'navy',
+    select: goalsView,
+    Component: GoalsScene,
   }),
 };
 

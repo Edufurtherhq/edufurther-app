@@ -8,9 +8,10 @@ type IconProps = {
   /**
    * px. DS sizes: 14–16 inline, 18 in chips, 20 in buttons, 24 standalone.
    * 26 is Integrations.dc.html's recommended-provider tile, and only that;
-   * 36 is HelpArticle.dc.html's play glyph on a video frame.
+   * 36 is HelpArticle.dc.html's play glyph on a video frame; 40 the wrap
+   * recap's archetype tile (LetterV2.dc.html).
    */
-  size?: 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 36;
+  size?: 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 36 | 40;
   filled?: boolean;
   /**
    * Omit for a decorative icon (the default: hidden from assistive tech).

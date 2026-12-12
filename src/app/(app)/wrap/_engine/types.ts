@@ -44,6 +44,30 @@ export type SceneControls = {
    * letter sends it for the scene on screen; a preview sends nothing.
    */
   answer: (answer: number | string) => void;
+  /** Saves the mentor's goals for next year (the goals scene). */
+  saveGoals: (goals: LetterGoals) => Promise<WriteOutcome>;
+  /** Seals the letter (the final letter's seal). Idempotent. */
+  seal: () => Promise<WriteOutcome>;
+};
+
+/** Next year's goals, as a scene sets them. */
+export type LetterGoals = { mentees: number; hours: number; sessions: number };
+
+/**
+ * How a scene's write went, already read for the scene so it never sees an
+ * HTTP error: `sealed` the letter is sealed, nothing changes any more (409);
+ * `invalid` outside the limits (422); `off` that part is switched off (404);
+ * `failed` anything else (offline, 5xx): worth trying again.
+ */
+export type WriteOutcome = 'ok' | 'sealed' | 'invalid' | 'off' | 'failed';
+
+/** The letter's writes, as the page provides them to the shell. */
+export type LetterWrites = Pick<SceneControls, 'saveGoals' | 'seal'>;
+
+/** No server: every write "succeeds" here (Storybook, tests). */
+export const LOCAL_WRITES: LetterWrites = {
+  saveGoals: async () => 'ok',
+  seal: async () => 'ok',
 };
 
 /** What every scene is rendered with. `V` is the scene's own view of the letter. */
@@ -114,7 +138,10 @@ export type SceneRegistry<L> = Readonly<Record<string, SceneEntry<L>>>;
  * What the letter needs from the sound layer: the slice of lib/wrap/sound's
  * WrapSound it uses, so the shell renders and tests without audio.
  */
-export type SoundPort = Pick<WrapSound, 'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'>;
+export type SoundPort = Pick<
+  WrapSound,
+  'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'
+>;
 
 /** Silent: Storybook and tests. */
 export const SILENT: SoundPort = {

@@ -4,8 +4,17 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import styles from './WrapSeal.module.css';
 
-/** lg: the envelope scene's 128px seal; md: Home banner's 92px (Main.dc.html). */
-const LOGO = { lg: { width: 54, height: 23 }, md: { width: 38, height: 16 } } as const;
+/**
+ * lg: the envelope scene's 128px seal; md: Home banner's 92px (Main.dc.html);
+ * sm: the final letter's 84px seal; xs: the recap poster's 34px (LetterV2).
+ * The two small ones have no words round the rim.
+ */
+const LOGO = {
+  lg: { width: 54, height: 23 },
+  md: { width: 38, height: 16 },
+  sm: { width: 38, height: 16 },
+  xs: { width: 16, height: 7 },
+} as const;
 
 /**
  * The wax seal: a gold disc, "EDUFURTHER MENTOR WRAP 2026 ·" round its rim and
@@ -20,7 +29,7 @@ export function WrapSeal({
   style,
 }: {
   year: number;
-  size: 'lg' | 'md';
+  size: keyof typeof LOGO;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -28,12 +37,14 @@ export function WrapSeal({
   return (
     <div className={cx(styles.seal, styles[size], className)} style={style} aria-hidden>
       {/* Drawn on the 128 grid; the md seal is the same drawing at 92px. */}
-      <svg viewBox="0 0 128 128" className={styles.ring}>
-        <path id={ringId} d="M64,64 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" fill="none" />
-        <text textLength="280" lengthAdjust="spacing">
-          <textPath href={`#${ringId}`}>{C.sealRing(year)}</textPath>
-        </text>
-      </svg>
+      {(size === 'lg' || size === 'md') && (
+        <svg viewBox="0 0 128 128" className={styles.ring}>
+          <path id={ringId} d="M64,64 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" fill="none" />
+          <text textLength="280" lengthAdjust="spacing">
+            <textPath href={`#${ringId}`}>{C.sealRing(year)}</textPath>
+          </text>
+        </svg>
+      )}
       <div className={styles.centre}>
         <BrandLogo variant="mark" {...LOGO[size]} />
       </div>

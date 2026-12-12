@@ -127,6 +127,10 @@
   --wrap-text-168: 168px;
   --wrap-text-190: 190px;
   --wrap-text-210: 210px;
+  /* Half sizes: the final letter's "With thanks from" line (8.5px) and the
+     recap tile labels and goals stamp (9.5px), LetterV2.dc.html. */
+  --wrap-text-8-5: 8.5px;
+  --wrap-text-9-5: 9.5px;
 
   /* Home banner (Main.dc.html): the stamp's year and the outlined numeral,
      the envelope's fold line, and the slim bar's hairline (between --blue-50

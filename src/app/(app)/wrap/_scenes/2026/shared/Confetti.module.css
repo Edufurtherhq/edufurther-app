@@ -1,0 +1,14 @@
+/* Above the scene's drawing, under the letter's chrome (LetterV2 z 8). */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
