@@ -11,3 +11,4 @@ import wrap from './wrap.module.css';
  */
 export { wrap };
 export const wrapRootClassName = `${wrapFontVariables} ${wrap.root}`;
+export { useWrapFontsReady } from './fontsReady';

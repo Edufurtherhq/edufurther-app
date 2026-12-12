@@ -1,5 +1,12 @@
 import { REVIEW_COPY } from '@/lib/copy/profile';
-import { formatDuration, formatLongDay, formatShortDate, timeAgo, viewerZone } from './format';
+import {
+  formatDuration,
+  formatLetterDate,
+  formatLongDay,
+  formatShortDate,
+  timeAgo,
+  viewerZone,
+} from './format';
 import { newestFirst } from './reviewable';
 
 describe('formatShortDate', () => {
@@ -89,5 +96,13 @@ describe('formatLongDay', () => {
     expect(formatLongDay('2026-12-20')).toBe('December 20');
     expect(formatLongDay('2027-01-01')).toBe('January 1');
     expect(formatLongDay('not a date')).toBe('not a date');
+  });
+});
+
+describe('formatLetterDate', () => {
+  it('dates a letter day first, long or short, without moving the day', () => {
+    expect(formatLetterDate('2026-12-01')).toBe('1 December 2026');
+    expect(formatLetterDate('2026-12-01T00:00:00Z', 'short')).toBe('1 Dec 2026');
+    expect(formatLetterDate('soon')).toBe('soon');
   });
 });

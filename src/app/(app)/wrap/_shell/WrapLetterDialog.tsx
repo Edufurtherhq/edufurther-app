@@ -1,0 +1,130 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  usePatchWrapState,
+  useWrapLetter,
+  useWrapsCurrent,
+  type WrapEdition,
+} from '@/lib/api/data/wraps';
+import { isWrapSceneKey } from '@/lib/api/data/wrapsWire';
+import type { WrapEntry } from '@/lib/analytics/events';
+import { track } from '@/lib/analytics/track';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { AIRMAIL_PACK, useWrapSound } from '@/lib/wrap/sound';
+import { useLatest } from '@/lib/utils/useLatest';
+import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useWrapFontsReady } from '@/styles/wrap';
+import { designFor, resolveScenes } from '../_scenes';
+import { LetterShell } from './LetterShell';
+import { LetterStatus } from './LetterStatus';
+
+export type WrapLetterDialogProps = {
+  userId: string;
+  /** The letter's year, from ?wrap=2026. */
+  year: number;
+  /** How they got here, for wrap_entry_viewed. */
+  entry: WrapEntry;
+  onClose: () => void;
+};
+
+/** This mentor's letter edition for the year, if they have one. */
+export function letterEdition(editions: readonly WrapEdition[] | null, year: number) {
+  return (
+    editions?.find((e) => e.kind === 'mentor_letter' && e.year === year && e.hasLetter) ?? null
+  );
+}
+
+/**
+ * The year-end letter over Home (PRD 32). It reads the edition from
+ * /wraps/current and the letter from /wraps/{key}/me, and renders the four
+ * states: loading and failed in the letter's own dialog; no letter (switch
+ * off, not in the audience, an unknown year) closes quietly, as if the link
+ * had never had ?wrap; the letter itself through the 2026 design's scenes.
+ *
+ * Every write goes through the wraps hooks, which send nothing in a preview
+ * (owner rule); track() is already off in a preview.
+ */
+export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDialogProps) {
+  const current = useWrapsCurrent(userId);
+  const edition = letterEdition(current.data, year);
+  const letter = useWrapLetter(edition?.key ?? null, userId);
+  const patch = usePatchWrapState(edition?.key ?? '');
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const sound = useWrapSound();
+  // Opens once its faces are in (or 2.5 s): no reflow in front of the reader.
+  const fontsReady = useWrapFontsReady();
+
+  // The sound pack: files where it has them, the synth for the rest.
+  const { loadPack } = sound;
+  useEffect(() => loadPack(AIRMAIL_PACK), [loadPack]);
+
+  const design = letter.data ? designFor(letter.data.edition.designVersion) : null;
+  const scenes = useMemo(
+    () => (letter.data && design ? resolveScenes(design.registry, letter.data.scenes) : []),
+    [letter.data, design],
+  );
+
+  // Nothing to show: close, so Home is as it was.
+  const settledEmpty =
+    (!current.isLoading && !current.error && current.data !== null && !edition) ||
+    letter.none ||
+    (letter.data !== null && scenes.length === 0);
+  const closeRef = useLatest(onClose);
+  useEffect(() => {
+    if (settledEmpty) closeRef.current();
+  }, [settledEmpty, closeRef]);
+
+  // Opened: once per mount, when the letter is there.
+  const editionKey = letter.data?.edition.key ?? null;
+  useEffect(() => {
+    if (!editionKey) return;
+    track('wrap_letter_opened', { edition: editionKey });
+    // The banner reports its own view (PR 8); a link from outside Home is seen here.
+    if (entry !== 'banner') track('wrap_entry_viewed', { edition: editionKey, entry });
+  }, [editionKey, entry]);
+
+  const { mutate } = patch;
+  // The furthest page reached this visit: going back sends nothing.
+  const furthest = useRef(-1);
+  const onSceneEnter = useCallback(
+    (key: string, index: number) => {
+      if (!editionKey) return;
+      track('wrap_scene_viewed', { edition: editionKey, scene_key: key, position: index + 1 });
+      if (index <= furthest.current) return;
+      furthest.current = index;
+      // The place, for the metrics ("last scene reached"); the first call also
+      // sets first_opened_at. A failed save is not the mentor's problem.
+      if (isWrapSceneKey(key)) mutate({ lastSceneKey: key }, { onError: () => {} });
+    },
+    [editionKey, mutate],
+  );
+
+  // An error only while there is nothing to show: a background refetch that
+  // fails mid-read keeps the letter on screen.
+  const currentFailed = !!current.error && current.data === null;
+  const letterFailed = !!letter.error && letter.data === null;
+  if (currentFailed || letterFailed) {
+    const retry = currentFailed ? current.retry : letter.retry;
+    return <LetterStatus year={year} onClose={onClose} error={{ message: C.loadFailed, retry }} />;
+  }
+  if (settledEmpty) return null;
+  if (!letter.data || !design || !fontsReady) return <LetterStatus year={year} onClose={onClose} />;
+
+  const l = letter.data;
+  return (
+    <LetterShell
+      letter={l}
+      year={l.edition.year}
+      scenes={scenes}
+      slideSeconds={l.edition.flags.slideSeconds}
+      autoAdvance={l.edition.flags.autoAdvance}
+      reduced={reduced}
+      barFrom={design.barFrom}
+      sealed={l.state.sealedAt !== null}
+      sound={sound}
+      onClose={onClose}
+      onSceneEnter={onSceneEnter}
+    />
+  );
+}

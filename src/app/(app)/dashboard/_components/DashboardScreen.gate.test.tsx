@@ -48,6 +48,8 @@ vi.mock('@/lib/api/data/calendarConnection', () => ({
   useRefreshAfterConnect: () => vi.fn(),
 }));
 vi.mock('./ApprovedToast', () => ({ ApprovedToast: () => null }));
+// The year-end letter's mount has its own tests (wrap/WrapLetterFromUrl).
+vi.mock('@/app/(app)/wrap/WrapLetterFromUrl', () => ({ WrapLetterFromUrl: () => null }));
 
 beforeEach(() => {
   replace.mockReset();

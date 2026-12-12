@@ -44,6 +44,7 @@ export function Snackbar({
   action,
   tone,
   persist = false,
+  inline = false,
 }: {
   message: string | null;
   /** Moves with each outcome, so the same words twice are shown and heard again. */
@@ -65,6 +66,13 @@ export function Snackbar({
    * staying hidden behind it for good.
    */
   persist?: boolean;
+  /**
+   * Shown where it is rendered, not at the foot of the screen: the parent
+   * positions it (`position: relative` ancestor). For a toast that belongs
+   * to a dialog's own frame (the wrap letter's "Letter saved to your
+   * device"), which a page-level toast would sit behind.
+   */
+  inline?: boolean;
 }) {
   const actionRef = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -98,7 +106,7 @@ export function Snackbar({
     if (focusAction) actionRef.current?.focus();
   }, [focusAction, stamp]);
   const region = (
-    <div role="status" className={styles.region}>
+    <div role="status" className={cx(styles.region, inline && styles.inline)}>
       {shown && (
         <div
           key={stamp}
@@ -126,5 +134,5 @@ export function Snackbar({
       )}
     </div>
   );
-  return client ? createPortal(region, document.body) : region;
+  return client && !inline ? createPortal(region, document.body) : region;
 }

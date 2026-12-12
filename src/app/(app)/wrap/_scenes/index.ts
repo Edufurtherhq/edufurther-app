@@ -1,0 +1,30 @@
+import type { WrapLetter } from '@/lib/api/data/wraps';
+import type { SceneEntry, SceneRegistry } from '../_engine/types';
+import { BAR_FROM_2026, REGISTRY_2026 } from './2026/registry';
+
+type Design = { registry: SceneRegistry<WrapLetter>; barFrom: string };
+
+/**
+ * Each edition's `design_version` picks its design (PRD 32: "chosen by the
+ * edition's design_version"). A 2027 design adds its folder and a row here;
+ * 2026 stays as it is for its archive.
+ */
+const DESIGNS: Readonly<Record<string, Design>> = {
+  v2: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026 },
+  v3: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026 },
+};
+
+export function designFor(version: string): Design | null {
+  return DESIGNS[version] ?? null;
+}
+
+/**
+ * The scenes to play: the backend's list, in its order (it has applied every
+ * switch, override and show rule), keeping only scenes this design has.
+ */
+export function resolveScenes(
+  registry: SceneRegistry<WrapLetter>,
+  keys: readonly string[],
+): SceneEntry<WrapLetter>[] {
+  return keys.flatMap((k) => (registry[k] ? [registry[k]] : []));
+}

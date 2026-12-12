@@ -77,6 +77,22 @@ export function formatLongDay(isoDate: string): string {
 }
 
 /**
+ * A calendar date (YYYY-MM-DD) as a letter is dated: "1 December 2026", or
+ * "1 Dec 2026" short (the wrap letter's letterhead). UTC, as `formatLongDay`,
+ * so it never moves a day. Anything that isn't a date comes back as given.
+ */
+export function formatLetterDate(isoDate: string, month: 'long' | 'short' = 'long'): string {
+  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month,
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
+/**
  * An instant as "Mon, Sep 28" in the given zone — the weekday matters in a
  * confirm dialog, where "Sep 28" alone makes someone open a calendar to check
  * which day they are giving up.

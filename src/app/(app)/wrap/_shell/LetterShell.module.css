@@ -1,0 +1,286 @@
+/* The letter dialog (LetterV2.dc.html frame and chrome). Everything inside
+   .letter is drawn on the design's fixed 390×780 canvas and scaled as one
+   drawing (--letter-scale), so sizes here are the design's px at 100%. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+/* Home stays visible, dimmed, behind the letter. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 22, 35, 0.72);
+}
+
+.dialog {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  outline: none;
+}
+
+/* The box the scaled stage occupies, so a scrolled dialog (below the 45%
+   floor) scrolls the real size, not the unscaled one. */
+.fit {
+  width: calc(var(--stage-w) * var(--letter-scale));
+  height: calc(var(--stage-h) * var(--letter-scale));
+  flex: none;
+}
+
+.stage {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: scale(var(--letter-scale));
+  transform-origin: 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Wide: the 560×820 navy stage with the arrows either side. */
+/* Phones: the arrows sit at the letter's edge, seen only when focused. */
+.edgeNav {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+}
+.edgeNav:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+.edgePrev {
+  left: var(--space-2);
+}
+.edgeNext {
+  right: var(--space-2);
+}
+
+.withArrows {
+  gap: 14px;
+  background: var(--navy-900);
+  border-radius: 30px;
+}
+
+/* ── grounds: the letter and the wipe both carry .ground ── */
+.ground[data-ground='blue'] {
+  --ground: var(--blue-500);
+}
+.ground[data-ground='blueDeep'] {
+  --ground: var(--blue-700);
+}
+.ground[data-ground='blueTint'] {
+  --ground: var(--blue-50);
+}
+.ground[data-ground='mint'] {
+  --ground: var(--mint-400);
+}
+.ground[data-ground='mintTint'] {
+  --ground: var(--mint-50);
+}
+.ground[data-ground='violet'] {
+  --ground: var(--wrap-violet-500);
+}
+.ground[data-ground='green'] {
+  --ground: var(--green-700);
+}
+.ground[data-ground='navy'] {
+  --ground: var(--navy-900);
+}
+.ground[data-ground='gold'] {
+  --ground: var(--wrap-gold-500);
+}
+.ground[data-ground='paper'] {
+  --ground: var(--wrap-paper);
+}
+
+.letter {
+  --ink: var(--navy-900);
+  --track: rgba(9, 22, 35, 0.15);
+  position: relative;
+  flex: none;
+  width: 390px;
+  height: 780px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
+}
+.letter[data-tone='dark'] {
+  --ink: var(--white);
+  --track: rgba(255, 255, 255, 0.3);
+}
+
+/* Tap zones: back on the left 30%, forward on the right 70%. */
+.tapPrev,
+.tapNext {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}
+.tapPrev {
+  left: 0;
+  width: 30%;
+  cursor: w-resize;
+}
+.tapNext {
+  right: 0;
+  width: 70%;
+  cursor: e-resize;
+}
+
+/* A scene draws over the tap zones but lets taps through, except on its own
+   controls (each scene turns pointer events back on for those). */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--ground);
+  pointer-events: none;
+}
+
+/* ── chrome ── */
+.bars {
+  position: absolute;
+  top: 18px;
+  left: var(--space-6);
+  right: var(--space-6);
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+}
+.bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.top {
+  position: absolute;
+  top: 30px;
+  left: var(--space-6);
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 16px;
+}
+.letter[data-tone='dark'] .logo {
+  filter: brightness(0) invert(1);
+}
+.letter[data-tone='bright'] .logo {
+  filter: brightness(0);
+}
+.controls {
+  display: flex;
+  gap: 2px;
+}
+
+/* The design's .ibtn on the app's IconButton: 44px, the scene's ink, a grey wash. */
+.ibtn,
+.ibtn:hover {
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  color: inherit;
+}
+.ibtn:hover {
+  background: var(--wrap-hover-wash);
+}
+.bottom {
+  position: absolute;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: 22px;
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+}
+.download,
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+.download:active,
+.share:active {
+  transform: scale(0.98);
+}
+.download {
+  width: 58px;
+  padding: 0;
+}
+.download[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+.share {
+  flex: 1;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  font-size: var(--wrap-text-16);
+}
+/* Sealed: Share is the page's main action. */
+.sharePrimary {
+  background: var(--blue-500);
+  color: var(--white);
+  box-shadow: 0 10px 20px -10px rgba(0, 100, 255, 0.6);
+}
+
+/* The toast sits above the bottom bar (design: bottom 96). */
+.toast {
+  --snackbar-bottom: 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .download,
+  .share {
+    transition: none;
+  }
+}

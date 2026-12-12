@@ -96,3 +96,16 @@ describe('Snackbar with a tone', () => {
     expect(region.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 });
+
+describe('Snackbar inline', () => {
+  it('stays in its parent instead of moving to the foot of the page', () => {
+    const { container } = render(
+      <div data-testid="frame">
+        <Snackbar message="Letter saved to your device" inline />
+      </div>,
+    );
+    const status = screen.getByRole('status');
+    expect(container.contains(status)).toBe(true);
+    expect(status).toHaveTextContent('Letter saved to your device');
+  });
+});
