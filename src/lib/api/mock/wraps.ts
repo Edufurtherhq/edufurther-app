@@ -5,7 +5,7 @@ import type {
   WireWrapState,
   WireWrapStatePatch,
   WireWrapsCurrent,
-} from '@/lib/api/data/pendingWraps';
+} from '@/lib/api/data/wrapsWire';
 
 /**
  * Mentor Wrap 2026 fixtures (PRD 32, contract v1), typed by the hand-written
