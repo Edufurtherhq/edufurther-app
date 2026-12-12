@@ -73,7 +73,8 @@ export const WRAP_COPY = {
   kindTail: ' for you.',
   tapNote: 'Tap a note to read it in full',
   recommends: (score: number) => `Recommends ${score}/10`,
-  menteeReview: (year: number) => `Mentee review · ${year}`,
+  // Year-neutral: a quote can come from a review written before this edition (owner, 12 Dec).
+  menteeReview: 'Mentee review',
   // Archetype (scene 10).
   tileArchetype: 'Your archetype',
   // The archetype stamp (Main.dc.html option A): its mono top line, and the

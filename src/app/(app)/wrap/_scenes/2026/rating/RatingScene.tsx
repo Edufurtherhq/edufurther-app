@@ -48,7 +48,7 @@ const DOTS = [styles.dotGold, styles.dotMint, styles.dotMintPale, styles.dotMint
  */
 export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   const [open, setOpen] = useState<number | null>(null);
-  const { rating, year } = view;
+  const { rating } = view;
   const quotes = notesOf(view);
   const f = ratingFrame(reduced ? 1 : t, rating?.value ?? null, quotes.length);
   const single = quotes.length === 1;
@@ -147,7 +147,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                         {q.by.firstName ?? PUBLIC_QUOTE_BYLINE}
                       </span>
                       <span className={cx(wrap.mono, styles.score)}>
-                        {single ? C.menteeReview(year) : C.recommends(q.by.score)}
+                        {single ? C.menteeReview : C.recommends(q.by.score)}
                       </span>
                     </span>
                   ) : (
