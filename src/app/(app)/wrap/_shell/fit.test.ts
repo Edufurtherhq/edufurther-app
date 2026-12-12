@@ -1,4 +1,4 @@
-import { MIN_SCALE, PLATFORM_CANVAS, fitLetter } from './fit';
+import { LETTER, MIN_SCALE, PLATFORM_CANVAS, WIDE_SCENE, fitLetter, fitWide } from './fit';
 
 describe('fitLetter', () => {
   it('shows the whole stage at full size when it fits', () => {
@@ -27,5 +27,25 @@ describe('fitLetter', () => {
 
   it('never goes below 45%', () => {
     expect(fitLetter(1280, 200).scale).toBe(MIN_SCALE);
+  });
+});
+
+describe('fitWide', () => {
+  it('fits the two-column drawing between the chrome bands (OptionB, 1440×900)', () => {
+    const f = fitWide(1440, 900, WIDE_SCENE);
+    expect(f).toMatchObject({ padX: 80, top: 96, bottom: 120 });
+    expect(f.scale).toBeCloseTo((900 - 96 - 120) / 780);
+  });
+
+  it('uses the tablet margins on a 1194×834 landscape tablet (OptionC)', () => {
+    const f = fitWide(1194, 834, WIDE_SCENE);
+    expect(f).toMatchObject({ padX: 48, bottom: 104 });
+    expect(f.scale).toBeCloseTo((834 - 96 - 104) / 780);
+  });
+
+  it('centres a phone drawing by its height, and never draws above full size', () => {
+    expect(fitWide(1440, 900, LETTER).scale).toBeCloseTo((900 - 96 - 120) / 780);
+    expect(fitWide(2560, 1600, WIDE_SCENE).scale).toBe(1);
+    expect(fitWide(1100, 300, WIDE_SCENE).scale).toBe(MIN_SCALE);
   });
 });

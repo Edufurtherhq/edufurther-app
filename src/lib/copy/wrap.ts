@@ -15,6 +15,8 @@ export const WRAP_COPY = {
   close: 'Close letter',
   download: 'Download your letter',
   share: 'Share your letter',
+  // TEMPORARY: the team's layout comparison (staging, dev, Preview as user only).
+  layoutSwitch: { label: 'Layout', card: 'Card', wide: 'Wide' },
   saved: 'Letter saved to your device',
   downloadFailed: "Couldn't save your letter. Try again.",
   // No drawn state for these (PRD 32): plain, and Close always works.

@@ -30,8 +30,9 @@ import {
   type SoundPort,
 } from '../_engine/types';
 import { usePlayer } from '../_engine/usePlayer';
-import { LETTER, PLATFORM_CANVAS, STAGE } from './fit';
-import { useFit } from './useFit';
+import { LETTER, PLATFORM_CANVAS, STAGE, WIDE_SCENE, fitWide } from './fit';
+import { useFit, useViewport } from './useFit';
+import type { WrapLayout } from './wrapLayout';
 import styles from './StoryFrame.module.css';
 
 /** The toast lasts as the design's (2.6 s). */
@@ -72,6 +73,8 @@ const LETTER_CHROME: StoryChrome = { kind: 'letter' };
 
 /** What a story's bottom bar is drawn with: where the story is, and the toast. */
 export type StoryBottomArgs = {
+  /** The page's layout: the bar is drawn for it. */
+  layout: WrapLayout;
   index: number;
   key: string;
   mode: SceneMode;
@@ -102,6 +105,13 @@ export type StoryFrameProps<L> = {
   bottom?: (args: StoryBottomArgs) => ReactNode;
   /** The story's writes (the letter's goals and seal). Absent: kept here only. */
   writes?: LetterWrites;
+  /**
+   * `wide`: the letter fills the window (OptionB.dc.html): chrome along the
+   * top and bottom, a scene with a wide arrangement on its two-column canvas,
+   * any other centred as its phone drawing. The Platform wrap is always the
+   * card. TEMPORARY with the layout switch (wrapLayout.ts).
+   */
+  layout?: WrapLayout;
 };
 
 /**
@@ -128,9 +138,12 @@ export function StoryFrame<L>({
   bottom,
   writes = LOCAL_WRITES,
   chrome = LETTER_CHROME,
+  layout = 'card',
 }: StoryFrameProps<L>) {
   const platform = chrome.kind === 'platform' ? chrome : null;
+  const wide = layout === 'wide' && !platform;
   const fit = useFit(platform ? PLATFORM_CANVAS : LETTER, platform ? null : STAGE);
+  const viewport = useViewport();
   const [toast, setToast] = useTimedToast<{ text: string; stamp: number }>(TOAST_MS);
   const say = useCallback(
     (text: string) => setToast((t) => ({ text, stamp: (t?.stamp ?? 0) + 1 })),
@@ -284,114 +297,178 @@ export function StoryFrame<L>({
     '--stage-h': `${fit.h}px`,
   } as CSSProperties;
 
+  // Wide: the scene's drawing (two columns if it has them, else its phone
+  // page) scaled into the band between the chrome.
+  const drawing = scene.wide ? WIDE_SCENE : LETTER;
+  const wf = fitWide(viewport.w, viewport.h, drawing);
+  const wideVars = {
+    '--wide-pad': `${wf.padX}px`,
+    '--wide-top': `${wf.top}px`,
+    '--wide-bottom': `${wf.bottom}px`,
+  } as CSSProperties;
+
+  // Wide: round buttons bottom right. The card: either side of the letter,
+  // or on phones not drawn, but there for keyboard and screen-reader users
+  // (shown at the frame's edge on focus).
+  const edge = !wide && !fit.arrows;
+  const prevButton = (
+    <IconButton
+      variant={wide ? 'quiet' : 'ring'}
+      glyph={wide ? 24 : undefined}
+      icon="chevron_left"
+      aria-label={copy.prev}
+      className={cx(
+        wide && styles.round,
+        wide && wrap.focus,
+        edge && styles.edgeNav,
+        edge && styles.edgePrev,
+      )}
+      onClick={() => turn(-1)}
+      disabled={index === 0}
+    />
+  );
+  const nextButton = (
+    <IconButton
+      variant={wide ? 'quiet' : 'ring'}
+      glyph={wide ? 24 : undefined}
+      icon="chevron_right"
+      aria-label={copy.next}
+      className={cx(
+        wide && styles.round,
+        wide && wrap.focus,
+        edge && styles.edgeNav,
+        edge && styles.edgeNext,
+      )}
+      onClick={() => turn(1)}
+      disabled={isLast}
+    />
+  );
+
+  const sceneLayer = (
+    <div className={styles.scene} key={`${index}`}>
+      {scene.render({ t, reduced, letter: story, ctl })}
+    </div>
+  );
+
+  const letter = (
+    <div
+      className={cx(styles.letter, styles.ground)}
+      data-ground={ground}
+      data-tone={tone}
+      data-chrome={chrome.kind}
+      data-layout={wide ? 'wide' : undefined}
+    >
+      {/* Pointer shortcuts; keyboard users have the arrows, the arrow keys and the buttons. */}
+      <div className={styles.tapPrev} aria-hidden onClick={() => turn(-1)} />
+      <div className={styles.tapNext} aria-hidden onClick={() => turn(1)} />
+
+      {wide ? (
+        <div className={styles.wideStage}>
+          <div
+            className={styles.canvas}
+            style={{
+              width: `${drawing.w}px`,
+              height: `${drawing.h}px`,
+              transform: `translate(-50%, -50%) scale(${wf.scale.toFixed(4)})`,
+            }}
+          >
+            {sceneLayer}
+          </div>
+        </div>
+      ) : (
+        sceneLayer
+      )}
+
+      {view.wipe && (
+        <div
+          className={cx(styles.wipe, styles.ground)}
+          data-ground={view.wipe.ground}
+          style={{ clipPath: wipeClip(view.wipe.dir, view.wipe.e) }}
+          aria-hidden
+        />
+      )}
+
+      <div className={styles.bars} role="img" aria-label={copy.page(index + 1, scenes.length)}>
+        {view.bars.map((fill, i) => (
+          <span key={i} className={styles.bar}>
+            <span className={styles.fill} style={{ width: `${(fill * 100).toFixed(1)}%` }} />
+          </span>
+        ))}
+      </div>
+
+      <div className={styles.top}>
+        <BrandLogo width={120} height={16} className={styles.logo} alt="EduFurther" />
+        {platform ? (
+          <span className={cx(wrap.mono, styles.label)}>{platform.label}</span>
+        ) : (
+          <div className={styles.controls}>
+            <IconButton
+              className={cx(styles.ibtn, wrap.focus)}
+              glyph={22}
+              icon={sound.on ? 'volume_up' : 'volume_off'}
+              aria-label={copy.sound}
+              aria-pressed={sound.on}
+              onClick={sound.toggle}
+            />
+            {pause}
+            <IconButton
+              className={cx(styles.ibtn, wrap.focus)}
+              glyph={22}
+              icon="close"
+              aria-label={copy.close}
+              onClick={onClose}
+            />
+          </div>
+        )}
+      </div>
+
+      {platform && (
+        <div className={styles.corner}>
+          <IconButton
+            className={cx(styles.ibtn, styles.ctl, wrap.focus)}
+            glyph={22}
+            icon="replay"
+            aria-label={platform.replay}
+            onClick={() => {
+              sound.play(EVENT_CUES.tap);
+              player.replay();
+            }}
+          />
+          {pause}
+        </div>
+      )}
+
+      {bottom?.({ layout: wide ? 'wide' : 'card', index, key: scene.key, mode, isLast, say })}
+
+      {wide && (
+        <div className={styles.nav}>
+          {prevButton}
+          {nextButton}
+        </div>
+      )}
+
+      <div className={styles.toast}>
+        <Snackbar inline message={toast?.text ?? null} stamp={toast?.stamp ?? 0} />
+      </div>
+    </div>
+  );
+
   return (
     <>
       <LiveRegion message={pageNote} />
-      <div className={styles.fit} style={stage}>
-        <div className={cx(styles.stage, fit.arrows && styles.withArrows)}>
-          {/* On phones the side arrows aren't drawn, but stay for keyboard and
-              screen-reader users: shown at the frame's edge on focus. */}
-          <IconButton
-            variant="ring"
-            icon="chevron_left"
-            aria-label={copy.prev}
-            className={cx(!fit.arrows && styles.edgeNav, !fit.arrows && styles.edgePrev)}
-            onClick={() => turn(-1)}
-            disabled={index === 0}
-          />
-          <div
-            className={cx(styles.letter, styles.ground)}
-            data-ground={ground}
-            data-tone={tone}
-            data-chrome={chrome.kind}
-          >
-            {/* Pointer shortcuts; keyboard users have the arrows, the arrow keys and the buttons. */}
-            <div className={styles.tapPrev} aria-hidden onClick={() => turn(-1)} />
-            <div className={styles.tapNext} aria-hidden onClick={() => turn(1)} />
-
-            <div className={styles.scene} key={`${index}`}>
-              {scene.render({ t, reduced, letter: story, ctl })}
-            </div>
-
-            {view.wipe && (
-              <div
-                className={cx(styles.wipe, styles.ground)}
-                data-ground={view.wipe.ground}
-                style={{ clipPath: wipeClip(view.wipe.dir, view.wipe.e) }}
-                aria-hidden
-              />
-            )}
-
-            <div
-              className={styles.bars}
-              role="img"
-              aria-label={copy.page(index + 1, scenes.length)}
-            >
-              {view.bars.map((fill, i) => (
-                <span key={i} className={styles.bar}>
-                  <span className={styles.fill} style={{ width: `${(fill * 100).toFixed(1)}%` }} />
-                </span>
-              ))}
-            </div>
-
-            <div className={styles.top}>
-              <BrandLogo width={120} height={16} className={styles.logo} alt="EduFurther" />
-              {platform ? (
-                <span className={cx(wrap.mono, styles.label)}>{platform.label}</span>
-              ) : (
-                <div className={styles.controls}>
-                  <IconButton
-                    className={cx(styles.ibtn, wrap.focus)}
-                    glyph={22}
-                    icon={sound.on ? 'volume_up' : 'volume_off'}
-                    aria-label={copy.sound}
-                    aria-pressed={sound.on}
-                    onClick={sound.toggle}
-                  />
-                  {pause}
-                  <IconButton
-                    className={cx(styles.ibtn, wrap.focus)}
-                    glyph={22}
-                    icon="close"
-                    aria-label={copy.close}
-                    onClick={onClose}
-                  />
-                </div>
-              )}
-            </div>
-
-            {platform && (
-              <div className={styles.corner}>
-                <IconButton
-                  className={cx(styles.ibtn, styles.ctl, wrap.focus)}
-                  glyph={22}
-                  icon="replay"
-                  aria-label={platform.replay}
-                  onClick={() => {
-                    sound.play(EVENT_CUES.tap);
-                    player.replay();
-                  }}
-                />
-                {pause}
-              </div>
-            )}
-
-            {bottom?.({ index, key: scene.key, mode, isLast, say })}
-
-            <div className={styles.toast}>
-              <Snackbar inline message={toast?.text ?? null} stamp={toast?.stamp ?? 0} />
-            </div>
-          </div>
-          <IconButton
-            variant="ring"
-            icon="chevron_right"
-            aria-label={copy.next}
-            className={cx(!fit.arrows && styles.edgeNav, !fit.arrows && styles.edgeNext)}
-            onClick={() => turn(1)}
-            disabled={isLast}
-          />
+      {wide ? (
+        <div className={styles.wideFit} style={wideVars}>
+          {letter}
         </div>
-      </div>
+      ) : (
+        <div className={styles.fit} style={stage}>
+          <div className={cx(styles.stage, fit.arrows && styles.withArrows)}>
+            {prevButton}
+            {letter}
+            {nextButton}
+          </div>
+        </div>
+      )}
     </>
   );
 }

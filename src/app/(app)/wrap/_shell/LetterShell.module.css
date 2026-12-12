@@ -79,6 +79,25 @@
   box-shadow: 0 10px 20px -10px rgba(0, 100, 255, 0.6);
 }
 
+/* Wide (OptionB.dc.html): bottom left, Download with its label, Share beside
+   it at its own width. TEMPORARY with the layout switch (wrapLayout.ts). */
+.bottomWide {
+  left: var(--wide-pad);
+  right: auto;
+  bottom: 40px;
+  gap: var(--space-3);
+}
+.bottomWide .download {
+  width: auto;
+  gap: 10px;
+  padding: 0 22px;
+  font-size: var(--wrap-text-16);
+}
+.bottomWide .share {
+  flex: none;
+  padding: 0 22px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .download,
   .share {

@@ -34,3 +34,31 @@ export function fitLetter(
   const raw = Math.min(1, viewW / box.w, viewH / box.h);
   return { arrows, w: box.w, h: box.h, scale: Math.max(MIN_SCALE, raw) };
 }
+
+// ---- The wide page (TEMPORARY layout switch, see wrapLayout.ts) -------------
+
+/**
+ * A scene's drawing on the wide page: the letter's 780 tall, so every scene's
+ * timeline keeps its heights, widened to two columns (words left, picture
+ * right). A scene without a wide arrangement keeps its 390×780 phone drawing,
+ * centred.
+ */
+export const WIDE_SCENE = { w: 1200, h: 780 } as const;
+
+/** The column a wide scene puts its picture in: the phone drawing's 390, at x. */
+export const WIDE_PICTURE_X = 720;
+
+/**
+ * The chrome around the page (OptionB.dc.html, 1440×900; OptionCLandscape,
+ * 1194×834): the side margin, and the bands the bars and logo take above it
+ * and Download and the arrows below it.
+ */
+export type WideFrame = { padX: number; top: number; bottom: number; scale: number };
+
+export function fitWide(viewW: number, viewH: number, scene: Canvas): WideFrame {
+  const padX = viewW >= 1366 ? 80 : 48;
+  const top = 96;
+  const bottom = viewH >= 880 ? 120 : 104;
+  const raw = Math.min(1, (viewW - 2 * padX) / scene.w, (viewH - top - bottom) / scene.h);
+  return { padX, top, bottom, scale: Math.max(MIN_SCALE, raw) };
+}

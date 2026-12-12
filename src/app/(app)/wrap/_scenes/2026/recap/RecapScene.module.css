@@ -191,3 +191,39 @@
 .tile .stat {
   letter-spacing: -0.04em;
 }
+
+/* ── Wide (wide-screen PR 1; TEMPORARY with the layout switch, _shell/
+   wrapLayout.ts): the 1200×780 canvas, words in the left column, the mosaic and the poster in the
+   right (the phone drawing's 390 at x 720, WIDE_PICTURE_X). ── */
+@container wrap-scene (min-width: 800px) {
+  .head {
+    left: 64px;
+    right: auto;
+    width: 560px;
+    top: 280px;
+  }
+  .head .title {
+    font-size: var(--wrap-text-46);
+  }
+  .title .titleEm {
+    font-size: var(--wrap-text-50);
+  }
+  .tiles {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 720px;
+    width: 390px;
+  }
+  .poster {
+    left: 744px;
+  }
+  .scene .caption {
+    left: 64px;
+    right: auto;
+    width: 540px;
+    top: 320px;
+    text-align: left;
+    font-size: var(--wrap-text-38);
+  }
+}

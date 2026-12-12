@@ -10,7 +10,9 @@ import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { EVENT_CUES, cuesForCrossing, cuesOnEnter, sceneMusic } from '@/lib/wrap/sound';
 import { wrap, wrapRootClassName } from '@/styles/wrap';
 import type { LetterWrites, SceneEntry, SoundPort } from '../_engine/types';
+import { LayoutSwitch } from './LayoutSwitch';
 import { StoryFrame, type StoryFrameCopy, type StorySound } from './StoryFrame';
+import { useWrapLayout } from './useWrapLayout';
 import styles from './LetterShell.module.css';
 
 /** The letter's frame words (stable: StoryFrame announces pages with it). */
@@ -88,6 +90,7 @@ export function LetterShell<L>({
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, onClose);
   const barAt = scenes.findIndex((s) => s.key === barFrom);
+  const { layout, canSwitch, choose } = useWrapLayout();
 
   const [busy, setBusy] = useState(false);
   const download = async (say: (text: string) => void) => {
@@ -129,21 +132,24 @@ export function LetterShell<L>({
           onSceneEnter={onSceneEnter}
           onAnswer={onAnswer}
           writes={writes}
-          bottom={({ index, mode, isLast, say }) =>
+          layout={layout}
+          bottom={({ layout: at, index, mode, isLast, say }) =>
             barAt >= 0 &&
             index >= barAt &&
             mode !== 'wait' &&
             (!!onDownload || !!onShare) && (
-              <div className={styles.bottom}>
+              <div className={cx(styles.bottom, at === 'wide' && styles.bottomWide)}>
                 {onDownload && (
                   <button
                     type="button"
                     className={cx(styles.download, wrap.focus)}
-                    aria-label={C.download}
+                    // Wide: the label is drawn (OptionB), and names it.
+                    aria-label={at === 'wide' ? undefined : C.download}
                     aria-busy={busy || undefined}
                     onClick={() => void download(say)}
                   >
                     <Icon name="download" size={24} />
+                    {at === 'wide' && C.download}
                   </button>
                 )}
                 {onShare && (
@@ -167,6 +173,7 @@ export function LetterShell<L>({
             )
           }
         />
+        {canSwitch && <LayoutSwitch layout={layout} onChoose={choose} />}
       </div>
     </div>,
     document.body,

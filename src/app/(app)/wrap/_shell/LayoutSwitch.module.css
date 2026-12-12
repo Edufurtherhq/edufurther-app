@@ -1,0 +1,43 @@
+/* The review-only layout toggle (TEMPORARY, wrapLayout.ts): a small pill over
+   the letter, clear of its chrome. Card: above the letter at the window's top.
+   Wide: centred on the bottom row, between Download and the arrows. */
+.switch {
+  position: fixed;
+  top: var(--space-1);
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px 2px var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--navy-900);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-12);
+  transform: translateX(-50%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.atBottom {
+  top: auto;
+  bottom: 48px;
+}
+.label {
+  margin-right: var(--space-1);
+  opacity: 0.8;
+}
+.option {
+  min-height: var(--space-8);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.option[aria-pressed='true'] {
+  background: var(--white);
+  color: var(--navy-900);
+}
