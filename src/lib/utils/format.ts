@@ -251,12 +251,13 @@ export function timeAgo(isoInstant: string, now = new Date()): string {
 }
 
 /**
- * A month of the year by number (1 = January): "November", "Nov" or "N".
- * UTC on a fixed day, so no zone moves it.
+ * A month of the year by number (1 = January): "November", "Sep" or "N".
+ * UTC on a fixed day, so no zone moves it. en-US: en-GB shortens September
+ * to "Sept", and the wrap's labels are three letters.
  */
 export function monthName(month: number, width: 'long' | 'short' | 'narrow' = 'long'): string {
   const d = new Date(Date.UTC(2026, month - 1, 15));
-  return new Intl.DateTimeFormat('en-GB', { month: width, timeZone: 'UTC' }).format(d);
+  return new Intl.DateTimeFormat('en-US', { month: width, timeZone: 'UTC' }).format(d);
 }
 
 /**

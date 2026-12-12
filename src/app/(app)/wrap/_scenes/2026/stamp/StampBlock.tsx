@@ -28,10 +28,11 @@ export function StampBlock({ stamp, label, drop, cap1, cap2, face, nameSize, art
   const of = C.stampOf(stamp.slot, stamp.of);
   return (
     <div className={styles.block}>
-      <div className={cx(wrap.mono, styles.label)}>
-        <span aria-hidden>{typed(of, label)}</span>
-        <span className="sr-only">{of}</span>
+      {/* Typed in for the eye; said once, whole, for a screen reader. */}
+      <div className={cx(wrap.mono, styles.label)} aria-hidden>
+        {typed(of, label)}
       </div>
+      <span className="sr-only">{of}</span>
       <Stamp
         className={styles.stamp}
         name={stamp.name}

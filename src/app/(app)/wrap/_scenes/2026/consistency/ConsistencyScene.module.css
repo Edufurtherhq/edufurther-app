@@ -3,6 +3,8 @@
    stamp art classes. */
 
 .scene {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
   position: absolute;
   left: var(--space-6);
   right: var(--space-6);

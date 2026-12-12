@@ -69,11 +69,12 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
     return (
       <div className={styles.scene}>
         <div className={cx(wrap.mono, styles.kicker)}>{C.rhythmKicker}</div>
-        <h2 className={cx(wrap.head, styles.ask)}>
-          <span aria-hidden>{typed(C.dayAsk, f.question)}</span>
-          {f.askCaret && !reduced && <span className={wrap.caret} aria-hidden />}
-          <span className="sr-only">{C.dayAsk}</span>
-        </h2>
+        {/* Typed in for the eye; said once, whole, for a screen reader. */}
+        <h2 className="sr-only">{C.dayAsk}</h2>
+        <div className={cx(wrap.head, styles.ask)} aria-hidden>
+          {typed(C.dayAsk, f.question)}
+          {f.askCaret && !reduced && <span className={wrap.caret} />}
+        </div>
         <div className={styles.days} style={{ opacity: f.buttons }}>
           {DAYS.map((iso) => (
             <button
@@ -108,10 +109,10 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
           className={styles.first}
           style={{ opacity: f.firstOpacity, transform: `translateY(${f.firstY.toFixed(1)}px)` }}
         >
-          <div className={cx(wrap.ital, styles.react)} aria-live="polite">
-            <span aria-hidden>{typed(react, f.react)}</span>
-            <span className="sr-only">{react}</span>
+          <div className={cx(wrap.ital, styles.react)} aria-hidden>
+            {typed(react, f.react)}
           </div>
+          <span className="sr-only">{react}</span>
           <div
             className={cx(wrap.disp, styles.dayName)}
             style={{ opacity: f.dayOpacity, transform: `translateY(${f.dayY.toFixed(1)}px)` }}
@@ -132,15 +133,15 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
 
         {stamp && (
           <div className={styles.second}>
-            <div className={cx(wrap.head, styles.makes)}>
-              <span aria-hidden>{typed(C.makesYou, f.makes)}</span>
-              {f.makesCaret && !reduced && <span className={wrap.caret} aria-hidden />}
-              <span className="sr-only">{C.makesYou}</span>
+            <div className={cx(wrap.head, styles.makes)} aria-hidden>
+              {typed(C.makesYou, f.makes)}
+              {f.makesCaret && !reduced && <span className={wrap.caret} />}
             </div>
-            <div className={cx(wrap.mono, styles.label)}>
-              <span aria-hidden>{typed(of, f.label)}</span>
-              <span className="sr-only">{of}</span>
+            <span className="sr-only">{C.makesYou}</span>
+            <div className={cx(wrap.mono, styles.label)} aria-hidden>
+              {typed(of, f.label)}
             </div>
+            <span className="sr-only">{of}</span>
             <Stamp
               className={styles.stamp}
               name={stamp.name}

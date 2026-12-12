@@ -3,6 +3,8 @@
    the scene's own SVG, drawn on the 180×220 face. */
 
 .holder {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
   width: 200px;
   height: 240px;
 }

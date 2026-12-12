@@ -38,10 +38,22 @@ export type ReachFrame = {
   cards: ReachCard[];
 };
 
-/** Which of `count` figures are gold: `gold` of them, spread evenly. */
+/**
+ * Which of `count` figures are gold: `gold` of them, spread from the second
+ * figure to the second-last as drawn (LetterV2: 6 of 21 at 1, 4, 8, 11, 15, 19).
+ */
 export function goldIndices(count: number, gold: number): Set<number> {
+  const g = Math.max(0, Math.min(gold, count));
+  if (g === count) return new Set(Array.from({ length: count }, (_, i) => i));
+  if (g === 1) return new Set([Math.floor(count / 2)]);
   const out = new Set<number>();
-  for (let k = 0; k < gold; k++) out.add(Math.floor(((k + 0.5) * count) / gold));
+  // Room for a figure between each pair: the drawn spread; else evenly.
+  const spread = count - 3 >= (g - 1) * 2;
+  for (let k = 0; k < g; k++) {
+    out.add(
+      spread ? Math.floor(1 + (k * (count - 3)) / (g - 1)) : Math.floor(((k + 0.5) * count) / g),
+    );
+  }
   return out;
 }
 

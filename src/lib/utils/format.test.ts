@@ -113,6 +113,7 @@ describe('monthName / weekdayName', () => {
   it('names a month by its number, at each width', () => {
     expect(monthName(1)).toBe('January');
     expect(monthName(11, 'short')).toBe('Nov');
+    expect(monthName(9, 'short')).toBe('Sep');
     expect(monthName(2, 'narrow')).toBe('F');
   });
 

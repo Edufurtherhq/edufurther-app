@@ -2,6 +2,8 @@
    mint ground. */
 
 .scene {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
   position: absolute;
   inset: 0;
 }

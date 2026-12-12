@@ -32,7 +32,9 @@ describe('reachFrame', () => {
   it('draws at most 21 figures and keeps the gold share in proportion', () => {
     expect(dotCounts(60, 30)).toEqual({ count: 21, gold: 11 });
     expect(dotCounts(10, 3)).toEqual({ count: 10, gold: 3 });
-    expect([...goldIndices(21, 6)]).toEqual([1, 5, 8, 12, 15, 19]);
+    expect([...goldIndices(21, 6)]).toEqual([1, 4, 8, 11, 15, 19]);
+    expect(goldIndices(7, 7).size).toBe(7);
+    expect([...goldIndices(6, 4)]).toEqual([0, 2, 3, 5]);
   });
 
   it('fans the cards out to the drawn five at rest', () => {
