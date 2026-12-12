@@ -55,4 +55,15 @@ describe('RhythmScene', () => {
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: false });
     expect(screen.getAllByText('You guessed it. Of course you did.').length).toBeGreaterThan(0);
   });
+
+  it('going back after a pick opens on the answer, with the pick kept', () => {
+    const ctl = mockCtl();
+    ctl.answered.mockImplementation((key) => (key === 'rhythm' ? 5 : undefined));
+    render(<RhythmScene t={1} reduced={false} view={view} ctl={ctl} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByText('You guessed Friday. Close, but…').length).toBeGreaterThan(0);
+    expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
+    expect(ctl.setMode).toHaveBeenCalledWith('timeline', 12000);
+    expect(ctl.answer).not.toHaveBeenCalled();
+  });
 });

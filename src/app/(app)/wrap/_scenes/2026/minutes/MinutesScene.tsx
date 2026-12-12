@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
@@ -21,6 +21,7 @@ import {
   unitCell,
   type MinutesView,
 } from './minutesFrame';
+import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import styles from './MinutesScene.module.css';
 
 /**
@@ -34,21 +35,14 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
   const { quiz, comparison: cmp } = view;
   const total = C.unitMin(formatCount(view.minutes));
   // Back on a scene already answered in this playback: its answer, as left.
-  const [earlier] = useState(() => {
-    const a = ctl.answered(MINUTES_KEY);
-    return typeof a === 'number' ? a : null;
-  });
-  const [guess, setGuess] = useState(
-    () => earlier ?? Math.min(quiz.max, Math.max(quiz.min, quiz.start)),
-  );
-  const [answered, setAnswered] = useState(earlier !== null);
-  useEffect(() => {
-    if (earlier === null) return;
+  const earlier = useEarlierAnswer(ctl, MINUTES_KEY, () => {
     ctl.cueState({ done: true });
     ctl.setMode('timeline', ANSWER_MS);
-    // Once, on entering: the scene's earlier answer doesn't change after.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  const [guess, setGuess] = useState(() =>
+    typeof earlier === 'number' ? earlier : Math.min(quiz.max, Math.max(quiz.min, quiz.start)),
+  );
+  const [answered, setAnswered] = useState(earlier !== null);
   const inputId = useId();
   const f = minutesFrame(reduced ? 1 : t, answered);
 

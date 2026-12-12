@@ -151,10 +151,10 @@ export function LetterShell<L>({
   // for this playback so going back to the quiz shows it again.
   // (A stable Map, held once; read only in handlers and a scene's first render.)
   const [answers] = useState(() => new Map<string, number | string>());
-  const answerTo = useLatest((a: number | string) => {
+  const answerTo = useLatest((a: number | string, send: boolean) => {
     if (!scene) return;
     answers.set(scene.key, a);
-    onAnswer?.(scene.key, a);
+    if (send) onAnswer?.(scene.key, a);
   });
   const ctl: SceneControls = useMemo(
     () => ({
@@ -167,7 +167,7 @@ export function LetterShell<L>({
       toast: say,
       saveGoals: writes.saveGoals,
       seal: writes.seal,
-      answer: (a) => answerTo.current(a),
+      answer: (a, opts) => answerTo.current(a, opts?.send ?? true),
       answered: (key) => answers.get(key),
     }),
     [player, sound, say, writes, answerTo, answers],

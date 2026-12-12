@@ -9,6 +9,7 @@ import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { ScratchCard } from './ScratchCard';
 import { oneIn, shareFrame, underZoom, type ShareView } from './shareFrame';
+import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import styles from './ShareScene.module.css';
 
 /** The reveal's length once the card comes off (LetterV2 anim(3400)). */
@@ -20,7 +21,12 @@ export const REVEAL_MS = 3400;
  * "tap to reveal", shows the number and the pie, then the letter moves on.
  */
 export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
-  const [revealed, setRevealed] = useState(false);
+  // Back on the card after revealing it in this playback: the reveal, as left.
+  const earlier = useEarlierAnswer(ctl, 'share', () => {
+    ctl.cueState({ done: true });
+    ctl.setMode('dwell', REVEAL_MS);
+  });
+  const [revealed, setRevealed] = useState(earlier !== null);
   const [cleared, setCleared] = useState(0);
   const answerRef = useRef<HTMLDivElement>(null);
   const pct = view.sharePct;
@@ -43,6 +49,8 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
     ctl.cueState({ done: true });
     setRevealed(true);
     ctl.setMode('dwell', REVEAL_MS);
+    // Kept for going back, not sent: a reveal is not a quiz answer.
+    ctl.answer(1, { send: false });
   };
   const n = oneIn(pct);
 

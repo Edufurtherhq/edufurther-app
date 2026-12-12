@@ -32,4 +32,18 @@ describe('ShareScene', () => {
     expect(container).toBeEmptyDOMElement();
     expect(ctl.setMode).toHaveBeenCalledWith('dwell');
   });
+
+  it('keeps the reveal without sending it, and going back opens on the share', () => {
+    const ctl = mockCtl();
+    render(<ShareScene t={0} reduced={false} view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'tap to reveal' }));
+    expect(ctl.answer).toHaveBeenCalledWith(1, { send: false });
+
+    const back = mockCtl();
+    back.answered.mockImplementation((key) => (key === 'share' ? 1 : undefined));
+    render(<ShareScene t={1} reduced={false} view={view} ctl={back} />);
+    expect(screen.getAllByRole('img', { name: /33\.6% of all mentoring time/ }).length).toBeGreaterThan(0);
+    expect(back.cueState).toHaveBeenCalledWith({ done: true });
+    expect(back.setMode).toHaveBeenCalledWith('dwell', REVEAL_MS);
+  });
 });

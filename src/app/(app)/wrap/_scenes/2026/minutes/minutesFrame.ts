@@ -1,3 +1,4 @@
+import type { WrapSceneKey } from '@/lib/api/data/wrapsWire';
 import type { WrapContent, WrapLetter } from '@/lib/api/data/wraps';
 import { clamp01, easeOut, segment } from '../../../_engine/timeline';
 
@@ -24,7 +25,7 @@ export function selectMinutes(l: WrapLetter): MinutesView {
 
 /** The question's length before a guess (LetterV2 DUR 4). */
 /** The scene's key in the letter (its stored answer is read back by it). */
-export const MINUTES_KEY = 'minutes';
+export const MINUTES_KEY = 'minutes' satisfies WrapSceneKey;
 
 export const ASK_MS = 4200;
 /** The answer's length once guessed (anim(11000)). */
