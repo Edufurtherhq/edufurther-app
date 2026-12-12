@@ -1,0 +1,75 @@
+/* Contract v2's stamps scene, on the 390×780 canvas and the blue ground (the
+   envelope's). No design yet: built from the envelope and the stamps. What
+   moves is set inline from stampsFrame(). */
+
+.scene {
+  line-height: normal;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.head {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--white);
+}
+.title {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-50);
+  color: var(--white);
+}
+/* gold-300, not the design system's gold-500: gold-500 on --blue-500 is
+   2.5:1, short of 3:1 for large text; gold-300 is 3.2:1 (as the envelope's "mail."). */
+.em {
+  color: var(--wrap-gold-300);
+}
+
+/* The envelope's front, where scene 0 rests it (left 35, 320×210). */
+.envelope {
+  position: absolute;
+  left: 35px;
+  top: 300px;
+  width: 320px;
+  height: 210px;
+}
+/* Each stamp's 200×240 box at 40% (80×96) across the front. */
+.slot {
+  position: absolute;
+  top: 64px;
+  width: 200px;
+  height: 240px;
+  transform: scale(0.4);
+  transform-origin: 0 0;
+}
+.frame {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+}
+
+.foot {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 560px;
+  text-align: center;
+}
+/* White for small text on blue: blue-50 and gold fall short of 4.5:1. */
+.sub {
+  margin: 0;
+  font-size: var(--wrap-text-17);
+  line-height: 1.45;
+  color: var(--white);
+}
+.names {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-11);
+  color: var(--white);
+}

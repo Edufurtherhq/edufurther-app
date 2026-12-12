@@ -5,11 +5,36 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { PUBLIC_QUOTE_BYLINE } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
-import { formatTenths } from '@/lib/utils/format';
+import { formatLetterDate, formatTenths } from '@/lib/utils/format';
 import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { ratingFrame, type RatingView } from './ratingFrame';
+import type { WrapQuote, WrapReview } from '@/lib/api/data/wraps';
+
+/** One note on the stack: a v1 quote (name and score) or a v2 review (stars and date). */
+type Note = {
+  id: string;
+  text: string;
+  by:
+    | { kind: 'quote'; firstName: string | null; score: number }
+    | { kind: 'review'; stars: number; writtenOn: string };
+};
+
+const fromQuote = (q: WrapQuote): Note => ({
+  id: q.reviewId,
+  text: q.text,
+  by: { kind: 'quote', firstName: q.firstName, score: q.recommendScore },
+});
+// Keyed by its id; a letter sent before review ids land keys by place and date.
+const fromReview = (r: WrapReview, i: number): Note => ({
+  id: r.id ?? `${i}-${r.writtenOn}`,
+  text: r.text,
+  by: { kind: 'review', stars: r.stars, writtenOn: r.writtenOn },
+});
+
+const notesOf = (v: RatingView): Note[] =>
+  v.quotes.length ? v.quotes.map(fromQuote) : v.reviews.map(fromReview);
 import styles from './RatingScene.module.css';
 
 /** The quote mark's disc, card by card (LetterV2 QDOT). */
@@ -23,8 +48,9 @@ const DOTS = [styles.dotGold, styles.dotMint, styles.dotMintPale, styles.dotMint
  */
 export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   const [open, setOpen] = useState<number | null>(null);
-  const { rating, quotes, year } = view;
-  const f = ratingFrame(t, rating?.value ?? null, quotes.length);
+  const { rating, year } = view;
+  const quotes = notesOf(view);
+  const f = ratingFrame(reduced ? 1 : t, rating?.value ?? null, quotes.length);
   const single = quotes.length === 1;
 
   // Each note plays its flutter as it lands (EVENT_CUES.quoteCard); not when
@@ -42,6 +68,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
 
   return (
     <div className={styles.scene}>
+      {view.reviews.length > 0 && <p className="sr-only">{C.reviewsSaid(view.reviews.length)}</p>}
       {rating && (
         <div
           className={styles.part}
@@ -114,18 +141,23 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                   >
                     {q.text}
                   </span>
-                  <span className={styles.byline}>
-                    <span className={cx(wrap.ital, styles.name)}>
-                      {q.firstName ?? PUBLIC_QUOTE_BYLINE}
+                  {q.by.kind === 'quote' ? (
+                    <span className={styles.byline}>
+                      <span className={cx(wrap.ital, styles.name)}>
+                        {q.by.firstName ?? PUBLIC_QUOTE_BYLINE}
+                      </span>
+                      <span className={cx(wrap.mono, styles.score)}>
+                        {single ? C.menteeReview(year) : C.recommends(q.by.score)}
+                      </span>
                     </span>
-                    <span className={cx(wrap.mono, styles.score)}>
-                      {single ? C.menteeReview(year) : C.recommends(q.recommendScore)}
-                    </span>
-                  </span>
+                  ) : (
+                    // A written review: its stars and date. Never a name (contract v2).
+                    <ReviewByline stars={q.by.stars} writtenOn={q.by.writtenOn} />
+                  )}
                 </>
               );
               return (
-                <li key={q.reviewId}>
+                <li key={q.id}>
                   {single ? (
                     <div className={styles.card} style={style}>
                       {body}
@@ -157,5 +189,18 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
         </div>
       )}
     </div>
+  );
+}
+
+function ReviewByline({ stars, writtenOn }: { stars: number; writtenOn: string }) {
+  return (
+    <span className={styles.byline}>
+      <span className={styles.reviewStars} role="img" aria-label={C.reviewStars(stars)}>
+        {Array.from({ length: 5 }, (_, s) => (
+          <Icon key={s} name="star" size={16} filled={s < stars} />
+        ))}
+      </span>
+      <span className={cx(wrap.mono, styles.score)}>{formatLetterDate(writtenOn, 'short')}</span>
+    </span>
   );
 }

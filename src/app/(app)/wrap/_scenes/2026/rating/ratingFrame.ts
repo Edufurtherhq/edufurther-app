@@ -1,4 +1,4 @@
-import type { WrapLetter, WrapQuote } from '@/lib/api/data/wraps';
+import type { WrapLetter, WrapQuote, WrapReview } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { easeOut, segment, typed } from '../../../_engine/timeline';
 
@@ -6,12 +6,30 @@ export type RatingView = {
   rating: { value: number; count: number } | null;
   /** 0–4, the PM's order. Mentee text: shown as plain text only. */
   quotes: WrapQuote[];
+  /**
+   * v2's written reviews (the reviews scene): stars and a date under each,
+   * never a name. Empty on the rating scene.
+   */
+  reviews: WrapReview[];
   year: number;
 };
 
 export const selectRating = (l: WrapLetter): RatingView => ({
   rating: l.figures.rating,
   quotes: l.content.quotes.slice(0, 4),
+  reviews: [],
+  year: l.edition.year,
+});
+
+/**
+ * The reviews scene (contract v2, in rating's place): the same stacked notes
+ * with no rating before them. Up to three, newest first (the server's order);
+ * one is shown whole. No design of its own: check with the designer.
+ */
+export const selectReviews = (l: WrapLetter): RatingView => ({
+  rating: null,
+  quotes: [],
+  reviews: l.reviews.slice(0, 3),
   year: l.edition.year,
 });
 

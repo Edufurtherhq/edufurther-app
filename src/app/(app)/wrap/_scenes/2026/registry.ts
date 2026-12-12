@@ -19,11 +19,15 @@ import { MinutesScene } from './minutes/MinutesScene';
 import { letterView } from './letter/letterView';
 import { selectMomentum } from './momentum/momentumFrame';
 import { MomentumScene } from './momentum/MomentumScene';
-import { selectRating } from './rating/ratingFrame';
+import { selectRating, selectReviews } from './rating/ratingFrame';
 import { RatingScene } from './rating/RatingScene';
 import { selectReach } from './reach/reachFrame';
 import { ReachScene } from './reach/ReachScene';
 import { RecapScene } from './recap/RecapScene';
+import { selectReturning } from './returning/returningFrame';
+import { ReturningScene } from './returning/ReturningScene';
+import { selectStamps } from './stamps/stampsFrame';
+import { StampsScene } from './stamps/StampsScene';
 import { recapView } from './recap/recapView';
 import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
 import { RhythmScene } from './rhythm/RhythmScene';
@@ -119,6 +123,29 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     select: selectRating,
     Component: RatingScene,
   }),
+  // Contract v2, in rating's place: written reviews as rating's notes, no rating.
+  // No design yet (check with the designer).
+  reviews: defineScene({
+    key: 'reviews',
+    durationMs: 9000,
+    initialMode: 'dwell',
+    minDwellSeconds: 14,
+    ground: () => 'blueTint',
+    tile: { label: C.tileReviews, icon: 'rate_review' },
+    select: selectReviews,
+    Component: RatingScene,
+  }),
+  // Contract v2: the stamps collect on the envelope before the archetype. No
+  // tile (the contents grid holds nine) and no design yet.
+  stamps: defineScene({
+    key: 'stamps',
+    durationMs: 7000,
+    initialMode: 'dwell',
+    minDwellSeconds: 8,
+    ground: () => 'blue',
+    select: selectStamps,
+    Component: StampsScene,
+  }),
   archetype: defineScene({
     key: 'archetype',
     durationMs: 8000,
@@ -139,6 +166,17 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     tile: { label: C.reachKicker, icon: 'groups' },
     select: (l: WrapLetter) => selectReach(l, playsScene(l, 'returning')),
     Component: ReachScene,
+  }),
+  // Contract v2, after reach: repeat mentees (sent from three). Reach's page,
+  // no tile and no design yet.
+  returning: defineScene({
+    key: 'returning',
+    durationMs: 6000,
+    initialMode: 'dwell',
+    minDwellSeconds: 8,
+    ground: () => 'mint',
+    select: selectReturning,
+    Component: ReturningScene,
   }),
   consistency: defineScene({
     key: 'consistency',

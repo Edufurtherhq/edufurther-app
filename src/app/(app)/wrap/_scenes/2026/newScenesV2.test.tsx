@@ -1,0 +1,80 @@
+import { render, screen } from '@testing-library/react';
+import { active, light, mockCtl } from './sceneTestKit';
+import { selectReviews } from './rating/ratingFrame';
+import { RatingScene } from './rating/RatingScene';
+import { returningFrame, selectReturning } from './returning/returningFrame';
+import { ReturningScene } from './returning/ReturningScene';
+import { selectStamps, stampsFrame } from './stamps/stampsFrame';
+import { StampsScene } from './stamps/StampsScene';
+
+/** Contract v2's three new scenes (no design yet): returning, reviews, stamps. */
+
+describe('returning', () => {
+  it('says how many came back, with a gold figure each', () => {
+    const view = selectReturning(active());
+    expect(view).toEqual({ returning: 6 });
+    const { container } = render(<ReturningScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(
+      screen.getByText('6 mentees came back for more sessions with you.'),
+    ).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-gold]')).toHaveLength(6);
+  });
+
+  it('starts from nothing and caps the row at 21', () => {
+    expect(returningFrame(0, { returning: 3 }).count).toBe(0);
+    expect(returningFrame(1, { returning: 30 })).toMatchObject({ count: 30, glow: true });
+    expect(returningFrame(1, { returning: 30 }).people).toHaveLength(21);
+  });
+});
+
+describe('reviews', () => {
+  it('stacks up to three, newest first, with stars and a date and never a name', () => {
+    const view = selectReviews(active());
+    expect(view.rating).toBeNull();
+    render(<RatingScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(screen.getByText('3 mentees wrote you reviews.')).toBeInTheDocument();
+    const cards = screen.getAllByRole('button');
+    expect(cards).toHaveLength(3);
+    expect(screen.getAllByRole('img', { name: 'Rated 5 out of 5' })).toHaveLength(2);
+    expect(screen.getByRole('img', { name: 'Rated 4 out of 5' })).toBeInTheDocument();
+    expect(screen.getByText('28 Nov 2026')).toBeInTheDocument();
+    expect(screen.queryByText('A mentee')).toBeNull();
+  });
+
+  it('reviews sent before ids land still stack, keyed by place and date', () => {
+    const view = selectReviews(active());
+    view.reviews = view.reviews.map((r) => ({ ...r, id: null }));
+    render(<RatingScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('one review is shown whole, not as a button', () => {
+    render(<RatingScene t={1} reduced view={selectReviews(light())} ctl={mockCtl()} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText(/rewrite my personal statement/)).toBeInTheDocument();
+    expect(screen.getByText('A mentee wrote you a review.')).toBeInTheDocument();
+  });
+});
+
+describe('stamps', () => {
+  it('collects every stamp on the envelope and reads them as a list', () => {
+    const view = selectStamps(active());
+    expect(view.stamps.map((s) => s.name)).toEqual([
+      'Founding Mentor',
+      'First Light',
+      'Midweek MVP',
+    ]);
+    render(<StampsScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(
+      screen.getByText('Your stamps: Founding Mentor, First Light, Midweek MVP.'),
+    ).toBeInTheDocument();
+  });
+
+  it('drops them one by one, all at rest by the end', () => {
+    const early = stampsFrame(0.3, 3);
+    expect(early.drops[0]!.opacity).toBeGreaterThan(0);
+    expect(early.drops[2]!.opacity).toBe(0);
+    const end = stampsFrame(1, 3);
+    expect(end.drops.every((d) => d.opacity === 1 && d.rotate === 0)).toBe(true);
+  });
+});

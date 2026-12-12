@@ -19,6 +19,7 @@ import { selectTopics } from './topics/topicsFrame';
 import { TopicsScene } from './topics/TopicsScene';
 import { recapView } from './recap/recapView';
 import { playsScene, REGISTRY_2026 } from './registry';
+import { resolveScenes } from '../index';
 
 /** Contract v2's variants, scene by scene, and the old letter playing as before. */
 
@@ -102,9 +103,18 @@ describe('reach (v2)', () => {
     expect(selectReach(active(), false).returning).toBe(6);
   });
 
-  it('keeps "came back" while this design has no returning scene, though the letter lists it', () => {
+  it('leaves "came back" to the returning scene when the letter plays it', () => {
     const l = active();
-    expect(l.scenes).toContain('returning');
+    expect(playsScene(l, 'returning')).toBe(true);
+    const { container } = render(
+      <>{REGISTRY_2026.reach!.render({ t: 1, reduced: true, letter: l, ctl: mockCtl() })}</>,
+    );
+    expect(container.textContent).not.toContain('came back');
+  });
+
+  it('keeps "came back" when the letter does not list the returning scene', () => {
+    const l = active();
+    l.scenes = l.scenes.filter((k) => k !== 'returning');
     expect(playsScene(l, 'returning')).toBe(false);
     const { container } = render(
       <>{REGISTRY_2026.reach!.render({ t: 1, reduced: true, letter: l, ctl: mockCtl() })}</>,
@@ -240,5 +250,13 @@ describe('archetype and stamps (v2)', () => {
     const tiles = recapView(l).tiles;
     expect(tiles[4]).toMatchObject({ label: 'stamps earned', tone: 'gold' });
     expect(tiles.filter((x) => x.label === 'stamps earned')).toHaveLength(1);
+  });
+});
+
+describe('scene list', () => {
+  it('plays every v2 scene the server sends, in its order', () => {
+    expect(resolveScenes(REGISTRY_2026, active().scenes).map((s) => s.key)).toEqual(
+      active().scenes,
+    );
   });
 });
