@@ -1,4 +1,4 @@
-const SRC = {
+export const BRAND_LOGO_SRC = {
   /** The wordmark, pre-sized to 630px wide: 3x the widest place it is drawn (210). */
   full: '/brand/edufurther-logo-630.png',
   /** The swoosh mark, 128×55: already small. */
@@ -6,7 +6,7 @@ const SRC = {
 } as const;
 
 type BrandLogoProps = {
-  variant?: keyof typeof SRC;
+  variant?: keyof typeof BRAND_LOGO_SRC;
   width: number;
   height: number;
   /** "EduFurther" when the logo stands alone; empty inside a link that names itself. */
@@ -33,7 +33,7 @@ export function BrandLogo({
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pre-sized PNG served as-is; next/image would add only its runtime
     <img
-      src={SRC[variant]}
+      src={BRAND_LOGO_SRC[variant]}
       alt={alt}
       decoding="async"
       {...(priority ? { fetchPriority: 'high', loading: 'eager' } : { loading: 'lazy' })}

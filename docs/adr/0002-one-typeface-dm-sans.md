@@ -4,6 +4,7 @@
 - Date: 2026-10-10
 - Deciders: product (owner); frontend session edufurtherfe-58
 - Supersedes: the four-font set imported from the design system (2026-09-26)
+- Amended by: [0015](0015-wrap-typefaces-exception-to-0002.md) (the year-end wrap's own faces, scoped to the wrap)
 
 ## Context and problem statement
 

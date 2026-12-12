@@ -10,6 +10,15 @@
   max-width: calc(100% - var(--space-8));
 }
 
+/* Inline: in the parent's frame, centred, at the bottom the parent sets
+   (--snackbar-bottom), above the frame's own layers. */
+.inline {
+  position: absolute;
+  left: 50%;
+  bottom: var(--snackbar-bottom, var(--space-6));
+  z-index: 5;
+}
+
 /* Mentee Settings.dc.html toast: ink-900, white p-xs, radius-lg. */
 .toast {
   display: flex;

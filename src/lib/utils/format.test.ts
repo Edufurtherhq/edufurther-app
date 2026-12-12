@@ -1,5 +1,16 @@
 import { REVIEW_COPY } from '@/lib/copy/profile';
-import { formatDuration, formatLongDay, formatShortDate, timeAgo, viewerZone } from './format';
+import {
+  formatDuration,
+  formatLetterDate,
+  formatMonthYear,
+  formatDecimal,
+  formatLongDay,
+  formatShortDate,
+  monthName,
+  timeAgo,
+  viewerZone,
+  weekdayName,
+} from './format';
 import { newestFirst } from './reviewable';
 
 describe('formatShortDate', () => {
@@ -89,5 +100,44 @@ describe('formatLongDay', () => {
     expect(formatLongDay('2026-12-20')).toBe('December 20');
     expect(formatLongDay('2027-01-01')).toBe('January 1');
     expect(formatLongDay('not a date')).toBe('not a date');
+  });
+});
+
+describe('formatLetterDate', () => {
+  it('dates a letter day first, long or short, without moving the day', () => {
+    expect(formatLetterDate('2026-12-01')).toBe('1 December 2026');
+    expect(formatLetterDate('2026-12-01T00:00:00Z', 'short')).toBe('1 Dec 2026');
+    expect(formatLetterDate('soon')).toBe('soon');
+  });
+});
+
+describe('wrap date and number helpers', () => {
+  it('formatMonthYear: "Sept 2024" short, "September 2024" long, in UTC', () => {
+    expect(formatMonthYear('2024-09-13')).toBe('Sept 2024');
+    expect(formatMonthYear('2024-09-01', 'long')).toBe('September 2024');
+    expect(formatMonthYear('soon')).toBe('soon');
+  });
+
+  it('formatDecimal: separators, at most the given decimals', () => {
+    expect(formatDecimal(2160)).toBe('2,160');
+    expect(formatDecimal(33.6)).toBe('33.6');
+    expect(formatDecimal(2.5)).toBe('2.5');
+    expect(formatDecimal(36)).toBe('36');
+  });
+});
+
+describe('monthName / weekdayName', () => {
+  it('names a month by its number, at each width', () => {
+    expect(monthName(1)).toBe('January');
+    expect(monthName(11, 'short')).toBe('Nov');
+    expect(monthName(9, 'short')).toBe('Sep');
+    expect(monthName(2, 'narrow')).toBe('F');
+  });
+
+  it('names an ISO weekday, Monday first', () => {
+    expect(weekdayName(1)).toBe('Monday');
+    expect(weekdayName(3)).toBe('Wednesday');
+    expect(weekdayName(7, 'short')).toBe('Sun');
+    expect(weekdayName(6, 'narrow')).toBe('S');
   });
 });

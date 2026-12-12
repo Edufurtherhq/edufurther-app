@@ -183,6 +183,11 @@ export type LobbyInput = {
   /** Join was followed: the page drops its last Join problem. */
   onFollow?: () => void;
   /**
+   * The call's tab has closed by itself twice (useJoinBounce): Join opens in
+   * this tab, as "Join in this tab". The hint under it stays the same.
+   */
+  inThisTab?: boolean;
+  /**
    * Present only while the session may still be called off. Cancel opens the
    * shared dialog: a mentor can suggest a new time in it, a mentee can move
    * the session (PRD fix 1).
@@ -229,6 +234,7 @@ export function lobbyModel({
   onPhone = false,
   meetEmail,
   onFollow,
+  inThisTab = false,
   onCancel,
   pageUrl,
 }: LobbyInput): LobbyProps {
@@ -248,14 +254,14 @@ export function lobbyModel({
     join = {
       // "Rejoin" only for someone who has been in. Who else is here is the
       // people's rings to say, not the hint.
-      label: entry === 'door' ? LOBBY_COPY.rejoin : pv.join,
+      label: inThisTab ? LOBBY_COPY.joinInThisTab : entry === 'door' ? LOBBY_COPY.rejoin : pv.join,
       enabled: true,
       href: enterHref,
       onFollow,
       hint:
         meetHint(b.provider, inSafari, meetEmail) ??
         (onPhone && b.provider === 'daily' ? LOBBY_COPY.dailyPhoneHint : pv.hint),
-      ...(inSafari ? { sameWindow: true } : {}),
+      ...(inSafari || inThisTab ? { sameWindow: true } : {}),
     };
   } else if (phase === 'closed' && b.joinClosesAt && !room.me.joinedAt) {
     // PROVISIONAL: undesigned. A first arrival after the window isn't let in

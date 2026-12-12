@@ -1,0 +1,239 @@
+/* Scene 4, mentoring minutes (LetterV2/V3.dc.html), white on blue-500, on
+   the 390×780 canvas. What moves is set inline from minutesFrame(). */
+
+.ask,
+.answer {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+  color: var(--white);
+}
+.ask {
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+  /* Contrast: the design's pale yellow (#ffe98a) is 4.1:1 on blue-500, under
+     4.5:1 for 11px text, so white. */
+  color: var(--white);
+}
+
+/* ── the question ── */
+.question {
+  margin-top: var(--space-3);
+  min-height: 168px;
+  font-size: var(--wrap-text-32);
+}
+.controls {
+  margin-top: auto;
+}
+.iGave {
+  display: block;
+  font-size: var(--wrap-text-26);
+}
+.guessRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+}
+.guess {
+  font-size: var(--wrap-text-104);
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  font-size: var(--wrap-text-26);
+}
+
+/* The design's .rng: a 6px track, a 32px mint thumb ringed in white; the
+   input itself is 44px tall, the touch target. Inline, as drawn: it sits on
+   a text line, which leaves the design's 5px under it. */
+.range {
+  width: 100%;
+  height: var(--touch-target-min);
+  margin: 10px 0 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  appearance: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--wrap-on-dark-track);
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--wrap-on-dark-track);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  aspect-ratio: 1;
+  margin-top: -13px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 4px solid var(--white);
+  background: var(--wrap-mint-bright);
+  box-shadow: var(--wrap-thumb-shadow);
+}
+.range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid var(--white);
+  background: var(--wrap-mint-bright);
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: var(--wrap-text-10);
+}
+.see {
+  margin-top: var(--space-7);
+}
+
+/* ── the answer ── */
+.answer {
+  pointer-events: none;
+}
+.said {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-24);
+}
+.answer .minutes {
+  margin: var(--space-1) 0 0;
+  font-size: var(--wrap-text-128);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+.reveal {
+  width: 300px;
+  margin-top: 2px;
+  overflow: hidden;
+}
+.underline {
+  display: block;
+}
+.underline path {
+  fill: none;
+  stroke: var(--wrap-mint-bright);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.spent {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-19);
+  line-height: 1.4;
+}
+
+.ticket {
+  margin-top: var(--space-10);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--white);
+  color: var(--navy-900);
+}
+.ticketHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) 18px;
+  font-size: var(--wrap-text-9);
+  background: var(--navy-900);
+  color: var(--white);
+}
+.total {
+  flex-shrink: 0;
+  color: var(--wrap-gold-500);
+}
+.unitRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px 18px var(--space-1);
+}
+.unitIcon {
+  display: flex;
+  color: var(--blue-500);
+}
+.unitCount {
+  min-width: 60px;
+  font-size: var(--wrap-text-52);
+  font-variant-numeric: tabular-nums;
+}
+.unitName {
+  font-size: var(--wrap-text-15);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+.unitEach {
+  font-size: var(--wrap-text-9);
+  font-weight: 500;
+  color: var(--wrap-slate-700);
+}
+
+/* Many units (V2): small blocks, twelve to a row. */
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-2) 18px var(--space-1);
+}
+.block {
+  height: 18px;
+  border-radius: var(--radius-xs);
+  background: var(--wrap-control-bg);
+  box-shadow: inset 0 0 0 1.2px rgba(9, 22, 35, 0.18);
+}
+.block[data-filled] {
+  background: var(--blue-700);
+}
+.block[data-filled][data-alt] {
+  background: var(--blue-500);
+}
+
+/* A few units (V3): numbered cards, three to a row. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 10px 18px var(--space-1);
+}
+.card {
+  height: 86px;
+  padding: 10px var(--space-3);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-radius: 12px;
+  background: var(--wrap-control-bg);
+  box-shadow: inset 0 0 0 1.5px rgba(9, 22, 35, 0.15);
+}
+.card[data-filled] {
+  background: var(--blue-500);
+  color: var(--white);
+}
+.cardN {
+  font-size: var(--wrap-text-34);
+}
+.cards .cardMin {
+  font-size: var(--wrap-text-9);
+  letter-spacing: 0.06em;
+}
+.closing {
+  margin: 0;
+  padding: 10px 18px var(--space-4);
+  font-size: var(--wrap-text-15);
+  line-height: 1.4;
+}

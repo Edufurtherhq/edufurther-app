@@ -616,6 +616,15 @@ there is no footer, and "Want more sessions? Update your availability".
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hanken Grotesk (brand/headings), Inter (UI), Poppins (buttons), Nunito Sans (forms) | **DM Sans for every role**, with an Inter file for the characters DM Sans lacks (₦, ẹ ọ ṣ ị ụ ṅ, ɛ ɔ ɓ ɗ ƙ) | Product, 2026-10-10: code first, the DS to follow. Every screen's font differs from its .dc.html until design updates the DS; not a fidelity miss. |
 
+One exception (2026-12-11, ADR 0015): the year-end wrap (letter, banner, carousel, platform wrap) uses its design's Bricolage Grotesque, Instrument Serif and DM Mono, loaded only inside the wrap.
+
+### Wrap palette and focus ring (Mentor Wrap 2026, 2026-12-11)
+
+| Design says | We do | Why |
+| --- | --- | --- |
+| Literal hexes for gold, bright mint, violet, navy-tinted greys, paper and envelope grounds | Tokens in `src/styles/tokens/wrap.css`, every one `--wrap-*`; colours the app already names reuse the app token | No raw hex in components; a wrap-only name can't collide with a DS ramp step or spread to other screens |
+| Gold focus ring | Two-tone ring, white inside navy (`--wrap-focus-ring`, `--wrap-focus-ring-outer`) | Gold is 1.5-2:1 on the paper grounds; the ring must reach 3:1 on every ground |
+
 ### Sessions — the cancellation reason is required, 2026-10-10
 
 **Correction, same day.** This section first said `CancelModal.dc.html` was not

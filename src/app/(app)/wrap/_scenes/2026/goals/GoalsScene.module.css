@@ -1,0 +1,307 @@
+/* Next year's goals (LetterV2.dc.html scene 15) on the 390×780 navy canvas.
+   What moves is set inline from goalsFrame(); these are the fixed parts. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--white);
+}
+
+/* A gold dawn rising from below the page. */
+.dawn {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 120% 60% at 50% 112%,
+    rgba(220, 180, 46, 0.85) 0%,
+    rgba(220, 180, 46, 0.35) 30%,
+    rgba(0, 100, 255, 0.35) 58%,
+    rgba(9, 22, 35, 0) 85%
+  );
+}
+
+.big {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 6px;
+  text-align: center;
+  font-size: var(--wrap-text-190);
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.14);
+}
+
+.head {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.kicker {
+  margin: 0;
+  min-height: 14px;
+  font-size: var(--wrap-text-11);
+  color: var(--mint-200);
+}
+.titleBox {
+  position: relative;
+  margin-top: var(--space-3);
+}
+.title {
+  margin: 0;
+  font-size: var(--wrap-text-34);
+}
+/* The headline before it moves up: the design's 46px, over the small one. */
+.titleLarge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  font-size: var(--wrap-text-46);
+}
+.gold {
+  color: var(--wrap-gold-500);
+}
+/* "now." at 1.1em of its headline (LetterV2), as a size the canvas names. */
+.now {
+  font-size: calc(var(--wrap-text-34) * 1.1);
+}
+.titleLarge .now {
+  font-size: calc(var(--wrap-text-46) * 1.1);
+}
+.sub {
+  margin: var(--space-2) 0 0;
+  font-size: var(--wrap-text-15);
+  line-height: 1.45;
+}
+
+.rows {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 238px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px 14px 14px var(--space-4);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--navy-900);
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.6);
+}
+.tint {
+  width: var(--space-10);
+  height: var(--space-10);
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy-900);
+}
+.mint {
+  background: var(--mint-400);
+}
+.blueTint {
+  background: var(--blue-50);
+}
+.goldPale {
+  background: var(--wrap-gold-200);
+}
+.what {
+  flex: 1;
+  min-width: 0;
+}
+.label {
+  display: block;
+  font-size: var(--wrap-text-14);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-1);
+}
+.last {
+  font-size: var(--wrap-text-9);
+  color: var(--wrap-slate-700);
+}
+.delta {
+  padding: 2px 6px;
+  border-radius: var(--radius-md);
+  font-size: var(--wrap-text-9);
+  color: var(--navy-900);
+}
+.deltaUp {
+  background: var(--mint-400);
+}
+.deltaDown {
+  background: var(--wrap-gold-200);
+}
+.deltaSame {
+  background: var(--blue-50);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ibtn {
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 22px;
+  padding: 0;
+  cursor: pointer;
+}
+.dec {
+  background: var(--wrap-control-bg);
+  color: var(--navy-900);
+}
+.inc {
+  background: var(--blue-500);
+  color: var(--white);
+}
+.ibtn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+.value {
+  width: 54px;
+  text-align: center;
+  font-size: var(--wrap-text-30);
+  font-variant-numeric: tabular-nums;
+}
+
+.cta {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 532px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.skip {
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--wrap-text-14);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.done {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.stamp {
+  width: 220px;
+  height: 264px;
+}
+.stampPaper {
+  position: relative;
+  width: 220px;
+  height: 264px;
+  padding: 11px;
+  box-sizing: border-box;
+  background: var(--white);
+}
+.stampFace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4) var(--space-3) 14px;
+  background: var(--wrap-gold-500);
+  color: var(--navy-900);
+}
+.stampRule {
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid var(--navy-900);
+  border-radius: 2px;
+}
+.stampFor {
+  font-size: var(--wrap-text-9-5);
+}
+.stampYear {
+  margin-top: var(--space-1);
+  font-size: var(--wrap-text-74);
+}
+.stampLine {
+  width: 70%;
+  height: 1.5px;
+  margin: 10px 0 var(--space-2);
+  background: var(--navy-900);
+}
+.stampGoals {
+  font-size: var(--wrap-text-17);
+}
+.locked {
+  margin: var(--space-7) 0 0;
+  font-size: var(--wrap-text-44);
+}
+.lockedEm {
+  font-size: var(--wrap-text-48);
+  color: var(--wrap-gold-500);
+}
+.cheer {
+  margin: var(--space-2) 0 0;
+  max-width: 290px;
+  font-size: var(--wrap-text-15);
+  line-height: 1.45;
+}
+/* Tracking and leading that differ from the shared wrap type (wrap.disp /
+   wrap.head / wrap.mono), one class more specific so stylesheet order can't
+   undo them. */
+.stampFace .stampGoals {
+  line-height: 1.35;
+}
+.scene .big {
+  letter-spacing: -0.06em;
+}
+.row .last {
+  letter-spacing: 0.08em;
+}
+.row .delta {
+  letter-spacing: 0.04em;
+}
+.stampFace .stampYear {
+  letter-spacing: -0.05em;
+}
+/* Focus lands on these when the control it was on goes; neither is a control. */
+.done:focus,
+.sub:focus {
+  outline: none;
+}

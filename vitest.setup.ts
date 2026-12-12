@@ -68,3 +68,14 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
       dispatchEvent: () => false,
     }) as unknown as MediaQueryList;
 }
+
+// next/font is compiled by Next's build, not available under Vitest. A stub of
+// the same shape (className, variable, style) lets modules that declare a
+// local font (styles/wrap/fonts.ts, ADR 0015) load in tests.
+vi.mock('next/font/local', () => ({
+  default: (opts: { variable?: string }) => ({
+    className: 'next-font',
+    variable: opts.variable ? `next-font${opts.variable}` : '',
+    style: { fontFamily: 'next-font' },
+  }),
+}));

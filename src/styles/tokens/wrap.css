@@ -1,0 +1,142 @@
+/* WRAP — the year-end wrap's own palette (Mentor Wrap 2026, LetterV2.dc.html
+   literals, read 2026-12-11). Used only by the wrap (letter, banner, carousel,
+   platform wrap); its type roles and shared classes are in styles/wrap/.
+   Colours the app already names are NOT repeated here: the design's #0064ff,
+   #0047b5, #00378c, #e6f0ff are --blue-500/700/800/50; #67fdb0, #c2fedf,
+   #e0feef are --mint-400/200/50; #091623 is --navy-900; #0b6b2b and #3fac64
+   are --green-700/400; #ffffff is --white; the control ground #f1f3f6 is
+   --ink-100 (#f0f2f5, one step off, not a second grey).
+   Every wrap-only colour is --wrap-*: a DS re-import can never collide with
+   it, no other screen mistakes it for a DS ramp step, and it goes with the
+   wrap's code. */
+:root {
+  /* Gold: the seal and the archetype. 500 is the base
+     (#DCB42E); the others are the design's light/pale/cream/dark stops. */
+  --wrap-gold-50: #fff3c4;
+  --wrap-gold-100: #fbe8a6;
+  --wrap-gold-200: #f6e3a1;
+  --wrap-gold-300: #ecd06e;
+  --wrap-gold-350: #ecc951;
+  --wrap-gold-400: #e8c547;
+  --wrap-gold-500: #dcb42e;
+  --wrap-gold-600: #c99f1a;
+  --wrap-gold-700: #c49c1d;
+
+  /* Bright mint: the wrap's primary button. Not --mint-500 (#52ca8c, the DS's
+     softer mint), so it gets its own name. */
+  --wrap-mint-bright: #00d66d;
+  --wrap-mint-bright-hover: #00c463;
+
+  --wrap-violet-500: #5b3cf5;
+  /* The scratch card's light corner (its gradient runs on to --blue-500, --blue-700). */
+  --wrap-blue-400: #2a7dff;
+  --wrap-yellow-200: #ffe98a;
+  /* The navy button's hover, one step up from --navy-900. */
+  --wrap-navy-800: #14283c;
+  /* Navy-tinted text greys on the paper grounds. */
+  --wrap-slate-600: #5a6672;
+  --wrap-slate-700: #46525e;
+  --wrap-slate-800: #3a4652;
+  --wrap-slate-900: #24303c;
+
+  /* Paper and envelope grounds. */
+  --wrap-paper: #f7f5f0;
+  --wrap-page: #f4f1ea;
+  --wrap-seal-cream: #fffdf5;
+  --wrap-envelope: #e9eef8;
+  --wrap-envelope-shade: #d5ddee;
+  --wrap-envelope-light: #fbfbf9;
+
+  /* Roles. */
+  /* Two-tone focus ring, white inside navy: one of the two clears 3:1 on
+     every wrap ground (the blue scenes and the paper ones). The design's
+     gold alone is 1.5-2:1 on paper (WCAG 2.4.11/1.4.11). */
+  --wrap-focus-ring: var(--white);
+  --wrap-focus-ring-outer: var(--navy-900);
+  --wrap-action: var(--wrap-mint-bright);
+  --wrap-action-hover: var(--wrap-mint-bright-hover);
+  --wrap-action-ink: var(--navy-900);
+  --wrap-action-dark: var(--navy-900);
+  --wrap-action-dark-hover: var(--wrap-navy-800);
+  --wrap-control-bg: var(--ink-100);
+  /* The icon button's hover wash: mid-grey at 16%, reads on light and dark scenes. */
+  --wrap-hover-wash: rgba(127, 127, 127, 0.16);
+  /* Day chips and the range track on a dark scene. */
+  --wrap-on-dark-line: rgba(255, 255, 255, 0.85);
+  --wrap-on-dark-track: rgba(255, 255, 255, 0.35);
+  --wrap-thumb-shadow: 0 4px 12px rgba(9, 22, 35, 0.35);
+
+  /* The airmail stripe (.air): blue, gold, mint, each followed by a white gap. */
+  --wrap-airmail-stripe: repeating-linear-gradient(
+    135deg,
+    var(--blue-500) 0 12px,
+    var(--white) 12px 17px,
+    var(--wrap-gold-500) 17px 29px,
+    var(--white) 29px 34px,
+    var(--wrap-mint-bright) 34px 46px,
+    var(--white) 46px 51px
+  );
+
+  /* Type sizes on the letter's fixed 390x780 canvas (LetterV2.dc.html). Not the
+     --text-* scale: that steps down on phones, and the letter scales as one
+     drawing instead, so a size here is the design's px at 100%. A test
+     (wrapTokens.test.ts) fails if any wrap CSS uses one that isn't here. */
+  --wrap-text-9: 9px;
+  --wrap-text-10: 10px;
+  --wrap-text-11: 11px;
+  --wrap-text-12: 12px;
+  --wrap-text-13: 13px;
+  --wrap-text-14: 14px;
+  --wrap-text-15: 15px;
+  --wrap-text-16: 16px;
+  --wrap-text-17: 17px;
+  --wrap-text-18: 18px;
+  --wrap-text-19: 19px;
+  --wrap-text-20: 20px;
+  --wrap-text-21: 21px;
+  --wrap-text-22: 22px;
+  --wrap-text-24: 24px;
+  --wrap-text-26: 26px;
+  --wrap-text-27: 27px;
+  --wrap-text-28: 28px;
+  --wrap-text-30: 30px;
+  --wrap-text-32: 32px;
+  --wrap-text-33: 33px;
+  --wrap-text-34: 34px;
+  --wrap-text-36: 36px;
+  --wrap-text-38: 38px;
+  --wrap-text-40: 40px;
+  --wrap-text-44: 44px;
+  --wrap-text-46: 46px;
+  --wrap-text-48: 48px;
+  --wrap-text-50: 50px;
+  --wrap-text-52: 52px;
+  --wrap-text-58: 58px;
+  --wrap-text-64: 64px;
+  --wrap-text-66: 66px;
+  --wrap-text-68: 68px;
+  --wrap-text-70: 70px;
+  --wrap-text-72: 72px;
+  --wrap-text-74: 74px;
+  --wrap-text-76: 76px;
+  --wrap-text-104: 104px;
+  --wrap-text-116: 116px;
+  --wrap-text-124: 124px;
+  --wrap-text-128: 128px;
+  --wrap-text-150: 150px;
+  --wrap-text-168: 168px;
+  --wrap-text-190: 190px;
+  --wrap-text-210: 210px;
+  /* Half sizes: the final letter's "With thanks from" line (8.5px) and the
+     recap tile labels and goals stamp (9.5px), LetterV2.dc.html. */
+  --wrap-text-8-5: 8.5px;
+  --wrap-text-9-5: 9.5px;
+
+  /* Home banner (Main.dc.html): the stamp's year and the outlined numeral,
+     the envelope's fold line, and the slim bar's hairline (between --blue-50
+     and --blue-100, which the DS doesn't name). */
+  --wrap-text-8: 8px;
+  --wrap-text-220: 220px;
+  --wrap-envelope-line: #c9d7ee;
+  --wrap-note-line: #cce0ff;
+}

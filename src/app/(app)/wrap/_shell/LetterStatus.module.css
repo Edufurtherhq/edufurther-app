@@ -1,0 +1,43 @@
+/* The letter's loading and failed states: the letter's own dialog (dimmed
+   Home behind), a white card where the letter will stand. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 22, 35, 0.72);
+}
+.card {
+  position: relative;
+  width: min(390px, calc(100vw - var(--space-8)));
+  min-height: 240px;
+  border-radius: 30px;
+  background: var(--white);
+  color: var(--navy-900);
+  display: grid;
+  place-items: center;
+  outline: none;
+}
+.close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+.message {
+  margin: 0;
+  font-size: var(--text-p-md);
+  color: var(--ink-700);
+}
