@@ -292,6 +292,10 @@ export const keys = {
     all: ['wraps'] as const,
     current: (who: string) => ['wraps', 'current', who] as const,
     letter: (key: string, who: string) => ['wraps', 'letter', key, who] as const,
+    /** The Platform wrap, signed in (PR 7): per viewer, as the letter. */
+    platform: (key: string, who: string) => ['wraps', 'platform', key, who] as const,
+    /** The public Platform wrap: the same for everyone, so no viewer. */
+    publicYear: (year: number) => ['wraps', 'public', year] as const,
   },
   /**
    * Help, Feature requests and What's new (app/api/help, from ProductLift).
