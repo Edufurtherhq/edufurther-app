@@ -39,6 +39,11 @@ export type SceneControls = {
   firstTap: () => void;
   /** A short message in the letter's toast. */
   toast: (message: string) => void;
+  /**
+   * Record this scene's quiz answer (PRD 32: kept for metrics only). The
+   * letter sends it for the scene on screen; a preview sends nothing.
+   */
+  answer: (answer: number | string) => void;
 };
 
 /** What every scene is rendered with. `V` is the scene's own view of the letter. */

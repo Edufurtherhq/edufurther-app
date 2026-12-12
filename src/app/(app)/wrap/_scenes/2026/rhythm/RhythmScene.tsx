@@ -1,0 +1,170 @@
+'use client';
+
+import { useState } from 'react';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { cx } from '@/lib/utils/cx';
+import { weekdayName } from '@/lib/utils/format';
+import { wrap } from '@/styles/wrap';
+import { typed } from '../../../_engine/timeline';
+import type { SceneProps } from '../../../_engine/types';
+import { Stamp } from '../stamp/Stamp';
+import { splitLastWord } from '../stamp/stampView';
+import { ANSWER_MS, fractionOf, rhythmFrame, weekdayBars, type RhythmView } from './rhythmFrame';
+import styles from './RhythmScene.module.css';
+
+const DAYS = [1, 2, 3, 4, 5, 6, 7];
+// The star over the favourite bar: from its top, 6px right of its centre, as drawn (LetterV2).
+const STAR = '0,-29 2.7,-21.7 10.5,-21.4 4.4,-16.6 6.5,-9.1 0,-13.4 -6.5,-9.1 -4.4,-16.6 -10.5,-21.4 -2.7,-21.7';
+
+/** Stamp 3 (LetterV2 "Midweek Ally"): the week's seven bars, the favourite dark with a star. */
+function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite: number }) {
+  const bars = weekdayBars(weekdays);
+  return (
+    <g>
+      <rect x="7" y="7" width="166" height="206" rx="2" className={styles.frameLine} />
+      <path d="M22,164 L158,164" className={styles.base} />
+      {bars.map((h, i) => (
+        <rect
+          key={i}
+          x={30 + i * 18}
+          y={164 - h}
+          width="12"
+          height={h}
+          rx="3"
+          className={styles.dayBar}
+          data-favourite={i + 1 === favourite || undefined}
+        />
+      ))}
+      <polygon
+        points={STAR}
+        transform={`translate(${42 + (favourite - 1) * 18}, ${164 - (bars[favourite - 1] ?? 0)})`}
+        className={styles.star}
+      />
+    </g>
+  );
+}
+
+/**
+ * Scene 13, your mentoring rhythm (LetterV2/V3.dc.html). It asks which day
+ * they mentored most; a pick restarts the timeline on the answer (12 s),
+ * reacts, names the real day with its share, and drops stamp 3.
+ */
+export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const answered = picked !== null;
+  const f = rhythmFrame(reduced ? 1 : t, answered);
+  const day = weekdayName(view.favouriteDay);
+
+  const pick = (iso: number) => {
+    if (answered) return;
+    const wrong = iso !== view.favouriteDay;
+    ctl.cue('softTap');
+    ctl.cueState({ done: true, wrong });
+    setPicked(iso);
+    ctl.setMode('timeline', ANSWER_MS);
+    ctl.answer(iso);
+  };
+
+  if (!answered) {
+    return (
+      <div className={styles.scene}>
+        <div className={cx(wrap.mono, styles.kicker)}>{C.rhythmKicker}</div>
+        <h2 className={cx(wrap.head, styles.ask)}>
+          <span aria-hidden>{typed(C.dayAsk, f.question)}</span>
+          {f.askCaret && !reduced && <span className={wrap.caret} aria-hidden />}
+          <span className="sr-only">{C.dayAsk}</span>
+        </h2>
+        <div className={styles.days} style={{ opacity: f.buttons }}>
+          {DAYS.map((iso) => (
+            <button
+              key={iso}
+              type="button"
+              className={cx(wrap.focus, styles.day)}
+              aria-label={weekdayName(iso)}
+              onClick={() => pick(iso)}
+            >
+              {weekdayName(iso, 'narrow')}
+            </button>
+          ))}
+        </div>
+        <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.buttons }} aria-hidden>
+          {C.tapDay}
+        </div>
+      </div>
+    );
+  }
+
+  const react = picked === view.favouriteDay ? C.dayRight : C.dayWrong(weekdayName(picked));
+  const share = C.dayShare(fractionOf(view.favouriteDayPct), view.favouriteDayPct, day);
+  const stamp = view.stamp;
+  const [nameLead, nameLast] = stamp ? splitLastWord(stamp.name) : ['', ''];
+  const of = stamp ? C.stampOf(stamp.slot, stamp.of) : '';
+
+  return (
+    <div className={styles.scene}>
+      <div className={cx(wrap.mono, styles.kicker)}>{C.rhythmKicker}</div>
+      <div className={styles.answer}>
+        <div
+          className={styles.first}
+          style={{ opacity: f.firstOpacity, transform: `translateY(${f.firstY.toFixed(1)}px)` }}
+        >
+          <div className={cx(wrap.ital, styles.react)} aria-live="polite">
+            <span aria-hidden>{typed(react, f.react)}</span>
+            <span className="sr-only">{react}</span>
+          </div>
+          <div
+            className={cx(wrap.disp, styles.dayName)}
+            style={{ opacity: f.dayOpacity, transform: `translateY(${f.dayY.toFixed(1)}px)` }}
+          >
+            {day}.
+          </div>
+          <div
+            className={styles.underline}
+            style={{ transform: `scaleX(${f.underline.toFixed(3)})` }}
+            aria-hidden
+          />
+          <p className={styles.share} style={{ opacity: f.share }}>
+            {share.lead}
+            <span className={styles.pct}>{share.pct}</span>
+            {share.rest}
+          </p>
+        </div>
+
+        {stamp && (
+          <div className={styles.second}>
+            <div className={cx(wrap.head, styles.makes)}>
+              <span aria-hidden>{typed(C.makesYou, f.makes)}</span>
+              {f.makesCaret && !reduced && <span className={wrap.caret} aria-hidden />}
+              <span className="sr-only">{C.makesYou}</span>
+            </div>
+            <div className={cx(wrap.mono, styles.label)}>
+              <span aria-hidden>{typed(of, f.label)}</span>
+              <span className="sr-only">{of}</span>
+            </div>
+            <Stamp
+              className={styles.stamp}
+              name={stamp.name}
+              sub={stamp.sub}
+              face="mint"
+              nameSize={24}
+              tilt={-3}
+              drop={f.drop}
+              art={<WeekArt weekdays={view.weekdays} favourite={view.favouriteDay} />}
+            />
+            <div
+              className={cx(wrap.disp, styles.name)}
+              style={{ opacity: f.name, transform: `translateY(${f.nameY.toFixed(1)}px)` }}
+              aria-hidden
+            >
+              {nameLead}
+              <span className={cx(wrap.ital, styles.nameLast)}>{nameLast}.</span>
+            </div>
+            <div className={cx(wrap.ital, styles.cap)} style={{ opacity: f.cap }}>
+              {stamp.caption1}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

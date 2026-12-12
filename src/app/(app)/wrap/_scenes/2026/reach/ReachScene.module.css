@@ -1,0 +1,140 @@
+/* Scene 5, reach (LetterV2/V3.dc.html), on the 390×780 canvas; ink from the
+   mint ground. */
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.top {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+}
+
+.count {
+  margin-top: 2px;
+  margin-left: -8px;
+  font-size: var(--wrap-text-210);
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.scene[data-layout='cards'] .count {
+  font-size: var(--wrap-text-190);
+}
+
+.sub {
+  margin-top: 6px;
+  font-size: var(--wrap-text-24);
+}
+
+.back {
+  margin-top: 18px;
+  font-size: var(--wrap-text-22);
+}
+.pill {
+  display: inline-block;
+  padding: 0 8px 2px;
+  border-radius: var(--radius-lg);
+  background: var(--navy-900);
+  color: var(--mint-400);
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(7, 34px);
+  justify-content: space-between;
+  row-gap: 12px;
+  margin-top: 22px;
+}
+.dot {
+  width: 34px;
+  height: 34px;
+  fill: var(--navy-900);
+  --wrap-anim-duration: 1.6s;
+}
+.dot[data-gold] {
+  fill: var(--wrap-gold-500);
+}
+.dot svg {
+  display: block;
+  overflow: visible;
+}
+
+.caption {
+  margin: 20px 0 0;
+  font-size: var(--wrap-text-15);
+  line-height: 1.45;
+  font-weight: var(--weight-medium);
+}
+
+/* LetterV3: one card per mentee, fanned from the middle. */
+.fan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 404px;
+  height: 280px;
+}
+.card {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 140px;
+  height: 200px;
+  margin-left: -70px;
+  padding-top: 26px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 20px;
+  transform-origin: 50% 120%;
+  box-shadow:
+    0 18px 34px -14px rgba(9, 22, 35, 0.55),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
+}
+.card[data-tone='deep'] {
+  background: var(--blue-700);
+  color: var(--white);
+  fill: var(--mint-400);
+}
+.card[data-tone='white'] {
+  background: var(--white);
+  color: var(--navy-900);
+  fill: var(--blue-500);
+}
+.card[data-tone='navy'] {
+  background: var(--navy-900);
+  color: var(--white);
+  fill: var(--wrap-gold-500);
+}
+.card[data-tone='gold'] {
+  background: var(--wrap-gold-500);
+  color: var(--navy-900);
+  fill: var(--white);
+}
+.card[data-tone='blue'] {
+  background: var(--blue-500);
+  color: var(--white);
+  fill: var(--mint-200);
+}
+.person {
+  display: block;
+}
+.future {
+  margin-top: 16px;
+  font-size: var(--wrap-text-11);
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+}
+.cardNo {
+  margin-top: 4px;
+  font-size: var(--wrap-text-40);
+  letter-spacing: -0.03em;
+}

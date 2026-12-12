@@ -1,0 +1,148 @@
+/* Scene 6, monthly consistency (LetterV2.dc.html), on the 390×780 canvas.
+   The momentum scene (V3) shares its frame, top block, caption lines and
+   stamp art classes. */
+
+.scene {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+  bottom: 104px;
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--blue-700);
+}
+
+.top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24px;
+}
+.count {
+  margin-left: -6px;
+  font-size: var(--wrap-text-190);
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-500);
+}
+.showed {
+  margin-top: 4px;
+  font-size: var(--wrap-text-24);
+}
+
+/* Moved by transform from its drawn top (0): the design's `top: csChartY`. */
+.chart {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
+.bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+.col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.well {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 150px;
+}
+.bar {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--blue-500);
+  transform-origin: 50% 100%;
+  --wrap-anim-duration: 1.6s;
+}
+.bar[data-empty] {
+  height: 6px;
+  background: transparent;
+  border: 1.5px dashed color-mix(in srgb, var(--navy-900) 45%, transparent);
+}
+.bar[data-busiest] {
+  background: var(--wrap-gold-500);
+  border: 2px solid var(--navy-900);
+}
+/* The stretch's glow, faded in by opacity rather than a growing shadow. */
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 22px 4px color-mix(in srgb, var(--blue-500) 70%, transparent);
+  pointer-events: none;
+}
+.bar[data-busiest] .glow {
+  box-shadow: 0 0 22px 4px color-mix(in srgb, var(--wrap-gold-500) 70%, transparent);
+}
+.month {
+  font-size: var(--wrap-text-10);
+  letter-spacing: 0;
+  color: var(--navy-900);
+}
+
+.lines {
+  position: relative;
+  height: 64px;
+  margin-top: 14px;
+}
+.caption,
+.line {
+  position: absolute;
+  inset: 0;
+}
+.caption {
+  font-size: var(--wrap-text-20);
+}
+.line {
+  font-size: var(--wrap-text-24);
+}
+.something {
+  font-size: var(--wrap-text-27);
+  color: var(--blue-500);
+}
+
+/* Stamp 2's sunrise, white on blue with a gold sun. */
+.frameLine {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 1.5;
+}
+.ray {
+  stroke: var(--white);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.sun {
+  fill: var(--wrap-gold-500);
+}
+.horizon {
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.water {
+  stroke: var(--wrap-mint-bright);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.sunrise {
+  fill: none;
+}
+.sunrise .sun {
+  fill: var(--wrap-gold-500);
+}

@@ -1,0 +1,156 @@
+/* Scene 13, your mentoring rhythm (LetterV2/V3.dc.html), white on violet. */
+
+.scene {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+  bottom: 104px;
+  color: var(--white);
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--mint-200);
+}
+
+.ask {
+  margin: 12px 0 0;
+  min-height: 140px;
+  font-size: var(--wrap-text-32);
+  font-weight: 700;
+}
+
+.days {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 150px;
+  pointer-events: auto;
+}
+/* The design's .day: a 44px ring, its letter in mono (not the uppercase
+   tracked .mono role). */
+.day {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--wrap-on-dark-line);
+  background: transparent;
+  color: var(--white);
+  font-family: var(--font-wrap-mono);
+  font-size: var(--wrap-text-14);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.day:hover {
+  background: var(--white);
+  color: var(--blue-700);
+}
+
+.tap {
+  margin-top: 18px;
+  text-align: center;
+  font-size: var(--wrap-text-10);
+}
+
+.answer {
+  position: absolute;
+  inset: 0;
+}
+
+.first {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26px;
+}
+.react {
+  min-height: 30px;
+  font-size: var(--wrap-text-24);
+}
+.dayName {
+  margin-top: 10px;
+  font-size: var(--wrap-text-72);
+}
+.underline {
+  width: 260px;
+  height: 7px;
+  margin-top: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--mint-400);
+  transform-origin: 0 50%;
+}
+.share {
+  margin: 18px 0 0;
+  font-size: var(--wrap-text-19);
+  line-height: 1.45;
+}
+.pct {
+  font-weight: var(--weight-bold);
+  color: var(--wrap-gold-500);
+}
+
+.second {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.makes {
+  align-self: stretch;
+  min-height: 40px;
+  text-align: left;
+  font-size: var(--wrap-text-36);
+}
+.label {
+  min-height: 14px;
+  margin-top: 18px;
+  font-size: var(--wrap-text-11);
+  color: var(--mint-200);
+}
+.stamp {
+  margin-top: 14px;
+}
+.name {
+  margin-top: 20px;
+  font-size: var(--wrap-text-44);
+}
+.nameLast {
+  font-size: var(--wrap-text-48);
+  font-weight: var(--weight-regular);
+  color: var(--mint-400);
+}
+.cap {
+  max-width: 300px;
+  margin-top: 10px;
+  font-size: var(--wrap-text-22);
+  line-height: 1.15;
+}
+
+/* Stamp art: navy on bright mint. */
+.frameLine {
+  fill: none;
+  stroke: var(--navy-900);
+  stroke-width: 1.5;
+}
+.base {
+  stroke: var(--navy-900);
+  stroke-width: 2;
+}
+.dayBar {
+  fill: var(--navy-900);
+  fill-opacity: 0.32;
+}
+.dayBar[data-favourite] {
+  fill-opacity: 1;
+}
+.star {
+  fill: var(--wrap-gold-500);
+  stroke: var(--navy-900);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
