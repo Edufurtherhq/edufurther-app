@@ -19,6 +19,7 @@ export function MonthCalendar({
   className,
   monthClassName,
   chartLabel = C.calendarChart,
+  alignTop = false,
 }: {
   months: CalendarMonth[];
   /** 1–12. */
@@ -29,6 +30,8 @@ export function MonthCalendar({
   monthClassName?: string;
   /** The read-out's frame, given the dates: the letter's "Your sessions…" by default. */
   chartLabel?: (parts: string) => string;
+  /** Months top-aligned, their names on one line (the carousel); the letter keeps the shared baseline. */
+  alignTop?: boolean;
 }) {
   const total = months.reduce((n, m) => n + m.inked.length, 0);
   const label = chartLabel(
@@ -39,7 +42,12 @@ export function MonthCalendar({
   // Where each month's first inked date falls in the calendar-wide order.
   const offsets = months.map((_, i) => months.slice(0, i).reduce((n, m) => n + m.inked.length, 0));
   return (
-    <div className={cx(styles.calendar, className)} role="img" aria-label={label}>
+    <div
+      className={cx(styles.calendar, className)}
+      data-align={alignTop ? 'top' : undefined}
+      role="img"
+      aria-label={label}
+    >
       {months.map((m, mi) => (
         <div key={m.month} className={styles.cal}>
           <span

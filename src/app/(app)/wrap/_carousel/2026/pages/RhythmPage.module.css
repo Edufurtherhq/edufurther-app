@@ -25,12 +25,16 @@
 .day[data-long] {
   font-size: var(--wrap-text-64);
 }
+/* 200 under V3's "Sunday.", 220 under V2's "Wednesday.". */
 .underline {
-  width: 220px;
+  width: 200px;
   height: 6px;
   margin-top: 10px;
   border-radius: 3px;
   background: var(--mint-400);
+}
+.day[data-long] + .underline {
+  width: 220px;
 }
 .share {
   margin: var(--space-3) 0 0;

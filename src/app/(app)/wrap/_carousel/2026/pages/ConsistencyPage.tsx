@@ -37,6 +37,7 @@ export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyView>) {
           busiest={view.busiestMonth}
           ink={m.e2.opacity}
           className={styles.calendar}
+          alignTop
           chartLabel={(parts) => C.calendarChart(ctx.first, parts)}
         />
       ) : (

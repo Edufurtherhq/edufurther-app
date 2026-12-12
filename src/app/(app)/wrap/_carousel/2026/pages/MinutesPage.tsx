@@ -35,7 +35,7 @@ export function MinutesPage({ view, m, ctx }: PageProps<MinutesPageView>) {
       </div>
       {u && (
         <div className={styles.units} data-cards={cards || undefined} style={riseStyle(m.e2)}>
-          <div className={cx(wrap.mono, styles.unitsHead)}>{WRAP_COPY.sameTimeIn(u.label)}</div>
+          <div className={cx(wrap.mono, styles.unitsHead)}>{WRAP_COPY.sameTimeIn(u.heading)}</div>
           <div
             className={cards ? styles.cards : styles.blocks}
             style={

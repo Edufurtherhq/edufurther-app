@@ -13,6 +13,9 @@ import styles from './RhythmPage.module.css';
 /** The stamp at rest and flat on the page, as the design draws it: no shadow. */
 const LAID = { ...stampDrop(1), shadowAlpha: 0 };
 
+/** ISO Saturday and Sunday: a weekend favourite's stamp is gold (CarouselV3), a weekday's mint (V2). */
+const isWeekend = (iso: number) => iso >= 6;
+
 /**
  * Page 5, rhythm (CarouselV2/V3): the favourite day, its share, and stamp 3
  * with "That makes {First} a {stamp}." A long day name ("Wednesday") draws
@@ -47,7 +50,7 @@ export function RhythmPage({ view, m, ctx }: PageProps<RhythmView>) {
             <Stamp
               name={stamp.name}
               sub={stamp.sub}
-              face="mint"
+              face={isWeekend(view.favouriteDay) ? 'gold' : 'mint'}
               nameSize={24}
               tilt={0}
               drop={LAID}

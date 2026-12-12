@@ -101,6 +101,13 @@ describe('page 2, minutes', () => {
     expect(screen.getByText('500')).toBeInTheDocument();
   });
 
+  it("names the unit as the letter's ticket does: lectures (V2), class periods whole (V3)", () => {
+    expect(selectMinutesPage(goodness()).units?.heading).toBe('lectures');
+    expect(selectMinutesPage(muhammad()).units?.heading).toBe('class periods');
+    renderPages(goodness(), ['minutes']);
+    expect(screen.getByText('The same time, in lectures')).toBeInTheDocument();
+  });
+
   it('says the cards are the mentor’s own time, by name', () => {
     const l = muhammad();
     renderPages(l, ['minutes']);
@@ -131,6 +138,14 @@ describe('page 3, mentees', () => {
 });
 
 describe('page 4, consistency', () => {
+  it('top-aligns the calendar months (the letter keeps its baseline)', () => {
+    renderPages(light(), ['consistency']);
+    expect(screen.getByRole('img', { name: /sessions by date/ })).toHaveAttribute(
+      'data-align',
+      'top',
+    );
+  });
+
   it('draws twelve bars when month_view is bars', () => {
     renderPages(active(), ['consistency']);
     expect(screen.getByRole('img', { name: /sessions by month/ })).toBeInTheDocument();
@@ -148,6 +163,17 @@ describe('page 4, consistency', () => {
 });
 
 describe('page 5, rhythm', () => {
+  const face = (c: HTMLElement) => c.querySelector('[data-face]')?.getAttribute('data-face');
+
+  it('colours the stamp by the day: mint midweek (V2), gold at the weekend (V3)', () => {
+    const l = goodness();
+    const { container, unmount } = renderPages(l, ['rhythm']);
+    expect(face(container)).toBe('mint');
+    unmount();
+    const r = renderPages({ ...l, figures: { ...l.figures, favouriteDay: 7 } }, ['rhythm']);
+    expect(face(r.container)).toBe('gold');
+  });
+
   it('ends on "That makes {First} a {stamp}."', () => {
     const l = active();
     renderPages(l, ['rhythm']);

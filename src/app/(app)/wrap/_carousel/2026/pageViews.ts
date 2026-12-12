@@ -1,8 +1,11 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
+import { WRAP_COPY } from '@/lib/copy/wrap';
+import { formatCount } from '@/lib/utils/format';
 import {
   selectConsistency,
   type ConsistencyView,
 } from '../../_scenes/2026/consistency/consistencyFrame';
+import { ticketUnit } from '../../_scenes/2026/minutes/minutesFrame';
 import { selectReach, type ReachView } from '../../_scenes/2026/reach/reachFrame';
 import { selectRhythm, type RhythmView } from '../../_scenes/2026/rhythm/rhythmFrame';
 
@@ -27,15 +30,31 @@ export function selectLetterPage(l: WrapLetter): LetterPageView {
 
 export type MinutesPageView = {
   minutes: number;
-  /** The edition's unit (lectures, class periods); null when the minutes fill none. */
-  units: { label: string; minutes: number; count: number } | null;
+  /**
+   * The edition's unit (lectures, class periods); null when the minutes fill
+   * none. `heading` is the unit as the letter's ticket names it ("lectures"
+   * for "university lectures", CarouselV2; "class periods" whole, V3).
+   */
+  units: { label: string; heading: string; minutes: number; count: number } | null;
 };
 
 export function selectMinutesPage(l: WrapLetter): MinutesPageView {
   const c = l.content.comparison;
   return {
     minutes: l.figures.minutes,
-    units: c.count > 0 ? { label: c.unitLabel, minutes: c.unitMinutes, count: c.count } : null,
+    units:
+      c.count > 0
+        ? {
+            label: c.unitLabel,
+            heading: ticketUnit(
+              WRAP_COPY.sameTimeIn,
+              c.unitLabel,
+              WRAP_COPY.unitMin(formatCount(l.figures.minutes)),
+            ),
+            minutes: c.unitMinutes,
+            count: c.count,
+          }
+        : null,
   };
 }
 

@@ -1,9 +1,13 @@
 /* v2's calendar (month_view 'calendar'): no design yet. The months side by
-   side, their names on one line at the top, each at most 150px wide. */
+   side on a shared baseline, each at most 150px wide. */
 .calendar {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--space-2);
+}
+/* The carousel's page 4: the month names on one line at the top. */
+.calendar[data-align='top'] {
+  align-items: flex-start;
 }
 .cal {
   flex: 1 1 0;
