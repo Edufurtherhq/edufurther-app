@@ -6,11 +6,9 @@ import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { ArchetypeStamp } from '../../../_parts/ArchetypeStamp';
-import { SPARKLES, archetypeFrame, isLongWord, type ArchetypeView } from './archetypeFrame';
+import { SPARK, SPARKLES, archetypeFrame, isLongWord, type ArchetypeView } from './archetypeFrame';
 import styles from './ArchetypeScene.module.css';
 
-const SPARK =
-  'M5,0 C5.4,3.6 6.4,4.6 10,5 C6.4,5.4 5.4,6.4 5,10 C4.6,6.4 3.6,5.4 0,5 C3.6,4.6 4.6,3.6 5,0 Z';
 const DRUM = [styles.drumBlue, styles.drumMint, styles.drumGold, styles.drumMint, styles.drumBlue];
 
 /**

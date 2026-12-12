@@ -32,6 +32,10 @@ export const isLongWord = (word: string) => word.length > 6;
 /** The ground turns gold as the badge lands (LetterV2 BG: navy → gold at t ≥ .47). */
 export const GOLD_AT = 0.47;
 
+/** A four-point sparkle on a 10×10 box (the design's twinkles). */
+export const SPARK =
+  'M5,0 C5.4,3.6 6.4,4.6 10,5 C6.4,5.4 5.4,6.4 5,10 C4.6,6.4 3.6,5.4 0,5 C3.6,4.6 4.6,3.6 5,0 Z';
+
 /** The sparkles round the badge: left, top, size (px), twinkle period and delay (s). */
 export const SPARKLES: readonly (readonly [number, number, number, number, number])[] = [
   [34, 120, 10, 2.2, 0],

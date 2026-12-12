@@ -47,21 +47,25 @@ export function scratchDots(w: number, h: number, n = 60) {
   }));
 }
 
-const CX = 150;
-const CY = 125;
-const R = 104;
+/** Where a pie is drawn: centre, radius and how far the slice pulls out (px). */
+export type PieGeometry = { cx: number; cy: number; r: number; pull: number };
+
+/** The letter's pie (LetterV2, a 300×250 box). */
+const LETTER_PIE: PieGeometry = { cx: 150, cy: 125, r: 104, pull: 16 };
 
 /**
  * The pie at `ex` (0..1, how far the slice has pulled out): the mentor's
- * wedge, the rest, and where "you" sits. Any share, not only a third.
+ * wedge, the rest, and where "you" sits. Any share, not only a third. The
+ * carousel draws the same pie smaller (`geo`).
  */
-export function pie(pct: number, ex: number) {
+export function pie(pct: number, ex: number, geo: PieGeometry = LETTER_PIE) {
+  const { cx: CX, cy: CY, r: R, pull } = geo;
   const frac = Math.min(0.999, Math.max(0.001, pct / 100));
   const a0 = -Math.PI / 2;
   const a1 = a0 + 2 * Math.PI * frac;
   const mid = (a0 + a1) / 2;
-  const dx = Math.cos(mid) * 16 * ex;
-  const dy = Math.sin(mid) * 16 * ex;
+  const dx = Math.cos(mid) * pull * ex;
+  const dy = Math.sin(mid) * pull * ex;
   const p = (a: number, ox: number, oy: number) =>
     `${(CX + ox + R * Math.cos(a)).toFixed(1)},${(CY + oy + R * Math.sin(a)).toFixed(1)}`;
   const big = frac > 0.5 ? 1 : 0;
