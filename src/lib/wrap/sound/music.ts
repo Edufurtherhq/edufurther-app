@@ -125,8 +125,10 @@ export class Music {
     return {
       kind: 'file',
       fileGain,
-      // Let the bus fade finish before cutting the loop.
+      // The dying loop fades on its own gain, not the shared bus: a restart
+      // ramps the bus back up, and the old loop must not ride it (two beds).
       stop: () => {
+        ramp(fileGain.gain, 0, e.ctx.currentTime, FADE_OUT);
         setTimeout(
           () => {
             try {
@@ -134,6 +136,7 @@ export class Music {
             } catch {
               // Already stopped.
             }
+            fileGain.disconnect();
           },
           (FADE_OUT + 0.4) * 1000,
         );
