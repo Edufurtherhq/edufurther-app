@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { pendingOk, problem } from '@/lib/api/mock/respond';
+import { ok, problem } from '@/lib/api/mock/respond';
 import { mockWrapLetterFor } from '@/lib/api/mock/wraps';
 
 /**
- * MOCK of GET /api/v1/wraps/{key}/me (PRD 32, contract v1; PENDING BACKEND):
+ * MOCK of GET /api/v1/wraps/{key}/me (PRD 32, contract v1; shipped in BE #788):
  * the `MOCK_WRAP` mentor's letter with the saved state; 404 for any other
  * key or with `MOCK_WRAP=off`. ENABLE_MOCK_API=1 only.
  */
@@ -12,5 +12,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
   const letter = mockWrapLetterFor((await params).key);
   if (!letter) return problem(404, { title: 'Not Found' });
   await new Promise((r) => setTimeout(r, 250));
-  return pendingOk('GET /api/v1/wraps/{key}/me', letter);
+  return ok('/api/v1/wraps/{key}/me', 'get', letter);
 }
