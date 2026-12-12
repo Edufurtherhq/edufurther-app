@@ -38,4 +38,15 @@ describe('MinutesScene', () => {
     expect(screen.getByText('240')).toBeInTheDocument();
     expect(screen.getByText('The same time, in class periods')).toBeInTheDocument();
   });
+
+  it('going back after a guess opens on the answer, with the guess kept', () => {
+    const ctl = mockCtl();
+    ctl.answered.mockImplementation((key) => (key === 'minutes' ? 2100 : undefined));
+    render(<MinutesScene t={1} reduced={false} view={view} ctl={ctl} />);
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    expect(screen.getByText('You guessed 2,100. Almost exactly right.')).toBeInTheDocument();
+    expect(ctl.cueState).toHaveBeenCalledWith({ done: true });
+    expect(ctl.setMode).toHaveBeenCalledWith('timeline', ANSWER_MS);
+    expect(ctl.answer).not.toHaveBeenCalled();
+  });
 });

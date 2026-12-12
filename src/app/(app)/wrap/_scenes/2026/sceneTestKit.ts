@@ -13,6 +13,7 @@ export function mockCtl() {
     firstTap: vi.fn<SceneControls['firstTap']>(),
     toast: vi.fn<SceneControls['toast']>(),
     answer: vi.fn<SceneControls['answer']>(),
+    answered: vi.fn<SceneControls['answered']>(() => undefined),
     saveGoals: vi.fn<SceneControls['saveGoals']>(async () => 'ok'),
     seal: vi.fn<SceneControls['seal']>(async () => 'ok'),
   } satisfies SceneControls;

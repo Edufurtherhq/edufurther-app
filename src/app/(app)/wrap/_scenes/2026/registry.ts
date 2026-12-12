@@ -14,7 +14,7 @@ import { goalsView } from './goals/goalsView';
 import { LetterScene } from './letter/LetterScene';
 import { MEMBER_SINCE_TURN, selectMemberSince } from './member_since/memberSinceFrame';
 import { MemberSinceScene } from './member_since/MemberSinceScene';
-import { ASK_MS as MINUTES_ASK_MS, selectMinutes } from './minutes/minutesFrame';
+import { ASK_MS as MINUTES_ASK_MS, MINUTES_KEY, selectMinutes } from './minutes/minutesFrame';
 import { MinutesScene } from './minutes/MinutesScene';
 import { letterView } from './letter/letterView';
 import { selectMomentum } from './momentum/momentumFrame';
@@ -75,7 +75,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
   }),
   // The minutes quiz: the question types in (4.2 s), a guess restarts it on the answer (11 s).
   minutes: defineScene({
-    key: 'minutes',
+    key: MINUTES_KEY,
     durationMs: MINUTES_ASK_MS,
     initialMode: 'wait',
     minDwellSeconds: 12,

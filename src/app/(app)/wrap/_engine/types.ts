@@ -45,6 +45,11 @@ export type SceneControls = {
    * letter sends it for the scene on screen; a preview sends nothing.
    */
   answer: (answer: number | string) => void;
+  /**
+   * The answer a scene was given earlier in this playback, if any: going back
+   * to a quiz opens on its answer, as the design does, not on the question.
+   */
+  answered: (sceneKey: string) => number | string | undefined;
   /** Saves the mentor's goals for next year (the goals scene). */
   saveGoals: (goals: LetterGoals) => Promise<WriteOutcome>;
   /** Seals the letter (the final letter's seal). Idempotent. */
