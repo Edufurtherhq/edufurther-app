@@ -62,7 +62,8 @@ export type WrapEdition = {
   sealed: boolean;
   sealedAt: string | null;
   bannerDismissed: boolean;
-  banner: { firstName: string; archetypeIcon: string; body: string } | null;
+  /** `archetypeIcon` null: the letter has no archetype (contract v2). */
+  banner: { firstName: string; archetypeIcon: string | null; body: string } | null;
 };
 
 export type WrapState = {
@@ -251,7 +252,8 @@ export function toWrapEdition(e: WireWrapEditionSummary): WrapEdition {
     banner: e.banner
       ? {
           firstName: e.banner.first_name,
-          archetypeIcon: e.banner.archetype_icon,
+          // Nullable in v2 (backend #794); typed so until the spec says so.
+          archetypeIcon: (e.banner.archetype_icon as string | null) ?? null,
           body: e.banner.body,
         }
       : null,
@@ -349,7 +351,11 @@ export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
     // The server's list is final (every switch applied); a scene a newer
     // backend adds before this build knows it is skipped, not drawn blank.
     // The server leaves the archetype out when it has none; guarded here too.
-    scenes: w.scenes.filter(isScene).filter((k) => k !== 'archetype' || archetype !== null),
+    // Likewise the share scene with no share (a light year sends null).
+    scenes: w.scenes
+      .filter(isScene)
+      .filter((k) => k !== 'archetype' || archetype !== null)
+      .filter((k) => k !== 'share' || f.share_pct !== null),
     carouselPages: w.carousel_pages.filter(isPage),
     figures: {
       sessions: f.sessions,

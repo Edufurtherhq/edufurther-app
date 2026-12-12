@@ -86,9 +86,13 @@ export type WirePlatformCountry = S['PlatformCountryRead'];
    HAND-WRITTEN until the backend PR lands in the spec: replace these with
    `S[...]` aliases then. Every v2 field is optional here, so a v1 letter
    (BE #788) still type-checks and plays as it did; the mapper in wraps.ts
-   falls back to v1 behaviour field by field. Placement and shapes follow the
-   backend's answer (feat/wrap-doc-rules, not merged): tier, rules and reviews
-   top-level; the archetype and stamps stay in `content`, now computed. */
+   falls back to v1 behaviour field by field. Placement and shapes follow
+   backend #794 (feat/wrap-doc-rules): tier, rules and reviews top-level; the
+   archetype and stamps stay in `content`, now computed.
+   TODO(backend #794): once its spec is on development, run gen:api and
+   replace these with the generated `S[...]` types. Until then each v2 type
+   Omits the generated field it overrides, so the regenerated spec can't
+   intersect with these into something neither side sends. */
 
 /** "active" | "light": drives variants only, never shown. */
 export type WireWrapTier = 'active' | 'light';
@@ -139,7 +143,10 @@ export type WireWrapTopTopic = { key: string; display_name: string; sessions: nu
 /** A quiz option. */
 export type WireWrapTopicOption = { key: string; display_name: string };
 
-export type WireWrapFiguresV2 = WireWrapFigures & {
+type V2FigureKeys =
+  'first_session_date' | 'session_dates' | 'top_topic' | 'topic_options' | 'no_show_sessions';
+
+export type WireWrapFiguresV2 = Omit<WireWrapFigures, V2FigureKeys> & {
   first_session_date?: string | null;
   session_dates?: string[];
   top_topic?: WireWrapTopTopic | null;
@@ -150,7 +157,10 @@ export type WireWrapFiguresV2 = WireWrapFigures & {
 };
 
 /** The letter as v2 sends it: v1 plus optional v2 fields. */
-export type WireWrapLetterV2 = Omit<WireWrapLetter, 'figures' | 'content'> & {
+export type WireWrapLetterV2 = Omit<
+  WireWrapLetter,
+  'figures' | 'content' | 'tier' | 'rules' | 'reviews'
+> & {
   figures: WireWrapFiguresV2;
   content: WireWrapContentV2;
   tier?: WireWrapTier;

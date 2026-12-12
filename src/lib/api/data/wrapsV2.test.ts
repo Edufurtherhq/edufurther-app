@@ -79,6 +79,13 @@ describe('toWrapLetter, contract v2', () => {
     expect(Object.keys(toWrapLetter(w).reviews[0]!)).toEqual(['id', 'text', 'stars', 'writtenOn']);
   });
 
+  it('a light year with no share (share_pct null) leaves the share scene out', () => {
+    const w = activeLetterV2();
+    w.figures.share_pct = null;
+    expect(toWrapLetter(w).scenes).not.toContain('share');
+    expect(toWrapLetter(activeLetterV2()).scenes).toContain('share');
+  });
+
   it('keeps at most three reviews', () => {
     const w = activeLetterV2();
     w.reviews = [...w.reviews!, ...w.reviews!];

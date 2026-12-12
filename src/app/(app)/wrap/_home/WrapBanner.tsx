@@ -11,14 +11,18 @@ import { WrapSeal } from '../_parts/WrapSeal';
 import styles from './WrapBanner.module.css';
 
 const ICONS: ReadonlySet<string> = new Set(ICON_NAMES);
-/** The stamp's glyph: the archetype's, if the icon font has it; else the letter. */
-const stampIcon = (name: string): IconName => (ICONS.has(name) ? (name as IconName) : 'mail');
+/**
+ * The stamp's glyph: the archetype's, if the icon font has it; else the
+ * letter. No archetype (null, contract v2) gets the letter too, never a blank.
+ */
+const stampIcon = (name: string | null): IconName =>
+  name !== null && ICONS.has(name) ? (name as IconName) : 'mail';
 
 export type WrapBannerProps = {
   year: number;
   /** From the edition (`banner`), never sample text. */
   firstName: string;
-  archetypeIcon: string;
+  archetypeIcon: string | null;
   body: string;
   onOpen: () => void;
   onLater: () => void;
