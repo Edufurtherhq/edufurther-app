@@ -17,7 +17,8 @@ export const selectRating = (l: WrapLetter): RatingView => ({
 
 /**
  * Where each card rests: bottom offset (px) and tilt (LetterV2 QBOT, four
- * cards). Fewer cards take the lowest slots; one card is V3's single note.
+ * cards, the first highest). Fewer cards take the first slots, as drawn; one
+ * card is V3's single note.
  */
 const SLOTS: readonly (readonly [number, number])[] = [
   [246, -3],
@@ -28,7 +29,7 @@ const SLOTS: readonly (readonly [number, number])[] = [
 const SINGLE: readonly [number, number] = [40, -1.5];
 
 export function slotsFor(n: number) {
-  return n === 1 ? [SINGLE] : SLOTS.slice(SLOTS.length - n);
+  return n === 1 ? [SINGLE] : SLOTS.slice(0, n);
 }
 
 /**

@@ -4,6 +4,8 @@
 .ask,
 .answer {
   position: absolute;
+  /* The design's canvas sets no line height: every block reads at 'normal'. */
+  line-height: normal;
   left: var(--space-6);
   right: var(--space-6);
   top: 92px;
@@ -88,9 +90,7 @@
 }
 /* The design's text link, held to a 44px target. */
 .reveal {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target-min);
+  position: relative;
   padding: 0;
   border: 0;
   background: none;
@@ -101,6 +101,12 @@
   text-underline-offset: 3px;
   cursor: pointer;
   pointer-events: auto;
+}
+/* The link stays the design's text size; the tap target reaches 44px around it. */
+.reveal::before {
+  content: '';
+  position: absolute;
+  inset: -13px -6px;
 }
 
 .pct {
@@ -139,6 +145,9 @@
   filter: drop-shadow(0 0 12px rgba(103, 253, 176, 0.7));
 }
 .pieYou {
+  /* The design's SVG label: the serif italic without the .ital tracking. */
+  font-family: var(--font-wrap-serif);
+  font-style: italic;
   font-size: var(--wrap-text-32);
   fill: var(--navy-900);
 }

@@ -105,7 +105,7 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
           </div>
           <div className={styles.topBody}>
             <div>
-              <Icon name={topicIcon(top!.slug)} size={28} />
+              <Icon name={topicIcon(top!.slug)} size={28} className={styles.topIcon} />
               <div className={cx(wrap.head, styles.topName)}>{top!.displayName}</div>
             </div>
             <div className={cx(wrap.disp, styles.topPct)}>{f.topPct}%</div>

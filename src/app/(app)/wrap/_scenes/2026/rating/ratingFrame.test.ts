@@ -9,11 +9,11 @@ describe('rating scene maths', () => {
     expect(selectRating(muhammad()).quotes).toHaveLength(1);
   });
 
-  it('puts fewer notes in the lowest slots, and one note in V3 place', () => {
+  it('puts fewer notes in the first slots, as drawn, and one note in V3 place', () => {
     expect(slotsFor(4)[0]).toEqual([246, -3]);
     expect(slotsFor(2)).toEqual([
-      [82, -1.5],
-      [0, 1],
+      [246, -3],
+      [164, 2.5],
     ]);
     expect(slotsFor(1)).toEqual([[40, -1.5]]);
   });

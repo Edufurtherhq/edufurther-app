@@ -105,7 +105,7 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
           x={f.pie.youX}
           y={f.pie.youY}
           textAnchor="middle"
-          className={cx(wrap.ital, styles.pieYou)}
+          className={styles.pieYou}
           opacity={f.youOpacity}
         >
           {C.pieYou}

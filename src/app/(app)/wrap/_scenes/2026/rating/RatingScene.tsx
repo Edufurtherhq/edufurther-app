@@ -59,7 +59,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
             style={{ opacity: f.starsOpacity }}
           >
             {Array.from({ length: 5 }, (_, i) => (
-              <Icon key={i} name="star" size={36} filled={i < stars} />
+              <Icon key={i} name="star" size={36} filled={i < stars} className={styles.star} />
             ))}
           </div>
           <div className={styles.label}>{C.ratingLabel}</div>

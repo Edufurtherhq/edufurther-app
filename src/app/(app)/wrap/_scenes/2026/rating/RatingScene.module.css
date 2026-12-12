@@ -3,6 +3,8 @@
 
 .scene {
   position: absolute;
+  /* The design's canvas sets no line height: every block reads at 'normal'. */
+  line-height: normal;
   left: var(--space-6);
   right: var(--space-6);
   top: 92px;
@@ -30,6 +32,12 @@
   gap: 6px;
   margin-top: 18px;
   color: var(--wrap-gold-500);
+}
+.star.star {
+  /* The design's 34px star, between the atom's steps. */
+  width: 34px;
+  height: 34px;
+  font-size: var(--wrap-text-34);
 }
 .label {
   margin-top: var(--space-4);

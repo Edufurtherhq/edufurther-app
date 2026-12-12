@@ -4,6 +4,8 @@
 .ask,
 .answer {
   position: absolute;
+  /* The design's canvas sets no line height: every block reads at 'normal'. */
+  line-height: normal;
   left: var(--space-6);
   right: var(--space-6);
   top: 92px;
@@ -107,6 +109,16 @@
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-3);
+}
+.topIcon.topIcon {
+  /* The design's 30px glyph, between the atom's steps: an inline glyph whose
+     36px box rises 3px above its line; the name sits 41px below the row top
+     (this margin collapses with the name's 6px). */
+  display: flex;
+  width: 30px;
+  height: 36px;
+  margin: -3px 0 var(--space-2);
+  font-size: var(--wrap-text-30);
 }
 .topName {
   margin-top: 6px;

@@ -6,6 +6,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* The design's canvas sets no line height: every block reads at 'normal'. */
+  line-height: normal;
 }
 
 .gold {
