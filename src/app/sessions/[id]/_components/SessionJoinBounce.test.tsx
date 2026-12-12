@@ -270,7 +270,7 @@ describe('a second “no way in” on the same page', () => {
     expect(visible(NOLINK_AGAIN)).toBeNull();
   });
 
-  it('a press that opens the call clears the count', () => {
+  it('a press with no return in the original tab leaves the count alone', () => {
     vi.setSystemTime(at('16:56:00'));
     seed(1, 60_000);
     renderAt('16:56:00');
@@ -278,20 +278,9 @@ describe('a second “no way in” on the same page', () => {
     join.addEventListener('click', (e) => e.preventDefault());
     act(() => join.click());
     act(() => show('hidden'));
-    act(() => void vi.advanceTimersByTime(BOUNCE_MS));
-    expect(window.localStorage.getItem(KEY)).toBeNull();
-  });
-
-  it('a nolink another tab records after the press is kept', () => {
-    renderAt('16:56:00');
-    const join = screen.getByRole('link', { name: NEW_TAB });
-    join.addEventListener('click', (e) => e.preventDefault());
-    act(() => join.click());
-    act(() => show('hidden'));
-    act(() => void vi.advanceTimersByTime(1000));
-    window.localStorage.setItem(KEY, JSON.stringify({ n: 1, at: Date.now() }));
-    act(() => void vi.advanceTimersByTime(BOUNCE_MS));
-    expect(window.localStorage.getItem(KEY)).not.toBeNull();
+    // The new tab stays on our page with ?enter=nolink: this tab's timer runs out.
+    act(() => void vi.advanceTimersByTime(BOUNCE_MS + 1000));
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toMatchObject({ n: 1 });
   });
 
   it('the session ending clears the count', () => {

@@ -71,18 +71,6 @@ describe('useJoinBounce', () => {
     expect(result.current.bounces).toBe(0);
   });
 
-  it('tells the page the call opened, with the press time, and never on a bounce', () => {
-    const opened = vi.fn();
-    const { result } = renderHook(() => useJoinBounce(opened));
-    bounceAfter(result, 1000);
-    expect(opened).not.toHaveBeenCalled();
-    const t = Date.now();
-    act(() => result.current.pressed());
-    act(() => void vi.advanceTimersByTime(BOUNCE_MS));
-    expect(opened).toHaveBeenCalledWith(t);
-    expect(opened).toHaveBeenCalledTimes(1);
-  });
-
   it('nothing without a press: switching tabs is not a bounce', () => {
     const { result } = renderHook(() => useJoinBounce());
     act(() => show('hidden'));

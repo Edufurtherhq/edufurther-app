@@ -17,25 +17,16 @@ export const BOUNCE_MS = 5000;
  * Timed with the press time, not only the timer: a hidden tab's timers can be
  * frozen or late, so whichever of the two runs first decides.
  */
-export function useJoinBounce(
-  /** The call opened (no quick return), told the press time. */
-  onOpened?: (pressedAt: number) => void,
-): { bounces: number; pressed: () => void } {
+export function useJoinBounce(): { bounces: number; pressed: () => void } {
   const [bounces, setBounces] = useState(0);
   const pressedAt = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const opened = useRef(onOpened);
-  useEffect(() => {
-    opened.current = onOpened;
-  });
 
   const settle = useCallback((bounced: boolean) => {
-    const at = pressedAt.current;
     pressedAt.current = null;
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     setBounces((n) => (bounced ? n + 1 : 0));
-    if (!bounced && at !== null) opened.current?.(at);
   }, []);
 
   useEffect(() => {

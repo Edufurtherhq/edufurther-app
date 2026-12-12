@@ -8,6 +8,7 @@ import { isPreviewing } from '@/lib/api/data/previewStore';
  * kept in page state never reaches 2. localStorage, not sessionStorage: a
  * `noopener` tab doesn't inherit sessionStorage. A count and a time only, no
  * personal data, keyed by the session's opaque id; gone after NOLINK_TTL_MS.
+ * It goes after NOLINK_TTL_MS or when the session ends (clearNolinks).
  * Storage that is missing or throws (a private window, blocked site data)
  * reads as 0 and writes nothing.
  */
@@ -49,16 +50,12 @@ export function recordNolink(sessionId: string, now = Date.now()): void {
 }
 
 /**
- * The call opened, or the session is over: start again. `before`: only an
- * entry recorded before that time (a press), so a nolink another tab records
- * after the press is kept.
+ * The session is over: nothing left to count. Otherwise the count only
+ * expires with NOLINK_TTL_MS. Never on a press that seemed to work: a nolink
+ * keeps its new tab on our page, so the tab that pressed sees no return.
  */
-export function clearNolinks(sessionId: string, before?: number): void {
+export function clearNolinks(sessionId: string): void {
   try {
-    if (before !== undefined) {
-      const e = read(sessionId, Date.now());
-      if (e && e.at >= before) return;
-    }
     window.localStorage.removeItem(keyFor(sessionId));
   } catch {
     // Nothing stored, or storage refused: nothing to clear.

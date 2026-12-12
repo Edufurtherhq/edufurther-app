@@ -303,7 +303,9 @@ export function SessionJoinScreen({ id }: { id: string }) {
   // Join's new tab came straight back (the 11 Dec incident): say so; the
   // second time, Join opens in this tab and the line ends with support. The
   // call opening (no quick return) clears both. Said as the problem above is.
-  const { bounces, pressed } = useJoinBounce((pressedAt) => clearNolinks(id, pressedAt));
+  // Not told when the call opened: a nolink keeps the new tab on our page, so
+  // no return there isn't a success, and the nolink count must survive it.
+  const { bounces, pressed } = useJoinBounce();
   const [bouncesSeen, setBouncesSeen] = useState(0);
   if (bounces !== bouncesSeen) {
     setBouncesSeen(bounces);
