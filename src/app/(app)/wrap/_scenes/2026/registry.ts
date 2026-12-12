@@ -1,4 +1,5 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
 import { ConsistencyScene } from './consistency/ConsistencyScene';
@@ -6,6 +7,8 @@ import { selectConsistency } from './consistency/consistencyFrame';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
 import { GoalsScene } from './goals/GoalsScene';
 import { goalsView } from './goals/goalsView';
+import { LetterScene } from './letter/LetterScene';
+import { letterView } from './letter/letterView';
 import { selectMomentum } from './momentum/momentumFrame';
 import { MomentumScene } from './momentum/MomentumScene';
 import { selectReach } from './reach/reachFrame';
@@ -90,6 +93,16 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     ground: () => 'navy',
     select: goalsView,
     Component: GoalsScene,
+  }),
+  // The final letter: holds; its bar is full.
+  letter: defineScene({
+    key: 'letter',
+    durationMs: 1700,
+    initialMode: 'hold',
+    ground: () => 'paper',
+    tile: { label: C.letterTile, icon: 'mail' },
+    select: letterView,
+    Component: LetterScene,
   }),
 };
 

@@ -128,6 +128,19 @@ export const WRAP_COPY = {
   goalsSealed: 'Your letter is sealed, so your goals stay as they are.',
   goalsInvalid: "Those goals can't be saved. Adjust them and try again.",
   goalsFailed: "Couldn't save your goals. Try again.",
+
+  // The final letter.
+  letterTile: 'Your letter',
+  letterLabel: 'Letter of recommendation',
+  withGratitude: 'With gratitude,',
+  signedBy: 'The EduFurther team',
+  thanksFrom: (n: number) => `With thanks from ${n} ${n === 1 ? 'mentee' : 'mentees'}`,
+  ps: 'P.S.',
+  sealHint: 'Press and hold the seal to make it official.',
+  sealAction: 'Press and hold to seal your letter',
+  sealDone: 'Letter sealed',
+  sealFailed: "Couldn't seal your letter. Try again.",
+  letterFile: (year: number) => `edufurther-${year}-letter.png`,
 } as const;
 
 /**
