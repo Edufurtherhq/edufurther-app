@@ -21,6 +21,8 @@ import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import type { Viewer } from '@/types/mentor';
 import { WrapLetterFromUrl } from '@/app/(app)/wrap/WrapLetterFromUrl';
+import { WrapHomeEntry, useWrapHomeReady } from '@/app/(app)/wrap/_home/WrapHomeEntry';
+import { useWrapsCurrent } from '@/lib/api/data/wraps';
 import { ApprovedToast } from './ApprovedToast';
 import { DashboardHeader } from './DashboardHeader';
 import { KpiGrid } from './KpiGrid';
@@ -138,6 +140,10 @@ function MentorHome({ member }: { member: Member }) {
   // (the reconnect banner reads the same query, so no second request).
   const status = useMentorStatus(member.id);
   const weekMoves = useWeekMoves(member.id, accountZone, now);
+  // The year-end wrap's banner (PRD 32): asked for alongside the dashboard,
+  // not after it, so it doesn't arrive late and push the page down.
+  const wraps = useWrapsCurrent(member.id);
+  const wrapReady = useWrapHomeReady(wraps, now);
 
   // A copy or share from anywhere (the share modal, the setup banner, the Share
   // move) is counted once (link_shared and our record, profileShared), and marks
@@ -169,7 +175,7 @@ function MentorHome({ member }: { member: Member }) {
   // secondary query is still retrying; then the settled-but-empty case (e.g. a
   // 404 on the owner profile) falls through to the error state, never a crash.
   if (dash.error) return <DashboardError onRetry={dash.retry} />;
-  if (dash.isLoading) return <DashboardLoading />;
+  if (dash.isLoading || !wrapReady) return <DashboardLoading />;
   if (!dash.data) return <DashboardError onRetry={dash.retry} />;
   const d = dash.data;
 
@@ -221,6 +227,9 @@ function MentorHome({ member }: { member: Member }) {
           onReconnect={reconnect.reconnect}
         />
       )}
+      {/* The year-end letter's banner or slim bar: nothing while loading, on
+          an error or with the switch off (an extra on Home, not a section). */}
+      <WrapHomeEntry editions={wraps.error ? null : wraps.data} now={now} />
       {/* A new mentor with steps left sees the banner, above the hero when
           they're bookable (PRD Mentor Home). */}
       {d.isNew && d.setup.next && (

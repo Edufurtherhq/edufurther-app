@@ -30,6 +30,14 @@ vi.mock('@/app/_shell/useCalendarReconnect', () => ({
 vi.mock('./ApprovedToast', () => ({ ApprovedToast: () => null }));
 // The year-end letter's mount has its own tests (wrap/WrapLetterFromUrl).
 vi.mock('@/app/(app)/wrap/WrapLetterFromUrl', () => ({ WrapLetterFromUrl: () => null }));
+// The wrap banner on Home has its own tests (wrap/_home/WrapHomeEntry).
+vi.mock('@/app/(app)/wrap/_home/WrapHomeEntry', () => ({
+  WrapHomeEntry: () => null,
+  useWrapHomeReady: () => true,
+}));
+vi.mock('@/lib/api/data/wraps', () => ({
+  useWrapsCurrent: () => ({ data: [], isLoading: false, error: null, retry: () => {} }),
+}));
 // Each section has its own tests; here only which ones the stage shows.
 vi.mock('./NewMentorHero', () => ({
   NewMentorHero: ({ stage, movesDone }: { stage: string; movesDone: string[] }) => (
