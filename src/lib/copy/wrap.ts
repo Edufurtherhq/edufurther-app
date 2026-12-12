@@ -177,6 +177,19 @@ export const WRAP_COPY = {
   goalsOff: "Goals aren't available right now. You can skip this page.",
   goalsLockedSaid: (a: string, b: string, c: string) =>
     `Your goals are locked in: ${a}, ${b}, ${c}.`,
+
+  // The final letter.
+  letterTile: 'Your letter',
+  letterLabel: 'Letter of recommendation',
+  withGratitude: 'With gratitude,',
+  signedBy: 'The EduFurther team',
+  thanksFrom: (n: number) => `With thanks from ${n} ${n === 1 ? 'mentee' : 'mentees'}`,
+  ps: 'P.S.',
+  sealHint: 'Press and hold the seal to make it official.',
+  sealAction: 'Press and hold to seal your letter',
+  sealDone: 'Letter sealed',
+  sealFailed: "Couldn't seal your letter. Try again.",
+  letterFile: (year: number) => `edufurther-${year}-letter.png`,
 } as const;
 
 /**

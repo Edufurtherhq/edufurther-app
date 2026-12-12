@@ -137,6 +137,17 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     [saveGoalsAsync, sealAsync],
   );
 
+  // The final page as a PNG, drawn here in the browser (loaded on first use).
+  const letterRef = useLatest(letter.data);
+  const saveLetter = design?.saveLetter;
+  const canDownload = !!letter.data?.edition.flags.letterDownload && !!saveLetter;
+  const onDownload = useCallback(async () => {
+    const l = letterRef.current;
+    if (!l || !saveLetter) return;
+    await saveLetter(l);
+    track('wrap_letter_downloaded', { edition: l.edition.key });
+  }, [letterRef, saveLetter]);
+
   // A quiz answer, for metrics only: a failed save is not the mentor's problem.
   const onAnswer = useCallback(
     (key: string, answer: number | string) => {
@@ -172,6 +183,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
       onClose={onClose}
       onSceneEnter={onSceneEnter}
       writes={writes}
+      onDownload={canDownload ? onDownload : undefined}
       onAnswer={onAnswer}
     />
   );
