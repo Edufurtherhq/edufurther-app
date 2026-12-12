@@ -107,6 +107,12 @@ export type SceneDef<L, V = unknown> = {
   wipe?: WipeDir;
   /** The bottom bar (Download / Share) is hidden on this scene while it waits for an answer. */
   asks?: boolean;
+  /**
+   * It has a two-column arrangement for the wide page (its CSS, by container
+   * query): drawn on the wide canvas. Else its phone drawing, centred.
+   * TEMPORARY with the layout switch (_shell/wrapLayout.ts).
+   */
+  wide?: boolean;
   /** Shown in the contents grid; the scene's tile label and icon. */
   tile?: { label: string; icon: IconName };
   /** The scene's slice of the letter. Pure, so it's tested without rendering. */

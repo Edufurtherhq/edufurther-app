@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from 'react';
 import { BrandLogo } from '@/components/atoms/BrandLogo/BrandLogo';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
@@ -10,6 +17,16 @@ import type { SceneProps } from '../../../_engine/types';
 import { WrapSeal } from '../../../_parts/WrapSeal';
 import { HOLD_MS, letterFrame, type LetterView } from './letterView';
 import styles from './LetterScene.module.css';
+
+/**
+ * The wide page (TEMPORARY with the layout switch, _shell/wrapLayout.ts):
+ * the letter centred on the 780-tall canvas, as large as fits with the hint
+ * below it, up to 1.5×. Its CSS reads --card-h and --wide-fit.
+ */
+const WIDE_ROOM = 780 - 2 * 24 - 56;
+const WIDE_MAX = 1.5;
+export const wideFit = (cardH: number) =>
+  cardH > 0 ? Math.max(1, Math.min(WIDE_MAX, WIDE_ROOM / cardH)) : WIDE_MAX;
 
 /** After sealing, a short timeline so the paper-fold cue plays (LetterV2 anim(500)). */
 export const SEALED_MS = 500;
@@ -30,6 +47,15 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
   const isSealed = sealed || view.sealed;
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  // The card's drawn height (offsetHeight ignores transforms), for the wide fit.
+  const cardRef = useRef<HTMLElement>(null);
+  const [cardH, setCardH] = useState(0);
+  useLayoutEffect(() => setCardH(cardRef.current?.offsetHeight ?? 0), [view.ps]);
+  const fitVars = {
+    '--card-h': `${cardH}px`,
+    '--wide-fit': wideFit(cardH).toFixed(3),
+  } as CSSProperties;
 
   const seal = async () => {
     if (isSealed || busy) return;
@@ -73,8 +99,9 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
   const sealTurn = isSealed ? 'rotate(-8deg)' : `scale(${(1 - 0.07 * hold).toFixed(3)})`;
 
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} style={fitVars}>
       <article
+        ref={cardRef}
         className={styles.card}
         style={{ opacity: f.cardOpacity, transform: `translateY(${f.cardY.toFixed(1)}px)` }}
       >

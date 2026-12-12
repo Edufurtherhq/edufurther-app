@@ -16,13 +16,35 @@ const saveLetter2026 = (l: WrapLetter) =>
   import('./2026/letter/letterPng').then((m) => m.downloadLetterPng(l));
 
 /**
+ * The 2026 scenes with a wide arrangement (wide-screen PR 1 of 2). Kept here,
+ * not in the registry, while the other scenes are being changed elsewhere;
+ * PR 2 adds the rest. TEMPORARY with the layout switch (_shell/wrapLayout.ts).
+ */
+export const WIDE_2026: ReadonlySet<string> = new Set([
+  'envelope',
+  'contents',
+  'share',
+  'recap',
+  'goals',
+  'letter',
+]);
+
+export function withWide<L>(registry: SceneRegistry<L>, wide: ReadonlySet<string>) {
+  return Object.fromEntries(
+    Object.entries(registry).map(([k, s]) => [k, wide.has(k) ? { ...s, wide: true } : s]),
+  ) as SceneRegistry<L>;
+}
+
+const WIDE_REGISTRY_2026 = withWide(REGISTRY_2026, WIDE_2026);
+
+/**
  * Each edition's `design_version` picks its design (PRD 32: "chosen by the
  * edition's design_version"). A 2027 design adds its folder and a row here;
  * 2026 stays as it is for its archive.
  */
 const DESIGNS: Readonly<Record<string, Design>> = {
-  v2: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
-  v3: { registry: REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
+  v2: { registry: WIDE_REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
+  v3: { registry: WIDE_REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
 };
 
 export function designFor(version: string): Design | null {

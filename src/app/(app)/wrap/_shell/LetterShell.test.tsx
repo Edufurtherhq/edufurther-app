@@ -1,7 +1,14 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { SILENT, type SceneEntry } from '../_engine/types';
 import { LetterShell } from './LetterShell';
+
+const h = vi.hoisted(() => ({ search: '', replaceQuery: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(h.search),
+  usePathname: () => '/dashboard',
+}));
+vi.mock('@/lib/utils/replaceQuery', () => ({ replaceQuery: h.replaceQuery }));
 
 type L = object;
 /** A scene with its own button that turns the page (and unmounts with it). */
@@ -17,8 +24,9 @@ const scene = (key: string): SceneEntry<L> => ({
   ),
 });
 
-function open(width = 1280) {
+function open(width = 1280, height = 768) {
   Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
+  Object.defineProperty(window, 'innerHeight', { value: height, configurable: true });
   return render(
     <LetterShell
       letter={{}}
@@ -157,5 +165,79 @@ describe('LetterShell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reveal' }));
     expect(read?.()).toBe(1);
     expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  // TEMPORARY with the layout switch (wrapLayout.ts).
+  describe('the layout switch', () => {
+    const frame = () => document.querySelector('[data-chrome="letter"]');
+    afterEach(() => {
+      h.search = '';
+      h.replaceQuery.mockClear();
+      vi.unstubAllEnvs();
+    });
+
+    it('auto: the card on a phone', () => {
+      open(390, 844);
+      expect(frame()).not.toHaveAttribute('data-layout');
+    });
+
+    it('auto: wide on a landscape window from 1024', () => {
+      open(1440, 900);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      // Wide keeps the page arrows, the keys and the controls.
+      expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+      expect(screen.getByRole('button', { name: 'go from member_since' })).toBeInTheDocument();
+    });
+
+    it('?wrapLayout= overrides it outside production', () => {
+      h.search = 'wrap=2026&wrapLayout=card';
+      open(1440, 900);
+      expect(frame()).not.toHaveAttribute('data-layout');
+    });
+
+    it('the toggle shows the layout in force and sets the param, keeping the rest of the query', () => {
+      h.search = 'wrap=2026&wrapLayout=wide';
+      window.history.replaceState(null, '', '/dashboard?wrap=2026&wrapLayout=wide');
+      open(1194, 834);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      const group = screen.getByRole('group', { name: 'Layout' });
+      expect(group).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Wide' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(screen.getByRole('button', { name: 'Card' }));
+      expect(h.replaceQuery).toHaveBeenCalledWith('/dashboard?wrap=2026&wrapLayout=card');
+    });
+
+    it('no toggle on a phone or a portrait tablet, where Card and Wide look alike', () => {
+      open(390, 844);
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+      cleanup();
+      open(1024, 1366);
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+    });
+
+    it('a forced layout on a phone still applies, without the toggle', () => {
+      h.search = 'wrap=2026&wrapLayout=wide';
+      open(390, 844);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+    });
+
+    it('production: no toggle, and the param is ignored', () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'production');
+      h.search = 'wrap=2026&wrapLayout=card';
+      open(1440, 900);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+    });
+
+    it('staging: the toggle shows', () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'staging');
+      open(1440, 900);
+      expect(screen.getByRole('group', { name: 'Layout' })).toBeInTheDocument();
+    });
   });
 });
