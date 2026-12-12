@@ -14,5 +14,10 @@ describe('ArchetypeScene', () => {
       screen.getByText('You’re the steady presence the whole community leans on.'),
     ).toBeInTheDocument();
     expect(container.querySelectorAll('[aria-hidden="true"] svg').length).toBeGreaterThan(0);
+    // The shared stamp, decorative here: the heading and sentence name it.
+    expect(container.querySelector('[data-archetype="anchor"]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
   });
 });

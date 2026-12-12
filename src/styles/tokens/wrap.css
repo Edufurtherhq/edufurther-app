@@ -31,6 +31,8 @@
   /* The scratch card's light corner (its gradient runs on to --blue-500, --blue-700). */
   --wrap-blue-400: #2a7dff;
   --wrap-yellow-200: #ffe98a;
+  /* The Wordsmith stamp's ink on navy (archetype badges, Main.dc.html). */
+  --wrap-yellow-300: #ffd866;
   /* The navy button's hover, one step up from --navy-900. */
   --wrap-navy-800: #14283c;
   /* Navy-tinted text greys on the paper grounds. */

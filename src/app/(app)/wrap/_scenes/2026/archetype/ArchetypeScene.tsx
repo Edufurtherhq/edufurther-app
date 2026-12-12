@@ -1,11 +1,11 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { Icon } from '@/components/atoms/Icon/Icon';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
+import { ArchetypeStamp } from '../../../_parts/ArchetypeStamp';
 import { SPARKLES, archetypeFrame, isLongWord, type ArchetypeView } from './archetypeFrame';
 import styles from './ArchetypeScene.module.css';
 
@@ -16,8 +16,8 @@ const DRUM = [styles.drumBlue, styles.drumMint, styles.drumGold, styles.drumMint
 /**
  * Scene 10, the archetype (LetterV2/V3.dc.html): "We call mentors like you…",
  * a drumroll, then the ground turns gold and the archetype's stamp lands with
- * its name and line. The stamp carries the archetype's own glyph (the design
- * drew each archetype's art by hand; the content file names an icon).
+ * its name and line. The stamp is the shared one (_parts/ArchetypeStamp), at
+ * lg drawn up to the scene's size; this scene only moves it.
  */
 export function ArchetypeScene({ t, reduced, view }: SceneProps<ArchetypeView | null>) {
   // Reduced motion: the badge at rest, named (the final frame).
@@ -79,21 +79,15 @@ export function ArchetypeScene({ t, reduced, view }: SceneProps<ArchetypeView | 
           opacity: f.badgeOpacity,
           transform: `scale(${f.badgeScale.toFixed(3)}) rotate(${f.badgeRotate.toFixed(2)}deg)`,
         }}
-        aria-hidden
       >
-        <div className={cx(wrap.pf, styles.perf)}>
-          <div className={styles.face}>
-            <svg width="238" height="290" viewBox="0 0 200 240" preserveAspectRatio="none">
-              <rect x="8" y="8" width="184" height="224" rx="3" className={styles.frame} />
-              <rect x="12" y="12" width="176" height="216" rx="2" className={styles.frameInner} />
-              <circle cx="100" cy="122" r="74" className={styles.halo} />
-              <circle cx="100" cy="47" r="3" className={styles.pin} />
-            </svg>
-            <span className={styles.glyph}>
-              <Icon name={view.icon} size={36} />
-            </span>
-          </div>
-        </div>
+        {/* The name is said below (the sr-only sentence), so the stamp is decorative here. */}
+        <ArchetypeStamp
+          archetype={view.stamp}
+          year={view.year}
+          size="lg"
+          decorative
+          className={styles.stamp}
+        />
       </div>
 
       <div className={styles.reveal}>

@@ -1,0 +1,93 @@
+/* The archetype stamp (Main.dc.html, option A "airmail stamp"): white paper,
+   a dotted edge in the page's ground, the archetype's face. Each archetype's
+   face, ink and tilt are set below by data-archetype; an unknown key is drawn
+   as the Anchor (stampStyle.ts). */
+.stamp {
+  --stamp-face: var(--blue-500);
+  --stamp-ink: var(--white);
+  --stamp-tilt: -3deg;
+  box-sizing: border-box;
+  background: var(--white);
+  border-style: dotted;
+  border-color: var(--wrap-paper);
+}
+.stamp[data-archetype='trusted_guide'] {
+  --stamp-face: var(--wrap-violet-500);
+  --stamp-tilt: 2deg;
+}
+.stamp[data-archetype='steady_hand'] {
+  --stamp-face: var(--green-700);
+  --stamp-tilt: -1deg;
+}
+.stamp[data-archetype='all_rounder'] {
+  --stamp-face: var(--wrap-gold-500);
+  --stamp-ink: var(--navy-900);
+  --stamp-tilt: 3deg;
+}
+.stamp[data-archetype='wordsmith'] {
+  --stamp-face: var(--navy-900);
+  --stamp-ink: var(--wrap-yellow-300);
+  --stamp-tilt: -2deg;
+}
+.stamp[data-archetype='pathfinder'] {
+  --stamp-face: var(--mint-400);
+  --stamp-ink: var(--navy-900);
+  --stamp-tilt: 1deg;
+}
+
+.face {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--stamp-face);
+  color: var(--stamp-ink);
+}
+.glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 150×184, tilted its own way, the words over and under the glyph. */
+.lg {
+  width: 150px;
+  height: 184px;
+  padding: 9px;
+  border-width: 7px;
+  transform: rotate(var(--stamp-tilt));
+  box-shadow: 0 6px 16px rgba(9, 22, 35, 0.12);
+}
+.lg .face {
+  justify-content: space-between;
+  padding: 14px var(--space-2) 10px;
+  text-align: center;
+}
+/* The design's 58px glyph: the icon's 40 drawn up to it. */
+.lg .glyph {
+  width: 58px;
+  height: 58px;
+}
+.lg .glyph > * {
+  transform: scale(1.45);
+}
+.line {
+  font-size: var(--wrap-text-9);
+}
+.word {
+  font-size: var(--wrap-text-19);
+  line-height: 1;
+}
+
+/* The 48px strip (contents tile, Home banner): the face and glyph, upright. */
+.sm {
+  width: 48px;
+  height: 58px;
+  padding: 3px;
+  border-width: 3px;
+}
+.sm .face {
+  justify-content: center;
+}

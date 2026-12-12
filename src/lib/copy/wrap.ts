@@ -76,6 +76,18 @@ export const WRAP_COPY = {
   menteeReview: (year: number) => `Mentee review · ${year}`,
   // Archetype (scene 10).
   tileArchetype: 'Your archetype',
+  // The archetype stamp (Main.dc.html option A): its mono top line, and the
+  // short italic word at its foot, by archetype key. A key not here shows the
+  // name without "The".
+  stampLine: (year: number) => `EduFurther ${year}`,
+  stampWord: {
+    anchor: 'Anchor',
+    trusted_guide: 'Guide',
+    steady_hand: 'Steady',
+    all_rounder: 'All-Rounder',
+    wordsmith: 'Wordsmith',
+    pathfinder: 'Pathfinder',
+  } as Record<string, string | undefined>,
   callLead: 'We call mentors ',
   callLikeYou: 'like you…',
   drumroll: 'Drumroll, please…',

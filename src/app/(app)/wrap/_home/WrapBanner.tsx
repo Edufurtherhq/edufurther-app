@@ -3,20 +3,12 @@
 import { useId } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { ICON_NAMES, type IconName } from '@/components/atoms/Icon/iconNames';
 import { WRAP_HOME_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap, wrapRootClassName } from '@/styles/wrap';
+import { ArchetypeStamp } from '../_parts/ArchetypeStamp';
 import { WrapSeal } from '../_parts/WrapSeal';
 import styles from './WrapBanner.module.css';
-
-const ICONS: ReadonlySet<string> = new Set(ICON_NAMES);
-/**
- * The stamp's glyph: the archetype's, if the icon font has it; else the
- * letter. No archetype (null, contract v2) gets the letter too, never a blank.
- */
-const stampIcon = (name: string | null): IconName =>
-  name !== null && ICONS.has(name) ? (name as IconName) : 'mail';
 
 export type WrapBannerProps = {
   year: number;
@@ -78,12 +70,16 @@ export function WrapBanner({
             <path d="M0,160 L92,74 M240,160 L148,74" className={styles.fold} />
           </svg>
           <div className={styles.stripe} />
-          <div className={cx(wrap.pf, styles.stamp)}>
-            <div className={styles.stampFace}>
-              <Icon name={stampIcon(archetypeIcon)} size={20} />
-              <span className={styles.stampYear}>{year}</span>
-            </div>
-          </div>
+          {/* The archetype's stamp at the 48px strip, coloured by its glyph (the
+              banner sends no key). No archetype (null, contract v2), or a glyph
+              the font lacks, shows the letter, never a blank. */}
+          <ArchetypeStamp
+            archetype={{ key: null, icon: archetypeIcon ?? 'mail' }}
+            year={year}
+            size="sm"
+            fallbackIcon="mail"
+            className={styles.stamp}
+          />
           <div className={styles.to}>
             <div className={cx(wrap.mono, styles.toLabel)}>{C.to}</div>
             <div className={cx(wrap.ital, styles.toName)}>{firstName}</div>
