@@ -126,8 +126,8 @@ export type WrapStamp = {
   name: string;
   sub: string;
   caption1: string;
-  caption2: string;
-  icon: string;
+  caption2: string | null;
+  icon: string | null;
 };
 
 type Range = [number, number];
@@ -147,6 +147,8 @@ export type WrapContent = {
   carouselPost: string;
   bannerBody: string;
   quotes: WrapQuote[];
+  /** Carousel page 7: the PM's pick from quotes, or null (no page-7 quote). */
+  carouselQuote: WrapQuote | null;
 };
 
 export type WrapLetter = {
@@ -308,6 +310,11 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       carouselPost: c.carousel_post,
       bannerBody: c.banner_body,
       quotes: c.quotes.map(toQuote),
+      // An id that isn't one of the quotes is no quote, never a guess.
+      carouselQuote: (() => {
+        const q = c.quotes.find((x) => x.review_id === c.carousel_quote_review_id);
+        return q ? toQuote(q) : null;
+      })(),
     },
     state: toWrapState(w.state),
   };

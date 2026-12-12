@@ -386,6 +386,22 @@ describe('publicQuoteByline (PRD 32 guardrail)', () => {
     expect(publicQuoteByline({ firstName: null })).toBe('A mentee');
   });
 
+  it('carousel page 7 takes the PM’s pick by id; an id not among the quotes is no quote', () => {
+    const w = goodnessLetter();
+    const picked = w.content.quotes[1]!;
+    const l = toWrapLetter({
+      ...w,
+      content: { ...w.content, carousel_quote_review_id: picked.review_id },
+    });
+    expect(l.content.carouselQuote?.text).toBe(picked.text);
+    expect(l.content.quotes[0]!.text).toBe(w.content.quotes[0]!.text);
+    const none = toWrapLetter({
+      ...w,
+      content: { ...w.content, carousel_quote_review_id: 'gone' },
+    });
+    expect(none.content.carouselQuote).toBeNull();
+  });
+
   it('a public quote carries no first name at all, only the byline', () => {
     const [q] = toWrapLetter(goodnessLetter()).content.quotes;
     const pub = toPublicQuote(q!);

@@ -148,8 +148,10 @@ export type WireWrapStamp = {
   name: string;
   sub: string;
   caption_1: string;
-  caption_2: string;
-  icon: string;
+  /** null when the PM leaves it out. */
+  caption_2: string | null;
+  /** null unless the PM adds one (the PRD's stamps have none). */
+  icon: string | null;
 };
 
 type Range = [number, number];
@@ -168,8 +170,10 @@ export type WireWrapContent = {
   };
   carousel_post: string;
   banner_body: string;
-  /** 0–4, picked by the PM. */
+  /** 0–4, picked by the PM; the Rating scene plays them in this order. */
   quotes: WireWrapQuote[];
+  /** Carousel page 7's quote: one of quotes[].review_id, or null for none. */
+  carousel_quote_review_id: string | null;
 };
 
 /** GET /api/v1/wraps/{key}/me. 404: off, not in the audience, excluded, or an unknown key. */
