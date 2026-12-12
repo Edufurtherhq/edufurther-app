@@ -26,10 +26,10 @@ describe('ArchetypeStamp', () => {
     expect([...STAMP_KEYS]).toEqual(SIX.map((a) => a.key));
   });
 
-  it('an unknown key is drawn as the Anchor, its word from the name', () => {
+  it('an unknown key with an unknown glyph is drawn as the Anchor, its word from the name', () => {
     render(
       <ArchetypeStamp
-        archetype={{ key: 'bridge_builder', name: 'The Bridge Builder', icon: 'hub' }}
+        archetype={{ key: 'bridge_builder', name: 'The Bridge Builder', icon: 'diversity_3' }}
         year={2026}
         size="lg"
       />,
@@ -39,9 +39,14 @@ describe('ArchetypeStamp', () => {
     expect(stamp).toHaveTextContent('Bridge Builder');
   });
 
-  it('with no key (the banner, a v1 letter), the colours follow the glyph', () => {
+  it('with no key, or an unknown one, the colours follow the glyph', () => {
     expect(stampKey({ key: null, icon: 'edit_note' })).toBe('wordsmith');
+    expect(stampKey({ key: 'bridge_builder', icon: 'hub' })).toBe('all_rounder');
     expect(stampKey({ key: null, icon: 'mail' })).toBe('anchor');
+  });
+
+  it('a known key wins over the glyph', () => {
+    expect(stampKey({ key: 'pathfinder', icon: 'anchor' })).toBe('pathfinder');
   });
 
   it('a glyph the icon font lacks falls back, never drawn as its name', () => {

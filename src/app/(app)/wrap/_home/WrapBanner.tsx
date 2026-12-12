@@ -14,6 +14,8 @@ export type WrapBannerProps = {
   year: number;
   /** From the edition (`banner`), never sample text. */
   firstName: string;
+  /** The archetype's key (backend #794); null with no archetype, or from an older server. */
+  archetypeKey: string | null;
   archetypeIcon: string | null;
   body: string;
   onOpen: () => void;
@@ -32,6 +34,7 @@ export type WrapBannerProps = {
 export function WrapBanner({
   year,
   firstName,
+  archetypeKey,
   archetypeIcon,
   body,
   onOpen,
@@ -70,11 +73,12 @@ export function WrapBanner({
             <path d="M0,160 L92,74 M240,160 L148,74" className={styles.fold} />
           </svg>
           <div className={styles.stripe} />
-          {/* The archetype's stamp at the 48px strip, coloured by its glyph (the
-              banner sends no key). No archetype (null, contract v2), or a glyph
-              the font lacks, shows the letter, never a blank. */}
+          {/* The archetype's stamp at the 48px strip, coloured by its key (by its
+              glyph when the key is absent or unknown). No archetype (null,
+              contract v2), or a glyph the font lacks, shows the letter in the
+              Anchor's colours, never a blank. */}
           <ArchetypeStamp
-            archetype={{ key: null, icon: archetypeIcon ?? 'mail' }}
+            archetype={{ key: archetypeKey, icon: archetypeIcon ?? 'mail' }}
             year={year}
             size="sm"
             fallbackIcon="mail"

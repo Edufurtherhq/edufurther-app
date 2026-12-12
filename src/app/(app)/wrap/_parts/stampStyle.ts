@@ -17,9 +17,10 @@ export type StampKey = (typeof STAMP_KEYS)[number];
 
 const KEYS: ReadonlySet<string> = new Set(STAMP_KEYS);
 /**
- * The Home banner gets only the icon (`archetype_icon`), so its colours are
- * found by the glyph each archetype is sent with. A glyph not here (or a new
- * one) falls back to the Anchor, never a crash.
+ * With no key it knows (a server before backend #794 sends the banner's icon
+ * alone; a v1 letter has none; a newer backend may add an archetype), the
+ * colours are found by the glyph each archetype is sent with. A glyph not here
+ * falls back to the Anchor, never a crash.
  */
 const BY_ICON: Readonly<Record<string, StampKey>> = {
   anchor: 'anchor',
@@ -30,11 +31,10 @@ const BY_ICON: Readonly<Record<string, StampKey>> = {
   explore: 'pathfinder',
 };
 
-/** Which stamp colours to draw: by key, else by icon, else the Anchor's. */
+/** Which stamp colours to draw: by key, else (no key, or one unknown) by icon, else the Anchor's. */
 export function stampKey(a: StampArchetype): StampKey {
   if (a.key && KEYS.has(a.key)) return a.key as StampKey;
-  if (a.key === null) return BY_ICON[a.icon] ?? 'anchor';
-  return 'anchor';
+  return BY_ICON[a.icon] ?? 'anchor';
 }
 
 const GLYPHS: ReadonlySet<string> = new Set(ICON_NAMES);
