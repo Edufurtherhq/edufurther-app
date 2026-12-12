@@ -17,7 +17,7 @@ export type ConsistencyView = {
   /** The busiest four months in a row, first month 0-based (the glow). */
   stretchStart: number;
   /** Where that stretch sits in the year: the line before the stamp. */
-  stretch: 'early' | 'middle' | 'late';
+  stretch: YearPart;
   stamp: StampView | null;
 };
 
@@ -38,6 +38,13 @@ export function busiestStretch(months: readonly number[]): number {
   return best;
 }
 
+export type YearPart = 'early' | 'middle' | 'late';
+
+/** Where a `STRETCH`-month run starting at month index `start` (0–11) sits in the year. */
+export function yearPart(start: number): YearPart {
+  return start <= 1 ? 'early' : start + STRETCH >= 11 ? 'late' : 'middle';
+}
+
 export function selectConsistency(l: WrapLetter): ConsistencyView {
   const f = l.figures;
   const stretchStart = busiestStretch(f.months);
@@ -46,7 +53,7 @@ export function selectConsistency(l: WrapLetter): ConsistencyView {
     activeMonths: f.activeMonths,
     busiestMonth: f.busiestMonth,
     stretchStart,
-    stretch: stretchStart <= 1 ? 'early' : stretchStart + STRETCH >= 11 ? 'late' : 'middle',
+    stretch: yearPart(stretchStart),
     stamp: selectStamp(l, 2),
   };
 }

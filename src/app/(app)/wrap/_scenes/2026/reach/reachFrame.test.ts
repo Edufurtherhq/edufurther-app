@@ -12,7 +12,10 @@ describe('selectReach', () => {
   });
 
   it('gives a year of five or fewer one card each', () => {
-    expect(selectReach(toWrapLetter(muhammadLetter()))).toMatchObject({ mentees: 4, layout: 'cards' });
+    expect(selectReach(toWrapLetter(muhammadLetter()))).toMatchObject({
+      mentees: 4,
+      layout: 'cards',
+    });
   });
 });
 
@@ -32,6 +35,9 @@ describe('reachFrame', () => {
   it('draws at most 21 figures and keeps the gold share in proportion', () => {
     expect(dotCounts(60, 30)).toEqual({ count: 21, gold: 11 });
     expect(dotCounts(10, 3)).toEqual({ count: 10, gold: 3 });
+    // Anyone who came back shows as gold, however large the year.
+    expect(dotCounts(100, 2)).toEqual({ count: 21, gold: 1 });
+    expect(dotCounts(100, 0)).toEqual({ count: 21, gold: 0 });
     expect([...goldIndices(21, 6)]).toEqual([1, 4, 8, 11, 15, 19]);
     expect(goldIndices(7, 7).size).toBe(7);
     expect([...goldIndices(6, 4)]).toEqual([0, 2, 3, 5]);
@@ -42,7 +48,9 @@ describe('reachFrame', () => {
     expect(end.cards.map((c) => Math.round(c.x))).toEqual([-118, -60, 0, 60, 118]);
     expect(end.cards.map((c) => Math.round(c.rotate * 10) / 10)).toEqual([-15, -7.5, 0, 7.5, 15]);
     expect(end.cards.every((c) => c.shown)).toBe(true);
-    expect(reachFrame(0, { mentees: 5, returning: 0, layout: 'cards' }).cards[0]?.shown).toBe(false);
+    expect(reachFrame(0, { mentees: 5, returning: 0, layout: 'cards' }).cards[0]?.shown).toBe(
+      false,
+    );
   });
 
   it('centres a smaller fan', () => {

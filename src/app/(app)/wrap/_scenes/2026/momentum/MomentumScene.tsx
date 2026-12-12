@@ -63,13 +63,19 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
           />
         </svg>
         <div className={styles.sub} style={{ opacity: f.sub }}>
-          {C.momentumSub}
+          {view.stretch === 'late' ? C.momentumSub.late : C.momentumSub.other}
         </div>
       </div>
 
       <div className={cs.chart} style={{ transform: `translateY(${f.chartY.toFixed(1)}px)` }}>
         <div className={styles.plot} role="img" aria-label={chartLabel}>
-          <svg width="342" height="176" viewBox="0 0 342 176" className={styles.lineSvg} aria-hidden>
+          <svg
+            width="342"
+            height="176"
+            viewBox="0 0 342 176"
+            className={styles.lineSvg}
+            aria-hidden
+          >
             <path
               d="M6,166 L30,150 C70,138 95,126 128,114 C162,102 190,92 222,78 C252,64 272,52 296,40"
               className={styles.rise}
@@ -127,7 +133,7 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
             className={cx(wrap.head, cs.line)}
             style={{ opacity: f.lineOpacity, transform: `translateY(${f.lineY.toFixed(1)}px)` }}
           >
-            {C.stretch.late}
+            {C.stretch[view.stretch]}
             {C.earned}
             <span className={cx(wrap.ital, cs.something)}>{C.something}</span>
           </div>

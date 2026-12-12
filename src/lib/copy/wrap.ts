@@ -38,7 +38,9 @@ export const WRAP_COPY = {
   // Reach.
   reachKicker: 'Mentees mentored',
   reachSub: (n: number) =>
-    n === 1 ? 'mentee who trusted you with their academic goals.' : 'mentees who trusted you with their academic goals.',
+    n === 1
+      ? 'mentee who trusted you with their academic goals.'
+      : 'mentees who trusted you with their academic goals.',
   cameBack: (n: number) => `${n} came back`,
   cameBackRest: ' for more sessions with you.',
   reachCaption: "People don't book a second and third session unless the first one helped.",
@@ -46,20 +48,29 @@ export const WRAP_COPY = {
     returning > 0
       ? `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}, ${returning} of whom came back`
       : `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}`,
-  reachCards: (n: number) => `${n} mentee ${n === 1 ? 'card' : 'cards'}, Future 01 to Future ${String(n).padStart(2, '0')}`,
+  reachCards: (n: number) =>
+    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Future 01 to Future ${String(n).padStart(2, '0')}`,
   future: 'Future',
   // Consistency.
   consistencyKicker: 'Monthly consistency',
   showedUp: (n: number) => `you showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year.`,
   busiestMonth: (month: string) => `And ${month} was your busiest month.`,
   // Which stretch of the year was busiest: the line before the stamp.
-  stretch: { early: 'That early rush in the year', late: 'That late surge', middle: 'That busy stretch' },
+  stretch: {
+    early: 'That early rush in the year',
+    late: 'That late surge',
+    middle: 'That busy stretch',
+  },
   monthsChart: (parts: string) => `Sessions by month: ${parts}.`,
   monthPart: (month: string, n: number) => `${month} ${n}`,
   // Momentum (V3).
   momentumKicker: 'Your momentum',
   builtUpTo: (year: number) => `Your ${year} built up to`,
-  momentumSub: 'Your busiest month, and you finished the year stronger than you started it.',
+  // A strong finish only when the busiest month came late in the year.
+  momentumSub: {
+    late: 'Your busiest month, and you finished the year stronger than you started it.',
+    other: 'Your busiest month of the year.',
+  },
   busiestNode: (month: string) => `${month} · busiest`,
   momentumChart: (parts: string) => `Your year building up: ${parts}.`,
   // Rhythm.
