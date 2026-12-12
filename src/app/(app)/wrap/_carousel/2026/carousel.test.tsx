@@ -1,28 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { possessive, articleFor } from '@/lib/copy/wrapCarousel';
 import { active, goodness, light, muhammad } from '../../_scenes/2026/sceneTestKit';
-import { resolvePages, type PageContext } from '../types';
-import { CarouselPage, type CarouselGround } from './CarouselPage';
+import { resolvePages } from '../types';
+import type { CarouselGround } from './CarouselPage';
+import { ALL_KEYS, renderPages } from './carouselTestKit';
 import { AT_REST, pageMotion } from './pageMotion';
 import { selectLetterPage, selectMinutesPage } from './pageViews';
 import { CAROUSEL_2026 } from './registry';
-
-const ctxOf = (l: WrapLetter): PageContext => ({ first: l.mentor.firstName, year: l.edition.year });
-
-/** Every page this letter draws, at rest, as the carousel lays them out. */
-function renderPages(l: WrapLetter, keys: readonly string[] = l.carouselPages) {
-  const pages = resolvePages(CAROUSEL_2026, keys, l);
-  return render(
-    <div>
-      {pages.map((p, i) => (
-        <CarouselPage key={p.key} page={p} n={i + 1} of={pages.length} ctx={ctxOf(l)} m={AT_REST} />
-      ))}
-    </div>,
-  );
-}
-
-const PAGE_KEYS = ['letter', 'minutes', 'reach', 'consistency', 'rhythm'];
 
 describe('pageMotion', () => {
   it('starts each rise 18px down and invisible, and ends at rest', () => {
@@ -192,7 +177,7 @@ describe('the pages speak about the mentor, never to them', () => {
     ['active', active],
     ['light', light],
   ])('%s: no "you" or "your" on any page', (_n, letter) => {
-    const { container } = renderPages(letter(), PAGE_KEYS);
+    const { container } = renderPages(letter(), ALL_KEYS);
     expect(container.textContent).not.toMatch(/\byou(r)?\b/i);
   });
 });
@@ -205,6 +190,7 @@ describe('no mentee name reaches a carousel page', () => {
     content: {
       ...l.content,
       quotes: l.content.quotes.map((q) => ({ ...q, firstName: SENTINEL })),
+      carouselQuote: l.content.carouselQuote && { ...l.content.carouselQuote, firstName: SENTINEL },
     },
   });
 
@@ -216,14 +202,28 @@ describe('no mentee name reaches a carousel page', () => {
   ])('%s: every page, every label', (_n, letter) => {
     const l = named(letter());
     expect(l.content.quotes.length).toBeGreaterThan(0);
-    const { container } = renderPages(l, [...PAGE_KEYS, ...l.carouselPages]);
+    const { container } = renderPages(l, ALL_KEYS);
+    // The rating page drew its quote, so the guard is tested, not skipped.
+    if (l.figures.rating && l.content.carouselQuote)
+      expect(screen.getByText('A mentee')).toBeInTheDocument();
     expect(container.innerHTML).not.toContain(SENTINEL);
   });
 });
 
 describe('every page sits on a named ground', () => {
   it('each registered page has a ground the frame colours', () => {
-    const grounds: CarouselGround[] = ['blue', 'blueDeep', 'mint', 'blueTint', 'violet'];
+    const grounds: CarouselGround[] = [
+      'blue',
+      'blueDeep',
+      'mint',
+      'blueTint',
+      'violet',
+      'forest',
+      'mintTint',
+      'paper',
+      'gold',
+      'navy',
+    ];
     for (const def of Object.values(CAROUSEL_2026)) expect(grounds).toContain(def.ground);
   });
 });

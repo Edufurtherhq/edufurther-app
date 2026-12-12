@@ -1,0 +1,71 @@
+/* Page 7, rating (CarouselV2/V3.dc.html pg6), on the paper ground. */
+
+.kicker {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+  color: var(--blue-700);
+}
+.top {
+  position: absolute;
+  left: 32px;
+  top: 62px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.value {
+  font-size: var(--wrap-text-120);
+  color: var(--blue-500);
+}
+.side {
+  padding-bottom: 14px;
+}
+.stars {
+  display: flex;
+  color: var(--wrap-gold-500);
+}
+.star {
+  display: block;
+}
+.label {
+  margin-top: var(--space-1);
+  font-size: var(--wrap-text-13);
+  font-weight: 600;
+}
+
+.card {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 236px;
+  margin: 0;
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 18px 30px -18px rgba(9, 22, 35, 0.4);
+}
+.card .mark {
+  font-size: var(--wrap-text-80);
+  line-height: 0.5;
+  color: var(--wrap-gold-500);
+}
+.card .text {
+  margin: var(--space-1) 0 0;
+  font-size: var(--wrap-text-21);
+  line-height: 1.22;
+}
+.card .text[data-size='md'] {
+  font-size: var(--wrap-text-19);
+  line-height: 1.24;
+}
+.card .text[data-size='sm'] {
+  font-size: var(--wrap-text-17);
+  line-height: 1.24;
+}
+.byline {
+  margin-top: 14px;
+  font-size: var(--wrap-text-20);
+  color: var(--blue-500);
+}

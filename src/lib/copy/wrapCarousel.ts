@@ -26,6 +26,11 @@ export const WRAP_CAROUSEL_COPY = {
     reach: 'Mentees',
     consistency: 'Consistency',
     rhythm: 'Rhythm',
+    share: 'Share',
+    topics: 'Topics',
+    rating: 'Rating',
+    archetype: 'Signature',
+    ps: 'P.S.',
   },
 
   // Page 1, the letter.
@@ -76,4 +81,61 @@ export const WRAP_CAROUSEL_COPY = {
         },
   /** "That makes Goodness a " + the stamp's name in italic. */
   makes: (first: string, stamp: string) => `That makes ${first} ${articleFor(stamp)} `,
+
+  // Page 6, share (v1 and active v2 mentors).
+  shareKicker: 'Share of all mentoring',
+  shareOf: (first: string) => `of all mentoring time on EduFurther was ${possessive(first)}.`,
+  sharePie: (pct: string, first: string) =>
+    `Pie chart: ${possessive(first)} slice is ${pct}% of all mentoring time`,
+  /** "1 in every 3" (marked) + " minutes of mentoring.": the letter's shareMeans, split where the design marks it. */
+  oneInEvery: (n: number) => `1 in every ${n}`,
+  shareMeansTail: ' minutes of mentoring.',
+  topOf: (pct: number) => `Top ${pct}% of mentors`,
+
+  // Page 6, topics (when the backend sends topics in share's place).
+  topicsKicker: 'What mentees needed most',
+  /** v1: "80%" then "of Muhammad's sessions were on document preparation." */
+  topicsPct: (first: string, topic: string) => `of ${possessive(first)} sessions were on ${topic}.`,
+  /** v2: the top topic's sessions, never a percentage: "15" then "of Adaeze's sessions were on…". */
+  topicsCount: (n: number, first: string, topic: string) =>
+    `of ${possessive(first)} sessions ${n === 1 ? 'was' : 'were'} on ${topic}.`,
+  topicsChart: (parts: string) => `Sessions by topic: ${parts}.`,
+  topicPart: (topic: string, pct: number) => `${topic} ${pct}%`,
+
+  // Page 7, rating. Year-neutral (owner, 12 Dec): reviews count from any year.
+  ratingKicker: 'In their words',
+
+  // Page 8, the archetype.
+  signature: (first: string, year: number) =>
+    `${possessive(first)} EduFurther ${year} mentor signature`,
+
+  // Page 9, the P.S.
+  psAsk: (year: number) => `Applying to study abroad in ${year}?`,
+  psBook: 'I mentor on EduFurther. Book a session with me.',
 } as const;
+
+/**
+ * The archetype's line as the carousel says it (CarouselV2/V3): the
+ * server's line speaks to the mentor ("you were already there"); a public
+ * page speaks about them, by name. Keyed by the archetype's key; an unknown
+ * key keeps only the server line's sentences that don't say "you".
+ */
+const ARCHETYPE_LINES: Readonly<Record<string, (first: string) => string>> = {
+  anchor: () => 'The steady presence the whole community leans on.',
+  trusted_guide: () =>
+    'The mentor students come back to, because the first conversation was only the beginning.',
+  steady_hand: (first) => `Month after month, ${first} kept showing up.`,
+  all_rounder: (first) =>
+    `The essay, the school, the funding: whatever the question, ${first} found a way through.`,
+  wordsmith: () => 'Helping students find the right words when the words matter most.',
+  pathfinder: () => 'Helping students see where they could go, and how to get there.',
+};
+
+export function archetypeLine(key: string | null, serverLine: string, first: string): string {
+  const own = key ? ARCHETYPE_LINES[key] : undefined;
+  if (own) return own(first);
+  return (serverLine.match(/[^.!?]+[.!?]*/g) ?? [])
+    .map((s) => s.trim())
+    .filter((s) => s && !/\byou(r|rs)?\b/i.test(s))
+    .join(' ');
+}
