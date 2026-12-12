@@ -19,7 +19,7 @@
 
 .count {
   margin-top: 2px;
-  margin-left: -8px;
+  margin-left: calc(-1 * var(--space-2));
   font-size: var(--wrap-text-210);
   letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
@@ -39,7 +39,7 @@
 }
 .pill {
   display: inline-block;
-  padding: 0 8px 2px;
+  padding: 0 var(--space-2) 2px;
   border-radius: var(--radius-lg);
   background: var(--navy-900);
   color: var(--mint-400);
@@ -49,7 +49,7 @@
   display: grid;
   grid-template-columns: repeat(7, 34px);
   justify-content: space-between;
-  row-gap: 12px;
+  row-gap: var(--space-3);
   margin-top: 22px;
 }
 .dot {
@@ -67,7 +67,7 @@
 }
 
 .caption {
-  margin: 20px 0 0;
+  margin: var(--space-5) 0 0;
   font-size: var(--wrap-text-15);
   line-height: 1.45;
   font-weight: var(--weight-medium);
@@ -128,13 +128,13 @@
   display: block;
 }
 .future {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   font-size: var(--wrap-text-11);
   letter-spacing: 0.2em;
   opacity: 0.8;
 }
 .cardNo {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--wrap-text-40);
   letter-spacing: -0.03em;
 }

@@ -15,7 +15,7 @@
 }
 
 .ask {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   min-height: 140px;
   font-size: var(--wrap-text-32);
   font-weight: 700;
@@ -30,8 +30,8 @@
 /* The design's .day: a 44px ring, its letter in mono (not the uppercase
    tracked .mono role). */
 .day {
-  width: 44px;
-  height: 44px;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid var(--wrap-on-dark-line);
@@ -75,7 +75,7 @@
 .underline {
   width: 260px;
   height: 7px;
-  margin-top: 12px;
+  margin-top: var(--space-3);
   border-radius: var(--radius-xs);
   background: var(--mint-400);
   transform-origin: 0 50%;
@@ -102,7 +102,7 @@
 }
 .makes {
   align-self: stretch;
-  min-height: 40px;
+  min-height: var(--space-10);
   text-align: left;
   font-size: var(--wrap-text-36);
 }
@@ -116,7 +116,7 @@
   margin-top: 14px;
 }
 .name {
-  margin-top: 20px;
+  margin-top: var(--space-5);
   font-size: var(--wrap-text-44);
 }
 .nameLast {

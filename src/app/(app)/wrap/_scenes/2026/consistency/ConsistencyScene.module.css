@@ -29,7 +29,7 @@
   color: var(--blue-500);
 }
 .showed {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: var(--wrap-text-24);
 }
 
@@ -64,7 +64,7 @@
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  border-radius: 6px 6px 2px 2px;
+  border-radius: var(--radius-md) var(--radius-md) 2px 2px;
   background: var(--blue-500);
   transform-origin: 50% 100%;
   --wrap-anim-duration: 1.6s;
