@@ -16,7 +16,7 @@
   color: var(--mint-200);
 }
 
-.ask {
+.scene .ask {
   margin: var(--space-3) 0 0;
   min-height: 140px;
   font-size: var(--wrap-text-32);
@@ -121,7 +121,7 @@
   margin-top: var(--space-5);
   font-size: var(--wrap-text-44);
 }
-.nameLast {
+.name .nameLast {
   font-size: var(--wrap-text-48);
   font-weight: var(--weight-regular);
   color: var(--mint-400);

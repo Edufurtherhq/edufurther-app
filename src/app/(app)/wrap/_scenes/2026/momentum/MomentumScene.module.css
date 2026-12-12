@@ -10,7 +10,7 @@
 .lead {
   font-size: var(--wrap-text-28);
 }
-.month {
+.top .month {
   margin-top: 6px;
   margin-left: -3px;
   font-size: var(--wrap-text-68);

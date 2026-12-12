@@ -21,7 +21,7 @@
   font-size: var(--wrap-text-11);
   color: var(--blue-700);
 }
-.value {
+.scene .value {
   margin: 6px 0 0 -6px;
   font-size: var(--wrap-text-168);
   letter-spacing: -0.06em;

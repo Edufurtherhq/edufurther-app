@@ -175,7 +175,7 @@
   font-weight: var(--weight-bold);
   line-height: 1.2;
 }
-.unitEach {
+.unitName .unitEach {
   font-size: var(--wrap-text-9);
   font-weight: 500;
   color: var(--wrap-slate-700);

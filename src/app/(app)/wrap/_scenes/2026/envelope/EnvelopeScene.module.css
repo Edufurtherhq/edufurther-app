@@ -2,6 +2,8 @@
    that move are set inline from envelopeFrame(); these are the fixed parts. */
 
 .scene {
+  /* Reset the app body's 1.45: the design measures from normal, like every other scene. */
+  line-height: normal;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -33,7 +35,7 @@
   font-size: var(--wrap-text-58);
   color: var(--white);
 }
-.mail {
+.title .mail {
   font-size: var(--wrap-text-64);
   letter-spacing: -0.01em;
   /* The design's gold-500 is 2.5:1 on --blue-500, short of 3:1 for large

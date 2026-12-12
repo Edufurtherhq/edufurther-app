@@ -134,7 +134,7 @@
   font-size: var(--wrap-text-15);
   font-weight: var(--weight-semibold);
 }
-.rank {
+.row .rank {
   width: 22px;
   font-size: var(--wrap-text-10);
   letter-spacing: 0;
