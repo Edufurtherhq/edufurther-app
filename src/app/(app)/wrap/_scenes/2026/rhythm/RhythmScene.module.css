@@ -156,3 +156,109 @@
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
+
+/* ── Wide (wide-screen PR 2; TEMPORARY with the layout switch, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html). Asking: the question left, the seven days right, in
+   the tab order they had. Answered: the day and its words left, then the
+   stamp's words where they were; the stamp right, drawn larger. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+
+  /* asking */
+  .scene .ask {
+    grid-area: 3 / 1 / 5 / 2;
+    min-height: 0;
+    font-size: var(--wrap-text-44);
+  }
+  .days {
+    grid-area: 3 / 2;
+    align-self: end;
+    margin-top: 0;
+  }
+  .day {
+    width: 60px;
+    height: 60px;
+    font-size: var(--wrap-text-18);
+  }
+  .tap {
+    grid-area: 4 / 2;
+    font-size: var(--wrap-text-12);
+  }
+
+  /* answered: the pieces of .second take .answer's columns */
+  .answer {
+    position: relative;
+    inset: auto;
+    grid-area: 3 / 1 / 4 / 3;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: repeat(4, auto) 1fr;
+    column-gap: var(--wrap-wide-gutter);
+    margin-top: var(--space-3);
+  }
+  .first {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  .react {
+    font-size: var(--wrap-text-32);
+  }
+  /* "Wednesday." fits its column. */
+  .dayName {
+    font-size: var(--wrap-text-76);
+  }
+  .underline {
+    width: 360px;
+  }
+  .share {
+    max-width: 440px;
+    font-size: var(--wrap-text-22);
+  }
+  .second {
+    display: contents;
+    text-align: left;
+  }
+  .makes {
+    grid-area: 1 / 1;
+    font-size: var(--wrap-text-48);
+  }
+  .label {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  .name {
+    grid-area: 3 / 1;
+    font-size: var(--wrap-text-52);
+  }
+  .name .nameLast {
+    font-size: var(--wrap-text-58);
+  }
+  .cap {
+    grid-area: 4 / 1;
+    max-width: 440px;
+    font-size: var(--wrap-text-28);
+  }
+  /* The stamp's 200×240 at 1.4, centred in its column. */
+  .stamp {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    justify-self: center;
+    margin-top: 0;
+    scale: 1.4;
+  }
+}
