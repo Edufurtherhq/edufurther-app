@@ -1,7 +1,9 @@
+import { activeLetterV2, lightLetterV2 } from './wrapsV2';
 import type {
   WireWrapEditionSummary,
   WireWrapGoals,
   WireWrapLetter,
+  WireWrapLetterV2,
   WireWrapState,
   WireWrapStatePatch,
   WireWrapsCurrent,
@@ -21,7 +23,8 @@ import type {
 
 export const MOCK_WRAP_KEY = 'mentor_2026';
 
-export type MockWrapMentor = 'goodness' | 'muhammad';
+/** goodness, muhammad: contract v1 letters; active, light: contract v2 (wrapsV2.ts). */
+export type MockWrapMentor = 'goodness' | 'muhammad' | 'active' | 'light';
 
 const FLAGS = {
   quizzes: true,
@@ -330,8 +333,20 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
   };
 }
 
-export const mockWrapLetter = (who: MockWrapMentor, state: Partial<WireWrapState> = {}) =>
-  who === 'muhammad' ? muhammadLetter(state) : goodnessLetter(state);
+const LETTERS: Record<
+  MockWrapMentor,
+  (state: Partial<WireWrapState>) => WireWrapLetter | WireWrapLetterV2
+> = {
+  goodness: goodnessLetter,
+  muhammad: muhammadLetter,
+  active: (s) => activeLetterV2(s),
+  light: (s) => lightLetterV2(s),
+};
+
+export const mockWrapLetter = (
+  who: MockWrapMentor,
+  state: Partial<WireWrapState> = {},
+): WireWrapLetter | WireWrapLetterV2 => LETTERS[who](state);
 
 /** /current's edition for a letter and its state. */
 export function wrapEditionFixture(
@@ -353,7 +368,9 @@ export function wrapEditionFixture(
     banner_dismissed: s.banner_dismissed,
     banner: {
       first_name: letter.mentor.first_name,
-      archetype_icon: letter.content.archetype.icon,
+      // v2 sends the archetype beside the content file; null falls back to it.
+      archetype_icon:
+        (letter as WireWrapLetterV2).archetype?.icon ?? letter.content.archetype.icon,
       body: letter.content.banner_body,
     },
     ...over,
@@ -404,16 +421,17 @@ export function mockSealWrap(): WireWrapState {
 
 /**
  * Which fixture the phase A mock serves: server-only `MOCK_WRAP` = `goodness`
- * (default), `muhammad`, or `off` (every wrap route answers as the switch off).
+ * (default), `muhammad`, `active` or `light` (contract v2), or `off` (every
+ * wrap route answers as the switch off).
  */
 export function mockWrapMentor(): MockWrapMentor | null {
   const v = process.env.MOCK_WRAP;
   if (v === 'off') return null;
-  return v === 'muhammad' ? 'muhammad' : 'goodness';
+  return v === 'muhammad' || v === 'active' || v === 'light' ? v : 'goodness';
 }
 
 /** The mock's letter for `key` with its saved state, or null (a 404). */
-export function mockWrapLetterFor(key: string): WireWrapLetter | null {
+export function mockWrapLetterFor(key: string): WireWrapLetter | WireWrapLetterV2 | null {
   const who = mockWrapMentor();
   if (!who || key !== MOCK_WRAP_KEY) return null;
   return { ...mockWrapLetter(who), state: mockWrapState() };

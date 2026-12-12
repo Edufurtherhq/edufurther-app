@@ -16,6 +16,8 @@ export type RhythmView = {
   /** Sessions per weekday, Monday first (7): the stamp's bars. */
   weekdays: number[];
   stamp: StampView | null;
+  /** v2 `rules.day_guess`; a v1 letter always asks. False: the day, stated. */
+  dayGuess: boolean;
 };
 
 export function selectRhythm(l: WrapLetter): RhythmView {
@@ -25,6 +27,7 @@ export function selectRhythm(l: WrapLetter): RhythmView {
     favouriteDayPct: f.favouriteDayPct,
     weekdays: [...f.weekdays],
     stamp: selectStamp(l, 3),
+    dayGuess: l.rules ? l.rules.dayGuess : true,
   };
 }
 

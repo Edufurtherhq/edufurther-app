@@ -16,7 +16,9 @@ const KNOWN: ReadonlySet<string> = new Set(ICON_NAMES);
 const glyph = (name: string): IconName =>
   KNOWN.has(name) ? (name as IconName) : 'workspace_premium';
 
-export function selectArchetype(l: WrapLetter): ArchetypeView {
+/** null: no archetype this year (v2). The mapper drops the scene then; this is the guard. */
+export function selectArchetype(l: WrapLetter): ArchetypeView | null {
+  if (!l.content.archetype) return null;
   const { name, line, icon } = l.content.archetype;
   const m = /^(The)\s+(.+)$/.exec(name.trim());
   return {

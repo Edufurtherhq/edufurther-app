@@ -158,3 +158,12 @@
   border-radius: var(--radius-xs);
   background: var(--navy-900);
 }
+
+/* v2: the top topic's session count, in the percentage's place under its
+   name (no design yet). Large type on the card's own ink; scoped under .top
+   because it sets a display role property (letter-spacing). */
+.top .topSessions {
+  margin-top: var(--space-3);
+  font-size: var(--wrap-text-44);
+  letter-spacing: -0.03em;
+}

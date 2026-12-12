@@ -11,12 +11,15 @@ export const SCENE_KEYS = [
   'contents',
   'minutes',
   'reach',
+  'returning',
   'consistency',
   'momentum',
   'rhythm',
   'share',
   'topics',
   'rating',
+  'reviews',
+  'stamps',
   'archetype',
   'recap',
   'goals',
@@ -93,6 +96,11 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
     { at: 0.45, cue: 'paperFlutter' },
     { at: 0.72, cue: 'softTap' },
   ],
+  // v2, no design yet: reach's own two beats (figures land, the gold glow).
+  returning: [
+    { at: 0.3, cue: 'paperFlutter' },
+    { at: 0.6, cue: 'softTap' },
+  ],
   consistency: CONSISTENCY,
   // PROVISIONAL: the V3 momentum scene has no cue table yet (its design lands
   // in PR 5), so it borrows consistency's, which it replaces in a lighter year.
@@ -109,6 +117,14 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
   topics: [{ at: 0.02, cue: 'penStrike', phase: 'after', wrongOnly: true }],
   // Event-driven, not timed: EVENT_CUES.quoteCard as each quote card lands.
   rating: [],
+  // v2: rating's notes, without the rating (EVENT_CUES.quoteCard as each lands).
+  reviews: [],
+  // v2, no design yet: a thump as each stamp lands on the envelope (StampsScene's drops).
+  stamps: [
+    { at: 0.3, cue: 'stampThump' },
+    { at: 0.44, cue: 'stampThump' },
+    { at: 0.58, cue: 'stampThump' },
+  ],
   archetype: [
     { at: 0.23, cue: 'drumroll' },
     { at: 0.465, cue: 'cymbal' },
@@ -183,7 +199,7 @@ export function cuesOnEnter(scene: SceneKey): SoundAction[] {
   return NO_PAGE_FLIP.has(scene) ? [] : [{ kind: 'cue', cue: 'pageFlip' }];
 }
 
-const SPARSE = new Set<SceneKey>(['rating', 'goals', 'letter']);
+const SPARSE = new Set<SceneKey>(['rating', 'reviews', 'goals', 'letter']);
 
 /**
  * The music on entering a scene. Off on the envelope (its timeline turns it on

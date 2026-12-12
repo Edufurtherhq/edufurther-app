@@ -15,12 +15,25 @@ export type ReachView = {
   layout: 'cards' | 'dots';
 };
 
+/** A v1 letter: cards up to five mentees (LetterV3), else the grid. */
 export const CARD_LIMIT = 5;
+/** The most cards the fan draws: v2's `mentees_view` 'cards' goes up to six. */
+export const CARD_MAX = 6;
 export const DOT_LIMIT = 21;
 
+/**
+ * v2: the server picks the drawing (`rules.mentees_view`), and a letter that
+ * plays the returning scene leaves "came back" to it, so it isn't said twice.
+ */
 export function selectReach(l: WrapLetter): ReachView {
   const { mentees, returning } = l.figures;
-  return { mentees, returning, layout: mentees <= CARD_LIMIT ? 'cards' : 'dots' };
+  const r = l.rules;
+  const cards = r ? r.menteesView === 'cards' : mentees <= CARD_LIMIT;
+  return {
+    mentees,
+    returning: l.scenes.includes('returning') ? 0 : returning,
+    layout: cards ? 'cards' : 'dots',
+  };
 }
 
 export type ReachDot = { gold: boolean; opacity: number; scale: number };
@@ -83,7 +96,7 @@ function fan(table: readonly number[], u: number) {
 export function reachFrame(t: number, view: ReachView): ReachFrame {
   const sg = (a: number, b: number) => segment(t, a, b);
   if (view.layout === 'cards') {
-    const n = Math.min(view.mentees, CARD_LIMIT);
+    const n = Math.min(view.mentees, CARD_MAX);
     const spread = easeOut(sg(0.66, 0.78));
     const f = 0.35 + 0.65 * spread;
     return {

@@ -15,7 +15,7 @@ describe('archetype scene maths', () => {
 
   it('keeps a name without "The" whole, and a glyph the icon font lacks falls back', () => {
     const l = goodness();
-    l.content.archetype = { name: 'Bridge Builder', line: 'x', icon: 'not_a_glyph' };
+    l.content.archetype = { key: null, name: 'Bridge Builder', line: 'x', icon: 'not_a_glyph' };
     expect(selectArchetype(l)).toMatchObject({
       article: '',
       word: 'Bridge Builder',

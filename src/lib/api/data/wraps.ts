@@ -15,7 +15,9 @@ import {
   type WireWrapFlags,
   type WireWrapGoals,
   type WireWrapLetter,
+  type WireWrapLetterV2,
   type WireWrapQuote,
+  type WireWrapTopicOption,
   type WireWrapState,
   type WireWrapStatePatch,
   type WrapCarouselPage,
@@ -98,6 +100,34 @@ export type WrapQuote = {
 
 export type WrapTopic = { slug: string; displayName: string; pct: number };
 
+/** v2: the most asked canonical topic and its session count (never a percentage). */
+export type WrapTopTopic = { key: string; displayName: string; sessions: number };
+export type WrapTopicOption = { key: string; displayName: string };
+
+/** v2: what the mentor's minutes would fly. */
+export type WrapTravel = {
+  route: 'lagos_accra' | 'lagos_london' | 'round_trip';
+  count: number;
+  almost: boolean;
+};
+
+/**
+ * v2 slide rules: the server decides each variant, the scenes follow. A v1
+ * letter has none (`WrapLetter.rules` null) and every scene plays as before.
+ */
+export type WrapRules = {
+  minutesGuess: boolean;
+  dayGuess: boolean;
+  monthView: 'bars' | 'calendar';
+  menteesView: 'icons' | 'cards';
+  showAllTimeMentees: boolean;
+  showAllTimeSessions: boolean;
+  travel: WrapTravel | null;
+};
+
+/** v2: a written review. No mentee name, by contract and by type. */
+export type WrapReview = { text: string; stars: number; writtenOn: string };
+
 export type WrapFigures = {
   sessions: number;
   minutes: number;
@@ -118,9 +148,22 @@ export type WrapFigures = {
   topPct: number | null;
   topics: WrapTopic[];
   rating: { value: number; count: number } | null;
+  /** v2 (null on a v1 letter): the first session's date, ISO. */
+  firstSessionDate: string | null;
+  /** v2 ([] on a v1 letter): this year's session dates, ISO local dates. */
+  sessionDates: string[];
+  /** v2; undefined on a v1 letter (the topics scene then ranks `topics`). */
+  topTopic?: WrapTopTopic | null;
+  /** v2: the topics quiz's options; null on a v1 letter. */
+  topicOptions: WrapTopicOption[] | null;
+  /** v2, mapped only: its wording needs the owner before any scene shows it. */
+  noShowSessions: number | null;
 };
 
 export type WrapStamp = {
+  /** v2: the badge's key and category; null on a v1 letter. */
+  key: string | null;
+  category: 'joining' | 'activity' | 'day' | null;
   slot: number;
   name: string;
   sub: string;
@@ -132,7 +175,8 @@ export type WrapStamp = {
 type Range = [number, number];
 
 export type WrapContent = {
-  archetype: { name: string; line: string; icon: string };
+  /** v2 null: no archetype this year (the scene is left out). */
+  archetype: { key: string | null; name: string; line: string; icon: string } | null;
   /** Sorted by slot. */
   stamps: WrapStamp[];
   letter: string[];
@@ -167,6 +211,12 @@ export type WrapLetter = {
   figures: WrapFigures;
   content: WrapContent;
   state: WrapState;
+  /** v2: drives variants only, never shown; null on a v1 letter. */
+  tier: 'active' | 'light' | null;
+  /** v2 slide rules; null on a v1 letter (every scene plays its v1 way). */
+  rules: WrapRules | null;
+  /** v2: up to three written reviews, newest first; [] on a v1 letter. */
+  reviews: WrapReview[];
 };
 
 /** A State patch: the last scene reached, a quiz answer, or "Remind me later". */
@@ -243,8 +293,36 @@ export const toQuote = (q: WireWrapQuote): WrapQuote => ({
   recommendScore: q.recommend_score,
 });
 
-export function toWrapLetter(w: WireWrapLetter): WrapLetter {
-  const { edition: e, figures: f, content: c } = w;
+/** The canonical topics' names, for an option the server sends as a bare key. */
+const TOPIC_NAMES: Readonly<Record<string, string>> = {
+  'document-preparation': 'Document preparation',
+  'interview-preparation': 'Interview preparation',
+  'test-preparation': 'Test preparation',
+  'school-program-selection': 'School and program selection',
+  'scholarships-financial-aid': 'Scholarships and financial aid',
+};
+
+const toTopicOption = (o: WireWrapTopicOption): WrapTopicOption | null => {
+  if (typeof o !== 'string') return { key: o.key, displayName: o.display_name };
+  const name = TOPIC_NAMES[o];
+  return name ? { key: o, displayName: name } : null;
+};
+
+/**
+ * One mentor's letter, v1 or v2. Every v2 field is optional on the wire and
+ * falls back to v1 behaviour when absent, so a letter written before v2 plays
+ * as it always did.
+ */
+export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
+  const v2 = w as WireWrapLetterV2;
+  const { edition: e, figures: f, content: c } = v2;
+  // v2 moves the archetype and stamps out of the content file; null is "none".
+  const archetype =
+    v2.archetype === undefined
+      ? { key: null, ...c.archetype }
+      : v2.archetype && { ...v2.archetype };
+  const stamps = v2.stamps ?? c.stamps.map((s) => ({ ...s, key: null, category: null }));
+  const r = v2.rules;
   return {
     edition: {
       key: e.key,
@@ -263,7 +341,8 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
     },
     // The server's list is final (every switch applied); a scene a newer
     // backend adds before this build knows it is skipped, not drawn blank.
-    scenes: w.scenes.filter(isScene),
+    // The server leaves the archetype out when it has none; guarded here too.
+    scenes: w.scenes.filter(isScene).filter((k) => k !== 'archetype' || archetype !== null),
     carouselPages: w.carousel_pages.filter(isPage),
     figures: {
       sessions: f.sessions,
@@ -281,12 +360,27 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       topPct: f.top_pct,
       topics: f.topics.map((t) => ({ slug: t.slug, displayName: t.display_name, pct: t.pct })),
       rating: f.rating ? { ...f.rating } : null,
+      firstSessionDate: f.first_session_date ?? null,
+      sessionDates: [...(f.session_dates ?? [])],
+      ...(f.top_topic !== undefined && {
+        topTopic: f.top_topic && {
+          key: f.top_topic.key,
+          displayName: f.top_topic.display_name,
+          sessions: f.top_topic.sessions,
+        },
+      }),
+      topicOptions: f.topic_options
+        ? f.topic_options.flatMap((o) => toTopicOption(o) ?? [])
+        : null,
+      noShowSessions: f.no_show_sessions ?? null,
     },
     content: {
-      archetype: { ...c.archetype },
-      stamps: [...c.stamps]
+      archetype,
+      stamps: [...stamps]
         .sort((a, b) => a.slot - b.slot)
         .map((s) => ({
+          key: s.key,
+          category: s.category,
           slot: s.slot,
           name: s.name,
           sub: s.sub,
@@ -321,6 +415,22 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       })(),
     },
     state: toWrapState(w.state),
+    tier: v2.tier ?? null,
+    rules: r
+      ? {
+          minutesGuess: r.minutes_guess,
+          dayGuess: r.day_guess,
+          monthView: r.month_view,
+          menteesView: r.mentees_view,
+          showAllTimeMentees: r.show_all_time_mentees,
+          showAllTimeSessions: r.show_all_time_sessions,
+          travel: r.travel && { ...r.travel },
+        }
+      : null,
+    // Text, stars and date only: a name the payload might carry is never read.
+    reviews: (v2.reviews ?? [])
+      .slice(0, 3)
+      .map((x) => ({ text: x.text, stars: x.stars, writtenOn: x.written_on })),
   };
 }
 
@@ -443,7 +553,7 @@ export function useWrapLetter(key: string | null, userId: string | null): WrapLe
       if (!data) throw apiError(response.status, error, response);
       // openapi-fetch widens the schema's [min, max] pairs to number[]; the
       // body is the schema's WrapLetterRead, and range() reads the pairs.
-      return toWrapLetter(data as WireWrapLetter);
+      return toWrapLetter(data as WireWrapLetterV2);
     },
   });
   return {

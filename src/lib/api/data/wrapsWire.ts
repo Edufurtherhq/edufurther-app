@@ -14,12 +14,19 @@ export const WRAP_SCENE_KEYS = [
   'contents',
   'minutes',
   'reach',
+  // v2: repeat mentees, after reach.
+  'returning',
   'consistency',
+  // v1 only: new letters don't send it, old ones still play it.
   'momentum',
   'rhythm',
   'share',
   'topics',
+  // v1 only (v2 sends reviews in its place).
   'rating',
+  // v2: written reviews, then the three stamps onto the envelope.
+  'reviews',
+  'stamps',
   'archetype',
   'recap',
   'goals',
@@ -74,3 +81,69 @@ export type WirePlatformFigures = S['PlatformFiguresRead'];
 export type WirePlatformContent = S['PlatformContentRead'];
 export type WirePlatformMentor = S['PlatformMentorRead'];
 export type WirePlatformCountry = S['PlatformCountryRead'];
+
+/* ---- Contract v2 (decision 379, the engineering handoff, 12 Dec) ----------
+   HAND-WRITTEN until the backend PR lands in the spec: replace these with
+   `S[...]` aliases then. Every v2 field is optional here, so a v1 letter
+   (BE #788) still type-checks and plays as it did; the mapper in wraps.ts
+   falls back to v1 behaviour field by field. Names follow the draft contract
+   and may move with the backend PR. */
+
+/** "active" | "light": drives variants only, never shown. */
+export type WireWrapTier = 'active' | 'light';
+
+/** The server's archetype (v2): null means the archetype scene is skipped. */
+export type WireWrapArchetypeV2 = { key: string; name: string; line: string; icon: string };
+
+/** A v2 stamp: the v1 stamp plus its badge key and category (slot 1, 2, 3). */
+export type WireWrapStampV2 = WireWrapStamp & {
+  key: string;
+  category: 'joining' | 'activity' | 'day';
+};
+
+export type WireWrapTravel = {
+  route: 'lagos_accra' | 'lagos_london' | 'round_trip';
+  /** One-way trips (lagos_accra, lagos_london) or round trips (round_trip). */
+  count: number;
+  /** `count` was rounded up: say "almost". */
+  almost: boolean;
+};
+
+/** The slide rules the server worked out; the frontend follows them, never re-derives. */
+export type WireWrapRules = {
+  minutes_guess: boolean;
+  day_guess: boolean;
+  month_view: 'bars' | 'calendar';
+  mentees_view: 'icons' | 'cards';
+  show_all_time_mentees: boolean;
+  show_all_time_sessions: boolean;
+  /** null: minutes only (under two hours). */
+  travel: WireWrapTravel | null;
+};
+
+/** A written review (v2): the mentee is never named. Newest first, up to 3. */
+export type WireWrapReview = { text: string; stars: number; written_on: string };
+
+export type WireWrapTopTopic = { key: string; display_name: string; sessions: number };
+
+/** A quiz option: the draft names the canonical keys; a display name may come with it. */
+export type WireWrapTopicOption = string | { key: string; display_name: string };
+
+export type WireWrapFiguresV2 = WireWrapFigures & {
+  first_session_date?: string | null;
+  session_dates?: string[];
+  top_topic?: WireWrapTopTopic | null;
+  topic_options?: WireWrapTopicOption[];
+  /** Mapped, not shown yet: its wording needs the owner. */
+  no_show_sessions?: number;
+};
+
+/** The letter as v2 sends it: v1 plus optional v2 fields. */
+export type WireWrapLetterV2 = Omit<WireWrapLetter, 'figures'> & {
+  figures: WireWrapFiguresV2;
+  tier?: WireWrapTier;
+  archetype?: WireWrapArchetypeV2 | null;
+  stamps?: WireWrapStampV2[];
+  rules?: WireWrapRules;
+  reviews?: WireWrapReview[];
+};

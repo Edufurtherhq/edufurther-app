@@ -49,6 +49,22 @@
   inset: 0;
 }
 
+/* v2: the badge's glyph in the art's place, scaled up by transform from the
+   atom's 40px so the font stays one size. It takes the face's ink. */
+.glyphFrame {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+}
+.glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  transform: translate(-50%, -40%) scale(2);
+}
+
 .name {
   position: absolute;
   left: 0;

@@ -7,8 +7,8 @@ import type { SceneProps } from '../../../_engine/types';
 import { reachFrame, type ReachView } from './reachFrame';
 import styles from './ReachScene.module.css';
 
-/** The five cards' colourings, left to right (LetterV3 CB). */
-const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue'] as const;
+/** The cards' colourings, left to right (LetterV3 CB); v2's sixth card is mint. */
+const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue', 'mint'] as const;
 
 /**
  * Scene 5, reach (LetterV2 dots / LetterV3 cards; see reachFrame). It holds
@@ -20,10 +20,13 @@ export function ReachScene({ t, reduced, view }: SceneProps<ReachView>) {
 
   return (
     <div className={styles.scene} data-layout={view.layout}>
+      <p className="sr-only">{C.reachSaid(view.mentees)}</p>
       <div className={styles.top}>
         <div className={cx(wrap.mono, styles.kicker)}>{C.reachKicker}</div>
-        <div className={cx(wrap.disp, styles.count)}>{formatCount(f.count)}</div>
-        <div className={cx(wrap.head, styles.sub)} style={{ opacity: f.subOpacity }}>
+        <div className={cx(wrap.disp, styles.count)} aria-hidden>
+          {formatCount(f.count)}
+        </div>
+        <div className={cx(wrap.head, styles.sub)} style={{ opacity: f.subOpacity }} aria-hidden>
           {C.reachSub(view.mentees)}
         </div>
 
