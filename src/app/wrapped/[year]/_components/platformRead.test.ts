@@ -48,4 +48,9 @@ describe('readFor', () => {
       readFor('member', { data: null, isLoading: false, error: { kind: 'server' } }, 2026),
     ).toBe('listFailed');
   });
+  it('a failed refetch of a list already loaded keeps reading it', () => {
+    expect(
+      readFor('member', { data: [edition()], isLoading: false, error: { kind: 'server' } }, 2026),
+    ).toBe('member');
+  });
 });

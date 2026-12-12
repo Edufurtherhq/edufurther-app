@@ -29,7 +29,8 @@ export function readFor(
 ): PlatformRead {
   if (viewerKind === 'loading') return 'waiting';
   if (viewerKind !== 'member') return 'public';
-  if (current.error) return 'listFailed';
+  // Only with nothing to read from: a failed background refetch keeps the list.
+  if (current.error && current.data === null) return 'listFailed';
   if (current.isLoading || current.data === null) return 'waiting';
   return platformEditionFor(current.data, year) ? 'member' : 'public';
 }
