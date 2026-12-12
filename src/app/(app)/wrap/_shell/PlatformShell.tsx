@@ -38,6 +38,8 @@ function PlatformPage({ year, children, busy, ref }: PageProps) {
       aria-busy={busy || undefined}
       className={cx(styles.page, wrapRootClassName)}
     >
+      {/* The page's one h1, on every scene; each scene reads as an h2 under it. */}
+      <h1 className="sr-only">{C.title(year)}</h1>
       {children}
     </main>
   );

@@ -155,11 +155,12 @@ export function wipeClip(dir: WipeDir, e: number): string {
 /** Ease out (cubic). */
 export const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 /** Ease in-out (cubic). */
-export const easeInOut = (x: number) =>
-  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-/** Ease out with a small overshoot (a stamp landing). */
-export const easeBack = (x: number) => {
-  const c1 = 1.4;
+export const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+/**
+ * Ease out with a small overshoot (a stamp landing). `c1` is how far it
+ * overshoots: the letter's 1.4, the Platform wrap's 1.5.
+ */
+export const easeBack = (x: number, c1 = 1.4) => {
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };

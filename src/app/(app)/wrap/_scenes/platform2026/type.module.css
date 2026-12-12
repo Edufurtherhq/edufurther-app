@@ -1,0 +1,34 @@
+/* The Platform wrap's type roles (PlatformWrap.dc.html): the wrap's own,
+   set a little tighter than the letter's. Use beside the role, inside a scene
+   whose root has `root`: cx(wrap.disp, ty.disp, styles.count). Scoped under
+   `.root` so they always beat the one-class role, whatever order the
+   stylesheets load in (a chunk can load wrap.module.css again). */
+.root .disp {
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+
+.root .head {
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.root .ital {
+  letter-spacing: -0.01em;
+}
+
+.root .mono {
+  letter-spacing: 0.16em;
+}
+
+/* A big figure: the design's tabular digits, shrunk by --wrap-fit (set
+   inline from figureFit) when it has more digits than drawn. */
+.figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A thousands comma inside a figure (Figure.tsx): room either side. */
+.sep {
+  margin-inline: 0.06em;
+}
