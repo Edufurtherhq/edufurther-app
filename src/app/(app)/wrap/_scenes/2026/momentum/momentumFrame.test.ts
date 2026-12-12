@@ -1,10 +1,9 @@
-import { toWrapLetter } from '@/lib/api/data/wraps';
-import { muhammadLetter } from '@/lib/api/mock/wraps';
+import { muhammad } from '../sceneTestKit';
 import { momentumFrame, momentumNodes, selectMomentum } from './momentumFrame';
 
 describe('selectMomentum', () => {
   it('takes the year, the busiest month, the months on the line and stamp 2', () => {
-    const v = selectMomentum(toWrapLetter(muhammadLetter()));
+    const v = selectMomentum(muhammad());
     expect(v).toMatchObject({
       year: 2026,
       busiestMonth: 11,
@@ -17,7 +16,7 @@ describe('selectMomentum', () => {
 
 describe('momentum stretch', () => {
   const at = (busiestMonth: number) => {
-    const l = toWrapLetter(muhammadLetter());
+    const l = muhammad();
     return selectMomentum({ ...l, figures: { ...l.figures, busiestMonth } }).stretch;
   };
   it('claims a strong finish only for a late peak', () => {
@@ -43,7 +42,7 @@ describe('momentumNodes', () => {
 });
 
 describe('momentumFrame', () => {
-  const view = selectMomentum(toWrapLetter(muhammadLetter()));
+  const view = selectMomentum(muhammad());
 
   it('draws the line in and puts the busiest month last, gold', () => {
     expect(momentumFrame(0, view).path).toBe(1);

@@ -72,7 +72,13 @@ export function ReachScene({ t, reduced, view }: SceneProps<ReachView>) {
             };
             return (
               <div key={i} className={styles.card} data-tone={CARD_TONES[i]} style={style}>
-                <svg width="72" height="70" viewBox="0 0 72 70" aria-hidden className={styles.person}>
+                <svg
+                  width="72"
+                  height="70"
+                  viewBox="0 0 72 70"
+                  aria-hidden
+                  className={styles.person}
+                >
                   <circle cx="36" cy="20" r="17" opacity="0.85" />
                   <path d="M4,70 C4,48 18,40 36,40 C54,40 68,48 68,70 Z" />
                 </svg>

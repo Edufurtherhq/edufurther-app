@@ -24,7 +24,16 @@ type StampBlockProps = {
  * Stamp 2 on the blue-tint page (consistency and momentum, LetterV2/V3): its
  * typed label, the stamp at 80% tilted right, and its two captions under it.
  */
-export function StampBlock({ stamp, label, drop, cap1, cap2, face, nameSize, art }: StampBlockProps) {
+export function StampBlock({
+  stamp,
+  label,
+  drop,
+  cap1,
+  cap2,
+  face,
+  nameSize,
+  art,
+}: StampBlockProps) {
   const of = C.stampOf(stamp.slot, stamp.of);
   return (
     <div className={styles.block}>

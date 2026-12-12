@@ -28,6 +28,8 @@
   --wrap-mint-bright-hover: #00c463;
 
   --wrap-violet-500: #5b3cf5;
+  /* The scratch card's light corner (its gradient runs on to --blue-500, --blue-700). */
+  --wrap-blue-400: #2a7dff;
   --wrap-yellow-200: #ffe98a;
   /* The navy button's hover, one step up from --navy-900. */
   --wrap-navy-800: #14283c;
@@ -91,6 +93,7 @@
   --wrap-text-18: 18px;
   --wrap-text-19: 19px;
   --wrap-text-20: 20px;
+  --wrap-text-21: 21px;
   --wrap-text-22: 22px;
   --wrap-text-24: 24px;
   --wrap-text-26: 26px;
@@ -98,6 +101,7 @@
   --wrap-text-28: 28px;
   --wrap-text-30: 30px;
   --wrap-text-32: 32px;
+  --wrap-text-33: 33px;
   --wrap-text-34: 34px;
   --wrap-text-36: 36px;
   --wrap-text-38: 38px;

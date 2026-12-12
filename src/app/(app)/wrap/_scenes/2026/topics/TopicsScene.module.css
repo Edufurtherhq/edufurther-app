@@ -1,0 +1,160 @@
+/* Scene 8, mentoring goal (LetterV2/V3.dc.html v8q / v8a), on the 390×780
+   canvas. Mint-tint ground, navy ink. */
+
+.ask,
+.answer {
+  position: absolute;
+  /* The design's canvas sets no line height: every block reads at 'normal'. */
+  line-height: normal;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 92px;
+}
+.ask {
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  font-size: var(--wrap-text-11);
+  color: var(--blue-700);
+}
+.question {
+  margin: var(--space-3) 0 0;
+  min-height: 128px;
+  font-size: var(--wrap-text-30);
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--navy-900);
+  border-radius: var(--radius-2xl);
+  background: var(--white);
+  color: var(--navy-900);
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-16);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.opt:hover {
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.verdict {
+  margin-top: var(--space-3);
+  min-height: 30px;
+  font-size: var(--wrap-text-24);
+  color: var(--blue-700);
+}
+.verdict:focus {
+  outline: none;
+}
+.lead {
+  margin: 6px 0 0;
+  font-size: var(--wrap-text-28);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.top {
+  margin: var(--space-11) 0 6px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--blue-500);
+  color: var(--white);
+}
+.topHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--wrap-text-10);
+}
+.topChip,
+.chip {
+  border-radius: var(--radius-lg);
+  background: var(--wrap-gold-500);
+  color: var(--navy-900);
+}
+.topChip {
+  padding: var(--space-1) var(--space-2);
+}
+.chip {
+  padding: 3px 7px;
+  border-radius: 7px;
+  font-size: var(--wrap-text-9);
+}
+.topBody {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.topIcon.topIcon {
+  /* The design's 30px glyph, between the atom's steps: an inline glyph whose
+     36px box rises 3px above its line; the name sits 41px below the row top
+     (this margin collapses with the name's 6px). */
+  display: flex;
+  width: 30px;
+  height: 36px;
+  margin: -3px 0 var(--space-2);
+  font-size: var(--wrap-text-30);
+}
+.topName {
+  margin-top: 6px;
+  font-size: var(--wrap-text-28);
+}
+.topPct {
+  font-size: var(--wrap-text-64);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--wrap-text-15);
+  font-weight: var(--weight-semibold);
+}
+.rank {
+  width: 22px;
+  font-size: var(--wrap-text-10);
+  letter-spacing: 0;
+}
+.name {
+  flex: 1;
+}
+.pct {
+  width: 46px;
+  font-size: var(--wrap-text-17);
+  text-align: right;
+}
+.track {
+  height: 8px;
+  margin: 7px 0 0 var(--space-8);
+  border-radius: var(--radius-xs);
+  background: rgba(9, 22, 35, 0.1);
+}
+.bar {
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--navy-900);
+}

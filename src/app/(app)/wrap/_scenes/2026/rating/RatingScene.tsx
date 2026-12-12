@@ -1,0 +1,161 @@
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Icon } from '@/components/atoms/Icon/Icon';
+import { PUBLIC_QUOTE_BYLINE } from '@/lib/api/data/wraps';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { cx } from '@/lib/utils/cx';
+import { formatTenths } from '@/lib/utils/format';
+import { EVENT_CUES } from '@/lib/wrap/sound';
+import { wrap } from '@/styles/wrap';
+import type { SceneProps } from '../../../_engine/types';
+import { ratingFrame, type RatingView } from './ratingFrame';
+import styles from './RatingScene.module.css';
+
+/** The quote mark's disc, card by card (LetterV2 QDOT). */
+const DOTS = [styles.dotGold, styles.dotMint, styles.dotMintPale, styles.dotMintMid];
+
+/**
+ * Scene 9, rating (LetterV2/V3.dc.html): the average counts up, then the
+ * mentees' notes drop in. Several notes stack and open on tap (V2); a single
+ * note is shown whole, larger (V3). Notes are the mentees' own words: plain
+ * text, never markup. The private letter names them by first name.
+ */
+export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
+  const [open, setOpen] = useState<number | null>(null);
+  const { rating, quotes, year } = view;
+  const f = ratingFrame(t, rating?.value ?? null, quotes.length);
+  const single = quotes.length === 1;
+
+  // Each note plays its flutter as it lands (EVENT_CUES.quoteCard); not when
+  // reduced motion puts them all down at once.
+  const prev = useRef(t);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = t;
+    if (reduced || t <= from) return;
+    for (const at of f.lands) if (from < at && t >= at) ctl.cue(EVENT_CUES.quoteCard);
+  }, [t, reduced, f.lands, ctl]);
+
+  if (!rating && !quotes.length) return null;
+  const stars = rating ? Math.round(rating.value) : 0;
+
+  return (
+    <div className={styles.scene}>
+      {rating && (
+        <div
+          className={styles.part}
+          // Faded once the notes come in, but still read out: it is the scene's figure.
+          style={{ opacity: f.ratingOpacity, transform: `translateY(${f.ratingY.toFixed(1)}px)` }}
+        >
+          <div className={cx(wrap.mono, styles.kicker)}>{C.ratingKicker}</div>
+          <div className={cx(wrap.disp, styles.value)} aria-hidden>
+            {formatTenths(reduced ? rating.value : f.shown)}
+          </div>
+          <div
+            className={styles.stars}
+            role="img"
+            aria-label={C.ratingStars(formatTenths(rating.value), rating.count)}
+            style={{ opacity: f.starsOpacity }}
+          >
+            {Array.from({ length: 5 }, (_, i) => (
+              <Icon key={i} name="star" size={36} filled={i < stars} className={styles.star} />
+            ))}
+          </div>
+          <div className={styles.label}>{C.ratingLabel}</div>
+          {quotes.length > 0 && (
+            <p className={cx(wrap.head, styles.numbers)}>
+              <span className="sr-only">{C.ratingNumbers}</span>
+              <span aria-hidden>
+                {reduced ? C.ratingNumbers : f.numbers}
+                {!reduced && f.caret && <span className={wrap.caret} />}
+              </span>
+            </p>
+          )}
+        </div>
+      )}
+
+      {quotes.length > 0 && (
+        <div className={styles.part} style={{ opacity: f.quotesOpacity }}>
+          <h2
+            className={cx(wrap.head, styles.kind)}
+            style={{ transform: `translateY(${f.quotesY.toFixed(1)}px)` }}
+          >
+            {C.kindLead(!single)}
+            <span className={cx(wrap.ital, styles.kindWords)}>{C.kindWords}</span>
+            {C.kindTail}
+          </h2>
+          {!single && (
+            <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.tapOpacity }}>
+              {C.tapNote}
+            </div>
+          )}
+          <ul className={styles.stack}>
+            {quotes.map((q, i) => {
+              const c = f.cards[i]!;
+              const isOpen = open === i;
+              const style: CSSProperties = {
+                bottom: c.bottom,
+                zIndex: isOpen ? 10 : i + 1,
+                opacity: c.shown ? 1 : 0,
+                transform: `translateY(${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scaleY(${c.squash.toFixed(3)})`,
+                boxShadow: `0 ${(18 + 30 * c.lift).toFixed(0)}px ${(30 + 30 * c.lift).toFixed(0)}px -18px rgba(9, 22, 35, ${(0.45 - 0.2 * c.lift).toFixed(2)}), 0 1px 0 rgba(9, 22, 35, 0.06)`,
+              };
+              const body = (
+                <>
+                  <span className={cx(styles.dot, DOTS[i])} aria-hidden>
+                    <span className={wrap.ital}>“</span>
+                  </span>
+                  <span
+                    className={cx(
+                      single ? styles.textWhole : styles.text,
+                      isOpen && styles.textOpen,
+                    )}
+                  >
+                    {q.text}
+                  </span>
+                  <span className={styles.byline}>
+                    <span className={cx(wrap.ital, styles.name)}>
+                      {q.firstName ?? PUBLIC_QUOTE_BYLINE}
+                    </span>
+                    <span className={cx(wrap.mono, styles.score)}>
+                      {single ? C.menteeReview(year) : C.recommends(q.recommendScore)}
+                    </span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={q.reviewId}>
+                  {single ? (
+                    <div className={styles.card} style={style}>
+                      {body}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className={cx(
+                        styles.card,
+                        styles.cardButton,
+                        wrap.focus,
+                        isOpen && styles.open,
+                      )}
+                      style={style}
+                      aria-expanded={isOpen}
+                      inert={!c.landed}
+                      onClick={() => {
+                        ctl.cue(EVENT_CUES.tap);
+                        setOpen(isOpen ? null : i);
+                      }}
+                    >
+                      {body}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

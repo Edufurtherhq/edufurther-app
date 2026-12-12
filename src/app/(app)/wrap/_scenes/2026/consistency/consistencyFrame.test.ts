@@ -1,10 +1,9 @@
-import { toWrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter } from '@/lib/api/mock/wraps';
+import { goodness } from '../sceneTestKit';
 import { busiestStretch, consistencyFrame, selectConsistency } from './consistencyFrame';
 
 describe('selectConsistency', () => {
   it('takes the months, the busiest, its stretch and stamp 2', () => {
-    const v = selectConsistency(toWrapLetter(goodnessLetter()));
+    const v = selectConsistency(goodness());
     expect(v).toMatchObject({
       months: [3, 11, 3, 2, 0, 2, 2, 3, 3, 3, 2, 2],
       activeMonths: 11,
@@ -24,7 +23,7 @@ describe('busiestStretch', () => {
 });
 
 describe('consistencyFrame', () => {
-  const view = selectConsistency(toWrapLetter(goodnessLetter()));
+  const view = selectConsistency(goodness());
 
   it('counts the months up and grows every bar', () => {
     expect(consistencyFrame(0, view).count).toBe(0);

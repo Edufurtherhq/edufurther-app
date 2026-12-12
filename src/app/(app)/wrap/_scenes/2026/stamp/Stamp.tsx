@@ -27,7 +27,17 @@ type StampProps = {
  * One of the letter's three stamps (LetterV2/V3.dc.html), dropped onto the
  * page. Its name and line are text, so they are read out; the art is not.
  */
-export function Stamp({ name, sub, face, nameSize, tilt, drop, small, art, className }: StampProps) {
+export function Stamp({
+  name,
+  sub,
+  face,
+  nameSize,
+  tilt,
+  drop,
+  small,
+  art,
+  className,
+}: StampProps) {
   const style: CSSProperties = {
     opacity: drop.opacity,
     transform: `translateY(${drop.y.toFixed(1)}px) rotate(${tilt}deg) rotate(${drop.rotate.toFixed(2)}deg) scale(${drop.scale.toFixed(3)})`,
