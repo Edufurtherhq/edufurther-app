@@ -300,3 +300,8 @@
 .stampFace .stampYear {
   letter-spacing: -0.05em;
 }
+/* Focus lands on these when the control it was on goes; neither is a control. */
+.done:focus,
+.sub:focus {
+  outline: none;
+}

@@ -15,14 +15,25 @@ describe('goalsView', () => {
   });
   it('starts from saved goals when there are some', () => {
     const l = letter();
-    const v = goalsView({ ...l, state: { ...l.state, goals: { mentees: 30, hours: 40, sessions: 50 } } });
+    const v = goalsView({
+      ...l,
+      state: { ...l.state, goals: { mentees: 30, hours: 40, sessions: 50 } },
+    });
     expect(v.start).toEqual({ mentees: 30, hours: 40, sessions: 50 });
     expect(v.saved).toEqual({ mentees: 30, hours: 40, sessions: 50 });
   });
 });
 
 describe('stepping', () => {
-  const row = { key: 'mentees', icon: 'groups', tint: 'mint', last: 20, step: 1, min: 1, max: 200 } as const;
+  const row = {
+    key: 'mentees',
+    icon: 'groups',
+    tint: 'mint',
+    last: 20,
+    step: 1,
+    min: 1,
+    max: 200,
+  } as const;
   it('stays inside the limits', () => {
     expect(stepGoal(row, 1, -1)).toBe(1);
     expect(stepGoal(row, 200, 1)).toBe(200);

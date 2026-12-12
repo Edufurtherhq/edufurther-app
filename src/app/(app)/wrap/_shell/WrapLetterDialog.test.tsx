@@ -139,7 +139,9 @@ describe('writeOutcome', () => {
   it('reads the write answers the scenes act on', async () => {
     const { writeOutcome } = await import('./WrapLetterDialog');
     const { ApiError } = await import('@/lib/api/data/errors');
-    expect(writeOutcome(new ApiError(409, 'Sealed', '/problems/wrap-letter-sealed'))).toBe('sealed');
+    expect(writeOutcome(new ApiError(409, 'Sealed', '/problems/wrap-letter-sealed'))).toBe(
+      'sealed',
+    );
     expect(writeOutcome(new ApiError(422))).toBe('invalid');
     expect(writeOutcome(new ApiError(404))).toBe('off');
     expect(writeOutcome(new ApiError(500))).toBe('failed');

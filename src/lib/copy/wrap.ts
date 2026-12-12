@@ -174,6 +174,9 @@ export const WRAP_COPY = {
   goalsSealed: 'Your letter is sealed, so your goals stay as they are.',
   goalsInvalid: "Those goals can't be saved. Adjust them and try again.",
   goalsFailed: "Couldn't save your goals. Try again.",
+  goalsOff: "Goals aren't available right now. You can skip this page.",
+  goalsLockedSaid: (a: string, b: string, c: string) =>
+    `Your goals are locked in: ${a}, ${b}, ${c}.`,
 
   // The final letter.
   letterTile: 'Your letter',

@@ -138,7 +138,10 @@ export type SceneRegistry<L> = Readonly<Record<string, SceneEntry<L>>>;
  * What the letter needs from the sound layer: the slice of lib/wrap/sound's
  * WrapSound it uses, so the shell renders and tests without audio.
  */
-export type SoundPort = Pick<WrapSound, 'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'>;
+export type SoundPort = Pick<
+  WrapSound,
+  'on' | 'toggle' | 'firstTap' | 'play' | 'music' | 'intensity' | 'release'
+>;
 
 /** Silent: Storybook and tests. */
 export const SILENT: SoundPort = {

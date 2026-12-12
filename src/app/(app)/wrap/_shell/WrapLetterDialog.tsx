@@ -151,7 +151,8 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
   // A quiz answer, for metrics only: a failed save is not the mentor's problem.
   const onAnswer = useCallback(
     (key: string, answer: number | string) => {
-      if (isWrapSceneKey(key)) mutate({ quizAnswer: { sceneKey: key, answer } }, { onError: () => {} });
+      if (isWrapSceneKey(key))
+        mutate({ quizAnswer: { sceneKey: key, answer } }, { onError: () => {} });
     },
     [mutate],
   );
