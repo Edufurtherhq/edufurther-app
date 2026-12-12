@@ -121,4 +121,12 @@
   --wrap-text-168: 168px;
   --wrap-text-190: 190px;
   --wrap-text-210: 210px;
+
+  /* Home banner (Main.dc.html): the stamp's year and the outlined numeral,
+     the envelope's fold line, and the slim bar's hairline (between --blue-50
+     and --blue-100, which the DS doesn't name). */
+  --wrap-text-8: 8px;
+  --wrap-text-220: 220px;
+  --wrap-envelope-line: #c9d7ee;
+  --wrap-note-line: #cce0ff;
 }

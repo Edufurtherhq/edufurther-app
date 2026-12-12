@@ -1,0 +1,275 @@
+/* Mentor Home's wrap banner (Main.dc.html `bannerOn`, values from its markup). */
+.banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--blue-500);
+  color: var(--white);
+}
+
+/* The year, outlined and huge, bleeding off the bottom right. */
+.numeral {
+  position: absolute;
+  right: -10px;
+  bottom: -42px;
+  font-size: var(--wrap-text-220);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  user-select: none;
+}
+
+.copy {
+  position: relative;
+  flex: 999 1 420px;
+  min-width: 0;
+  padding: var(--space-8) var(--space-9);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--mint-400);
+  color: var(--navy-900);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-bold);
+}
+/* The design's .mono is regular weight; wrap.mono is medium. White, not the
+   design's --blue-50: that is 4.3:1 on the banner's blue, short of 4.5:1 for
+   11px text (axe, CI page review). */
+.eyebrow {
+  font-size: var(--wrap-text-11);
+  font-weight: 400;
+  color: var(--white);
+}
+
+.title {
+  margin: 0;
+  max-width: 560px;
+  font-size: var(--wrap-text-46);
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+.mail {
+  font-size: var(--wrap-text-52);
+  letter-spacing: -0.01em;
+  /* The design's gold-500 is 2.5:1 on --blue-500, short of 3:1 for large
+     text; gold-300 (the seal's highlight) is 3.2:1. */
+  color: var(--wrap-gold-300);
+}
+
+.body {
+  margin: 0;
+  max-width: 500px;
+  font-size: var(--text-p-md);
+  line-height: 1.5;
+  /* White, not the design's --blue-50: 4.3:1 on --blue-500, short of 4.5:1. */
+  color: var(--white);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 6px;
+}
+/* The two buttons on blue (.btn-wh, .btn-gh): the Button atom's large size
+   (48px, 14px semibold), on the banner's own grounds, 8px corners. */
+.actions .open,
+.actions .later {
+  height: var(--button-h-large);
+  border-radius: var(--radius-lg);
+}
+.actions .open {
+  padding: 0 var(--space-6);
+  background: var(--white);
+  color: var(--blue-700);
+}
+.actions .open > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.actions .open:hover {
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+.actions .later {
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--white);
+}
+.actions .later:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+/* The wrap's two-tone ring (ADR 0015): the design's gold is 2.6:1 on this blue. */
+.actions .open:focus-visible,
+.actions .later:focus-visible {
+  outline: 2px solid var(--wrap-focus-ring-outer);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--wrap-focus-ring);
+}
+
+/* ── The drawing ── */
+.art {
+  position: relative;
+  flex: 1 1 320px;
+  min-width: 300px;
+  height: 260px;
+}
+.envelope {
+  position: absolute;
+  left: 40px;
+  top: 46px;
+  width: 240px;
+  height: 160px;
+  border-radius: var(--radius-xl);
+  background: var(--white);
+  box-shadow: 0 24px 40px -18px rgba(9, 22, 35, 0.6);
+}
+.folds {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.flap {
+  fill: none;
+  stroke: var(--wrap-envelope-line);
+  stroke-width: 2;
+}
+.fold {
+  fill: none;
+  stroke: var(--ink-200);
+  stroke-width: 1.5;
+}
+.stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8px;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--blue-500) 0 10px,
+    var(--white) 10px 20px,
+    var(--wrap-gold-500) 20px 30px,
+    var(--white) 30px 40px
+  );
+}
+.stamp {
+  position: absolute;
+  right: 12px;
+  top: 18px;
+  width: 52px;
+  height: 60px;
+  padding: 7px;
+  box-sizing: border-box;
+  background: var(--white);
+  transform: rotate(5deg);
+}
+.stampFace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: var(--blue-700);
+  color: var(--white);
+}
+.stampYear {
+  font-size: var(--wrap-text-8);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+}
+.to {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  color: var(--navy-900);
+}
+.toLabel {
+  font-size: var(--wrap-text-9);
+  font-weight: 400;
+  color: var(--ink-500);
+}
+.toName {
+  font-size: var(--wrap-text-22);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.sealSpin {
+  position: absolute;
+  left: 196px;
+  top: 142px;
+  width: 92px;
+  height: 92px;
+}
+
+/* Only for people who haven't asked for less motion (the design's
+   reduced-motion rule stops all three). */
+@media (prefers-reduced-motion: no-preference) {
+  .banner {
+    animation: popin 0.6s ease both;
+  }
+  .envelope {
+    animation: bob 5s ease-in-out infinite;
+  }
+  .sealSpin {
+    animation: sealspin 6s ease-in-out infinite;
+  }
+}
+
+@keyframes popin {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+
+  50% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+}
+
+@keyframes sealspin {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  50% {
+    transform: rotate(4deg);
+  }
+}

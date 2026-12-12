@@ -50,6 +50,14 @@ vi.mock('@/lib/api/data/calendarConnection', () => ({
 vi.mock('./ApprovedToast', () => ({ ApprovedToast: () => null }));
 // The year-end letter's mount has its own tests (wrap/WrapLetterFromUrl).
 vi.mock('@/app/(app)/wrap/WrapLetterFromUrl', () => ({ WrapLetterFromUrl: () => null }));
+// The wrap banner on Home has its own tests (wrap/_home/WrapHomeEntry).
+vi.mock('@/app/(app)/wrap/_home/WrapHomeEntry', () => ({
+  WrapHomeEntry: () => null,
+  useWrapHomeReady: () => true,
+}));
+vi.mock('@/lib/api/data/wraps', () => ({
+  useWrapsCurrent: () => ({ data: [], isLoading: false, error: null, retry: () => {} }),
+}));
 
 beforeEach(() => {
   replace.mockReset();
