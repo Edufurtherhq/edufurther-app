@@ -1,0 +1,195 @@
+/* The wrap's shared styling (Mentor Wrap 2026, LetterV2.dc.html): its type
+   roles, the perforated stamp edge, the airmail stripe and the motion. One
+   place for the letter, banner, carousel and platform wrap; colours come from
+   styles/tokens/wrap.css. Use through styles/wrap (index.ts). */
+
+/* The wrap's root: carries the font role stacks. They are set here, not on
+   :root, because the --ff-wrap-* variables exist only under this element. The
+   Inter gap file comes first, as in fonts.css (ADR 0002): these faces lack
+   some Yoruba/Igbo/West African letters and their Arial fallback would draw them. */
+.root {
+  --font-wrap-display: var(--ff-inter-gaps), var(--ff-wrap-display), sans-serif;
+  --font-wrap-serif: var(--ff-inter-gaps), var(--ff-wrap-serif), Georgia, serif;
+  --font-wrap-mono: var(--ff-inter-gaps), var(--ff-wrap-mono), ui-monospace, monospace;
+}
+
+/* ── Type roles ── sizes are set by each use. */
+.disp {
+  font-family: var(--font-wrap-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  font-variation-settings: 'opsz' 96;
+}
+
+.head {
+  font-family: var(--font-wrap-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  font-variation-settings: 'opsz' 48;
+}
+
+.ital {
+  font-family: var(--font-wrap-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+.mono {
+  font-family: var(--font-wrap-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* ── Perforated stamp edge ── a solid centre plus a 10px grid of 3.5px holes
+   along the border. The mask is alpha only, so black means "keep". */
+.pf {
+  --pf-mask:
+    linear-gradient(black 0 0) center / calc(100% - 10px) calc(100% - 10px) no-repeat,
+    radial-gradient(circle 3.5px, transparent 96%, black) -5px -5px / 10px 10px;
+  -webkit-mask: var(--pf-mask);
+  mask: var(--pf-mask);
+}
+
+/* ── Airmail stripe ── */
+.air {
+  background: var(--wrap-airmail-stripe);
+}
+
+/* ── Typing caret ── */
+.caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.82em;
+  margin-left: 3px;
+  vertical-align: -0.06em;
+  background: currentColor;
+}
+
+/* ── Motion ── each class takes --wrap-anim-duration / --wrap-anim-delay from
+   its use. Only for people who haven't asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: blink 0.9s steps(1) infinite;
+  }
+
+  .pulse {
+    animation: pulse var(--wrap-anim-duration, 2.4s) ease-in-out var(--wrap-anim-delay, 0s) infinite
+      alternate;
+  }
+
+  .twinkle {
+    animation: twinkle var(--wrap-anim-duration, 2.2s) ease-in-out var(--wrap-anim-delay, 0s)
+      infinite alternate;
+  }
+
+  .halo {
+    animation: halo var(--wrap-anim-duration, 2.6s) ease-in-out var(--wrap-anim-delay, 0s) infinite
+      alternate;
+  }
+
+  .spin {
+    animation: spin var(--wrap-anim-duration, 1s) linear var(--wrap-anim-delay, 0s) infinite;
+  }
+
+  /* Sun rays: the same turn as .spin, slowly. */
+  .rays {
+    animation: spin var(--wrap-anim-duration, 40s) linear var(--wrap-anim-delay, 0s) infinite;
+  }
+
+  .bob {
+    animation: bob var(--wrap-anim-duration, 2.4s) ease-in-out var(--wrap-anim-delay, 0s) infinite
+      alternate;
+  }
+
+  /* The airmail stripe scrolling by one period (51px), seamless. */
+  .drift {
+    animation: drift var(--wrap-anim-duration, 2.4s) linear var(--wrap-anim-delay, 0s) infinite;
+  }
+
+  .nudge {
+    animation: nudge var(--wrap-anim-duration, 1.2s) ease-in-out var(--wrap-anim-delay, 0s) infinite
+      alternate;
+  }
+}
+
+@keyframes pulse {
+  from {
+    filter: brightness(1);
+  }
+
+  to {
+    filter: brightness(1.22);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+    transform: scale(0.6) rotate(0deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@keyframes halo {
+  from {
+    filter: drop-shadow(0 0 4px var(--wrap-gold-500));
+  }
+
+  to {
+    filter: drop-shadow(0 0 12px var(--wrap-gold-500));
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes nudge {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-51px);
+  }
+}
