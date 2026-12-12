@@ -50,7 +50,15 @@ describe('layoutLetter', () => {
 describe('airmail stripe', () => {
   it('repeats blue, white, gold, white, mint, white every 51px', () => {
     const b = airmailBands(60);
-    expect(b.map((x) => x.role).slice(0, 7)).toEqual(['blue', 'white', 'gold', 'white', 'mint', 'white', 'blue']);
+    expect(b.map((x) => x.role).slice(0, 7)).toEqual([
+      'blue',
+      'white',
+      'gold',
+      'white',
+      'mint',
+      'white',
+      'blue',
+    ]);
     expect(b.at(-1)).toEqual({ from: 51, to: 60, role: 'blue' });
   });
   it('runs the 135deg gradient line corner to corner', () => {

@@ -101,7 +101,10 @@ function font(ctx: Ctx, spec: string, trackingPx = 0) {
 /** CSS `line-height: normal` for the current font: its ascent + descent. */
 function normalLine(ctx: Ctx) {
   const m = ctx.measureText('Hg');
-  return { line: m.fontBoundingBoxAscent + m.fontBoundingBoxDescent, ascent: m.fontBoundingBoxAscent };
+  return {
+    line: m.fontBoundingBoxAscent + m.fontBoundingBoxDescent,
+    ascent: m.fontBoundingBoxAscent,
+  };
 }
 
 /** Writes one line in a CSS line box `lineH` tall starting at `top`. */
@@ -233,7 +236,13 @@ function drawPage(
   ctx.fillStyle = c.slate700;
   ctx.textAlign = 'right';
   // Tracking adds after the last letter too, as CSS does: the run ends a step in.
-  line(ctx, v.dated.toUpperCase(), L.contentX + L.contentW + 0.14 * TEXT.mono, L.headTop + (rowH - mono) / 2, mono);
+  line(
+    ctx,
+    v.dated.toUpperCase(),
+    L.contentX + L.contentW + 0.14 * TEXT.mono,
+    L.headTop + (rowH - mono) / 2,
+    mono,
+  );
   ctx.textAlign = 'left';
   ctx.fillStyle = c.blueDeep;
   line(ctx, C.letterLabel.toUpperCase(), L.contentX, L.labelTop, mono);

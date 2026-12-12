@@ -7,7 +7,16 @@
 
 /** The page and the card on it. */
 export const PAGE = { w: 390, h: 780 } as const;
-export const CARD = { x: 18, y: 76, w: 354, radius: 10, stripe: 8, padX: 20, padTop: 14, padBottom: 16 };
+export const CARD = {
+  x: 18,
+  y: 76,
+  w: 354,
+  radius: 10,
+  stripe: 8,
+  padX: 20,
+  padTop: 14,
+  padBottom: 16,
+};
 export const SEAL = { box: 84, margin: 4, ring: 6 } as const;
 export const TEXT = {
   body: 12,
@@ -99,8 +108,7 @@ export function layoutLetter(i: LayoutInput): LetterLayout {
   });
 
   const signoffTop = y + 12;
-  const leftH =
-    TEXT.gratitude * TEXT.gratitudeLh + 2 + TEXT.team * TEXT.teamLh + 5 + i.thanksLine;
+  const leftH = TEXT.gratitude * TEXT.gratitudeLh + 2 + TEXT.team * TEXT.teamLh + 5 + i.thanksLine;
   const sealH = SEAL.box + 2 * SEAL.margin;
   const signoffH = Math.max(leftH, sealH);
   const leftTop = signoffTop + (signoffH - leftH) / 2;
@@ -170,5 +178,10 @@ export function gradientLine(w: number, h: number) {
   const length = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
   const dx = Math.sin(a);
   const dy = -Math.cos(a);
-  return { length, x0: w / 2 - (dx * length) / 2, y0: h / 2 - (dy * length) / 2, angle: Math.atan2(dy, dx) };
+  return {
+    length,
+    x0: w / 2 - (dx * length) / 2,
+    y0: h / 2 - (dy * length) / 2,
+    angle: Math.atan2(dy, dx),
+  };
 }
