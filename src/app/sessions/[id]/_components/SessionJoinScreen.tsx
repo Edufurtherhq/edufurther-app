@@ -36,6 +36,7 @@ import { canBookFor } from '@/app/_shell/bookBlocked';
 import { lockedPageGate, memberGate, SESSION_GATE } from '@/app/_shell/MentorGate';
 import { accessFor, memberHome } from '@/lib/utils/access';
 import {
+  JOIN_PROBLEM_COPY,
   MISSED_REASON_COPY,
   PREP_COPY,
   sessionSupportRequest,
@@ -82,6 +83,7 @@ import {
 } from './lobbyModel';
 import { track } from '@/lib/analytics/track';
 import { canHandOffToSafari } from '@/lib/utils/standalone';
+import { useJoinBounce } from './useJoinBounce';
 import styles from './SessionJoinScreen.module.css';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
 
@@ -265,8 +267,13 @@ export function SessionJoinScreen({ id }: { id: string }) {
   const entered = params.get(ENTER_PARAM);
   // The line under Join, with the lobby state it was said in (`phase:entry`):
   // once the phase or the way in changes, it no longer describes the Join on
-  // screen and goes. Following Join clears it too.
-  const [problem, setProblem] = useState<{ text: string; at: string } | null>(null);
+  // screen and goes. Following Join clears it too. `support`: a problem seen
+  // again ends with the support link, after `lead` when there is one.
+  const [problem, setProblem] = useState<{
+    text: string;
+    at: string;
+    support?: { lead?: string };
+  } | null>(null);
   const entryNow = data && live ? entryFor(data.booking, data.me.joinedAt, live, now) : null;
   const lobbyAt = `${live}:${entryNow}`;
   // Every message gets a new id, so the same words said twice are heard twice.
@@ -274,13 +281,39 @@ export function SessionJoinScreen({ id }: { id: string }) {
   // Said once the session is here (the closed rule needs its times), then the
   // parameter goes, so a reload doesn't say it again.
   const [heard, setHeard] = useState<string | null>(null);
+  // "No way in" said before on this page: the second time sends them to
+  // support (owner, 12 Dec 2026). State, so the parameter's clean-up keeps it.
+  const [nolinks, setNolinks] = useState(0);
   if (entered === null && heard !== null) setHeard(null);
   if (entered !== heard && data && isEnterProblem(entered)) {
     setHeard(entered);
-    const text = enterProblemText(entered, data.booking, timeZone);
-    setProblem({ text, at: lobbyAt });
+    const again = entered === 'nolink' && nolinks > 0;
+    if (entered === 'nolink') setNolinks(nolinks + 1);
+    const text = again
+      ? JOIN_PROBLEM_COPY.nolinkAgain
+      : enterProblemText(entered, data.booking, timeZone);
+    setProblem({ text, at: lobbyAt, ...(again ? { support: {} } : {}) });
     setSaid((last) => ({ text, id: (last?.id ?? 0) + 1 }));
   }
+  // Join's new tab came straight back (the 11 Dec incident): say so; the
+  // second time, Join opens in this tab and the line ends with support. The
+  // call opening (no quick return) clears both. Said as the problem above is.
+  const { bounces, pressed } = useJoinBounce();
+  const [bouncesSeen, setBouncesSeen] = useState(0);
+  if (bounces !== bouncesSeen) {
+    setBouncesSeen(bounces);
+    if (bounces > bouncesSeen) {
+      const again = bounces >= 2;
+      const text = again ? JOIN_PROBLEM_COPY.bouncedAgain : JOIN_PROBLEM_COPY.bounced;
+      const lead = JOIN_PROBLEM_COPY.stillStuck;
+      setProblem({ text, at: lobbyAt, ...(again ? { support: { lead } } : {}) });
+      const spoken = again ? `${text} ${lead} ${SUPPORT_FOOTER_COPY.link}.` : text;
+      setSaid((last) => ({ text: spoken, id: (last?.id ?? 0) + 1 }));
+    } else {
+      setProblem(null);
+    }
+  }
+  const inThisTab = bounces >= 2;
   if (problem && problem.at !== lobbyAt) setProblem(null);
   // PRD 30: the entry route sent the browser back without the call. Once per
   // return (the parameter goes right after), not per render or Strict Mode run.
@@ -437,8 +470,11 @@ export function SessionJoinScreen({ id }: { id: string }) {
       // email (a "+" alias is invited as the plain address). Null on a session
       // with no invite (a migrated row): fall back to the /me email.
       meetEmail: b.meetInviteEmail ?? member?.email,
+      inThisTab,
       onFollow: () => {
         setProblem(null);
+        // Only a new tab can bounce: in this tab the page itself goes.
+        if (!inSafari && !inThisTab) pressed();
         track('session_join_clicked', {
           session_id: id,
           minutes_from_start: minutesBeforeStart(b.startsAt),
@@ -487,7 +523,16 @@ export function SessionJoinScreen({ id }: { id: string }) {
     // says the same (the closed rule), so it isn't printed twice.
     const notice =
       problem && problem.text !== lobby.note ? (
-        <p className={styles.problem}>{problem.text}</p>
+        <>
+          <p className={styles.problem}>{problem.text}</p>
+          {problem.support && (
+            <SupportLine
+              lead={problem.support.lead}
+              linkLabel={SUPPORT_FOOTER_COPY.link}
+              href={support}
+            />
+          )}
+        </>
       ) : null;
 
     body = (

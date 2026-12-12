@@ -343,3 +343,81 @@ describe('/sessions/{id}/enter: the installed iPhone app asks for Safari (ADR 00
     expect((await enter('b1', { ...safari, token: null })).to).toBe('/login?next=%2Fsessions%2Fb1');
   });
 });
+
+describe('/sessions/{id}/enter: the log line (11 Dec Join incident)', () => {
+  const spyInfo = () => vi.spyOn(console, 'info').mockImplementation(() => {});
+  let info: ReturnType<typeof spyInfo>;
+  beforeEach(() => {
+    info = spyInfo();
+  });
+  afterEach(() => info.mockRestore());
+  /** Every line logged, parsed. */
+  const lines = () => info.mock.calls.map((args) => JSON.parse(String(args[0])));
+
+  it('one line per request: into the call, with the backend status', async () => {
+    replies.join = { status: 200, body: { joined: true, meeting_url: 'https://room.test/x' } };
+    await enter();
+    expect(lines()).toEqual([
+      { evt: 'session_enter', branch: 'call', session_id: 'b1', joinStatus: 200 },
+    ]);
+  });
+
+  it('back to the page: the problem, and both statuses after a 409', async () => {
+    replies.join = { status: 409, body: {} };
+    replies.door = { status: 200, body: { meeting_url: null } };
+    await enter();
+    expect(lines()).toEqual([
+      {
+        evt: 'session_enter',
+        branch: 'page',
+        problem: 'nolink',
+        session_id: 'b1',
+        joinStatus: 409,
+        doorStatus: 200,
+      },
+    ]);
+  });
+
+  it('a network error: failed, with no status', async () => {
+    replies.join = new TypeError('fetch failed');
+    await enter();
+    expect(lines()).toEqual([
+      { evt: 'session_enter', branch: 'page', problem: 'failed', session_id: 'b1' },
+    ]);
+  });
+
+  it('sign-in, a refusal and a prefetch each log their branch', async () => {
+    await enter('b1', { token: null });
+    await enter('b1', { site: 'cross-site' });
+    await enter('b1', { extra: { 'sec-purpose': 'prefetch' } });
+    await enter('a.b');
+    expect(lines()).toEqual([
+      { evt: 'session_enter', branch: 'login', session_id: 'b1' },
+      { evt: 'session_enter', branch: 'refused', session_id: 'b1' },
+      { evt: 'session_enter', branch: 'prefetch', session_id: 'b1' },
+      // An id that fails the check is never written to the log.
+      { evt: 'session_enter', branch: 'refused' },
+    ]);
+  });
+
+  it('never carries the call link, the token or a header', async () => {
+    vi.stubEnv('EDGE_PROXY_SECRET', 'k'.repeat(64));
+    const link = 'https://edufurther.daily.co/room?t=secret-meeting-token';
+    replies.join = { status: 409, body: {} };
+    replies.door = { status: 200, body: { meeting_url: link } };
+    expect((await enter('b1', { token: 'access-tok-123', query: '?open=safari' })).to).toBe(link);
+    const logged = info.mock.calls.flat().map(String).join('\n');
+    expect(info).toHaveBeenCalledTimes(1);
+    for (const secret of [
+      'daily.co',
+      'secret-meeting-token',
+      'access-tok-123',
+      'Bearer',
+      'k'.repeat(64),
+      'http',
+      'same-origin',
+    ]) {
+      expect(logged).not.toContain(secret);
+    }
+  });
+});
