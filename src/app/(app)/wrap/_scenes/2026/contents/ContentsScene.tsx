@@ -9,6 +9,7 @@ import { wrap } from '@/styles/wrap';
 import { GROUND_TONE } from '../../../_engine/grounds';
 import grounds from '../../../_engine/grounds.module.css';
 import type { SceneProps } from '../../../_engine/types';
+import { ArchetypeStamp } from '../../../_parts/ArchetypeStamp';
 import { Confetti } from '../shared/Confetti';
 import { BREAK_LINES, CONTENTS_REST_T, contentsFrame, tileAt } from './contentsFrame';
 import type { ContentsView } from './contentsView';
@@ -151,7 +152,17 @@ export function ContentsScene({ t, reduced, view, ctl }: SceneProps<ContentsView
                 aria-hidden
               />
               <span className={styles.tileIcon} style={{ opacity: tf.labels }}>
-                <Icon name={tile.icon} size={32} filled={tile.key === 'rating'} />
+                {tile.archetype ? (
+                  // The button's name says where it goes; the stamp is the picture.
+                  <ArchetypeStamp
+                    archetype={tile.archetype}
+                    year={view.year}
+                    size="sm"
+                    decorative
+                  />
+                ) : (
+                  <Icon name={tile.icon} size={32} filled={tile.key === 'rating'} />
+                )}
               </span>
               <span className={cx(wrap.head, styles.tileLabel)} style={{ opacity: tf.labels }}>
                 {tile.label}

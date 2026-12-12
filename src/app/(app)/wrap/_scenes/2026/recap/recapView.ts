@@ -1,6 +1,7 @@
-import { ICON_NAMES, type IconName } from '@/components/atoms/Icon/iconNames';
+import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import type { StampArchetype } from '../../../_parts/stampStyle';
 import {
   formatCount,
   formatDecimal,
@@ -14,7 +15,14 @@ import {
 export type TileTone =
   'blueDeep' | 'blue' | 'mint' | 'blueTint' | 'gold' | 'violet' | 'green' | 'mintTint' | 'white';
 
-export type RecapTile = { icon: IconName; stat: string; label: string; tone: TileTone };
+export type RecapTile = {
+  icon: IconName;
+  stat: string;
+  label: string;
+  tone: TileTone;
+  /** The archetype tile draws the archetype's stamp in place of the icon. */
+  archetype?: StampArchetype;
+};
 
 export type RecapView = {
   year: number;
@@ -26,10 +34,6 @@ export type RecapView = {
   /** Which four tiles stay and settle on the poster, in the order they land. */
   keys: [number, number, number, number];
 };
-
-const ICONS: ReadonlySet<string> = new Set(ICON_NAMES);
-const icon = (name: string | null | undefined, fallback: IconName): IconName =>
-  name && ICONS.has(name) ? (name as IconName) : fallback;
 
 /**
  * The year at a glance (LetterV2/V3 scene 14), from the letter's figures. The
@@ -77,7 +81,13 @@ export function recapView(l: WrapLetter): RecapView {
     momentum ? busiestTile : monthsTile,
     // No archetype (v2): the stamps take the middle, so the green tile can't repeat them.
     arch
-      ? { icon: icon(arch.icon, 'anchor'), stat: arch.name, label: C.tileSignature, tone: 'gold' }
+      ? {
+          icon: 'workspace_premium',
+          archetype: arch,
+          stat: arch.name,
+          label: C.tileSignature,
+          tone: 'gold',
+        }
       : stampsTile('gold'),
     {
       icon: 'event_repeat',
@@ -103,18 +113,18 @@ export function recapView(l: WrapLetter): RecapView {
           tone: 'mintTint',
         }
       : top && topTopic === undefined
-      ? {
-          icon: 'lightbulb',
-          stat: `${Math.round(top.pct)}%`,
-          label: `${C.topicsTop} · ${top.displayName.toLowerCase()}`,
-          tone: 'mintTint',
-        }
-      : {
-          icon: 'event_repeat',
-          stat: formatCount(f.returning),
-          label: C.tileReturning,
-          tone: 'mintTint',
-        },
+        ? {
+            icon: 'lightbulb',
+            stat: `${Math.round(top.pct)}%`,
+            label: `${C.topicsTop} · ${top.displayName.toLowerCase()}`,
+            tone: 'mintTint',
+          }
+        : {
+            icon: 'event_repeat',
+            stat: formatCount(f.returning),
+            label: C.tileReturning,
+            tone: 'mintTint',
+          },
     f.rating
       ? { icon: 'star', stat: formatRating(f.rating.value), label: C.ratingLabel, tone: 'white' }
       : {

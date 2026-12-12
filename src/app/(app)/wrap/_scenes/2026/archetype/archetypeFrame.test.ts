@@ -7,19 +7,22 @@ describe('archetype scene maths', () => {
       article: 'The',
       word: 'Anchor',
       line: 'You’re the steady presence the whole community leans on.',
-      icon: 'anchor',
+      stamp: { key: null, name: 'The Anchor', icon: 'anchor' },
       year: 2026,
     });
-    expect(selectArchetype(muhammad())).toMatchObject({ word: 'Wordsmith', icon: 'edit_note' });
+    expect(selectArchetype(muhammad())).toMatchObject({
+      word: 'Wordsmith',
+      stamp: { icon: 'edit_note' },
+    });
   });
 
-  it('keeps a name without "The" whole, and a glyph the icon font lacks falls back', () => {
+  it('keeps a name without "The" whole, and passes the glyph to the stamp as sent', () => {
     const l = goodness();
     l.content.archetype = { key: null, name: 'Bridge Builder', line: 'x', icon: 'not_a_glyph' };
     expect(selectArchetype(l)).toMatchObject({
       article: '',
       word: 'Bridge Builder',
-      icon: 'workspace_premium',
+      stamp: { key: null, name: 'Bridge Builder', icon: 'not_a_glyph' },
     });
   });
 
@@ -38,7 +41,7 @@ describe('archetype scene maths', () => {
       goldOpacity: 1,
       badgeOpacity: 1,
       badgeScale: 1,
-      badgeRotate: -3,
+      badgeRotate: 0,
       nameOpacity: 1,
       nameY: 0,
       lineOpacity: 1,

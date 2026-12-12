@@ -106,52 +106,13 @@
   height: 312px;
   filter: drop-shadow(0 26px 30px rgba(90, 60, 0, 0.45));
 }
-.perf {
-  position: relative;
-  width: 260px;
-  height: 312px;
-  padding: 11px;
-  box-sizing: border-box;
-  background: var(--white);
-}
-.face {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--blue-500);
-}
-.face svg {
+/* The shared stamp is drawn at 150×184; centred in the badge and drawn up to
+   its 260 width (the tilt is the stamp's own). */
+.stamp {
   position: absolute;
-  inset: 0;
-}
-.frame,
-.frameInner {
-  fill: none;
-  stroke: var(--white);
-}
-.frame {
-  stroke-width: 1.6;
-}
-.frameInner {
-  stroke-opacity: 0.5;
-  stroke-width: 0.7;
-}
-.halo {
-  fill: var(--white);
-  fill-opacity: 0.08;
-}
-.pin {
-  fill: var(--wrap-gold-500);
-}
-/* The archetype's glyph, drawn up to the stamp's art size by transform. */
-.glyph {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: flex;
-  color: var(--white);
-  transform: translate(-50%, -50%) scale(3.2);
+  left: 55px;
+  top: 64px;
+  scale: 1.7333;
 }
 
 .reveal {
