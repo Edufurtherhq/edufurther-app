@@ -66,7 +66,7 @@
   box-shadow: inset 0 0 0 2px var(--ink);
   text-align: center;
 }
-.lead {
+.footer .lead {
   font-size: var(--wrap-text-11);
   letter-spacing: 0.08em;
   text-transform: uppercase;
