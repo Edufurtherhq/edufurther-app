@@ -164,7 +164,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       letter: [
         'To whom it may concern,',
         'It is my privilege to recommend Goodness, who has mentored on EduFurther since September 2024.',
-        'Your notes on statements of purpose became the draft three mentees took to their deadlines.',
+        'Goodness’s notes on statements of purpose became the draft three mentees took to their deadlines.',
         'This year, 21 students preparing to study abroad came to Goodness, many with a draft that wasn’t ready and a deadline that wouldn’t move. Goodness gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
       ],
       comparison: {
