@@ -11,7 +11,8 @@ const notFound = vi.fn(() => {
 vi.mock('next/navigation', () => ({ notFound: () => notFound() }));
 vi.mock('./_components/PlatformWrapScreen', () => ({ PlatformWrapScreen: () => null }));
 
-const { default: WrappedPage, generateMetadata, revalidate } = await import('./page');
+const page = await import('./page');
+const { default: WrappedPage, generateMetadata } = page;
 const params = (year: string) => ({ params: Promise.resolve({ year }) });
 
 describe('/wrapped/[year] while the switch is off', () => {
@@ -45,8 +46,10 @@ describe('/wrapped/[year] while the switch is off', () => {
     expect(read).not.toHaveBeenCalled();
   });
 
-  it('is never cached forever: re-read within minutes of a switch flip', () => {
-    expect(revalidate).toBeGreaterThan(0);
-    expect(revalidate).toBeLessThanOrEqual(300);
+  it('renders per request: never asks for a static or cached page', () => {
+    // The root layout reads headers, so ISR fails in production (DYNAMIC_SERVER_USAGE).
+    expect(page).not.toHaveProperty('revalidate');
+    expect(page).not.toHaveProperty('generateStaticParams');
+    expect(page).not.toHaveProperty('dynamic');
   });
 });
