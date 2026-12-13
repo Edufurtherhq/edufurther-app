@@ -12,7 +12,7 @@ export type LetterView = {
   year: number;
   /** "1 Dec 2026". */
   dated: string;
-  /** The server's paragraphs, then the design's closing ones it doesn't say (letterLayout); plain text. */
+  /** The server's paragraphs, cut at a sentence past the page (letterLayout); plain text. */
   paragraphs: string[];
   /** "With thanks from 21 mentees". */
   thanks: string;

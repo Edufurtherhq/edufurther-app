@@ -18,12 +18,27 @@
   overflow: hidden;
   /* The design's page sets no line height: browser normal. */
   line-height: normal;
+  /* One height for every letter (owner, 13 Dec): the design's fullest page,
+     its P.S. ending just above the hint. letterLayout's BODY_PX is this less
+     the stripe, letterhead, footer and P.S. */
+  height: 600px;
+  display: flex;
+  flex-direction: column;
 }
 .stripe {
   height: 8px;
 }
 .body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   padding: 14px var(--space-5) var(--space-4);
+}
+/* Sign-off, seal and P.S.: always at the card's foot. */
+.footer {
+  flex-shrink: 0;
+  margin-top: auto;
 }
 .letterhead {
   display: flex;
@@ -45,6 +60,10 @@
   color: var(--blue-700);
 }
 .paragraphs {
+  /* letterLayout cuts the body to fit at a whole sentence; should a face
+     ever set wider than its estimate, the body gives way, never the footer. */
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -144,16 +163,14 @@
   position: absolute;
   left: var(--space-6);
   right: var(--space-6);
-  top: 666px;
+  /* Below the one-height card (the design's P.S. position). */
+  top: 684px;
   margin: 0;
   font-size: var(--wrap-text-13);
   line-height: 1.4;
   font-weight: 600;
   text-align: center;
   color: var(--navy-900);
-}
-.hintLow {
-  top: 684px;
 }
 .sealArt {
   left: 0;
@@ -174,8 +191,7 @@
     transform-origin: 50% 0;
     scale: var(--wide-fit);
   }
-  .hint,
-  .hintLow {
+  .hint {
     left: 50%;
     right: auto;
     width: 520px;

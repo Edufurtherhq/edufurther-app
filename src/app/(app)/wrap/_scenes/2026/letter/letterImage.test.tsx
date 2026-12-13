@@ -50,4 +50,22 @@ describe('the letter PNG (one rasteriser: vendor/screenshot)', () => {
     expect(h.download).toHaveBeenCalledTimes(1);
     expect(document.querySelector('article')).toBeNull();
   });
+
+  it('draws the one-height page: the footer, P.S. inside it, last in the card, after the body', async () => {
+    const g = goodness();
+    const l = {
+      ...g,
+      state: { ...g.state, ps: 'P.S. Goodness has set out to mentor 25 students.' },
+    };
+    await downloadLetterPng(l, mount);
+    const card = h.drawn!.querySelector('article')!;
+    const body = card.lastElementChild!;
+    const footer = body.lastElementChild!;
+    expect(footer).toHaveTextContent('With gratitude,');
+    expect(footer).toHaveTextContent(/With thanks from \d+ mentees/);
+    expect(footer.lastElementChild).toHaveTextContent(
+      'P.S. Goodness has set out to mentor 25 students.',
+    );
+    expect(footer.previousElementSibling).toHaveTextContent('To whom it may concern,');
+  });
 });

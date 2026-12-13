@@ -1,132 +1,70 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { goodness, light } from '../sceneTestKit';
-import { BODY_PX, QUOTE_MAX, bodyPx, letterParagraphs, lineCount } from './letterLayout';
+import {
+  BODY_PX,
+  LETTER_MAX_WORDS,
+  bodyPx,
+  letterParagraphs,
+  lineCount,
+  sentences,
+  wordCount,
+} from './letterLayout';
 
-const withFigures = (l: WrapLetter, f: Partial<WrapLetter['figures']>): WrapLetter => ({
+const withLetter = (l: WrapLetter, letter: string[], bodyMaxWords: number | null = null) => ({
   ...l,
-  figures: { ...l.figures, ...f },
+  content: { ...l.content, letter, bodyMaxWords },
 });
 
+const long = (n: number) =>
+  Array.from(
+    { length: n },
+    (_, i) => `Sentence ${i + 1} tells one more true thing about the year.`,
+  );
+
 describe('letterParagraphs', () => {
-  it('closes a busy year as LetterV2 does: its words, five stars, the share, the archetype', () => {
-    const g = goodness();
-    // LetterV2's own body: the content file without its personal line.
-    const l: WrapLetter = {
-      ...g,
-      content: { ...g.content, letter: g.content.letter.filter((_, i) => i !== 2) },
-    };
-    const p = letterParagraphs(l);
-    expect(p.slice(0, l.content.letter.length)).toEqual(l.content.letter);
-    expect(p.slice(l.content.letter.length)).toEqual([
-      'Goodness helped them put into words who they are and where they’re going. Every review Goodness received this year was five stars.',
-      'One in every three minutes of mentoring on EduFurther this year was Goodness’s, placing Goodness in the top 6% of our mentors. Our community leans on Goodness, and so do the students whose next chapter began in a conversation with Goodness.',
-      'We call Goodness the Anchor, and we recommend Goodness without reservation.',
+  it('draws the server letter as sent, nothing added, when it fits', () => {
+    for (const l of [goodness(), light()]) {
+      expect(letterParagraphs(l)).toEqual(l.content.letter);
+    }
+  });
+
+  it('cuts a long letter at the end of a whole sentence, last first, keeping the salutation', () => {
+    const body = ['To whom it may concern,', long(10).join(' '), long(10).join(' ')];
+    const p = letterParagraphs(withLetter(goodness(), body));
+    expect(p[0]).toBe('To whom it may concern,');
+    expect(bodyPx(p)).toBeLessThanOrEqual(BODY_PX);
+    expect(wordCount(p)).toBeLessThanOrEqual(LETTER_MAX_WORDS);
+    for (const para of p.slice(1)) expect(para).toMatch(/\.$/);
+    // The cut is a prefix of the letter's own sentences: none reworded, none skipped.
+    expect(p.join(' ')).toBe(body.join(' ').slice(0, p.join(' ').length));
+  });
+
+  it('drops a paragraph the cut empties', () => {
+    const body = ['To whom it may concern,', long(16).join(' '), 'A short last word.'];
+    const p = letterParagraphs(withLetter(goodness(), body));
+    expect(p).not.toContain('A short last word.');
+    expect(p.length).toBe(2);
+  });
+
+  it('reads the word limit from the server when it sends one', () => {
+    const body = ['To whom it may concern,', long(4).join(' ')];
+    expect(letterParagraphs(withLetter(goodness(), body))).toEqual(body);
+    const p = letterParagraphs(withLetter(goodness(), body, 25));
+    expect(wordCount(p)).toBeLessThanOrEqual(25);
+    expect(p[1]).toBe(long(2).join(' '));
+  });
+
+  it('splits sentences after their closing mark and any closing quote', () => {
+    expect(sentences('One. “Two,” she said. Three? Four!')).toEqual([
+      'One.',
+      '“Two,” she said.',
+      'Three?',
+      'Four!',
     ]);
-  });
-
-  it('lets the server’s personal line take the room of the least load-bearing sentence', () => {
-    const p = letterParagraphs(goodness());
-    expect(bodyPx(p)).toBeLessThanOrEqual(BODY_PX.none);
-    expect(p.join(' ')).not.toMatch(/put into words/);
-    expect(p.join(' ')).toMatch(/leans on Goodness/);
-  });
-
-  it('gives a light year the V3 close: momentum and its one review, then the archetype', () => {
-    const l = light();
-    expect(letterParagraphs(l).slice(l.content.letter.length)).toEqual([
-      'Tolu saved the strongest months for last, building momentum as the year moved towards its close. The review Tolu received this year was five stars, and it named exactly what makes Tolu valuable: “Tolu helped me rewrite my personal statement so it finally sounded like me.”',
-      'We call Tolu the Wordsmith, and we recommend Tolu without reservation.',
+    expect(sentences('2,160 minutes, much of it midweek. 6 came back')).toEqual([
+      '2,160 minutes, much of it midweek.',
+      '6 came back',
     ]);
-  });
-
-  it('quotes no review past QUOTE_MAX, and claims nothing from three reviews alone', () => {
-    const long: WrapLetter = {
-      ...light(),
-      reviews: [{ id: null, text: 'x'.repeat(QUOTE_MAX + 1), stars: 5, writtenOn: '2026-11-20' }],
-    };
-    expect(letterParagraphs(long)).toContain(
-      'Tolu saved the strongest months for last, building momentum as the year moved towards its close. The review Tolu received this year was five stars.',
-    );
-    const r = { id: null, text: 'Good.', stars: 5, writtenOn: '2026-11-20' };
-    const three: WrapLetter = { ...light(), reviews: [r, r, r] };
-    expect(letterParagraphs(three).join(' ')).not.toMatch(/five stars/);
-    const four: WrapLetter = { ...light(), reviews: [{ ...r, stars: 4 }] };
-    expect(letterParagraphs(four).join(' ')).not.toMatch(/five stars/);
-  });
-
-  it('puts it into words for a busy documents year only, and leans on the Anchor alone', () => {
-    expect(letterParagraphs(light()).join(' ')).not.toMatch(/put into words/);
-    const other = withFigures(goodness(), {
-      topics: [{ slug: 'school-selection', displayName: 'School', pct: 60 }],
-    });
-    expect(letterParagraphs(other).join(' ')).not.toMatch(/put into words/);
-    const l = goodness();
-    const sage: WrapLetter = {
-      ...l,
-      content: {
-        ...l.content,
-        archetype: { key: 'pathfinder', name: 'The Pathfinder', line: '', icon: 'explore' },
-      },
-    };
-    expect(letterParagraphs(sage).join(' ')).not.toMatch(/leans on/);
-  });
-
-  it('tells the momentum story only for the Momentum Maker stamp', () => {
-    const l = light();
-    const none: WrapLetter = {
-      ...l,
-      content: { ...l.content, stamps: l.content.stamps.filter((s) => s.key !== 'momentum_maker') },
-    };
-    expect(letterParagraphs(none).join(' ')).not.toMatch(/momentum/);
-  });
-
-  it('says "the review" for one five-star review, nothing below five', () => {
-    const one = withFigures({ ...light(), reviews: [] }, { rating: { value: 5, count: 1 } });
-    expect(
-      letterParagraphs(one).some((p) =>
-        p.endsWith('The review Tolu received this year was five stars.'),
-      ),
-    ).toBe(true);
-    const lower = withFigures(goodness(), { rating: { value: 4.8, count: 4 } });
-    expect(letterParagraphs(lower).join(' ')).not.toMatch(/five stars/);
-  });
-
-  it('drops the top clause without a top figure, and the share past one in two', () => {
-    const noTop = withFigures(goodness(), { topPct: null });
-    expect(letterParagraphs(noTop).join(' ')).toContain(
-      'One in every three minutes of mentoring on EduFurther this year was Goodness’s. Our',
-    );
-    const most = withFigures(goodness(), { sharePct: 80 });
-    expect(letterParagraphs(most).join(' ')).not.toMatch(/in every/);
-  });
-
-  it('adds nothing the server letter already says, and no close without an archetype', () => {
-    const l = goodness();
-    const said: WrapLetter = {
-      ...l,
-      content: {
-        ...l.content,
-        archetype: null,
-        letter: [
-          ...l.content.letter,
-          'Put into words. Every review was five stars. One in every three minutes.',
-        ],
-      },
-    };
-    expect(letterParagraphs(said)).toEqual(said.content.letter);
-  });
-
-  it('gives up the least load-bearing sentences when a P.S. leaves less room', () => {
-    const l = goodness();
-    const withPs: WrapLetter = {
-      ...l,
-      state: { ...l.state, ps: 'P.S. Goodness has set out to mentor 25 students.' },
-    };
-    const p = letterParagraphs(withPs);
-    expect(bodyPx(p)).toBeLessThanOrEqual(BODY_PX.ps);
-    const text = p.join(' ');
-    expect(text).not.toMatch(/put into words|leans on/);
-    expect(text).toMatch(/five stars.*in every three.*without reservation/s);
   });
 
   it('wraps by word as the 314px column does', () => {

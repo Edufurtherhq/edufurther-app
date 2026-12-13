@@ -202,6 +202,8 @@ export type WrapContent = {
   /** Sorted by slot. */
   stamps: WrapStamp[];
   letter: string[];
+  /** v2 (backend, coming): the letter body's word limit; null: the page's own (letterLayout). */
+  bodyMaxWords: number | null;
   comparison: { unitLabel: string; unitMinutes: number; count: number; closing: string };
   quizMinutes: { min: number; max: number; step: number; start: number; tolerance: number };
   goals: {
@@ -423,6 +425,7 @@ export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
           icon: s.icon,
         })),
       letter: [...c.letter],
+      bodyMaxWords: c.body_max_words ?? null,
       comparison: {
         unitLabel: c.comparison.unit_label,
         unitMinutes: c.comparison.unit_minutes,
