@@ -51,6 +51,16 @@ describe('reviews', () => {
     expect(screen.getAllByRole('button')).toHaveLength(3);
   });
 
+  it('a review written before stars existed shows its date and no stars, never "0 out of 5"', () => {
+    const view = selectReviews(active());
+    view.reviews = view.reviews.map((r, i) => (i === 0 ? { ...r, stars: null } : r));
+    render(<RatingScene t={1} reduced view={view} ctl={mockCtl()} />);
+    const [first] = screen.getAllByRole('button');
+    expect(first).toHaveTextContent('28 Nov 2026');
+    expect(first!.querySelector('[role="img"]')).toBeNull();
+    expect(screen.queryByRole('img', { name: /Rated 0/ })).toBeNull();
+  });
+
   it('one review is shown whole, not as a button', () => {
     render(<RatingScene t={1} reduced view={selectReviews(light())} ctl={mockCtl()} />);
     expect(screen.queryByRole('button')).toBeNull();

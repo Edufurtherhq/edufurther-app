@@ -1,20 +1,21 @@
 import { activeLetterV2, lightLetterV2 } from './wrapsV2';
+import type { WrapLetter } from '@/lib/api/data/wraps';
 import type {
-  WireWrapEditionSummaryV2,
+  WireWrapEditionSummary,
   WireWrapGoals,
   WireWrapLetter,
-  WireWrapLetterV2,
   WireWrapState,
   WireWrapStatePatch,
-  WireWrapsCurrentV2,
+  WireWrapsCurrent,
 } from '@/lib/api/data/wrapsWire';
 
 /**
- * Mentor Wrap 2026 fixtures (PRD 32, contract v1), typed by the hand-written
- * wire shapes (pendingWraps.ts) so they fail `tsc` the moment the contract
- * moves. Two mentors from the design: Goodness (LetterV2, a high-share year)
- * and Muhammad (LetterV3, a lighter year: Momentum instead of Consistency, no
- * Share). Used by the tests, Storybook, and the phase A mock routes
+ * Mentor Wrap 2026 fixtures (PRD 32), typed by the generated spec so they
+ * fail `tsc` the moment the contract moves. Two mentors from the design:
+ * Goodness (LetterV2, a high-share year) and Muhammad (LetterV3, a lighter
+ * year: Momentum instead of Consistency, no Share), first written for
+ * contract v1; `asV1Letter` gives the scene tests the v1 letter they cover.
+ * Used by the tests, Storybook, and the phase A mock routes
  * (app/api/mock/api/v1/wraps, ENABLE_MOCK_API=1; `MOCK_WRAP` picks the mentor).
  *
  * Every export is a factory: a fresh object per call, so no test or story can
@@ -23,7 +24,7 @@ import type {
 
 export const MOCK_WRAP_KEY = 'mentor_2026';
 
-/** goodness, muhammad: contract v1 letters; active, light: contract v2 (wrapsV2.ts). */
+/** goodness, muhammad: the design's letters; active, light: contract v2's (wrapsV2.ts). */
 export type MockWrapMentor = 'goodness' | 'muhammad' | 'active' | 'light';
 
 const FLAGS = {
@@ -45,8 +46,30 @@ const EDITION = {
   year: 2026,
   window_start: '2026-01-01T00:00:00Z',
   window_end: '2027-01-01T00:00:00Z',
-  letter_date: '2026-12-01',
+  // The edition's live_at, Fri 18 Dec (the production letter's date).
+  letter_date: '2026-12-18T00:00:00Z',
 };
+
+/** Every canonical topic, in the goal quiz's order (the server's `topic_options`). */
+export const CANONICAL_TOPICS = [
+  { key: 'document-preparation', display_name: 'Document preparation' },
+  { key: 'interview-preparation', display_name: 'Interview preparation' },
+  { key: 'test-preparation', display_name: 'Test preparation' },
+  { key: 'school-program-selection', display_name: 'School and program selection' },
+  { key: 'scholarships-financial-aid', display_name: 'Scholarships and financial aid' },
+];
+
+/** A session date per session, month by month (a fixture's stand-in for the server's list). */
+export const datesFor = (months: readonly number[]) =>
+  months.flatMap((n, m) =>
+    Array.from(
+      { length: n },
+      (_, k) => `2026-${String(m + 1).padStart(2, '0')}-${String(3 + k * 2).padStart(2, '0')}`,
+    ),
+  );
+
+/** The letter body's word limit (decision 379). */
+const BODY_MAX_WORDS = 160;
 
 const LIMITS = {
   mentees: [1, 200] as [number, number],
@@ -119,7 +142,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       favourite_day_pct: 33,
       weekdays: [6, 5, 12, 5, 4, 2, 2],
       share_pct: 33.6,
-      top_pct: 6,
+      top_pct: null,
       topics: [
         { slug: 'document-preparation', display_name: 'Document preparation', pct: 42 },
         { slug: 'scholarships-financial-aid', display_name: 'Scholarships & funding', pct: 23 },
@@ -128,9 +151,19 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         { slug: 'test-preparation', display_name: 'Test prep', pct: 7 },
       ],
       rating: { value: 5.0, count: 4 },
+      no_show_sessions: 0,
+      first_session_date: '2024-09-20',
+      session_dates: datesFor([3, 11, 3, 2, 0, 2, 2, 3, 3, 3, 2, 2]),
+      top_topic: {
+        key: 'document-preparation',
+        display_name: 'Document preparation',
+        sessions: 15,
+      },
+      topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
     },
     content: {
       archetype: {
+        key: 'anchor',
         name: 'The Anchor',
         line: 'You’re the steady presence the whole community leans on.',
         icon: 'anchor',
@@ -138,6 +171,8 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       stamps: [
         {
           slot: 1,
+          key: 'founding_mentor',
+          category: 'joining',
           name: 'Founding mentor',
           sub: 'Est. 2024',
           caption_1: 'You were here from the very first year of EduFurther.',
@@ -146,6 +181,8 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         },
         {
           slot: 2,
+          key: 'first_light',
+          category: 'activity',
           name: 'First Light',
           sub: 'Jan – Apr 2026',
           caption_1: 'Your 2026 started bright.',
@@ -154,6 +191,8 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         },
         {
           slot: 3,
+          key: 'midweek_mvp',
+          category: 'day',
           name: 'Midweek Ally',
           sub: 'Wednesday · 33%',
           caption_1: 'Right in the middle of a busy week, you made time.',
@@ -167,6 +206,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         'Goodness’s notes on statements of purpose became the draft three mentees took to their deadlines.',
         'This year, 21 students working on their grad school applications came to Goodness, many with a draft that wasn’t ready and a deadline that wouldn’t move. Goodness gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
       ],
+      body_max_words: BODY_MAX_WORDS,
       comparison: {
         unit_label: 'university lectures',
         unit_minutes: 90,
@@ -205,6 +245,17 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       ],
       carousel_quote_review_id: '0192f0c4-0000-7000-8000-000000000001',
     },
+    tier: 'active',
+    rules: {
+      minutes_guess: true,
+      day_guess: true,
+      month_view: 'bars',
+      mentees_view: 'icons',
+      show_all_time_mentees: true,
+      show_all_time_sessions: true,
+      travel: { route: 'round_trip', count: 3, almost: true },
+    },
+    reviews: [],
     state: wrapStateFixture(state),
   };
 }
@@ -265,9 +316,19 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         { slug: 'document-preparation', display_name: 'Document preparation', pct: 40 },
       ],
       rating: { value: 4.8, count: 2 },
+      no_show_sessions: 0,
+      first_session_date: '2025-03-15',
+      session_dates: datesFor([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, 0]),
+      top_topic: {
+        key: 'school-program-selection',
+        display_name: 'School and program selection',
+        sessions: 3,
+      },
+      topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
     },
     content: {
       archetype: {
+        key: 'wordsmith',
         name: 'The Wordsmith',
         line: 'You help people find the words for where they want to go.',
         icon: 'edit_note',
@@ -275,6 +336,8 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       stamps: [
         {
           slot: 1,
+          key: 'trailblazer',
+          category: 'joining',
           name: 'Trailblazer',
           sub: 'Est. 2025',
           caption_1: 'You joined when EduFurther was still finding its feet.',
@@ -283,6 +346,8 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         },
         {
           slot: 2,
+          key: 'momentum_maker',
+          category: 'activity',
           name: 'Momentum Maker',
           sub: 'May – Nov 2026',
           caption_1: 'Your year built up, month by month.',
@@ -291,6 +356,8 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         },
         {
           slot: 3,
+          key: 'weekend_hero',
+          category: 'day',
           name: 'Weekend Hero',
           sub: 'Saturday · 60%',
           caption_1: 'You gave your Saturdays to someone else’s future.',
@@ -304,6 +371,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         'Your questions helped two mentees choose a programme they were sure of.',
         'This year, 4 students came to Muhammad for help choosing where to apply. Muhammad gave them 240 minutes, most of it on a Saturday.',
       ],
+      body_max_words: BODY_MAX_WORDS,
       comparison: {
         unit_label: 'class periods',
         unit_minutes: 40,
@@ -329,14 +397,22 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       ],
       carousel_quote_review_id: '0192f0c4-0000-7000-8000-000000000011',
     },
+    tier: 'light',
+    rules: {
+      minutes_guess: false,
+      day_guess: false,
+      month_view: 'calendar',
+      mentees_view: 'cards',
+      show_all_time_mentees: false,
+      show_all_time_sessions: false,
+      travel: { route: 'lagos_accra', count: 3, almost: false },
+    },
+    reviews: [],
     state: wrapStateFixture(state),
   };
 }
 
-const LETTERS: Record<
-  MockWrapMentor,
-  (state: Partial<WireWrapState>) => WireWrapLetter | WireWrapLetterV2
-> = {
+const LETTERS: Record<MockWrapMentor, (state: Partial<WireWrapState>) => WireWrapLetter> = {
   goodness: goodnessLetter,
   muhammad: muhammadLetter,
   active: (s) => activeLetterV2(s),
@@ -346,13 +422,13 @@ const LETTERS: Record<
 export const mockWrapLetter = (
   who: MockWrapMentor,
   state: Partial<WireWrapState> = {},
-): WireWrapLetter | WireWrapLetterV2 => LETTERS[who](state);
+): WireWrapLetter => LETTERS[who](state);
 
 /** /current's edition for a letter and its state. */
 export function wrapEditionFixture(
-  letter: WireWrapLetter | WireWrapLetterV2,
-  over: Partial<WireWrapEditionSummaryV2> = {},
-): WireWrapEditionSummaryV2 {
+  letter: WireWrapLetter,
+  over: Partial<WireWrapEditionSummary> = {},
+): WireWrapEditionSummary {
   const s = letter.state;
   return {
     key: letter.edition.key,
@@ -368,8 +444,8 @@ export function wrapEditionFixture(
     banner_dismissed: s.banner_dismissed,
     banner: {
       first_name: letter.mentor.first_name,
-      // v2 (backend #794): no archetype, no key and no icon. A v1 letter has no key.
-      archetype_key: (letter as WireWrapLetterV2).content.archetype?.key ?? null,
+      // No archetype: no key and no icon.
+      archetype_key: letter.content.archetype?.key ?? null,
       archetype_icon: letter.content.archetype?.icon ?? null,
       body: letter.content.banner_body,
     },
@@ -377,9 +453,7 @@ export function wrapEditionFixture(
   };
 }
 
-export function wrapsCurrentFixture(
-  letters: (WireWrapLetter | WireWrapLetterV2)[],
-): WireWrapsCurrentV2 {
+export function wrapsCurrentFixture(letters: WireWrapLetter[]): WireWrapsCurrent {
   return { editions: letters.map((l) => wrapEditionFixture(l)) };
 }
 
@@ -433,7 +507,7 @@ export function mockWrapMentor(): MockWrapMentor | null {
 }
 
 /** The mock's letter for `key` with its saved state, or null (a 404). */
-export function mockWrapLetterFor(key: string): WireWrapLetter | WireWrapLetterV2 | null {
+export function mockWrapLetterFor(key: string): WireWrapLetter | null {
   const who = mockWrapMentor();
   if (!who || key !== MOCK_WRAP_KEY) return null;
   return { ...mockWrapLetter(who), state: mockWrapState() };
@@ -450,4 +524,33 @@ export function mockGoalsBody(body: unknown): WireWrapGoals | null {
     b[k] <= LIMITS[k][1];
   if (!within('mentees') || !within('hours') || !within('sessions')) return null;
   return { mentees: b.mentees as number, hours: b.hours as number, sessions: b.sessions as number };
+}
+
+/**
+ * A letter as contract v1 read (BE #788), for the scene tests that cover the
+ * v1 paths the scenes keep: the app shape with every v2 field at its v1 value.
+ * The server sends v2 on every letter now, so no wire fixture is v1.
+ */
+export function asV1Letter(l: WrapLetter): WrapLetter {
+  // v1 sent no top topic at all (the topics scene then ranks `topics`).
+  const { topTopic: _absent, ...figures } = l.figures;
+  return {
+    ...l,
+    tier: null,
+    rules: null,
+    reviews: [],
+    figures: {
+      ...figures,
+      firstSessionDate: null,
+      sessionDates: [],
+      topicOptions: null,
+      noShowSessions: null,
+    },
+    content: {
+      ...l.content,
+      archetype: l.content.archetype && { ...l.content.archetype, key: null },
+      stamps: l.content.stamps.map((s) => ({ ...s, key: null, category: null })),
+      bodyMaxWords: null,
+    },
+  };
 }

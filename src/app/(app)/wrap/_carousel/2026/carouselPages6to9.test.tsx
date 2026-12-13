@@ -19,7 +19,9 @@ const keysOf = (l: WrapLetter) => resolvePages(CAROUSEL_2026, l.carouselPages, l
 
 describe('page 6, share', () => {
   it('says the share by name, with the letter’s "1 in every N"', () => {
-    const l = goodness();
+    // A v1 letter's comparison (the spec sends null since 12 Dec).
+    const g = goodness();
+    const l = { ...g, figures: { ...g.figures, topPct: 6 } };
     renderPages(l, ['share']);
     expect(screen.getByText('33.6')).toBeInTheDocument();
     expect(

@@ -18,7 +18,7 @@ type Note = {
   text: string;
   by:
     | { kind: 'quote'; firstName: string | null; score: number }
-    | { kind: 'review'; firstName: string | null; stars: number; writtenOn: string };
+    | { kind: 'review'; firstName: string | null; stars: number | null; writtenOn: string };
 };
 
 const fromQuote = (q: WrapQuote): Note => ({
@@ -199,16 +199,19 @@ function ReviewByline({
   writtenOn,
 }: {
   firstName: string | null;
-  stars: number;
+  stars: number | null;
   writtenOn: string;
 }) {
   const meta = (
     <>
-      <span className={styles.reviewStars} role="img" aria-label={C.reviewStars(stars)}>
-        {Array.from({ length: 5 }, (_, s) => (
-          <Icon key={s} name="star" size={16} filled={s < stars} />
-        ))}
-      </span>
+      {/* A review from before stars existed: the date alone, never "0 out of 5". */}
+      {stars !== null && (
+        <span className={styles.reviewStars} role="img" aria-label={C.reviewStars(stars)}>
+          {Array.from({ length: 5 }, (_, s) => (
+            <Icon key={s} name="star" size={16} filled={s < stars} />
+          ))}
+        </span>
+      )}
       <span className={cx(wrap.mono, styles.score)}>{formatLetterDate(writtenOn, 'short')}</span>
     </>
   );

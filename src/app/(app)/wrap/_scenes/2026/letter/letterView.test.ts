@@ -9,7 +9,7 @@ describe('letterView', () => {
   });
   it('reads the page from the letter', () => {
     const v = letterView(goodness());
-    expect(v.dated).toBe('1 Dec 2026');
+    expect(v.dated).toBe('18 Dec 2026');
     expect(v.paragraphs[0]).toBe('To whom it may concern,');
     expect(v.thanks).toMatch(/^With thanks from \d+ mentees?$/);
   });
