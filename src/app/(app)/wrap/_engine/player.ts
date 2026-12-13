@@ -82,6 +82,7 @@ export class Player<L> {
       startedAt: 0,
       durationMs: first?.durationMs ?? 0,
       t: 0,
+      restT: first?.restT ?? 1,
       dwell: 0,
       dwellAt: 0,
       mode: first?.initialMode ?? 'wait',
@@ -203,6 +204,7 @@ export class Player<L> {
       this.time.now(),
       s.durationMs,
       this.config.reduced,
+      s.restT,
     );
     this.publish();
     this.config.onEnter?.(s.key, index);
@@ -254,7 +256,7 @@ export class Player<L> {
 
   private snapshot(): PlayerView {
     const c = this.clock;
-    const fill = barFill(c, readingMs(c.mode, this.clockConfig()));
+    const fill = barFill(c, readingMs(c.mode, this.clockConfig(), c.durationMs));
     return {
       index: c.index,
       t: c.t,

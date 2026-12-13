@@ -117,6 +117,13 @@ export type SceneDef<L, V = unknown> = {
   initialMode: SceneMode;
   /** Reading-time floor in `dwell` mode (LetterV2 SEC). */
   minDwellSeconds?: number;
+  /**
+   * The point (0..1 of its own timeline) where its content is all on screen
+   * and still: the reading time is held there. A scene whose timeline ends
+   * on a hand-off into the next (contents' tile growing full-screen) sets it
+   * before that, so nobody reads a blank exit frame. Default 1.
+   */
+  restT?: number;
   /** The frame's ground at `t` (some scenes change it mid-way). */
   ground: (t: number) => Ground;
   /** The wipe this scene comes in with (PlatformWrap's own per scene); else the letter's rotation. */

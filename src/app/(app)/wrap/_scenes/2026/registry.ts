@@ -6,6 +6,7 @@ import { GOLD_AT, selectArchetype } from './archetype/archetypeFrame';
 import { ArchetypeScene } from './archetype/ArchetypeScene';
 import { selectConsistency } from './consistency/consistencyFrame';
 import { ConsistencyScene } from './consistency/ConsistencyScene';
+import { CONTENTS_REST_T } from './contents/contentsFrame';
 import { ContentsScene } from './contents/ContentsScene';
 import { selectContents } from './contents/contentsView';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
@@ -68,10 +69,13 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     Component: MemberSinceScene,
   }),
   // The break, then the grid: a tile per scene this letter plays (each scene's `tile`).
+  // It ends handing off (its first tile grows full-screen into the next scene),
+  // so it is read at the grid at rest.
   contents: defineScene({
     key: 'contents',
     durationMs: 18000,
     initialMode: 'timeline',
+    restT: CONTENTS_REST_T,
     ground: () => 'blueDeep',
     // Read when a letter opens, after the registry exists.
     select: (l: WrapLetter) => selectContents(l, REGISTRY_2026),
