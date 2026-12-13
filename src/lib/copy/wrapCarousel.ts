@@ -114,6 +114,29 @@ export const WRAP_CAROUSEL_COPY = {
   psBook: 'I mentor on EduFurther. Book a session with me.',
 } as const;
 
+/** The carousel board in the letter dialog (CarouselV2/V3.dc.html, around the pages). */
+export const WRAP_BOARD_COPY = {
+  back: 'Back to your letter',
+  kicker: 'LinkedIn carousel',
+  /** "Goodness's 2026, page by page." */
+  title: (first: string, year: number) => ({
+    lead: `${possessive(first)} ${year}, `,
+    ital: 'page by page.',
+  }),
+  /** The carousel as a whole, for a screen reader. */
+  region: (first: string) => `${possessive(first)} LinkedIn carousel`,
+  counter: (n: number) => `${n} ${plural(n, 'page', 'pages')} · 1080 × 1350 px.`,
+  prev: 'Previous page',
+  next: 'Next page',
+  allPages: 'All pages',
+  showPage: (n: number, label: string) => `Show page ${n}: ${label}`,
+  postLabel: 'Post text · edit before posting',
+  copy: 'Copy post text',
+  copied: 'Post text copied',
+  /** The clipboard said no: the text is selected for them instead. */
+  copyFailed: "Couldn't copy. The text is selected, so press Ctrl+C (⌘C on a Mac).",
+} as const;
+
 /**
  * The archetype's line as the carousel says it (CarouselV2/V3): the
  * server's line speaks to the mentor ("you were already there"); a public

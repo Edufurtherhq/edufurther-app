@@ -136,8 +136,9 @@ const WIPES: readonly WipeDir[] = ['b', 'r', 't', 'l', 'c'];
 /** The design picks the wipe by the target position. */
 export const wipeFor = (index: number): WipeDir => WIPES[index % WIPES.length] ?? 'b';
 
-/** clip-path for a wipe at eased progress `e` (0 hidden → 1 covering). */
-export function wipeClip(dir: WipeDir, e: number): string {
+/** clip-path for a wipe at eased progress `e` (0 hidden → 1 covering). The
+    circle grows from `at`: the letter's 55% down, the carousel's centre. */
+export function wipeClip(dir: WipeDir, e: number, at = '50% 55%'): string {
   const r = ((1 - e) * 100).toFixed(2);
   switch (dir) {
     case 'b':
@@ -149,7 +150,7 @@ export function wipeClip(dir: WipeDir, e: number): string {
     case 'l':
       return `inset(0 ${r}% 0 0)`;
     default:
-      return `circle(${(e * 120).toFixed(1)}% at 50% 55%)`;
+      return `circle(${(e * 120).toFixed(1)}% at ${at})`;
   }
 }
 

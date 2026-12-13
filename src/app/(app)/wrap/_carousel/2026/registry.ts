@@ -1,5 +1,6 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_CAROUSEL_COPY as C } from '@/lib/copy/wrapCarousel';
+import { stampGlyph } from '../../_parts/stampStyle';
 import { definePage, type CarouselRegistry } from '../types';
 import type { CarouselGround } from './CarouselPage';
 import { ArchetypePage } from './pages/ArchetypePage';
@@ -29,6 +30,7 @@ const consistency = definePage({
   key: 'consistency',
   ground: 'blueTint',
   label: C.label.consistency,
+  icon: 'calendar_month',
   select: selectConsistencyPage,
   Component: ConsistencyPage,
 });
@@ -47,6 +49,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'letter',
     ground: 'blue',
     label: C.label.letter,
+    icon: 'mail',
     select: selectLetterPage,
     Component: LetterPage,
   }),
@@ -54,6 +57,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'minutes',
     ground: 'blueDeep',
     label: C.label.minutes,
+    icon: 'schedule',
     select: selectMinutesPage,
     Component: MinutesPage,
   }),
@@ -61,15 +65,19 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'reach',
     ground: 'mint',
     label: C.label.reach,
+    icon: 'groups',
     select: selectReachPage,
     Component: ReachPage,
   }),
   consistency,
-  momentum: { ...consistency, key: 'momentum' },
+  // CarouselV3 names this page Momentum, with its own thumbnail glyph.
+  momentum: { ...consistency, key: 'momentum', icon: 'trending_up' },
   rhythm: definePage({
     key: 'rhythm',
     ground: 'violet',
     label: C.label.rhythm,
+    // A weekend favourite gets the weekend glyph (CarouselV3), a weekday the week's (V2).
+    icon: (l) => (l.figures.favouriteDay >= 6 ? 'weekend' : 'event_repeat'),
     select: selectRhythmPage,
     Component: RhythmPage,
   }),
@@ -77,6 +85,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'share',
     ground: 'forest',
     label: C.label.share,
+    icon: 'pie_chart',
     select: selectSharePage,
     Component: SharePage,
   }),
@@ -84,6 +93,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'topics',
     ground: 'mintTint',
     label: C.label.topics,
+    icon: 'description',
     select: selectTopicsPage,
     Component: TopicsPage,
   }),
@@ -91,6 +101,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'rating',
     ground: 'paper',
     label: C.label.rating,
+    icon: 'star',
     select: selectRatingPage,
     Component: RatingPage,
   }),
@@ -98,6 +109,8 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'archetype',
     ground: 'gold',
     label: C.label.archetype,
+    // The archetype's own glyph, as its stamp draws it (CarouselV2 anchor, V3 history_edu).
+    icon: (l) => stampGlyph(l.content.archetype?.icon ?? '', 'history_edu'),
     select: selectArchetypePage,
     Component: ArchetypePage,
   }),
@@ -105,6 +118,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'ps',
     ground: 'navy',
     label: C.label.ps,
+    icon: 'flight',
     select: selectPsPage,
     Component: PsPage,
   }),
