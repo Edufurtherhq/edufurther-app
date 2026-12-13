@@ -214,6 +214,8 @@ export type AnalyticsEvents = {
   wrap_quiz_answered: { edition: string; scene_key: string; correct: boolean };
   wrap_goals_skipped: { edition: string };
   wrap_letter_downloaded: { edition: string };
+  /** Share opened the LinkedIn carousel board in the letter. */
+  wrap_carousel_opened: { edition: string };
   wrap_carousel_downloaded: { edition: string };
   wrap_post_copied: { edition: string };
   /** The Card/Wide choice on a large screen changed (not sent in a preview). */

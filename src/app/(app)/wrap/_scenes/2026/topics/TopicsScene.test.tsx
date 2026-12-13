@@ -11,7 +11,7 @@ describe('TopicsScene', () => {
     const { rerender } = render(<TopicsScene t={1} reduced={false} view={view} ctl={ctl} />);
     fireEvent.click(screen.getByRole('button', { name: 'Interview prep' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
-    expect(ctl.answer).toHaveBeenCalledWith('interview-preparation');
+    expect(ctl.answer).toHaveBeenCalledWith('interview-preparation', { correct: false });
     expect(ctl.setMode).toHaveBeenCalledWith('dwell', ANSWER_MS);
 
     rerender(<TopicsScene t={1} reduced={false} view={view} ctl={ctl} />);

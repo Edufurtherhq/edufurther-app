@@ -1,7 +1,7 @@
 import { domToCanvas } from 'modern-screenshot';
 
 /**
- * A drawn element as a JPEG, through modern-screenshot (the only place it is
+ * A drawn element as a JPEG or a PNG, through modern-screenshot (the only place it is
  * imported; load this module with import() where it's used, so it never
  * rides in a page's bundle).
  *
@@ -22,15 +22,19 @@ import { domToCanvas } from 'modern-screenshot';
  *   (`fixSvgXmlDecode` redraws `drawImageInterval` ms apart for this; the
  *   defaults stay). A blank draw is also tried once more.
  * - Canvas memory is the limit on iOS: each canvas is emptied (0×0) as soon
- *   as its JPEG is out, so only one page's pixels are held at a time.
+ *   as its image is out, so only one page's pixels are held at a time.
+ * The one rasteriser for the wrap: the carousel PDF's pages (JPEG) and the
+ * letter's PNG both come through here.
  */
 export type CaptureOptions = {
   width: number;
   height: number;
   /** Output pixels per CSS pixel (2.5: 432×540 → 1080×1350). */
   scale: number;
-  /** JPEG quality, 0..1. */
-  quality: number;
+  /** `jpeg` (the default) or `png`. */
+  type?: 'jpeg' | 'png';
+  /** JPEG quality, 0..1 (a PNG is lossless). */
+  quality?: number;
 };
 
 /** True when the canvas is one flat colour (or empty): the draw failed. */
@@ -52,14 +56,14 @@ function isBlank(canvas: HTMLCanvasElement): boolean {
   return true;
 }
 
-const toJpeg = (canvas: HTMLCanvasElement, quality: number) =>
-  new Promise<Uint8Array>((resolve, reject) => {
+const encode = (canvas: HTMLCanvasElement, type: 'jpeg' | 'png', quality?: number) =>
+  new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
-        if (!blob) return reject(new Error('canvas gave no JPEG'));
+        if (!blob) return reject(new Error(`canvas gave no ${type}`));
         blob.arrayBuffer().then((b) => resolve(new Uint8Array(b)), reject);
       },
-      'image/jpeg',
+      `image/${type}`,
       quality,
     );
   });
@@ -80,7 +84,10 @@ async function imagesReady(node: HTMLElement) {
   );
 }
 
-export async function captureJpeg(node: HTMLElement, o: CaptureOptions): Promise<Uint8Array> {
+export async function captureImage(
+  node: HTMLElement,
+  o: CaptureOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
   await imagesReady(node);
   const draw = () => domToCanvas(node, { width: o.width, height: o.height, scale: o.scale });
   let canvas = await draw();
@@ -93,7 +100,7 @@ export async function captureJpeg(node: HTMLElement, o: CaptureOptions): Promise
     }
   }
   try {
-    return await toJpeg(canvas, o.quality);
+    return await encode(canvas, o.type ?? 'jpeg', o.quality);
   } finally {
     release(canvas);
   }

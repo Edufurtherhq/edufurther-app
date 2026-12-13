@@ -10,12 +10,13 @@ import { track } from '@/lib/analytics/track';
 import { WRAP_BOARD_COPY as C, WRAP_CAROUSEL_COPY as P } from '@/lib/copy/wrapCarousel';
 import { cx } from '@/lib/utils/cx';
 import { downloadFile } from '@/lib/utils/download';
+import { wrapFileName } from '@/lib/wrap/fileName';
 import { useLatest } from '@/lib/utils/useLatest';
 import { wrap } from '@/styles/wrap';
 import { wipeClip } from '../../_engine/timeline';
 import { useViewport } from '../../_shell/useFit';
 import type { PageContext, ResolvedPage } from '../types';
-import { CarouselExport, carouselFileName } from './CarouselExport';
+import { CarouselExport } from './CarouselExport';
 import { CarouselPage, groundAttrs, type CarouselGround } from './CarouselPage';
 import { CarouselPostText } from './CarouselPostText';
 import { pageMotion } from './pageMotion';
@@ -60,6 +61,16 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
 
+  // The board mounts when Share opens it: counted once per opening (the ref
+  // keeps Strict Mode's second effect run from counting it twice).
+  const edition = letter.edition.key;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    track('wrap_carousel_opened', { edition });
+  }, [edition]);
+
   const [toast, setToast] = useTimedToast<{ text: string; stamp: number }>(TOAST_MS);
   const say = useCallback(
     (text: string) => setToast((s) => ({ text, stamp: (s?.stamp ?? 0) + 1 })),
@@ -80,7 +91,7 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
   };
   const onDone = (pdf: Uint8Array<ArrayBuffer>) => {
     endExport();
-    downloadFile(carouselFileName(year, first), pdf, 'application/pdf');
+    downloadFile(wrapFileName(year, first, 'pdf'), pdf, 'application/pdf');
     say(C.saved(pages.length));
     track('wrap_carousel_downloaded', { edition: letter.edition.key });
   };

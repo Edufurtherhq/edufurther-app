@@ -45,9 +45,10 @@ export type SceneControls = {
    * Record this scene's quiz answer (PRD 32: kept for metrics only). The
    * letter sends it for the scene on screen; a preview sends nothing. It is
    * also kept for this playback (`answered`); `{ send: false }` only keeps it
-   * (a reveal, which is not a quiz answer).
+   * (a reveal, which is not a quiz answer). `correct`: whether the guess was
+   * right, as the scene judges it (counted: wrap_quiz_answered).
    */
-  answer: (answer: number | string, opts?: { send?: boolean }) => void;
+  answer: (answer: number | string, opts?: { send?: boolean; correct?: boolean }) => void;
   /**
    * The answer a scene was given earlier in this playback, if any: going back
    * to a quiz opens on its answer, as the design does, not on the question.
@@ -69,6 +70,13 @@ export type LetterGoals = { mentees: number; hours: number; sessions: number };
  * `failed` anything else (offline, 5xx): worth trying again.
  */
 export type WriteOutcome = 'ok' | 'sealed' | 'invalid' | 'off' | 'failed';
+
+/**
+ * Draws a node off screen, in the page's own React tree (a portal on
+ * <body>), until the returned function takes it away: how a download draws
+ * a scene to capture it, with no second React root.
+ */
+export type MountOffscreen = (node: ReactNode) => () => void;
 
 /** The letter's writes, as the page provides them to the shell. */
 export type LetterWrites = Pick<SceneControls, 'saveGoals' | 'seal'>;

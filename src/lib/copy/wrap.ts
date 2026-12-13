@@ -204,7 +204,6 @@ export const WRAP_COPY = {
   sealAction: 'Press and hold to seal your letter',
   sealDone: 'Letter sealed',
   sealFailed: "Couldn't seal your letter. Try again.",
-  letterFile: (year: number) => `edufurther-${year}-letter.png`,
   // Member since (scene 2): the date, the all-time figures, stamp 1.
   memberSince: 'Member since',
   storyStarted: (weekday: string) => `Our story started on a ${weekday} in `,

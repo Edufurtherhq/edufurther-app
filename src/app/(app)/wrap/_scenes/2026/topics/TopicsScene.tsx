@@ -53,8 +53,9 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
     if (pick !== null) return;
     ctl.firstTap();
     ctl.cue(EVENT_CUES.tap);
-    ctl.cueState({ done: true, wrong: options[k]!.key !== quiz.answer });
-    ctl.answer(options[k]!.key);
+    const correct = options[k]!.key === quiz.answer;
+    ctl.cueState({ done: true, wrong: !correct });
+    ctl.answer(options[k]!.key, { correct });
     setPick(k);
     ctl.setMode('dwell', ANSWER_MS);
   };

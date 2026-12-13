@@ -111,7 +111,7 @@ describe('LetterShell', () => {
           {
             ...scene('rhythm'),
             render: ({ ctl }) => (
-              <button type="button" onClick={() => ctl.answer(3)}>
+              <button type="button" onClick={() => ctl.answer(3, { correct: true })}>
                 Wednesday
               </button>
             ),
@@ -128,7 +128,7 @@ describe('LetterShell', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
-    expect(onAnswer).toHaveBeenCalledWith('rhythm', 3);
+    expect(onAnswer).toHaveBeenCalledWith('rhythm', 3, true);
   });
 
   it('keeps an answer for the playback; one kept only is not sent', () => {

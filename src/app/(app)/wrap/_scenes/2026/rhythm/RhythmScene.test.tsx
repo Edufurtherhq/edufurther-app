@@ -44,7 +44,7 @@ describe('RhythmScene', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Friday' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', 12000);
-    expect(ctl.answer).toHaveBeenCalledWith(5);
+    expect(ctl.answer).toHaveBeenCalledWith(5, { correct: false });
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getAllByText('You guessed Friday. Close, but…').length).toBeGreaterThan(0);
     expect(screen.getByText('Wednesday.')).toBeInTheDocument();

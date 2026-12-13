@@ -167,6 +167,7 @@ export function LetterShell<L>({
                       // Wide: the label is drawn (OptionB), and names it.
                       aria-label={at === 'wide' ? undefined : C.download}
                       aria-busy={busy || undefined}
+                      aria-disabled={busy || undefined}
                       onClick={() => void download(say)}
                     >
                       <Icon name="download" size={24} />

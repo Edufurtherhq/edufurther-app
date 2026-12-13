@@ -17,7 +17,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/analytics/track', () => ({ track: h.track }));
 // The capture needs a real browser; its seam answers with a tiny real JPEG.
-vi.mock('@/lib/vendor/screenshot', () => ({ captureJpeg: h.capture }));
+vi.mock('@/lib/vendor/screenshot', () => ({ captureImage: h.capture }));
 vi.mock('@/lib/utils/download', () => ({ downloadFile: h.download }));
 /** SOI, SOF0 1080×1350 RGB, EOI: enough for the PDF writer. */
 const JPEG = new Uint8Array([
@@ -30,6 +30,8 @@ const pagesOf = (l: WrapLetter) => resolvePages(CAROUSEL_2026, l.carouselPages, 
 function open(l: WrapLetter = goodness(), onBack = vi.fn()) {
   const pages = pagesOf(l);
   render(<CarouselView letter={l} pages={pages} reduced onBack={onBack} />);
+  // Opening is counted on mount (its own test); each test counts from here.
+  h.track.mockClear();
   return { pages, onBack };
 }
 
@@ -165,6 +167,14 @@ describe('CarouselView (CarouselV2/V3 board)', () => {
   });
 });
 
+describe('opening the board (wrap_carousel_opened)', () => {
+  it('is counted once, with the edition, when the board mounts', () => {
+    const l = goodness();
+    render(<CarouselView letter={l} pages={pagesOf(l)} reduced onBack={() => {}} />);
+    expect(h.track.mock.calls).toEqual([['wrap_carousel_opened', { edition: l.edition.key }]]);
+  });
+});
+
 describe('Download carousel PDF', () => {
   it('draws every page still, one at a time, then saves the PDF, says so and counts it', async () => {
     const l = goodness();
@@ -253,15 +263,5 @@ describe('no mentee name reaches the board or its post text', () => {
     expect(
       (screen.queryByRole('textbox') as HTMLTextAreaElement | null)?.value ?? '',
     ).not.toContain(SENTINEL);
-  });
-});
-
-describe('carouselFileName', () => {
-  it('plain letters, digits and dashes; accents folded; never empty', async () => {
-    const { carouselFileName } = await import('./CarouselExport');
-    expect(carouselFileName(2026, 'Goodness')).toBe('EduFurther-Wrap-2026-Goodness.pdf');
-    expect(carouselFileName(2026, 'Adébáyọ̀ Jr.')).toBe('EduFurther-Wrap-2026-Adebayo-Jr.pdf');
-    expect(carouselFileName(2026, '../../x')).toBe('EduFurther-Wrap-2026-x.pdf');
-    expect(carouselFileName(2026, '李')).toBe('EduFurther-Wrap-2026-Mentor.pdf');
   });
 });

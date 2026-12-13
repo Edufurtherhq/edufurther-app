@@ -14,16 +14,6 @@ export const PDF_PAGE = { width: 1080, height: 1350 } as const;
 const SCALE = PDF_PAGE.width / 432;
 const QUALITY = 0.9;
 
-/** "EduFurther-Wrap-2026-Goodness.pdf": the name as plain letters, digits and dashes. */
-export function carouselFileName(year: number, first: string): string {
-  const safe = first
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return `EduFurther-Wrap-${year}-${safe || 'Mentor'}.pdf`;
-}
-
 const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 export type CarouselExportProps = {
@@ -55,13 +45,13 @@ export function CarouselExport({ pages, ctx, onProgress, onDone, onFail }: Carou
     let live = true;
     const run = async () => {
       report.current.onProgress(i + 1, pages.length);
-      const { captureJpeg } = await import('@/lib/vendor/screenshot');
+      const { captureImage } = await import('@/lib/vendor/screenshot');
       // Laid out and painted before it is read.
       await frame();
       await frame();
       const node = host.current?.firstElementChild;
       if (!live || !(node instanceof HTMLElement)) return;
-      const jpeg = await captureJpeg(node, {
+      const jpeg = await captureImage(node, {
         width: 432,
         height: 540,
         scale: SCALE,

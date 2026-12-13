@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { resetForTests, setBlocked, setConsent, type Sink } from '@/lib/analytics/track';
+import { isPreviewing, previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewStore';
 import { goodnessLetter, wrapEditionFixture } from '@/lib/api/mock/wraps';
 import {
   toWrapEdition,
@@ -36,7 +38,12 @@ vi.mock('@/lib/api/data/wraps', async (orig) => ({
   usePutWrapGoals: () => ({ mutateAsync: h.putGoals }),
   useSealWrapLetter: () => ({ mutateAsync: h.seal }),
 }));
-vi.mock('@/lib/analytics/track', () => ({ track: h.track }));
+// A spy that calls through: the real track() keeps its preview guard.
+vi.mock('@/lib/analytics/track', async (orig) => {
+  const real = await orig<typeof import('@/lib/analytics/track')>();
+  h.track.mockImplementation(real.track);
+  return { ...real, track: h.track };
+});
 // Silent: no audio context in jsdom; only the first tap is checked.
 vi.mock('@/lib/wrap/sound', async (orig) => {
   const real = await orig<typeof import('@/lib/wrap/sound')>();
@@ -71,6 +78,23 @@ beforeEach(() => {
   h.track.mockClear();
   h.firstTap.mockClear();
 });
+
+/** Reduced motion for a describe: pages turn at once, with no wipe to wait out. */
+function reduceMotion() {
+  const realMatch = window.matchMedia;
+  beforeEach(() => {
+    window.matchMedia = (query: string) =>
+      ({
+        ...realMatch(query),
+        matches: query.includes('reduce'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as MediaQueryList;
+  });
+  afterEach(() => {
+    window.matchMedia = realMatch;
+  });
+}
 
 describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
   it('loading: its own dialog says so, and Close works', () => {
@@ -149,20 +173,7 @@ describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
 });
 
 describe('Share: the LinkedIn carousel in the letter (PRD 32 PR 6c)', () => {
-  // Reduced motion: pages turn at once, with no wipe to wait out.
-  const realMatch = window.matchMedia;
-  beforeEach(() => {
-    window.matchMedia = (query: string) =>
-      ({
-        ...realMatch(query),
-        matches: query.includes('reduce'),
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as MediaQueryList;
-  });
-  afterEach(() => {
-    window.matchMedia = realMatch;
-  });
+  reduceMotion();
 
   /** Through the envelope to the first page with the bottom bar. */
   function toTheBar() {
@@ -196,6 +207,18 @@ describe('Share: the LinkedIn carousel in the letter (PRD 32 PR 6c)', () => {
     noShare();
   });
 
+  it('opening the board is counted, each time Share opens it', () => {
+    open();
+    toTheBar();
+    const opened = () => h.track.mock.calls.filter(([name]) => name === 'wrap_carousel_opened');
+    expect(opened()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Share your letter' }));
+    expect(opened()).toEqual([['wrap_carousel_opened', { edition: letter.edition.key }]]);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Share your letter' }));
+    expect(opened()).toHaveLength(2);
+  });
+
   it('the carousel opens in place of the letter; Escape comes back to Share, not out', () => {
     const onClose = open();
     toTheBar();
@@ -205,6 +228,101 @@ describe('Share: the LinkedIn carousel in the letter (PRD 32 PR 6c)', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Share your letter' })).toHaveFocus();
+  });
+});
+
+describe('quiz answers are counted (wrap_quiz_answered)', () => {
+  reduceMotion();
+
+  /** Through the envelope to the rhythm quiz, which asks the favourite day. */
+  function toRhythm() {
+    fireEvent.click(screen.getByRole('button', { name: /Open my envelope/ }));
+    for (let i = 0; i < 30 && !screen.queryByRole('button', { name: 'Wednesday' }); i++) {
+      // The minutes quiz comes first: answered here, it is counted too (filtered below).
+      const see = screen.queryByRole('button', { name: "Let's see" });
+      fireEvent.click(see ?? screen.getByRole('button', { name: 'Next page' }));
+    }
+  }
+  const answered = () =>
+    h.track.mock.calls.filter(
+      ([name, p]) => name === 'wrap_quiz_answered' && p.scene_key === 'rhythm',
+    );
+
+  it('a right answer: once, with the edition, the scene and correct', () => {
+    open();
+    toRhythm();
+    fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
+    expect(answered()).toEqual([
+      ['wrap_quiz_answered', { edition: letter.edition.key, scene_key: 'rhythm', correct: true }],
+    ]);
+    // The answer is still kept for metrics, as before.
+    expect(h.mutate).toHaveBeenCalledWith(
+      { quizAnswer: { sceneKey: 'rhythm', answer: 3 } },
+      expect.any(Object),
+    );
+  });
+
+  it('a wrong answer: correct false', () => {
+    open();
+    toRhythm();
+    fireEvent.click(screen.getByRole('button', { name: 'Monday' }));
+    expect(answered()).toEqual([
+      ['wrap_quiz_answered', { edition: letter.edition.key, scene_key: 'rhythm', correct: false }],
+    ]);
+  });
+});
+
+describe('Preview as user: the quiz and the board count nothing (PRD 27)', () => {
+  reduceMotion();
+  const sink: Sink = { capture: vi.fn(), identify: vi.fn(), reset: vi.fn() };
+  beforeEach(() => {
+    resetForTests();
+    resetPreviewStoreForTests();
+    sessionStorage.clear();
+    vi.mocked(sink.capture).mockClear();
+    setBlocked(isPreviewing);
+    setConsent(true, sink);
+  });
+  afterEach(() => resetPreviewStoreForTests());
+
+  function drive() {
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /Open my envelope/ }));
+    for (let i = 0; i < 30 && !screen.queryByRole('button', { name: 'Wednesday' }); i++) {
+      const see = screen.queryByRole('button', { name: "Let's see" });
+      fireEvent.click(see ?? screen.getByRole('button', { name: 'Next page' }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
+    for (let i = 0; i < 20 && !screen.queryByRole('button', { name: 'Share your letter' }); i++)
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share your letter' }));
+  }
+  const counted = (name: string) =>
+    vi.mocked(sink.capture).mock.calls.some(([event]) => event === name);
+
+  it('outside a preview both are counted (the guard is what stops them below)', () => {
+    drive();
+    expect(counted('wrap_quiz_answered')).toBe(true);
+    expect(counted('wrap_carousel_opened')).toBe(true);
+  });
+
+  it('previewing: neither is counted', () => {
+    previewStore.started(
+      's-1',
+      {
+        id: 'u-1',
+        email: 'mentor@example.com',
+        name: 'Goodness Ajamu',
+        firstName: 'Goodness',
+        initials: 'GA',
+        role: 'mentor',
+      },
+      { revealed: false, canReveal: false },
+      '/admin/mentors',
+    );
+    drive();
+    expect(counted('wrap_quiz_answered')).toBe(false);
+    expect(counted('wrap_carousel_opened')).toBe(false);
   });
 });
 
