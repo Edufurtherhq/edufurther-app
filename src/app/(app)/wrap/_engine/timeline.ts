@@ -6,15 +6,22 @@
  * scene draws is a function of `t`. How the letter moves on is the scene's
  * mode, which a scene changes as the mentor answers it:
  *
- *  - `timeline`: the scene is a sequence; when `t` reaches 1 it moves on.
- *  - `dwell`:    the scene holds still; it moves on after the reading time
- *                (`max(slideSeconds, the scene's minimum)`), shown as progress.
+ *  - `timeline`: the scene is a sequence; once `t` reaches 1 it waits a
+ *                reading tail (`slideSeconds`), then moves on.
+ *  - `dwell`:    the scene's animation plays, then it holds still for the
+ *                reading time (`max(slideSeconds, the scene's minimum)`).
  *  - `wait`:     the scene is asking something (a quiz, the unopened envelope,
  *                the goals); nothing moves on until the mentor acts, and the
  *                bottom bar stays hidden.
  *  - `hold`:     the scene stays, asking nothing (the final letter): its bar is full.
  *
- * Pause stops moving on, not the animation, as in the design.
+ * Reading time starts when the animation ends, so a page is on screen for its
+ * animation plus its reading time; the bar fills across both (owner, 13 Dec:
+ * "the stories thread move too fast").
+ *
+ * Pause freezes everything: the animation, the reading time and the bar, as
+ * stories do; Play goes on from the same frame. (The design only stopped
+ * moving on; the owner overrode it, 13 Dec: "The pause and play doesn't work".)
  */
 
 export type SceneMode = 'timeline' | 'dwell' | 'wait' | 'hold';
@@ -34,6 +41,8 @@ export type ClockState = {
   dwellAt: number;
   mode: SceneMode;
   paused: boolean;
+  /** When the pause began (ms); read only while paused. */
+  pausedAt: number;
 };
 
 export type ClockConfig = {
@@ -47,6 +56,24 @@ export type ClockConfig = {
 
 /** Clamp to 0..1. */
 export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+/**
+ * How long a page is read once its animation ends, ms: a still page the
+ * edition's slide time or the scene's own floor, whichever is longer; a
+ * sequence the slide time, enough to read its last beat (its earlier beats
+ * are paced inside the animation). Nothing for a page that asks or holds.
+ */
+export function readingMs(
+  mode: SceneMode,
+  cfg: Pick<ClockConfig, 'slideSeconds' | 'minDwellSeconds'>,
+): number {
+  if (mode === 'dwell') return Math.max(cfg.slideSeconds, cfg.minDwellSeconds) * 1000;
+  if (mode === 'timeline') return cfg.slideSeconds * 1000;
+  return 0;
+}
+
+/** Does this mode move on by itself once read? */
+const reads = (mode: SceneMode) => mode === 'timeline' || mode === 'dwell';
 
 /** Start a scene's timeline (or restart it, e.g. after a quiz answer). */
 export function startTimeline(
@@ -82,49 +109,64 @@ export type TickResult = { state: ClockState; advance: boolean };
  * the next scene now.
  */
 export function tick(s: ClockState, now: number, cfg: ClockConfig): TickResult {
+  // Paused: nothing moves, not the animation, the reading time or the bar.
+  if (s.paused) return { state: s, advance: false };
   const t = s.durationMs === 0 ? 1 : clamp01((now - s.startedAt) / s.durationMs);
   let dwell = s.dwell;
-  const dt = Math.max(0, now - s.dwellAt);
-  const moving = !s.paused && cfg.autoAdvance;
-  // The reading time runs whenever the page isn't paused, as a timeline does;
-  // only moving on waits for auto-advance. A scene drawn in phases under
-  // reduced motion (the Platform wrap's sessions) reads it to cut between them.
-  if (s.mode === 'dwell' && !s.paused) {
-    const hold = Math.max(cfg.slideSeconds, cfg.minDwellSeconds) * 1000;
-    dwell = clamp01(dwell + dt / hold);
+  // The reading time runs once the animation has ended, whether or not
+  // auto-advance is on; only moving on waits for it. A scene drawn in phases
+  // under reduced motion (the Platform wrap's sessions) reads it to cut
+  // between them.
+  if (reads(s.mode)) {
+    const read = readingMs(s.mode, cfg);
+    const from = Math.max(s.dwellAt, s.startedAt + s.durationMs);
+    dwell = read > 0 ? clamp01(dwell + Math.max(0, now - from) / read) : t >= 1 ? 1 : 0;
   }
   const state = { ...s, t, dwell, dwellAt: now };
-  const advance =
-    moving && ((s.mode === 'timeline' && t >= 1) || (s.mode === 'dwell' && dwell >= 1));
+  const advance = cfg.autoAdvance && reads(s.mode) && t >= 1 && dwell >= 1;
   return { state, advance };
 }
 
-/** The clock moved on by `ms` of time that didn't count (a hidden tab). */
+/** The clock moved on by `ms` of time that didn't count (a hidden tab, a pause). */
 export const skipTime = (s: ClockState, ms: number): ClockState => ({
   ...s,
   startedAt: s.startedAt + ms,
   dwellAt: s.dwellAt + ms,
+  pausedAt: s.pausedAt + ms,
 });
+
+/** Pause or play. Play goes on from where the pause froze it. */
+export function setPaused(s: ClockState, paused: boolean, now: number): ClockState {
+  if (paused === s.paused) return s;
+  if (paused) return { ...s, paused: true, pausedAt: now };
+  return { ...skipTime(s, Math.max(0, now - s.pausedAt)), paused: false };
+}
 
 /** Does this frame still need another frame? (Stops the rAF loop when idle.) */
 export function isIdle(
   s: ClockState,
   cfg: Pick<ClockConfig, 'autoAdvance'> & { hasNext?: boolean },
 ): boolean {
+  if (s.paused) return true;
   if (s.t < 1) return false;
-  const moving = cfg.autoAdvance && !s.paused;
-  if (s.mode === 'dwell' && !s.paused && s.dwell < 1) return false;
-  // A timeline that ended while paused moves on at the first frame after Play.
-  if (s.mode === 'timeline' && moving && cfg.hasNext) return false;
+  if (reads(s.mode)) {
+    if (s.dwell < 1) return false;
+    // Read with auto-advance off, then switched on: one frame moves it on.
+    if (cfg.autoAdvance && cfg.hasNext) return false;
+  }
   return true;
 }
 
-/** How full the current scene's progress bar is, 0..1. */
-export function barFill(s: ClockState): number {
-  if (s.mode === 'dwell') return s.dwell;
-  if (s.mode === 'timeline') return s.t;
+/**
+ * How full the current scene's progress bar is, 0..1: across the animation
+ * and the reading time (`readMs`, from readingMs) as one, so it never sits
+ * full or empty while the page waits.
+ */
+export function barFill(s: ClockState, readMs: number): number {
   if (s.mode === 'hold') return 1;
-  return 0;
+  if (!reads(s.mode)) return 0;
+  const total = s.durationMs + readMs;
+  return total > 0 ? clamp01((s.t * s.durationMs + s.dwell * readMs) / total) : 1;
 }
 
 /* ── wipes between scenes (LetterV2 WIPES / WCLIP, 560 ms) ── */
