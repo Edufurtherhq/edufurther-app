@@ -42,7 +42,7 @@ export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceVie
     : view.since
       ? C.memberSinceSaid(view.since.monthYear)
       : null;
-  const of = s ? C.stampOf(s.slot, s.of) : '';
+  const of = s ? C.stampOf(s.n, s.of) : '';
 
   return (
     <div className={styles.scene}>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { formatCount, monthName } from '@/lib/utils/format';
@@ -55,7 +56,15 @@ export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyVie
       <div className={cx(wrap.mono, styles.kicker)}>{C.consistencyKicker}</div>
       <div
         className={styles.top}
-        style={{ opacity: f.topOpacity, transform: `translateY(${f.topY.toFixed(1)}px)` }}
+        // As variables, not inline opacity: Wide keeps the count (topIn) where
+        // the phone fades it for the rising chart.
+        style={
+          {
+            '--top-in': f.topIn,
+            '--top-opacity': f.topOpacity,
+            '--top-y': `${f.topY.toFixed(1)}px`,
+          } as CSSProperties
+        }
       >
         <div className={cx(wrap.disp, styles.count)} aria-hidden>
           {formatCount(f.count)}

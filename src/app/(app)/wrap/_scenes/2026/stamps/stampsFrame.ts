@@ -16,6 +16,22 @@ export function selectStamps(l: WrapLetter): StampsView {
   return { year: l.edition.year, stamps };
 }
 
+/** Where each lands on the envelope's front, and its tilt there. */
+const PLACES = [
+  { x: 18, tilt: -6 },
+  { x: 120, tilt: 3 },
+  { x: 222, tilt: -2 },
+];
+/** The three places' step: fewer stamps keep it and centre as a group. */
+const STEP = PLACES[1]!.x - PLACES[0]!.x;
+
+/** The first `count` places, moved so the group sits centred on the front as the three do. */
+export function stampPlaces(count: number) {
+  const n = Math.min(Math.max(count, 0), PLACES.length);
+  const shift = ((PLACES.length - n) * STEP) / 2;
+  return PLACES.slice(0, n).map((p) => ({ ...p, x: p.x + shift }));
+}
+
 /** When each stamp starts to fall; it lands 6.2% later (the drop's 62% of .1). */
 export const DROP_AT = [0.24, 0.38, 0.52] as const;
 

@@ -115,7 +115,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   const share = C.dayShare(fractionOf(view.favouriteDayPct), view.favouriteDayPct, day);
   const stamp = view.stamp;
   const [nameLead, nameLast] = stamp ? splitLastWord(stamp.name) : ['', ''];
-  const of = stamp ? C.stampOf(stamp.slot, stamp.of) : '';
+  const of = stamp ? C.stampOf(stamp.n, stamp.of) : '';
 
   return (
     <div className={styles.scene}>

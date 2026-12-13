@@ -34,7 +34,7 @@ export function StampBlock({
   nameSize,
   art,
 }: StampBlockProps) {
-  const of = C.stampOf(stamp.slot, stamp.of);
+  const of = C.stampOf(stamp.n, stamp.of);
   return (
     <div className={styles.block}>
       {/* Typed in for the eye; said once, whole, for a screen reader. */}

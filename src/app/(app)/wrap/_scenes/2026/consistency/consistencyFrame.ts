@@ -126,6 +126,8 @@ export type MonthBar = {
 
 export type ConsistencyFrame = {
   count: number;
+  /** The count's fade-in alone: Wide keeps it, as its chart never rises over it. */
+  topIn: number;
   topOpacity: number;
   topY: number;
   /** px from the kicker's top: the chart rises from 300 to 24. */
@@ -149,6 +151,7 @@ export function consistencyFrame(t: number, view: ConsistencyView): ConsistencyF
   const max = Math.max(1, ...view.months);
   return {
     count: countUp(view.activeMonths, sg(0.02, 0.14)),
+    topIn: sg(0, 0.04),
     topOpacity: sg(0, 0.04) * (1 - sg(0.48, 0.54)),
     topY: -sg(0.48, 0.56) * 30,
     chartY: 300 - 276 * easeInOut(sg(0.5, 0.6)),

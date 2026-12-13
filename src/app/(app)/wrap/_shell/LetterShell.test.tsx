@@ -221,21 +221,26 @@ describe('LetterShell', () => {
     it('the toggle: a group named by its visible label, two toggle buttons, keyboard operable', async () => {
       const user = userEvent.setup();
       open(1440, 900);
-      const group = screen.getByRole('group', { name: 'Layout' });
-      expect(within(group).getByText('Layout')).toBeVisible();
-      const card = within(group).getByRole('button', { name: 'Card' });
-      const wide = within(group).getByRole('button', { name: 'Wide' });
-      expect(card).toHaveAttribute('aria-pressed', 'true');
-      expect(wide).toHaveAttribute('aria-pressed', 'false');
-      wide.focus();
+      // The switch moves with the layout (top-left on the card, Wide's bottom
+      // bar): look it up again after each choice; focus moves with it.
+      const option = (name: 'Card' | 'Wide') =>
+        within(screen.getByRole('group', { name: 'Layout' })).getByRole('button', { name });
+      expect(
+        within(screen.getByRole('group', { name: 'Layout' })).getByText('Layout'),
+      ).toBeVisible();
+      expect(option('Card')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Wide')).toHaveAttribute('aria-pressed', 'false');
+      option('Wide').focus();
       await user.keyboard('{Enter}');
-      expect(wide).toHaveAttribute('aria-pressed', 'true');
-      expect(card).toHaveAttribute('aria-pressed', 'false');
+      expect(option('Wide')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Card')).toHaveAttribute('aria-pressed', 'false');
+      expect(option('Wide')).toHaveFocus();
       // Tab order is checked in the browser: jsdom has no layout, so the
       // dialog's focus trap sees only the focused button.
-      card.focus();
+      option('Card').focus();
       await user.keyboard(' ');
-      expect(card).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Card')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Card')).toHaveFocus();
       expect(frame()).not.toHaveAttribute('data-layout');
     });
 
