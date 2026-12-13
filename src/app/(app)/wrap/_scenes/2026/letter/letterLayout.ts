@@ -46,18 +46,31 @@ export const bodyPx = (paragraphs: readonly string[]) =>
 export const wordCount = (paragraphs: readonly string[]) =>
   paragraphs.reduce((n, p) => n + p.split(/\s+/).filter(Boolean).length, 0);
 
+/** A cut point ends a sentence: a closing mark, then any closing quote or bracket. */
+const CLOSED = /[.!?][”"’)]*$/;
+/** Titles and abbreviations a sentence can't end on ("thanks to Dr."). */
+const ABBREVIATION = /\b(?:[A-Z]|Dr|Mr|Mrs|Ms|Prof|St|No|vs|etc|e\.g|i\.e|U\.S|U\.K)\.$/;
+
 /**
- * Where a paragraph may be cut: just after a sentence's closing mark (and
- * any closing quote or bracket) that is followed by whitespace and then not
- * a lower-case letter. A dot inside a token ("4.5 hours", "4.9 stars", a
- * URL) is never followed by whitespace, and "e.g. the" goes on in lower
- * case, so neither is a cut. Offsets into the paragraph as sent.
+ * Where a paragraph may be cut, as offsets into the paragraph as sent: the
+ * platform's sentence segmenter (dots inside "4.5 hours" or a URL are not
+ * ends), less any end on an abbreviation. Browsers without Intl.Segmenter
+ * (Firefox before 125) fall back to a closing mark before whitespace and a
+ * word that is not lower case.
  */
 export function sentenceEnds(p: string): number[] {
   const ends: number[] = [];
-  for (const m of p.matchAll(/[.!?][”"’)]*(?=\s+(?![a-z])|\s*$)/g))
-    ends.push(m.index + m[0].length);
-  return ends;
+  if (typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+    for (const s of segmenter.segment(p)) ends.push(s.index + s.segment.trimEnd().length);
+  } else {
+    for (const m of p.matchAll(/[.!?][”"’)]*(?=\s+(?![a-z])|\s*$)/g))
+      ends.push(m.index + m[0].length);
+  }
+  return ends.filter((e) => {
+    const before = p.slice(0, e);
+    return CLOSED.test(before) && !ABBREVIATION.test(before.replace(/[”"’)]+$/, ''));
+  });
 }
 
 /**

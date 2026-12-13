@@ -71,6 +71,33 @@ describe('letterParagraphs', () => {
     expect(cuts('See edufurther.com/help for more')).toEqual([]);
   });
 
+  it('never ends a sentence on a title or abbreviation', () => {
+    const cuts = (p: string) => sentenceEnds(p).map((e) => p.slice(0, e));
+    for (const [p, first] of [
+      ['Thanks to Dr. Okafor it worked. Done.', 'Thanks to Dr. Okafor it worked.'],
+      ['Many chose U.S. universities. Done.', 'Many chose U.S. universities.'],
+      ['She was No. 1 here. Done.', 'She was No. 1 here.'],
+      ['Top schools, e.g. Harvard, came. Done.', 'Top schools, e.g. Harvard, came.'],
+    ] as const) {
+      expect(cuts(p)).toEqual([first, p]);
+    }
+  });
+
+  it('cuts the same without Intl.Segmenter', () => {
+    // A browser without it (Firefox before 125).
+    vi.stubGlobal('Intl', { ...Intl, Segmenter: undefined });
+    try {
+      const p = 'Goodness gave 4.5 hours a week. Thanks to Dr. Okafor it worked. Done.';
+      expect(sentenceEnds(p).map((e) => p.slice(0, e))).toEqual([
+        'Goodness gave 4.5 hours a week.',
+        'Goodness gave 4.5 hours a week. Thanks to Dr. Okafor it worked.',
+        p,
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('leaves a letter that fits byte for byte as sent, decimals and all', () => {
     const body = [
       'To whom it may concern,',
