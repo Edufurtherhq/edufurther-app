@@ -8,16 +8,12 @@ import { PlatformWrapScreen } from './_components/PlatformWrapScreen';
 
 type Params = { params: Promise<{ year: string }> };
 
-/**
- * Re-read at most every 5 minutes: the switch flipping on (launch) or off
- * reaches visitors and link previews within minutes, while a crawler burst
- * still costs one backend read (Vercel cost rules). Never cached forever.
+/*
+ * No `revalidate` and no `generateStaticParams`: the root layout reads the
+ * request's headers, so every page here renders per request. Each visit reads
+ * the switch afresh: a flip reaches visitors at once and nothing about the
+ * wrap is ever cached. (Asking for ISR here fails as DYNAMIC_SERVER_USAGE.)
  */
-export const revalidate = 300;
-// Nothing is rendered at build: each year on its first request.
-export function generateStaticParams() {
-  return [];
-}
 
 /** A year as the address has it: four digits, nothing else. */
 const yearOf = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : null);
