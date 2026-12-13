@@ -31,6 +31,28 @@ function momentum(l: WrapLetter, server: readonly string[]): string | null {
   return C.letterMomentum(l.mentor.firstName);
 }
 
+/** The top topic's key: v2's top_topic, else v1's first ranked topic. */
+const topTopicKey = (l: WrapLetter) => l.figures.topTopic?.key ?? l.figures.topics[0]?.slug ?? null;
+
+/** V2 P4: "She helped them put into words who they are…", a busy year led by documents (V3 has none). */
+function putIntoWords(l: WrapLetter, server: readonly string[]): string | null {
+  if (l.tier === 'light' || topTopicKey(l) !== 'document-preparation') return null;
+  if (says(server, /put into words/i)) return null;
+  return C.letterPutIntoWords(l.mentor.firstName);
+}
+
+/** The Anchor, by its key; a v1 letter has no key, so by its glyph. */
+function isAnchor(l: WrapLetter): boolean {
+  const a = l.content.archetype;
+  return !!a && (a.key === 'anchor' || (a.key === null && a.icon === 'anchor'));
+}
+
+/** V2 P5: "Our community leans on her…", the Anchor's own sentence. */
+function anchor(l: WrapLetter, server: readonly string[]): string | null {
+  if (!isAnchor(l) || says(server, /community leans on/i)) return null;
+  return C.letterAnchor(l.mentor.firstName);
+}
+
 /**
  * V2/V3 P4: "Every review … was five stars." The rating figure at 5.0; with
  * no rating, the written reviews when they are all of them (fewer than the
@@ -70,13 +92,64 @@ function close(l: WrapLetter, server: readonly string[]): string | null {
 
 const joined = (...s: (string | null)[]) => s.filter((x) => x !== null).join(' ') || null;
 
+/*
+ * The page has room for the design's body and no more: LetterV2's six
+ * paragraphs (19 lines at 12px) and its P.S. sit just above the seal hint.
+ * A server letter that runs longer (its own personal line) gives up the
+ * design's least load-bearing sentences first, so the card never runs into
+ * the hint or the buttons. Heights from the drawn page: a 12px × 1.45 line,
+ * 5px between paragraphs, 363px of body with a P.S. (measured at 390), and
+ * 37px more without one (its 55px block, less the hint's 18px drop).
+ */
+const LINE_PX = 12 * 1.45;
+const GAP_PX = 5;
+export const BODY_PX = { ps: 363, none: 400 } as const;
+/** Characters on a line of the 314px column, counted short so a guess runs long. */
+const LINE_CHARS = 50;
+
+/** Lines a paragraph wraps to, greedily by word. */
+export function lineCount(text: string, width = LINE_CHARS): number {
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (used === 0) used = word.length;
+    else if (used + 1 + word.length <= width) used += 1 + word.length;
+    else {
+      lines += 1;
+      used = word.length;
+    }
+  }
+  return lines;
+}
+
+/** The body's drawn height, estimated. */
+export const bodyPx = (paragraphs: readonly string[]) =>
+  paragraphs.reduce((h, p) => h + lineCount(p) * LINE_PX, 0) +
+  Math.max(0, paragraphs.length - 1) * GAP_PX;
+
+type Sentence = { text: string | null; para: number; keep: number };
+
 /** The letter's paragraphs as the page draws them: the server's, then the design's close. */
 export function letterParagraphs(l: WrapLetter): string[] {
   const server = l.content.letter;
-  const added = [
-    joined(momentum(l, server), fiveStars(l, server)),
-    share(l, server),
-    close(l, server),
+  // Paragraph (as the design groups them) and priority (higher stays longer).
+  const all: Sentence[] = [
+    { text: putIntoWords(l, server), para: 0, keep: 1 },
+    { text: momentum(l, server), para: 0, keep: 3 },
+    { text: fiveStars(l, server), para: 0, keep: 5 },
+    { text: share(l, server), para: 1, keep: 4 },
+    { text: anchor(l, server), para: 1, keep: 2 },
+    { text: close(l, server), para: 2, keep: 6 },
   ];
-  return [...server, ...added.filter((p): p is string => p !== null)];
+  const room = l.state.ps?.trim() ? BODY_PX.ps : BODY_PX.none;
+  let kept = all.filter((s) => s.text !== null);
+  const draw = () =>
+    [0, 1, 2]
+      .map((n) => joined(...kept.filter((s) => s.para === n).map((s) => s.text)))
+      .filter((p): p is string => p !== null);
+  while (kept.length > 0 && bodyPx([...server, ...draw()]) > room) {
+    const least = kept.reduce((a, b) => (b.keep < a.keep ? b : a));
+    kept = kept.filter((s) => s !== least);
+  }
+  return [...server, ...draw()];
 }

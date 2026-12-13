@@ -230,9 +230,15 @@ export const WRAP_COPY = {
     `${first} saved the strongest months for last, building momentum as the year moved towards its close.`,
   /** "One in every three minutes of mentoring on EduFurther this year was Goodness's, placing…". */
   letterShare: (inEvery: string, first: string, topPct: number | null) =>
-    `One in every ${inEvery} minutes of mentoring on EduFurther this year was ${first}'s${
+    `One in every ${inEvery} minutes of mentoring on EduFurther this year was ${first}’s${
       topPct === null ? '' : `, placing ${first} in the top ${topPct}% of our mentors`
     }.`,
+  /** V2, when the top topic is document preparation: "She helped them put into words…". */
+  letterPutIntoWords: (first: string) =>
+    `${first} helped them put into words who they are and where they’re going.`,
+  /** V2, for the Anchor: "Our community leans on her, and so do the students…". */
+  letterAnchor: (first: string) =>
+    `Our community leans on ${first}, and so do the students whose next chapter began in a conversation with ${first}.`,
   /** "We call Goodness the Anchor, and we recommend Goodness without reservation." */
   letterClose: (first: string, archetype: string) =>
     `We call ${first} ${archetype}, and we recommend ${first} without reservation.`,
