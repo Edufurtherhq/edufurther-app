@@ -181,6 +181,8 @@
   --wrap-text-42: 42px;
   --wrap-text-120: 120px;
   --wrap-text-260: 260px;
+  /* Its wins scene (s7): the count. */
+  --wrap-text-400: 400px;
   --wrap-envelope-line: #c9d7ee;
   --wrap-note-line: #cce0ff;
 }

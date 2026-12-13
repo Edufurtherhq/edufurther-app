@@ -1,0 +1,103 @@
+/* PlatformWrap.dc.html s7, on the 540×960 canvas (px are the design's).
+   White ink on the green-700 ground (the frame sets it): white is 6.6:1,
+   mint 5.3:1, mint-200 6.2:1, gold 3.4:1 (the 400px count only). */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+  color: var(--mint-200);
+}
+
+/* The count, drawn for one digit: more shrink to its width (--wrap-fit),
+   centred in the one digit's line box (its 0.86 line height) so a longer
+   count sits where the digit did. Proportional digits, as drawn (the design
+   sets no tabular figures here). */
+.count {
+  position: absolute;
+  left: 24px;
+  top: 118px;
+  height: calc(var(--wrap-text-400) * 0.86);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: calc(var(--wrap-text-400) * var(--wrap-fit, 1));
+  color: var(--wrap-gold-500);
+  transform-origin: 0 50%;
+}
+
+.unit {
+  position: absolute;
+  left: 270px;
+  top: 200px;
+  width: 230px;
+  font-size: var(--wrap-text-38);
+}
+.unitEnd {
+  font-size: var(--wrap-text-42);
+  color: var(--mint-400);
+}
+
+/* The stamp sheet: four to a row. */
+.sheet {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 520px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.stamp {
+  aspect-ratio: 5 / 6;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
+}
+/* The white perforated edge (wrap.pf) around the face. */
+.paper {
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  box-sizing: border-box;
+  background: var(--white);
+}
+.face {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--navy-900);
+}
+.face[data-face='gold'] {
+  background: var(--wrap-gold-500);
+}
+.face[data-face='mint'] {
+  background: var(--mint-400);
+}
+.face[data-face='white'] {
+  background: var(--white);
+}
+.face[data-face='mintPale'] {
+  background: var(--mint-200);
+}
+.scene .stampLabel {
+  font-size: var(--wrap-text-9);
+  letter-spacing: 0.12em;
+}
+
+.caption {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 836px;
+  font-size: var(--wrap-text-30);
+  text-align: center;
+}

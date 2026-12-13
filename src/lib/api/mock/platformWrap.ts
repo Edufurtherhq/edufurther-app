@@ -141,7 +141,8 @@ export function platformWrapFixture(): WirePlatformWrap {
     mentors: mentors(),
     content: {
       wins: 318,
-      wins_line: 'admissions, scholarships and visas our mentees told us about',
+      // The Wins caption, as the PRD's content file writes it.
+      wins_line: '318 futures, officially unlocked.',
       shipped_period: 'Aug - Nov 2026',
       journeys_line: null,
       shipped: [

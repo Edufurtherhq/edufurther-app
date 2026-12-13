@@ -11,7 +11,8 @@ import { Figure } from '../Figure';
 import { figureFit, px } from '../motion';
 import { Sweep } from '../Sweep';
 import ty from '../type.module.css';
-import { barShares, lastWord, topicsFrame, type TopicsView } from './topicsFrame';
+import { lastWord } from '../words';
+import { barShares, topicsFrame, type TopicsView } from './topicsFrame';
 import styles from './TopicsScene.module.css';
 
 /** The card's ring, on its 150 box: centre 75, radius 62, a 16 stroke. */

@@ -17,13 +17,6 @@ export const selectPlatformTopics = (w: PlatformWrap): TopicsView => ({
     .map((x) => ({ slug: x.slug, name: x.displayName, pct: x.pct })),
 });
 
-/** A name's last word apart, for the card's italic ("Document " + "review"). */
-export function lastWord(name: string): [string, string] {
-  const s = name.trim();
-  const i = s.lastIndexOf(' ');
-  return i < 0 ? ['', s] : [s.slice(0, i + 1), s.slice(i + 1)];
-}
-
 /** One row of the list at a moment: its fade, its slide, and how far its bar has grown. */
 export type TopicRow = { opacity: number; x: number; grow: number };
 
