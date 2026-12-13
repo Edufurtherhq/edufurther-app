@@ -31,7 +31,11 @@ export function ArchetypePage({ view, m, ctx }: PageProps<ArchetypePageView>) {
   return (
     <>
       <div className={styles.gold} aria-hidden />
-      <div className={cx(styles.rays, wrap.rays)} aria-hidden />
+      <div
+        className={cx(styles.rays, wrap.rays)}
+        style={ctx.still ? { animationPlayState: 'paused' } : undefined}
+        aria-hidden
+      />
       <div className={styles.sparkles} aria-hidden>
         {SPARKLES.map(([x, y, size, period, delay], i) => (
           <svg
@@ -45,7 +49,10 @@ export function ArchetypePage({ view, m, ctx }: PageProps<ArchetypePageView>) {
                 left: x,
                 top: y,
                 '--wrap-anim-duration': `${period}s`,
-                '--wrap-anim-delay': `${delay}s`,
+                // Still (the PDF): each held part-way through its own twinkle,
+                // so the page keeps the design's scatter of bright and dim.
+                '--wrap-anim-delay': ctx.still ? `${-(delay + period / 2)}s` : `${delay}s`,
+                ...(ctx.still && { animationPlayState: 'paused' }),
               } as CSSProperties
             }
           >

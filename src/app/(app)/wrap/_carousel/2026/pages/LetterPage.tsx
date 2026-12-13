@@ -34,9 +34,15 @@ export function LetterPage({ view, m, ctx }: PageProps<LetterPageView>) {
           </div>
         )}
       </div>
-      <div className={cx(wrap.disp, styles.year)} style={riseStyle(m.e2)} aria-hidden>
-        {ctx.year}
-      </div>
+      {/* The year as a watermark: drawn by CSS from data-year, so it is
+          decoration (12% white, under WCAG's contrast floor by design), not
+          text a contrast check or a reader picks up. */}
+      <div
+        className={cx(wrap.disp, styles.year)}
+        style={riseStyle(m.e2)}
+        data-year={ctx.year}
+        aria-hidden
+      />
       <div
         className={styles.sealAt}
         style={{ transform: `rotate(-8deg) scale(${m.seal.toFixed(3)})` }}

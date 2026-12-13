@@ -126,6 +126,13 @@ export const WRAP_BOARD_COPY = {
   /** The carousel as a whole, for a screen reader. */
   region: (first: string) => `${possessive(first)} LinkedIn carousel`,
   counter: (n: number) => `${n} ${plural(n, 'page', 'pages')} · 1080 × 1350 px.`,
+  /** After the counter, when they can download. */
+  counterDownload: ' Download the PDF and post it on LinkedIn as a document.',
+  download: 'Download carousel PDF',
+  preparing: (n: number, of: number) => `Preparing page ${n} of ${of}`,
+  saved: (n: number) => `Carousel saved · ${n} ${plural(n, 'page', 'pages')}, 1080 × 1350 PDF`,
+  downloadFailed: "Couldn't make the PDF. Try again.",
+  howTo: 'On LinkedIn: Start a post → Add a document → upload the PDF → paste the text.',
   prev: 'Previous page',
   next: 'Next page',
   allPages: 'All pages',

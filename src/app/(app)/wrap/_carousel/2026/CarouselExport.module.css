@@ -1,0 +1,11 @@
+/* The page being drawn for the PDF: at its drawn size, in the window (so its
+   images load) but behind the board and out of reach. */
+.host {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 432px;
+  height: 540px;
+  pointer-events: none;
+}
