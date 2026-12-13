@@ -57,10 +57,10 @@ export const PLATFORM_WRAP_COPY = {
   // Mentees (scene 2). Counts arrive formatted ("2,184").
   menteesKicker: (year: number) => `Mentees served in ${year}`,
   menteesLine: 'students got one step closer to ',
-  menteesLineEnd: 'studying abroad.',
+  menteesLineEnd: 'grad school.',
   menteesCaption: 'One conversation at a time.',
   menteesHeading: (n: string, year: number) =>
-    `${n} mentees served in ${year}. Students got one step closer to studying abroad, one conversation at a time.`,
+    `${n} mentees served in ${year}. Students got one step closer to grad school, one conversation at a time.`,
   // Mentors worldwide (scene 3).
   mentorsGave: 'mentors gave',
   mentorsTime: 'their time.',
@@ -100,9 +100,9 @@ export const PLATFORM_WRAP_COPY = {
   sessionsShareLine: 'session ever booked on EduFurther.',
   sessionsAvgUnit: (n: number) => (n === 1 ? 'minute' : 'minutes'),
   sessionsAvgLine: 'in the average session.',
-  sessionsCaption: 'Focused time, helping someone take their next step abroad.',
+  sessionsCaption: 'Focused time, helping someone move their applications forward.',
   sessionsHeading: (booked: string, n: number, year: number, pct: number, avg: string) =>
-    `${booked} ${n === 1 ? 'session' : 'sessions'} booked in ${year}: ${pct}% of every session ever booked on EduFurther. The average session was ${avg} minutes. Focused time, helping someone take their next step abroad.`,
+    `${booked} ${n === 1 ? 'session' : 'sessions'} booked in ${year}: ${pct}% of every session ever booked on EduFurther. The average session was ${avg} minutes. Focused time, helping someone move their applications forward.`,
   // Topics (scene 7).
   topicsKicker: 'What mentees needed most',
   topicsTop: '#1 most booked',

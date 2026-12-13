@@ -4,7 +4,7 @@ import { MenteeHomeGate } from './_components/MenteeHomeGate';
 
 export const metadata: Metadata = {
   title: 'Home',
-  description: 'Your next session and your progress on your study-abroad journey.',
+  description: 'Your next session and your progress on your grad school applications.',
 };
 
 export default function HomePage() {

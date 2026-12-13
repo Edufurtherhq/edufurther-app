@@ -109,6 +109,8 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
       ? C.guessedClose(g)
       : C.guessedOff(g);
   const ticket = ticketOf(view, total);
+  // v2 under two hours has no ticket: the seconds line takes its place and beat.
+  const seconds = C.minutesSeconds(formatCount(view.minutes * 60));
   const hide = 1 - f.underline;
 
   return (
@@ -116,7 +118,7 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
       <div className={cx(wrap.mono, styles.kicker)}>{C.minutesKicker}</div>
       <p className="sr-only">
         {C.minutesSaid(formatCount(view.minutes))}
-        {ticket && ` ${ticket.closing}`}
+        {ticket ? ` ${ticket.closing}` : ` ${seconds}`}
       </p>
       {said && (
         <p className={cx(wrap.ital, styles.said)} style={{ opacity: f.guessLine }}>
@@ -146,7 +148,17 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
         {C.minutesSpent}
       </p>
 
-      {ticket && <Ticket ticket={ticket} f={f} />}
+      {ticket ? (
+        <Ticket ticket={ticket} f={f} />
+      ) : (
+        <p
+          className={cx(wrap.ital, styles.seconds)}
+          style={{ opacity: f.ticket, transform: `translateY(${f.ticketY.toFixed(1)}px)` }}
+          aria-hidden
+        >
+          {seconds}
+        </p>
+      )}
     </div>
   );
 }

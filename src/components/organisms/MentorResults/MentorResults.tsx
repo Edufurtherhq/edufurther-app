@@ -116,7 +116,7 @@ export function MentorResults(p: MentorResultsProps) {
           <EmptyState
             illustration="team"
             title="Mentors are on their way"
-            description="We’re welcoming mentors who’ve been through the study-abroad journey. Check back soon."
+            description="We’re welcoming mentors who’ve been through grad school applications. Check back soon."
           />
         )}
       </section>

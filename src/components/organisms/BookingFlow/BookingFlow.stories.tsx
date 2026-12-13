@@ -29,7 +29,7 @@ const sessionTypes: SessionType[] = [
     id: 'st1',
     name: 'General mentorship',
     durationMin: 60,
-    description: 'An open conversation about your study-abroad plans.',
+    description: 'An open conversation about your grad school applications.',
     questions: [
       {
         id: 'q1',

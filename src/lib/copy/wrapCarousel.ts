@@ -41,7 +41,7 @@ export const WRAP_CAROUSEL_COPY = {
   swipe: 'Swipe →',
 
   // Page 2, minutes.
-  minutesGiven: 'minutes given to students preparing to study abroad.',
+  minutesGiven: 'minutes given to students applying to grad school.',
   /** Under the blocks: "university lectures, 90 minutes each." */
   unitsEach: (label: string, minutes: string) => `${label}, ${minutes} minutes each.`,
   /** Under the cards: "3 class periods of Muhammad's own, given to someone else's future." */
