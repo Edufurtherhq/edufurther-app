@@ -135,6 +135,13 @@
   line-height: 1.4;
 }
 
+/* v2 under two hours: the seconds, where the ticket would sit. */
+.seconds {
+  margin: var(--space-10) 0 0;
+  font-size: var(--wrap-text-24);
+  line-height: 1.3;
+}
+
 .ticket {
   margin-top: var(--space-10);
   border-radius: 18px;
@@ -309,6 +316,15 @@
     margin-top: 22px;
     font-size: var(--wrap-text-26);
     line-height: 1.3;
+  }
+
+  /* The seconds line in the ticket's column, centred as the ticket is. */
+  .seconds {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    margin: 0;
+    font-size: var(--wrap-text-40);
+    line-height: 1.15;
   }
 
   /* The ticket, as the design's white card, held level (rotate undoes the

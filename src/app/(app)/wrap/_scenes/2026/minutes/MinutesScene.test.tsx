@@ -49,4 +49,23 @@ describe('MinutesScene', () => {
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', ANSWER_MS);
     expect(ctl.answer).not.toHaveBeenCalled();
   });
+
+  it('v2 under two hours: no ticket, the same time in seconds in its place', () => {
+    const v = { ...view, minutes: 90, guess: false, ticket: null };
+    render(<MinutesScene t={1} reduced={false} view={v} ctl={mockCtl()} />);
+    expect(screen.getByText('Or 5,400 seconds, if you like a bigger number.')).toBeInTheDocument();
+    expect(screen.queryByText('The same time, in flights')).not.toBeInTheDocument();
+    expect(screen.queryByText(/The same time, in/)).not.toBeInTheDocument();
+  });
+
+  it('v2 with travel: the flights ticket, no seconds line', () => {
+    const v = {
+      ...view,
+      guess: false,
+      ticket: { route: 'lagos_london' as const, count: 5, almost: false },
+    };
+    render(<MinutesScene t={1} reduced view={v} ctl={mockCtl()} />);
+    expect(screen.getByText('The same time, in flights')).toBeInTheDocument();
+    expect(screen.queryByText(/seconds, if you like/)).not.toBeInTheDocument();
+  });
 });

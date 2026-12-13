@@ -235,7 +235,7 @@ export const WRAP_COPY = {
   letsSee: "Let's see",
   guessedClose: (n: string) => `You guessed ${n}. Almost exactly right.`,
   guessedOff: (n: string) => `You guessed ${n}. The real number:`,
-  minutesSpent: 'minutes spent helping someone get closer to their study-abroad goals.',
+  minutesSpent: 'minutes spent helping someone with their grad school applications.',
   sameTimeIn: (unit: string) => `The same time, in ${unit}`,
   unitMin: (n: string) => `${n} min`,
   eachUnit: (n: string) => `${n} minutes each`,
@@ -266,6 +266,12 @@ export const WRAP_COPY = {
     const to = route === 'lagos_accra' ? 'Accra' : 'London';
     return `That's ${about}${n} ${n === 1 ? 'flight' : 'flights'} from Lagos to ${to}.`;
   },
+  /**
+   * In the ticket's place for a v2 letter under two hours (no flights to
+   * show, owner 13 Dec): the same time in seconds. A bigger number, said
+   * lightly; the line above already says what the time was for.
+   */
+  minutesSeconds: (n: string) => `Or ${n} seconds, if you like a bigger number.`,
   minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
 
   // Member since, when the all-time figures are hidden: the first session's date.
