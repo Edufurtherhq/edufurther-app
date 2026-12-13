@@ -6,7 +6,7 @@ import {
   bodyPx,
   letterParagraphs,
   lineCount,
-  sentences,
+  sentenceEnds,
   wordCount,
 } from './letterLayout';
 
@@ -54,17 +54,37 @@ describe('letterParagraphs', () => {
     expect(p[1]).toBe(long(2).join(' '));
   });
 
-  it('splits sentences after their closing mark and any closing quote', () => {
-    expect(sentences('One. “Two,” she said. Three? Four!')).toEqual([
-      'One.',
-      '“Two,” she said.',
-      'Three?',
-      'Four!',
+  it('never cuts at a dot inside a token or an abbreviation', () => {
+    const cuts = (p: string) => sentenceEnds(p).map((e) => p.slice(0, e));
+    expect(cuts('Goodness gave 4.5 hours a week. Then more.')).toEqual([
+      'Goodness gave 4.5 hours a week.',
+      'Goodness gave 4.5 hours a week. Then more.',
     ]);
-    expect(sentences('2,160 minutes, much of it midweek. 6 came back')).toEqual([
-      '2,160 minutes, much of it midweek.',
-      '6 came back',
+    expect(cuts('Reviews averaged 4.9 stars. “Brilliant,” one said.')).toEqual([
+      'Reviews averaged 4.9 stars.',
+      'Reviews averaged 4.9 stars. “Brilliant,” one said.',
     ]);
+    expect(cuts('Documents, e.g. the personal statement, came first. Done.')).toEqual([
+      'Documents, e.g. the personal statement, came first.',
+      'Documents, e.g. the personal statement, came first. Done.',
+    ]);
+    expect(cuts('See edufurther.com/help for more')).toEqual([]);
+  });
+
+  it('leaves a letter that fits byte for byte as sent, decimals and all', () => {
+    const body = [
+      'To whom it may concern,',
+      'Goodness gave 4.5 hours a week.  Reviews averaged 4.9 stars.',
+    ];
+    expect(letterParagraphs(withLetter(goodness(), body))).toEqual(body);
+  });
+
+  it('cuts an over-limit letter to an exact prefix of the server text, decimals intact', () => {
+    const kept = 'Goodness gave 4.5 hours a week, e.g. on Wednesdays.  Reviews averaged 4.9 stars.';
+    const cut = ' The 2.5 sessions a mentee booked on average beat last year.';
+    const body = ['To whom it may concern,', long(12).join(' '), kept + cut];
+    const p = letterParagraphs(withLetter(goodness(), body, wordCount(body) - 10));
+    expect(p).toEqual(['To whom it may concern,', long(12).join(' '), kept]);
   });
 
   it('wraps by word as the 314px column does', () => {

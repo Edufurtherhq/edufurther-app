@@ -46,24 +46,36 @@ export const bodyPx = (paragraphs: readonly string[]) =>
 export const wordCount = (paragraphs: readonly string[]) =>
   paragraphs.reduce((n, p) => n + p.split(/\s+/).filter(Boolean).length, 0);
 
-/** A paragraph's sentences, each with its closing mark (and any closing quote). */
-export const sentences = (p: string): string[] =>
-  (p.match(/[^.!?]+[.!?]+[”"’)]*(?=\s|$)|[^.!?]+$/g) ?? [p]).map((s) => s.trim()).filter(Boolean);
+/**
+ * Where a paragraph may be cut: just after a sentence's closing mark (and
+ * any closing quote or bracket) that is followed by whitespace and then not
+ * a lower-case letter. A dot inside a token ("4.5 hours", "4.9 stars", a
+ * URL) is never followed by whitespace, and "e.g. the" goes on in lower
+ * case, so neither is a cut. Offsets into the paragraph as sent.
+ */
+export function sentenceEnds(p: string): number[] {
+  const ends: number[] = [];
+  for (const m of p.matchAll(/[.!?][”"’)]*(?=\s+(?![a-z])|\s*$)/g))
+    ends.push(m.index + m[0].length);
+  return ends;
+}
 
 /**
- * The letter's paragraphs as the page draws them: the server's, cut at the
- * end of a whole sentence when past the page or the word limit. The last
- * sentence goes first, an emptied paragraph with it; the salutation stays.
+ * The letter's paragraphs as the page draws them: the server's, unchanged
+ * when they fit. Past the page or the word limit, cut at the end of a whole
+ * sentence: the last sentence goes first, an emptied paragraph with it, the
+ * salutation stays. Every kept paragraph is a prefix of the server's own,
+ * byte for byte.
  */
 export function letterParagraphs(l: WrapLetter): string[] {
   const maxWords = l.content.bodyMaxWords ?? LETTER_MAX_WORDS;
-  const out = l.content.letter.map(sentences);
-  const flat = () => out.map((s) => s.join(' ')).filter((p) => p !== '');
-  const fits = () => bodyPx(flat()) <= BODY_PX && wordCount(flat()) <= maxWords;
-  while (!fits() && out.length > 1) {
+  const fits = (ps: readonly string[]) => bodyPx(ps) <= BODY_PX && wordCount(ps) <= maxWords;
+  const out = [...l.content.letter];
+  while (!fits(out) && out.length > 1) {
     const last = out[out.length - 1]!;
-    last.pop();
-    if (last.length === 0) out.pop();
+    const keep = sentenceEnds(last).filter((e) => e < last.trimEnd().length);
+    if (keep.length > 0) out[out.length - 1] = last.slice(0, keep[keep.length - 1]);
+    else out.pop();
   }
-  return flat();
+  return out;
 }
