@@ -11,7 +11,7 @@ const notFound = vi.fn(() => {
 vi.mock('next/navigation', () => ({ notFound: () => notFound() }));
 vi.mock('./_components/PlatformWrapScreen', () => ({ PlatformWrapScreen: () => null }));
 
-const { default: WrappedPage, generateMetadata } = await import('./page');
+const { default: WrappedPage, generateMetadata, revalidate } = await import('./page');
 const params = (year: string) => ({ params: Promise.resolve({ year }) });
 
 describe('/wrapped/[year] while the switch is off', () => {
@@ -43,5 +43,10 @@ describe('/wrapped/[year] while the switch is off', () => {
   it('a year that is not a year is a 404 without a read', async () => {
     await expect(WrappedPage(params('20x6'))).rejects.toThrow('NEXT_NOT_FOUND');
     expect(read).not.toHaveBeenCalled();
+  });
+
+  it('is never cached forever: re-read within minutes of a switch flip', () => {
+    expect(revalidate).toBeGreaterThan(0);
+    expect(revalidate).toBeLessThanOrEqual(300);
   });
 });
