@@ -40,3 +40,36 @@ it('in Preview as user a device choice lasts for the visit and is never saved', 
   expect(result.current[0]).toBe('wide');
   expect(localStorage.getItem('ef-wrap-layout')).toBeNull();
 });
+
+describe('a preview value stays in its preview session', () => {
+  const OPTIONS = ['card', 'wide'] as const;
+
+  it('ending the preview brings back the device’s own choice, without a remount', () => {
+    localStorage.setItem('ef-wrap-layout', 'card');
+    previewStore.started('s-end', amara, { revealed: false, canReveal: false });
+    const { result } = renderHook(() => useDeviceChoice('ef-wrap-layout', OPTIONS, 'card'));
+    act(() => result.current[1]('wide'));
+    expect(result.current[0]).toBe('wide');
+    act(() => previewStore.clear());
+    expect(result.current[0]).toBe('card');
+    expect(localStorage.getItem('ef-wrap-layout')).toBe('card');
+  });
+
+  it('another preview session does not see it', () => {
+    previewStore.started('s-a', amara, { revealed: false, canReveal: false });
+    const { result } = renderHook(() => useDeviceChoice('ef-t-session', OPTIONS, 'card'));
+    act(() => result.current[1]('wide'));
+    expect(result.current[0]).toBe('wide');
+    act(() => previewStore.started('s-b', amara, { revealed: false, canReveal: false }));
+    expect(result.current[0]).toBe('card');
+  });
+
+  it('a per-account flag set in a preview is gone once it ends', () => {
+    previewStore.started('s-flag', amara, { revealed: false, canReveal: false });
+    const { result } = renderHook(() => useDeviceFlag('t-preview-flag', 'u-1'));
+    act(() => result.current[1](true));
+    expect(result.current[0]).toBe(true);
+    act(() => previewStore.clear());
+    expect(result.current[0]).toBe(false);
+  });
+});
