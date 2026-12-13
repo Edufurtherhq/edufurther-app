@@ -5,7 +5,6 @@ import { resolvePlatformScenes } from '../../index';
 import {
   TOPICS_MAX,
   barShares,
-  lastWord,
   selectPlatformTopics,
   topicsFrame,
   type PlatformTopic,
@@ -43,15 +42,6 @@ describe('topics scene', () => {
     expect(resolvePlatformScenes(PLATFORM_2026, w).map((s) => s.key)).toContain('topics');
     w.figures.topics = [];
     expect(resolvePlatformScenes(PLATFORM_2026, w).map((s) => s.key)).not.toContain('topics');
-  });
-
-  it('sets the top topic’s last word apart', () => {
-    expect(lastWord('Document review')).toEqual(['Document ', 'review']);
-    expect(lastWord('Scholarship & funding guidance')).toEqual([
-      'Scholarship & funding ',
-      'guidance',
-    ]);
-    expect(lastWord('Visas')).toEqual(['', 'Visas']);
   });
 
   it('draws the rest’s bars against the largest of them, not against 100', () => {

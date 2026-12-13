@@ -1,0 +1,112 @@
+/* PlatformWrap.dc.html s6, on the 540×960 canvas (px are the design's).
+   White ink on the violet ground (the frame sets it): white is 5.9:1, mint
+   5.5:1, mint-200 6.3:1, gold 3.6:1 (large text only). */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+  color: var(--mint-200);
+}
+
+.dayLine {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 130px;
+  font-size: var(--wrap-text-64);
+}
+.day {
+  font-size: var(--wrap-text-72);
+  color: var(--wrap-gold-500);
+}
+
+/* A bar per day, Monday first, against the busiest day. */
+.days {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 330px;
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.dayCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 100%;
+}
+.bar {
+  width: 100%;
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xs);
+  background: color-mix(in srgb, var(--white) 32%, transparent);
+  transform-origin: 50% 100%;
+}
+.barFav {
+  background: var(--wrap-gold-500);
+}
+.glow {
+  box-shadow: 0 0 26px 4px color-mix(in srgb, var(--wrap-gold-500) 55%, transparent);
+}
+/* The labels set no tracking (the mono role's is scoped off here, #793). */
+.scene .dayLabel {
+  font-size: var(--wrap-text-13);
+  letter-spacing: 0;
+}
+
+.monthBlock {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 612px;
+}
+.monthLine {
+  font-size: var(--wrap-text-46);
+}
+.month {
+  font-size: var(--wrap-text-52);
+  color: var(--mint-400);
+}
+.months {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+}
+.monthCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--white) 40%, transparent);
+}
+/* The busiest month's box is its size at rest; it swells into it by scale. */
+.dotBusiest {
+  width: 26px;
+  height: 26px;
+}
+.dotLit {
+  background: var(--mint-400);
+}
+.dotGlow {
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--mint-400) 60%, transparent);
+}
+.scene .monthLabel {
+  font-size: var(--wrap-text-11);
+  letter-spacing: 0;
+}

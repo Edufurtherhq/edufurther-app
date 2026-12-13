@@ -12,7 +12,7 @@ type IconProps = {
    * recap's middle tile, the archetype stamp and the contents "Shall we?" disc; 30 and 32 the
    * wrap's lecture ticket and contents tiles (LetterV2.dc.html).
    */
-  size?: 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 36 | 40;
+  size?: 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 | 36 | 40;
   filled?: boolean;
   /**
    * Omit for a decorative icon (the default: hidden from assistive tech).

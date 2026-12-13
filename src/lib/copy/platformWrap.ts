@@ -94,4 +94,41 @@ export const PLATFORM_WRAP_COPY = {
   topicsTop: '#1 most booked',
   topicsHeading: (topics: readonly { name: string; pct: number }[]) =>
     `What mentees needed most. ${topics.map((x, i) => `${i === 0 ? 'Most booked' : `Number ${i + 1}`}: ${x.name}, ${x.pct}%.`).join(' ')}`,
+  // Journeys (scene 8). The headline is the team's `journeys_line`; with
+  // none, a neutral one that claims no region (origins are a floor).
+  journeysNeutral: (origins: readonly string[]) =>
+    origins.length === 1 ? `Mentees from ${origins[0]}…` : 'Mentees from near and far…',
+  journeysEnd: '…set their sights on ',
+  journeysEndItal: 'the world.',
+  journeysHeading: (
+    headline: string,
+    origins: readonly string[],
+    destinations: readonly string[],
+  ) =>
+    [
+      origins.length > 0
+        ? `${headline.replace(/…$/, '')}: ${new Intl.ListFormat('en-GB').format(origins)}.`
+        : headline.replace(/…$/, '.'),
+      destinations.length > 0
+        ? `They set their sights on the world: ${new Intl.ListFormat('en-GB').format(destinations)}.`
+        : 'They set their sights on the world.',
+    ].join(' '),
+  // Rhythm (scene 9). Day and month arrive as names ("Saturday", "February").
+  rhythmKicker: 'Our rhythm',
+  rhythmDay: (day: string) => `${day}s`,
+  rhythmDayEnd: ' were for mentoring.',
+  rhythmMonthLead: 'And ',
+  rhythmMonthEnd: ' was our busiest month.',
+  rhythmHeading: (day: string, month: string) =>
+    `Our rhythm. ${day}s were for mentoring. And ${month} was our busiest month.`,
+  // Wins (scene 10): counted by the team. The caption is the team's
+  // `wins_line`; with none, the PRD's line with the figure.
+  winsKicker: 'The ones that count',
+  winsUnit: (n: number) => (n === 1 ? 'admission or scholarship ' : 'admissions & scholarships '),
+  winsUnitEnd: 'won.',
+  winsCaption: (wins: string, n: number) =>
+    `${wins} ${n === 1 ? 'future' : 'futures'}, officially unlocked.`,
+  winsStamp: (year: number) => `${year} win`,
+  winsHeading: (wins: string, n: number, caption: string) =>
+    `The ones that count. ${wins} ${n === 1 ? 'admission or scholarship' : 'admissions & scholarships'} won. ${caption}`,
 } as const;
