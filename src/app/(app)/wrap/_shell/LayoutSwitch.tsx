@@ -1,17 +1,16 @@
 'use client';
 
+import { useId } from 'react';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
-import type { WrapLayout } from './wrapLayout';
+import { WRAP_LAYOUTS, type WrapLayout } from './wrapLayout';
 import styles from './LayoutSwitch.module.css';
 
-const OPTIONS: readonly WrapLayout[] = ['card', 'wide'];
-
 /**
- * "Layout: Card / Wide", for the team comparing the letter's two layouts.
- * Shown only where ?wrapLayout= works (staging, dev, an admin in Preview as
- * user). TEMPORARY: deleted with the layout switch (wrapLayout.ts).
+ * "Layout: Card / Wide", on a large screen only (below it the two look alike).
+ * Two toggle buttons in a group named by its visible label: each a tab stop,
+ * Enter or Space chooses, the pressed one is the layout in force.
  */
 export function LayoutSwitch({
   layout,
@@ -20,16 +19,17 @@ export function LayoutSwitch({
   layout: WrapLayout;
   onChoose: (layout: WrapLayout) => void;
 }) {
+  const labelId = useId();
   return (
     <div
       role="group"
-      aria-label={C.layoutSwitch.label}
+      aria-labelledby={labelId}
       className={cx(styles.switch, layout === 'wide' && styles.atBottom)}
     >
-      <span className={styles.label} aria-hidden>
+      <span id={labelId} className={styles.label}>
         {C.layoutSwitch.label}
       </span>
-      {OPTIONS.map((o) => (
+      {WRAP_LAYOUTS.map((o) => (
         <button
           key={o}
           type="button"

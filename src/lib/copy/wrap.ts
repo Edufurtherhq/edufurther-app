@@ -15,7 +15,7 @@ export const WRAP_COPY = {
   close: 'Close letter',
   download: 'Download your letter',
   share: 'Share your letter',
-  // TEMPORARY: the team's layout comparison (staging, dev, Preview as user only).
+  // The Card/Wide choice on a large screen.
   layoutSwitch: { label: 'Layout', card: 'Card', wide: 'Wide' },
   saved: 'Letter saved to your device',
   downloadFailed: "Couldn't save your letter. Try again.",

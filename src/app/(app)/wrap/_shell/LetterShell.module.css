@@ -89,7 +89,7 @@
 }
 
 /* Wide (OptionB.dc.html): bottom left, Download with its label, Share beside
-   it at its own width. TEMPORARY with the layout switch (wrapLayout.ts). */
+   it at its own width (wrapLayout.ts). */
 .bottomWide {
   left: var(--wide-pad);
   right: auto;

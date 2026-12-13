@@ -221,7 +221,7 @@
 }
 
 /* ── The wide page (OptionB.dc.html 1440×900, OptionCLandscape 1194×834).
-   TEMPORARY with the layout switch (wrapLayout.ts). Here the letter is not
+   A mentor's choice on a large screen (wrapLayout.ts). Here the letter is not
    scaled: it fills the window in real px. The scene's drawing is scaled
    alone, in the band between the chrome (--wide-top / --wide-bottom, from
    fitWide), so the chrome keeps its size whatever the window. ── */

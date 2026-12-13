@@ -35,7 +35,7 @@ export function fitLetter(
   return { arrows, w: box.w, h: box.h, scale: Math.max(MIN_SCALE, raw) };
 }
 
-// ---- The wide page (TEMPORARY layout switch, see wrapLayout.ts) -------------
+// ---- The wide page (a mentor's choice on a large screen, wrapLayout.ts) ------
 
 /**
  * A scene's drawing on the wide page: the letter's 780 tall, so every scene's

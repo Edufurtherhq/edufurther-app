@@ -1,11 +1,12 @@
-/* The review-only layout toggle (TEMPORARY, wrapLayout.ts), on wide windows
-   only: a small pill clear of the letter's chrome. Card: above the letter at
-   the window's top. Wide: centred on the bottom row, between Download and
+/* The Card/Wide choice, on large screens only: a small pill clear of the
+   letter. Card: the window's top-left corner, in the 230px+ the centred card
+   leaves either side from 1024 (at the top centre it covered the progress
+   bar at 1024×768). Wide: centred on the bottom row, between Download and
    the arrows. */
 .switch {
   position: fixed;
-  top: var(--space-1);
-  left: 50%;
+  top: var(--space-4);
+  left: var(--space-4);
   z-index: 10;
   display: flex;
   align-items: center;
@@ -16,12 +17,13 @@
   color: var(--white);
   font-family: var(--font-ui);
   font-size: var(--wrap-text-12);
-  transform: translateX(-50%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 .atBottom {
   top: auto;
   bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 .label {
   margin-right: var(--space-1);

@@ -238,7 +238,7 @@
   line-height: 1.4;
 }
 
-/* ── Wide (wide-screen PR 2; TEMPORARY with the layout switch, _shell/
+/* ── Wide (wide-screen PR 2, _shell/
    wrapLayout.ts): OptionB.dc.html on the 1200×780 canvas. Two columns,
    vertically centred: the words and the figure left, the slider (asking)
    or the ticket (answered) right. The 1fr rows above and below centre the

@@ -133,6 +133,19 @@ describe('WrapLetterDialog (PRD 32, the letter over Home)', () => {
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('choosing Wide on a large screen sends wrap_layout_changed with the edition', () => {
+    localStorage.clear();
+    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
+    expect(h.track).toHaveBeenCalledWith('wrap_layout_changed', {
+      edition: letter.edition.key,
+      layout: 'wide',
+    });
+    localStorage.clear();
+  });
 });
 
 describe('Share: the LinkedIn carousel in the letter (PRD 32 PR 6c)', () => {

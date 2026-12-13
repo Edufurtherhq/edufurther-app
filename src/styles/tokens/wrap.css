@@ -155,7 +155,7 @@
   --wrap-text-210: 210px;
   /* The wide page's two columns (OptionB.dc.html): the 1200×780 wide canvas
      is the design's grid inside its 40px padding, so two 552 columns, 96
-     apart. TEMPORARY with the layout switch (wrap/_shell/wrapLayout.ts). */
+     apart (wrap/_shell/wrapLayout.ts). */
   --wrap-wide-gutter: 96px;
   --wrap-wide-col: 552px;
 

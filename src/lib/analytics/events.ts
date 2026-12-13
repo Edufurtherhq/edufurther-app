@@ -216,6 +216,8 @@ export type AnalyticsEvents = {
   wrap_letter_downloaded: { edition: string };
   wrap_carousel_downloaded: { edition: string };
   wrap_post_copied: { edition: string };
+  /** The Card/Wide choice on a large screen changed (not sent in a preview). */
+  wrap_layout_changed: { edition: string; layout: 'card' | 'wide' };
   wrap_platform_viewed: { edition: string; surface: 'in_app' | 'public' };
   wrap_platform_shared: { edition: string; method: 'share_sheet' | 'copy' };
   wrap_public_visit: { edition: string; ref_present: boolean };
