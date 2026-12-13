@@ -29,7 +29,7 @@ export function renderLetterPng(
     mount,
     (place) => (
       <div className={cx(wrapRootClassName, styles.host)} aria-hidden inert>
-        <div ref={place} className={styles.page}>
+        <div ref={place} className={styles.page} data-wrap-still="">
           <LetterScene
             t={1}
             reduced

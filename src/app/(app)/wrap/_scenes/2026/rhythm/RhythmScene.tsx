@@ -99,7 +99,11 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
             </button>
           ))}
         </div>
-        <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.buttons }} aria-hidden>
+        <div
+          className={cx(wrap.mono, wrap.hint, styles.tap)}
+          style={{ opacity: f.buttons }}
+          aria-hidden
+        >
           {C.tapDay}
         </div>
       </div>

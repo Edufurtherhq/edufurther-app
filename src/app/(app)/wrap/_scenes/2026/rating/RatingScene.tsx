@@ -113,7 +113,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
             {C.kindTail}
           </h2>
           {!single && (
-            <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.tapOpacity }}>
+            <div className={cx(wrap.mono, wrap.hint, styles.tap)} style={{ opacity: f.tapOpacity }}>
               {C.tapNote}
             </div>
           )}

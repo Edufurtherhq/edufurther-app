@@ -227,6 +227,14 @@ describe('shared page images name no mentee', () => {
     await s.run('rating', 'download', answersFor(l));
     await s.run('reviews', 'download', answersFor(l));
     expect(h.drawn).toHaveLength(2);
+    // A still image: the page says so, and "Tap a note…" is marked as a hint it doesn't draw.
+    for (const page of h.drawn) {
+      expect(page).toHaveAttribute('data-wrap-still');
+      const tap = [...page.querySelectorAll('div')].find(
+        (d) => d.textContent === 'Tap a note to read it in full',
+      );
+      expect(tap?.className).toMatch(/\bhint\b/);
+    }
     for (const page of h.drawn) {
       expect(page).toHaveTextContent('A mentee');
       for (const name of NAMES) expect(page).not.toHaveTextContent(name);

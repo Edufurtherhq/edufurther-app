@@ -37,6 +37,8 @@ export function SceneImage<L>({
     <div
       ref={place}
       className={cx(styles.page, styles.ground)}
+      // A still image: interaction hints are not drawn, and the notes lie as a column.
+      data-wrap-still=""
       data-ground={ground}
       data-tone={GROUND_TONE[ground]}
     >

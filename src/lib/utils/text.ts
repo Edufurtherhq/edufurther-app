@@ -59,3 +59,15 @@ export function safeDecode(raw: string): string | null {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A user or record id as the API mints them (a slug never has this shape). */
 export const isUuid = (s: string) => UUID.test(s);
+
+/**
+ * `text` cut to at most `max` characters at a word, with an ellipsis, or as
+ * it is when it fits. For an image, where CSS line clamping is not drawn.
+ */
+export function clipWords(text: string, max: number): string {
+  const t = text.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const atWord = cut.lastIndexOf(' ');
+  return `${(atWord > max / 2 ? cut.slice(0, atWord) : cut).replace(/[\s,;:.\-]+$/, '')}…`;
+}

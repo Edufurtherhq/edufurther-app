@@ -1,5 +1,6 @@
 'use client';
 
+import { clipWords } from '@/lib/utils/text';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
@@ -501,17 +502,26 @@ export function toPublicQuote({ firstName: _dropped, ...q }: WrapQuote): PublicW
   return { ...q, byline: PUBLIC_QUOTE_BYLINE };
 }
 
+/** A note's words in a shared image: about two lines, so three notes fit whole. */
+const SHARED_NOTE_CHARS = 84;
+
 /**
  * The letter as a shared page image may draw it (owner, 2026-12-13): every
  * quote's first name dropped (the notes then read "A mentee"), every written
- * review's name replaced by the public byline, and no no-show figure. The
- * only letter a per-page share draws from.
+ * review's name replaced by the public byline, each note's words clipped at a
+ * word with an ellipsis (the image draws no CSS clamp), and no no-show
+ * figure. The only letter a per-page share draws from.
  */
 export function toShareableLetter(l: WrapLetter): WrapLetter {
-  const unnamed = (q: WrapQuote): WrapQuote => ({ ...q, firstName: null });
+  const clip = (text: string) => clipWords(text, SHARED_NOTE_CHARS);
+  const unnamed = (q: WrapQuote): WrapQuote => ({ ...q, text: clip(q.text), firstName: null });
   return {
     ...l,
-    reviews: l.reviews.map((r) => ({ ...r, menteeFirstName: PUBLIC_QUOTE_BYLINE })),
+    reviews: l.reviews.map((r) => ({
+      ...r,
+      text: clip(r.text),
+      menteeFirstName: PUBLIC_QUOTE_BYLINE,
+    })),
     figures: { ...l.figures, noShowSessions: null },
     content: {
       ...l.content,
