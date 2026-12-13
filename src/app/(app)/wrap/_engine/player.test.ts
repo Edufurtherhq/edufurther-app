@@ -61,20 +61,20 @@ describe('Player', () => {
     expect(p.getView().index).toBe(0);
   });
 
-  it('moves on after a timeline and its reading tail, through a wipe, then enters the next', () => {
+  it('moves on after a timeline and its hold at rest, through a wipe, then enters the next', () => {
     const time = fakeTime();
     const onEnter = vi.fn();
     const p = new Player([scene('a'), scene('b')], { ...config, onEnter }, time.clock);
     p.start();
     time.advance(500);
     expect(p.getView().t).toBeCloseTo(0.5);
-    time.advance(500); // t = 1: the reading tail (slideSeconds) starts
+    time.advance(500); // t = 1: the hold (half of slideSeconds) starts
     expect(p.getView()).toMatchObject({ t: 1, wipe: null });
-    // The bar keeps filling across the tail: 1 s animation + 6 s reading.
-    expect(p.getView().bars[0]).toBeCloseTo(1 / 7);
-    time.advance(3000);
-    expect(p.getView().bars[0]).toBeCloseTo(4 / 7);
-    time.advance(3000); // read: moves on, the wipe starts
+    // The bar keeps filling across the hold: 1 s animation + 3 s reading.
+    expect(p.getView().bars[0]).toBeCloseTo(1 / 4);
+    time.advance(1500);
+    expect(p.getView().bars[0]).toBeCloseTo(2.5 / 4);
+    time.advance(1500); // read: moves on, the wipe starts
     expect(p.getView().wipe).not.toBeNull();
     time.advance(WIPE_MS);
     expect(p.getView()).toMatchObject({ index: 1, wipe: null });
@@ -170,7 +170,7 @@ describe('Player', () => {
     expect(p.getView().t).toBeCloseTo(0.5);
   });
 
-  it('the last scene stops asking for frames once its timeline and reading tail end', () => {
+  it('the last scene stops asking for frames once its timeline and its hold end', () => {
     const time = fakeTime();
     const p = new Player([scene('a')], config, time.clock);
     p.start();

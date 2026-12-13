@@ -18,6 +18,7 @@ const base: ClockState = {
   startedAt: 0,
   durationMs: 1000,
   t: 0,
+  restT: 1,
   dwell: 0,
   dwellAt: 0,
   mode: 'timeline',
@@ -27,53 +28,96 @@ const base: ClockState = {
 const cfg = { slideSeconds: 6, autoAdvance: true, minDwellSeconds: 0 };
 
 describe('letter clock', () => {
-  it('runs a timeline from 0 to 1, then a reading tail of slideSeconds, then moves on', () => {
+  it('runs a timeline to its end, holds half the slide time there, then moves on', () => {
     const half = tick(base, 500, cfg);
     expect(half.state.t).toBeCloseTo(0.5);
     expect(half.advance).toBe(false);
     const end = tick(base, 1000, cfg);
     expect(end.state.t).toBe(1);
     expect(end.advance).toBe(false);
-    expect(tick(end.state, 6999, cfg).advance).toBe(false);
-    expect(tick(end.state, 7000, cfg).advance).toBe(true);
+    expect(tick(end.state, 3999, cfg).advance).toBe(false);
+    expect(tick(end.state, 4000, cfg).advance).toBe(true);
   });
 
-  it('starts the reading time when the animation ends, not when the page opens', () => {
-    // A 7 s animation with an 8 s reading floor is on screen 15 s, not 8.
-    const s = { ...base, mode: 'dwell' as const, durationMs: 7000 };
-    const cfg8 = { ...cfg, minDwellSeconds: 8 };
-    const at7 = tick(s, 7000, cfg8);
-    expect(at7.state).toMatchObject({ t: 1, dwell: 0 });
-    const at14 = tick(at7.state, 14_000, cfg8);
-    expect(at14.advance).toBe(false);
-    expect(at14.state.dwell).toBeCloseTo(7 / 8);
-    expect(tick(at14.state, 15_000, cfg8).advance).toBe(true);
-    // One long frame across the end counts only the part after it.
-    expect(tick(s, 11_000, cfg8).state.dwell).toBeCloseTo(4 / 8);
-  });
-
-  it('fills the bar smoothly across the animation and the reading time', () => {
-    const s = { ...base, mode: 'dwell' as const, durationMs: 7000 };
-    const cfg8 = { ...cfg, minDwellSeconds: 8 };
-    const read = readingMs('dwell', cfg8);
-    let state: ClockState = s;
-    let last = 0;
-    for (let at = 0; at <= 15_000; at += 250) {
-      state = tick(state, at, cfg8).state;
-      const fill = barFill(state, read);
-      expect(fill).toBeGreaterThanOrEqual(last);
-      expect(fill).toBeCloseTo(at / 15_000, 5);
-      last = fill;
+  it('holds at the rest point, then plays the hand-off and moves on at its end, no hold after it', () => {
+    // contents: at rest at 0.8, then its first tile grows full-screen.
+    let s: ClockState = { ...base, restT: 0.8 };
+    let advancedAt = -1;
+    let lastT = 0;
+    for (let at = 0; at <= 5000 && advancedAt < 0; at += 50) {
+      const r = tick(s, at, cfg);
+      s = r.state;
+      // Never past the rest point before it is read…
+      if (s.dwell < 1) expect(s.t).toBeLessThanOrEqual(0.8);
+      // …and once past it, never still: every frame moves on to the end.
+      if (lastT > 0.8 && !r.advance) expect(s.t).toBeGreaterThan(lastT);
+      lastT = s.t;
+      if (r.advance) advancedAt = at;
     }
-    expect(last).toBe(1);
+    // 0.8 s to rest, 3 s read, 0.2 s of hand-off: moves on the moment it ends.
+    expect(advancedAt).toBe(4000);
+    expect(tick({ ...base, restT: 0.8 }, 2000, cfg).state.t).toBeCloseTo(0.8);
   });
 
-  it('reading time: a still page the longer of slideSeconds and its floor, a sequence slideSeconds', () => {
-    expect(readingMs('dwell', { slideSeconds: 6, minDwellSeconds: 13 })).toBe(13_000);
-    expect(readingMs('dwell', { slideSeconds: 9, minDwellSeconds: 8 })).toBe(9_000);
-    expect(readingMs('timeline', { slideSeconds: 6, minDwellSeconds: 13 })).toBe(6_000);
-    expect(readingMs('wait', cfg)).toBe(0);
-    expect(readingMs('hold', cfg)).toBe(0);
+  it('auto-advance off: reads at the rest point and stays there, never on its way out', () => {
+    const off = { ...cfg, autoAdvance: false };
+    let s: ClockState = { ...base, restT: 0.8 };
+    for (const at of [500, 800, 2000, 3800, 9000]) s = tick(s, at, off).state;
+    expect(s).toMatchObject({ dwell: 1 });
+    expect(s.t).toBeCloseTo(0.8);
+    expect(isIdle(s, { ...off, hasNext: true })).toBe(true);
+    // Switched on: the hand-off plays from the rest point and moves on.
+    const on = tick(s, 9100, cfg);
+    expect(on.state.t).toBeCloseTo(0.9);
+    expect(isIdle(on.state, { ...cfg, hasNext: true })).toBe(false);
+    expect(tick(on.state, 9200, cfg).advance).toBe(true);
+  });
+
+  it('a still page is on screen for max(its floor, animation + slide time)', () => {
+    // rating: 12 s of animation, a 16 s floor: 18 s, not 28.
+    const s = { ...base, mode: 'dwell' as const, durationMs: 12_000 };
+    const cfg16 = { ...cfg, minDwellSeconds: 16 };
+    const at12 = tick(s, 12_000, cfg16);
+    expect(at12.state).toMatchObject({ t: 1, dwell: 0 });
+    expect(tick(at12.state, 17_999, cfg16).advance).toBe(false);
+    expect(tick(at12.state, 18_000, cfg16).advance).toBe(true);
+    // A short animation with a long floor: the floor (reach: 5 s, floor 10).
+    const reach = { ...s, durationMs: 5000 };
+    const cfg10 = { ...cfg, minDwellSeconds: 10 };
+    expect(tick(tick(reach, 5000, cfg10).state, 9999, cfg10).advance).toBe(false);
+    expect(tick(tick(reach, 5000, cfg10).state, 11_000, cfg10).advance).toBe(true);
+    // One long frame across the end counts only the part after it.
+    expect(tick(s, 15_000, cfg16).state.dwell).toBeCloseTo(3 / 6);
+  });
+
+  it('fills the bar smoothly and never back across the animation, the rest and the hand-off', () => {
+    for (const [mode, restT, durationMs, total] of [
+      ['dwell', 1, 12_000, 18_000],
+      ['timeline', 0.8, 18_000, 21_000],
+      ['timeline', 1, 5600, 8600],
+    ] as const) {
+      const cfg16 = { ...cfg, minDwellSeconds: 16 };
+      const read = readingMs(mode, cfg16, durationMs);
+      let state: ClockState = { ...base, mode, restT, durationMs };
+      let last = 0;
+      for (let at = 0; at <= total; at += total / 80) {
+        state = tick(state, at, cfg16).state;
+        const fill = barFill(state, read);
+        expect(fill).toBeGreaterThanOrEqual(last);
+        expect(fill).toBeCloseTo(at / total, 5);
+        last = fill;
+      }
+      expect(last).toBeCloseTo(1, 10);
+    }
+  });
+
+  it('reading time: a still page tops up to max(floor, animation + slide), a sequence holds half the slide', () => {
+    expect(readingMs('dwell', { slideSeconds: 6, minDwellSeconds: 16 }, 12_000)).toBe(6000);
+    expect(readingMs('dwell', { slideSeconds: 6, minDwellSeconds: 13 }, 0)).toBe(13_000);
+    expect(readingMs('dwell', { slideSeconds: 6, minDwellSeconds: 10 }, 3000)).toBe(7000);
+    expect(readingMs('timeline', { slideSeconds: 6, minDwellSeconds: 13 }, 18_000)).toBe(3000);
+    expect(readingMs('wait', cfg, 1000)).toBe(0);
+    expect(readingMs('hold', cfg, 1000)).toBe(0);
   });
 
   it('holds a waiting scene however long it sits', () => {
