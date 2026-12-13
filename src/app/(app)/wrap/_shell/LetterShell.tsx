@@ -110,6 +110,21 @@ export function LetterShell<L>({
   useFocusTrap(dialogRef, sharing ? back : onClose);
   const barAt = scenes.findIndex((s) => s.key === barFrom);
   const { layout, canSwitch, choose } = useWrapLayout(onLayoutChange);
+  // The switch moves with the layout (top-left on the card, in Wide's bottom
+  // bar), so the new one takes the focus the chosen button had.
+  const refocusSwitch = useRef(false);
+  const chooseLayout = useCallback(
+    (next: WrapLayout) => {
+      if (next !== layout) refocusSwitch.current = true;
+      choose(next);
+    },
+    [layout, choose],
+  );
+  const claimSwitchFocus = useCallback(() => {
+    const claim = refocusSwitch.current;
+    refocusSwitch.current = false;
+    return claim;
+  }, []);
 
   const [busy, setBusy] = useState(false);
   const download = async (say: (text: string) => void) => {
@@ -154,49 +169,67 @@ export function LetterShell<L>({
             writes={writes}
             layout={layout}
             suspended={sharing}
-            bottom={({ layout: at, index, mode, isLast, say }) =>
-              barAt >= 0 &&
-              index >= barAt &&
-              mode !== 'wait' &&
-              (!!onDownload || !!carousel) && (
+            bottom={({ layout: at, index, mode, isLast, say }) => {
+              const actions =
+                barAt >= 0 && index >= barAt && mode !== 'wait' && (!!onDownload || !!carousel);
+              // Wide: the Layout switch sits in the bar's middle column, so it
+              // can never run into Download, Share or the arrows.
+              const switchHere = at === 'wide' && canSwitch;
+              if (!actions && !switchHere) return null;
+              return (
                 <div className={cx(styles.bottom, at === 'wide' && styles.bottomWide)}>
-                  {onDownload && (
-                    <button
-                      type="button"
-                      className={cx(styles.download, wrap.focus)}
-                      // Wide: the label is drawn (OptionB), and names it.
-                      aria-label={at === 'wide' ? undefined : C.download}
-                      aria-busy={busy || undefined}
-                      aria-disabled={busy || undefined}
-                      onClick={() => void download(say)}
-                    >
-                      <Icon name="download" size={24} />
-                      {at === 'wide' && C.download}
-                    </button>
-                  )}
-                  {carousel && (
-                    <button
-                      ref={shareRef}
-                      type="button"
-                      className={cx(
-                        styles.share,
-                        wrap.focus,
-                        sealed && isLast && styles.sharePrimary,
+                  {actions && (
+                    <div className={styles.actions}>
+                      {onDownload && (
+                        <button
+                          type="button"
+                          className={cx(styles.download, wrap.focus)}
+                          // Wide: the label is drawn (OptionB), and names it.
+                          aria-label={at === 'wide' ? undefined : C.download}
+                          aria-busy={busy || undefined}
+                          aria-disabled={busy || undefined}
+                          onClick={() => void download(say)}
+                        >
+                          <Icon name="download" size={24} />
+                          {at === 'wide' && C.download}
+                        </button>
                       )}
-                      onClick={() => {
-                        sound.play(EVENT_CUES.tap);
-                        setSharing(true);
-                      }}
-                    >
-                      <Icon name="ios_share" size={22} />
-                      {C.share}
-                    </button>
+                      {carousel && (
+                        <button
+                          ref={shareRef}
+                          type="button"
+                          className={cx(
+                            styles.share,
+                            wrap.focus,
+                            sealed && isLast && styles.sharePrimary,
+                          )}
+                          onClick={() => {
+                            sound.play(EVENT_CUES.tap);
+                            setSharing(true);
+                          }}
+                        >
+                          <Icon name="ios_share" size={22} />
+                          {C.share}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {switchHere && (
+                    <LayoutSwitch
+                      layout={layout}
+                      onChoose={chooseLayout}
+                      claimFocus={claimSwitchFocus}
+                      inBar
+                      className={styles.barSwitch}
+                    />
                   )}
                 </div>
-              )
-            }
+              );
+            }}
           />
-          {canSwitch && <LayoutSwitch layout={layout} onChoose={choose} />}
+          {canSwitch && layout !== 'wide' && (
+            <LayoutSwitch layout={layout} onChoose={chooseLayout} claimFocus={claimSwitchFocus} />
+          )}
         </div>
         {sharing && carousel?.(back)}
       </div>

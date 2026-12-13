@@ -22,6 +22,8 @@
   left: 0;
   right: 0;
   top: 24px;
+  opacity: var(--top-opacity);
+  transform: translateY(var(--top-y));
 }
 .scene .count {
   margin-left: -6px;
@@ -176,10 +178,14 @@
     font-size: var(--wrap-text-14);
   }
   /* Under the kicker, its foot on the bars' baseline. */
+  /* Stays once counted: on the phone it fades as the chart rises into its
+     place, but here the chart has its own column. */
   .top {
     grid-area: 2 / 1;
     align-self: end;
     margin-top: var(--space-8);
+    opacity: var(--top-in);
+    transform: none;
   }
   .top,
   .lines {

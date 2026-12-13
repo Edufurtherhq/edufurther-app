@@ -88,13 +88,38 @@
   box-shadow: 0 10px 20px -10px rgba(0, 100, 255, 0.6);
 }
 
+/* The card: Download and Share are the bar's own flex items. */
+.actions {
+  display: contents;
+}
+
 /* Wide (OptionB.dc.html): bottom left, Download with its label, Share beside
-   it at its own width (wrapLayout.ts). */
+   it at its own width (wrapLayout.ts), the Layout switch in the middle. Three
+   columns across the row: the outer two share what is left equally, so the
+   switch sits at the window's centre when there is room, and a column never
+   shrinks below its content, so when there is not the switch moves right
+   instead of over Share. The right column keeps the arrows' room (StoryFrame
+   .nav: two 56px buttons, 14px apart). Taps pass through the empty parts. */
 .bottomWide {
   left: var(--wide-pad);
-  right: auto;
+  right: var(--wide-pad);
   bottom: 40px;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(calc(2 * 56px + 14px), 1fr);
+  align-items: center;
+  column-gap: var(--space-6);
+  pointer-events: none;
+}
+.bottomWide > * {
+  pointer-events: auto;
+}
+.bottomWide .actions {
+  display: flex;
+  grid-column: 1;
   gap: var(--space-3);
+}
+.barSwitch {
+  grid-column: 2;
 }
 .bottomWide .download {
   width: auto;

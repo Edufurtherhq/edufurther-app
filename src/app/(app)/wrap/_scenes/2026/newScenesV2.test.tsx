@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { active, light, mockCtl } from './sceneTestKit';
+import { active, dayTie, light, mockCtl } from './sceneTestKit';
 import { selectReviews } from './rating/ratingFrame';
 import { RatingScene } from './rating/RatingScene';
 import { returningFrame, selectReturning } from './returning/returningFrame';
@@ -108,5 +108,28 @@ describe('stamps', () => {
     const view = selectStamps(withStamps(1));
     render(<StampsScene t={1} reduced view={view} ctl={mockCtl()} />);
     expect(screen.getByText('Your stamps: Founding Mentor.')).toBeInTheDocument();
+  });
+
+  it('a day tie keeps the day stamp with no rhythm scene: numbered among the revealed, still on the envelope', () => {
+    const l = dayTie();
+    expect(l.content.stamps).toHaveLength(3);
+    expect(l.scenes).not.toContain('rhythm');
+    // Revealed one by one: member since (1) and consistency (2) only.
+    expect(selectStamp(l, 1)).toMatchObject({ n: 1, of: 2 });
+    expect(selectStamp(l, 2)).toMatchObject({ n: 2, of: 2 });
+    const view = selectStamps(l);
+    expect(view.stamps.map((s) => s.name)).toEqual([
+      'Founding Mentor',
+      'First Light',
+      'Midweek MVP',
+    ]);
+    render(<StampsScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(
+      screen.getByText('Your stamps: Founding Mentor, First Light, Midweek MVP.'),
+    ).toBeInTheDocument();
+  });
+
+  it('with rhythm, all three are revealed and numbered of 3', () => {
+    expect(selectStamp(active(), 3)).toMatchObject({ n: 3, of: 3 });
   });
 });

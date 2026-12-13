@@ -1,9 +1,13 @@
 import { ICON_NAMES, type IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
+import type { WrapSceneKey } from '@/lib/api/data/wrapsWire';
 
 /** A stamp as a scene shows it: its words from the content file, and "Stamp n of N". */
 export type StampView = {
   slot: number;
+  /** Its place among the stamps the letter reveals one by one (1-based; 0: not revealed by a scene). */
+  n: number;
+  /** How many the letter reveals one by one. */
   of: number;
   name: string;
   sub: string;
@@ -18,13 +22,35 @@ const KNOWN: ReadonlySet<string> = new Set(ICON_NAMES);
 export const stampGlyph = (name: string | null): IconName | null =>
   name && KNOWN.has(name) ? (name as IconName) : null;
 
+/** The scenes that reveal each slot's stamp, one by one. */
+const REVEALED_IN: Readonly<Record<number, readonly WrapSceneKey[]>> = {
+  1: ['member_since'],
+  2: ['consistency', 'momentum'],
+  3: ['rhythm'],
+};
+
+/**
+ * The slots the letter's scenes reveal, in order. A stamp can be earned with
+ * no scene of its own (backend: a tie between days that earn the same stamp
+ * keeps the day stamp and drops rhythm): it lands on the stamps envelope only,
+ * so "Stamp n of N" counts the others and never promises one that never comes.
+ */
+function revealedSlots(l: WrapLetter): number[] {
+  return l.content.stamps
+    .map((s) => s.slot)
+    .filter((slot) => (REVEALED_IN[slot] ?? []).some((k) => l.scenes.includes(k)))
+    .sort((a, b) => a - b);
+}
+
 /** The letter's stamp in `slot`, or null when the content file has none there. */
 export function selectStamp(l: WrapLetter, slot: number): StampView | null {
   const s = l.content.stamps.find((x) => x.slot === slot);
   if (!s) return null;
+  const revealed = revealedSlots(l);
   return {
     slot,
-    of: l.content.stamps.length,
+    n: revealed.indexOf(slot) + 1,
+    of: revealed.length,
     name: s.name,
     sub: s.sub,
     caption1: s.caption1,

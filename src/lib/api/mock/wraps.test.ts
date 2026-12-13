@@ -7,6 +7,7 @@ import {
   mockWrapLetterFor,
   muhammadLetter,
 } from './wraps';
+import { activeLetterV2, lightLetterV2 } from './wrapsV2';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -59,5 +60,22 @@ describe('the phase A wrap mock', () => {
     expect(mockGoalsBody({ mentees: 25, hours: 501, sessions: 40 })).toBeNull();
     expect(mockGoalsBody({ mentees: 25, hours: 40 })).toBeNull();
     expect(mockGoalsBody(null)).toBeNull();
+  });
+});
+
+describe('the v2 mentors (demo letters)', () => {
+  it('name their own mentor everywhere, never the v1 fixture they are built on', () => {
+    for (const [letter, name, base] of [
+      [activeLetterV2(), 'Adaeze', 'Goodness'],
+      [lightLetterV2(), 'Tolu', 'Muhammad'],
+    ] as const) {
+      const words = JSON.stringify({ mentor: letter.mentor, content: letter.content });
+      expect(words).not.toContain(base);
+      expect(words.toLowerCase()).not.toContain(base.toLowerCase());
+      expect(letter.content.letter[1]).toContain(name);
+      expect(letter.content.banner_body).toBe(`${name}, your 2026 letter has arrived.`);
+      expect(letter.content.carousel_post).toContain(letter.mentor.handle);
+      expect(letter.mentor.profile_url).toContain(letter.mentor.handle);
+    }
   });
 });

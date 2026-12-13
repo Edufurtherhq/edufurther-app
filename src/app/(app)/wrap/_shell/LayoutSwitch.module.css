@@ -1,8 +1,8 @@
 /* The Card/Wide choice, on large screens only: a small pill clear of the
    letter. Card: the window's top-left corner, in the 230px+ the centred card
    leaves either side from 1024 (at the top centre it covered the progress
-   bar at 1024×768). Wide: centred on the bottom row, between Download and
-   the arrows. */
+   bar at 1024×768). Wide: in the bottom bar's middle column (LetterShell),
+   centred when there is room, never over Download, Share or the arrows. */
 .switch {
   position: fixed;
   top: var(--space-4);
@@ -19,11 +19,8 @@
   font-size: var(--wrap-text-12);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
-.atBottom {
-  top: auto;
-  bottom: 48px;
-  left: 50%;
-  transform: translateX(-50%);
+.inBar {
+  position: static;
 }
 .label {
   margin-right: var(--space-1);

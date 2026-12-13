@@ -63,13 +63,41 @@ const ACTIVE_REVIEWS: WireWrapReview[] = [
   },
 ];
 
+/** The mentor's public profile, as the server sends it for the carousel's last page. */
+const profileUrl = (handle: string) =>
+  `https://app.edufurther.org/mentors/${handle}?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel`;
+
+/**
+ * The words that name the mentor: the letter, the post, the Home banner and
+ * the quotes. Each v2 mentor writes its own, so a demo never shows the v1
+ * fixture's name under Adaeze or Tolu.
+ */
+function namedContent(
+  name: string,
+  handle: string,
+  letter: string[],
+  quotes: WireWrapLetterV2['content']['quotes'],
+) {
+  return {
+    letter,
+    carousel_post: `EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.\n\nApplying to study abroad? Book a session with me: ${profileUrl(handle)}`,
+    banner_body: `${name}, your 2026 letter has arrived.`,
+    quotes,
+  };
+}
+
 /** Adaeze (v2, a busy year): every scene the contract sends to such a year. */
 export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLetterV2 {
   const base = goodnessLetter(state);
   const months = base.figures.months;
   return {
     ...base,
-    mentor: { ...base.mentor, first_name: 'Adaeze', handle: 'adaeze-okafor' },
+    mentor: {
+      ...base.mentor,
+      first_name: 'Adaeze',
+      handle: 'adaeze-okafor',
+      profile_url: profileUrl('adaeze-okafor'),
+    },
     scenes: [
       'envelope',
       'member_since',
@@ -104,6 +132,17 @@ export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLett
     tier: 'active',
     content: {
       ...base.content,
+      ...namedContent(
+        'Adaeze',
+        'adaeze-okafor',
+        [
+          'To whom it may concern,',
+          'It is my privilege to recommend Adaeze, who has mentored on EduFurther since September 2024.',
+          'Adaeze’s notes on statements of purpose became the draft three mentees took to their deadlines.',
+          'This year, 21 students preparing to study abroad came to Adaeze, many with a draft that wasn’t ready and a deadline that wouldn’t move. Adaeze gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
+        ],
+        base.content.quotes.map((q) => ({ ...q, text: q.text.replaceAll('Goodness', 'Adaeze') })),
+      ),
       archetype: {
         key: 'anchor',
         name: 'The Anchor',
@@ -165,6 +204,7 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       ...base.mentor,
       first_name: 'Tolu',
       handle: 'tolu-adeyemi',
+      profile_url: profileUrl('tolu-adeyemi'),
       member_since: '2026-04-22',
     },
     scenes: [
@@ -219,6 +259,17 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
     tier: 'light',
     content: {
       ...base.content,
+      ...namedContent(
+        'Tolu',
+        'tolu-adeyemi',
+        [
+          'To whom it may concern,',
+          'It is my privilege to recommend Tolu, who has mentored on EduFurther since April 2026.',
+          'Tolu’s notes on personal statements helped three mentees find their own voice.',
+          'This year, 3 students came to Tolu for help with their documents. Tolu gave them 150 minutes, most of it on a Thursday.',
+        ],
+        base.content.quotes.map((q) => ({ ...q, text: q.text.replaceAll('Muhammad', 'Tolu') })),
+      ),
       archetype: {
         key: 'wordsmith',
         name: 'The Wordsmith',

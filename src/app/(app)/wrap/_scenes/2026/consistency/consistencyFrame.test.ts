@@ -43,6 +43,8 @@ describe('consistencyFrame', () => {
     const end = consistencyFrame(1, view);
     expect(end.chartY).toBe(24);
     expect(end.topOpacity).toBe(0);
+    // Wide keeps the count: its chart has its own column.
+    expect(end.topIn).toBe(1);
     expect(end.bars.slice(0, 4).every((b) => b.pulse)).toBe(true);
     expect(end.bars[5]?.glow).toBe(0);
     expect(end.drop.opacity).toBe(1);
