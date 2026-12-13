@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { active, goodness, light, muhammad } from '../../_scenes/2026/sceneTestKit';
@@ -118,6 +120,15 @@ describe('CarouselView (CarouselV2/V3 board)', () => {
     expect(screen.queryByRole('button', { name: 'Copy post text' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
     expect(screen.getByRole('textbox')).toBeInTheDocument();
+  });
+
+  it('the post text is 16px on the stacked board (no iOS zoom on focus), 14px wide as drawn', () => {
+    // jsdom applies no CSS: the rules themselves carry it.
+    const css = readFileSync(join(__dirname, 'CarouselPostText.module.css'), 'utf8');
+    expect(css).toMatch(/\.box \{[^}]*font-size: var\(--wrap-text-14\);/);
+    expect(css).toMatch(
+      /@media \(max-width: 899px\) \{\s*\.box \{\s*font-size: var\(--wrap-text-16\);/,
+    );
   });
 
   it('no post text from the server: no box, no Copy', () => {

@@ -46,3 +46,11 @@
   font-weight: var(--weight-bold);
   cursor: pointer;
 }
+
+/* The stacked board (below 900px, CarouselView): 16px, or iOS Safari zooms
+   the page into the box on focus. Wide, the design's 14px; no soft keyboard. */
+@media (max-width: 899px) {
+  .box {
+    font-size: var(--wrap-text-16);
+  }
+}
