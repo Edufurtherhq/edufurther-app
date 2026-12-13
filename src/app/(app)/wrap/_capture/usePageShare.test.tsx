@@ -136,6 +136,27 @@ describe('usePageShare: the page alone, directly', () => {
     set('userActivation', undefined);
   });
 
+  it('a kept image is not reused once the answer changed, nor after a share went through', async () => {
+    const share = vi.fn(async () => {});
+    set('share', share);
+    set('canShare', () => true);
+    set('userActivation', { isActive: false, hasBeenActive: true });
+    const l = goodness();
+    const s = hook(l);
+    expect(await s.run('minutes', 'share', () => 1200)).toBe(
+      'Your image is ready. Tap Share again to send it.',
+    );
+    set('userActivation', { isActive: true, hasBeenActive: true });
+    // The answer changed since: drawn again, not the kept image.
+    await s.run('minutes', 'share', () => 1500);
+    expect(h.capture).toHaveBeenCalledTimes(2);
+    // Shared: nothing kept, so the next share draws again.
+    await s.run('minutes', 'share', () => 1500);
+    expect(h.capture).toHaveBeenCalledTimes(3);
+    expect(share).toHaveBeenCalledTimes(2);
+    set('userActivation', undefined);
+  });
+
   it('a drawing that fails rejects (the bar says so; the button is the retry)', async () => {
     h.capture.mockRejectedValueOnce(new Error('blank'));
     const l = goodness();

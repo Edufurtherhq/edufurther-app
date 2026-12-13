@@ -35,8 +35,9 @@ export type PageShare = {
  * screen as an image that stands alone (its scene, the logo, the mentor's
  * line and profile link), drawn from the letter with no mentee named and no
  * no-show figure (toShareableLetter). The drawing code loads on the first
- * tap. One image is kept, so a second tap (the share sheet's permission ran
- * out while it was drawn) sends it at once.
+ * tap. The image is kept only for "Tap Share again" (the share sheet's
+ * permission ran out while it was drawn), for that page as answered then:
+ * the next tap sends it at once; any other outcome lets it go.
  *
  * Preview as user: download only. The admin can check the image; nothing goes
  * out as the mentor (no share sheet, no copied link) and nothing is counted.
@@ -49,9 +50,12 @@ export function usePageShare(
 ): PageShare | undefined {
   const { copy } = useCopyText(2000);
   const now = useLatest({ letter, scenes, copy });
-  const kept = useRef<{ letter: WrapLetter; key: string; png: Uint8Array<ArrayBuffer> } | null>(
-    null,
-  );
+  const kept = useRef<{
+    letter: WrapLetter;
+    key: string;
+    answer: number | string | undefined;
+    png: Uint8Array<ArrayBuffer>;
+  } | null>(null);
 
   const shares = useCallback(
     (key: string) => shareable.has(key) && scenes.some((s) => s.key === key),
@@ -64,15 +68,17 @@ export function usePageShare(
       const scene = list.find((s) => s.key === key);
       if (!l || !scene) return null;
       const url = sceneShareUrl(l.mentor.profileUrl, l.edition.year, key);
+      // Taken once: kept only for the retry, and only for this page as it stands now.
       const k = kept.current;
-      let png = k?.letter === l && k.key === key ? k.png : null;
+      kept.current = null;
+      const answer = answered(key);
+      let png = k?.letter === l && k.key === key && k.answer === answer ? k.png : null;
       if (!png) {
         const { renderScenePng } = await import('./sceneImage');
         png = await renderScenePng(scene, toShareableLetter(l), mount, {
           answered,
           footer: { lead: C.pageImageLead(l.mentor.firstName), link: printedUrl(url) },
         });
-        kept.current = { letter: l, key, png };
       }
       const fileName = wrapFileName(l.edition.year, l.mentor.firstName, 'png', key);
       const image = png;
@@ -102,6 +108,7 @@ export function usePageShare(
         case 'preview':
           return C.pagePreview;
         case 'again':
+          kept.current = { letter: l, key, answer, png: image };
           return C.pageReady;
         case 'dismissed':
           return null;
