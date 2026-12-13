@@ -18,6 +18,19 @@ export const WRAP_COPY = {
   // The Card/Wide choice on a large screen.
   layoutSwitch: { label: 'Layout', card: 'Card', wide: 'Wide' },
   saved: 'Letter saved to your device',
+  // One page shared on its own (owner, 2026-12-13); the last page shares the whole letter.
+  sharePage: 'Share this page',
+  downloadPage: 'Download this page',
+  pageSavedCopied: 'Image saved and link copied',
+  pageSaved: 'Image saved to your device',
+  pageReady: 'Your image is ready. Tap Share again to send it.',
+  pageFailed: "Couldn't make your image. Tap Share to try again.",
+  pageDownloadFailed: "Couldn't save your image. Try again.",
+  // Preview as user: an admin's tap saves the image here, it never goes out as the mentor.
+  pagePreview: 'Preview: image saved here, not shared',
+  pageShareTitle: (year: number) => `My ${year} on EduFurther`,
+  pageShareText: (year: number) => `My ${year} as a mentor on EduFurther. Book a session with me:`,
+  pageImageLead: (first: string) => `Book a session with ${first}`,
   downloadFailed: "Couldn't save your letter. Try again.",
   // No drawn state for these (PRD 32): plain, and Close always works.
   loading: 'Opening your letter…',

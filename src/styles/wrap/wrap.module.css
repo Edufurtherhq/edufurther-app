@@ -217,6 +217,12 @@
 /* ── Buttons ── the letter's full-width action (.btn, LetterV2.dc.html): mint
    on every ground ("Open my envelope", "Let's see", "Set my 2027 goals"), navy
    for the secondary. A <button> with `wrap.btn wrap.btnMint`. */
+/* An interaction hint ("Tap a note…", "Tap a day"): read on screen, never drawn
+   in a still image of the page (a shared page carries data-wrap-still). */
+[data-wrap-still] .hint {
+  display: none;
+}
+
 .btn {
   display: flex;
   align-items: center;

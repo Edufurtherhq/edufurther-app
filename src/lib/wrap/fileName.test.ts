@@ -7,4 +7,11 @@ describe('wrapFileName', () => {
     expect(wrapFileName(2026, '../../x', 'pdf')).toBe('EduFurther-Wrap-2026-x.pdf');
     expect(wrapFileName(2026, '李', 'png')).toBe('EduFurther-Wrap-2026-Mentor.png');
   });
+
+  it("a page's PNG carries its scene key", () => {
+    expect(wrapFileName(2026, 'Goodness', 'png', 'member_since')).toBe(
+      'EduFurther-Wrap-2026-Goodness-member-since.png',
+    );
+    expect(wrapFileName(2026, 'Goodness', 'png', '')).toBe('EduFurther-Wrap-2026-Goodness.png');
+  });
 });

@@ -157,7 +157,14 @@ export type WireWrapRules = {
  * A written review (v2): the mentee is never named. Newest first, up to 3.
  * `id` is in the same id space as `content.quotes[].review_id`; coming, so optional.
  */
-export type WireWrapReview = { id?: string; text: string; stars: number; written_on: string };
+export type WireWrapReview = {
+  id?: string;
+  text: string;
+  stars: number;
+  written_on: string;
+  /** The reviewer's first name, for the private letter only; null when the account is gone or has none. Optional until the server sends it. */
+  mentee_first_name?: string | null;
+};
 
 export type WireWrapTopTopic = { key: string; display_name: string; sessions: number };
 

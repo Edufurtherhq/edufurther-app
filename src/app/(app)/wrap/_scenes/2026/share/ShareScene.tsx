@@ -67,7 +67,7 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
         <div className={styles.card}>
           <div className={styles.cardHead}>
             <span className={wrap.mono}>{C.shareCard(view.year)}</span>
-            <span className={cx(wrap.mono, styles.hint)}>{C.scratchHint}</span>
+            <span className={cx(wrap.mono, wrap.hint, styles.hint)}>{C.scratchHint}</span>
           </div>
           <div className={styles.area}>
             {/* Under the cover: read out only once revealed (the next screen). */}

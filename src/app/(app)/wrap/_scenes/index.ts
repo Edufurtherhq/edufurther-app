@@ -9,6 +9,12 @@ type Design = {
   barFrom: string;
   /** Saves the final letter page as an image (the Download button). */
   saveLetter?: (letter: WrapLetter, mount: MountOffscreen) => Promise<void>;
+  /**
+   * The pages whose Share and Download send that page alone (owner,
+   * 2026-12-13). Any other page with the bar (the goals, the last page)
+   * keeps the whole letter's: the letter PNG and the carousel.
+   */
+  sharePages: ReadonlySet<string>;
 };
 
 /** The 2026 letter's PNG: its drawing code loads only when Download is pressed. */
@@ -48,14 +54,41 @@ export function withWide<L>(registry: SceneRegistry<L>, wide: ReadonlySet<string
 
 const WIDE_REGISTRY_2026 = withWide(REGISTRY_2026, WIDE_2026);
 
+/** The 2026 pages a mentor can share on their own: the year's figures, not the goals form or the letter. */
+export const SHARE_PAGES_2026: ReadonlySet<string> = new Set([
+  'minutes',
+  'share',
+  'topics',
+  'rating',
+  'reviews',
+  'stamps',
+  'archetype',
+  'reach',
+  'returning',
+  'consistency',
+  'momentum',
+  'rhythm',
+  'recap',
+]);
+
 /**
  * Each edition's `design_version` picks its design (PRD 32: "chosen by the
  * edition's design_version"). A 2027 design adds its folder and a row here;
  * 2026 stays as it is for its archive.
  */
 const DESIGNS: Readonly<Record<string, Design>> = {
-  v2: { registry: WIDE_REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
-  v3: { registry: WIDE_REGISTRY_2026, barFrom: BAR_FROM_2026, saveLetter: saveLetter2026 },
+  v2: {
+    registry: WIDE_REGISTRY_2026,
+    barFrom: BAR_FROM_2026,
+    saveLetter: saveLetter2026,
+    sharePages: SHARE_PAGES_2026,
+  },
+  v3: {
+    registry: WIDE_REGISTRY_2026,
+    barFrom: BAR_FROM_2026,
+    saveLetter: saveLetter2026,
+    sharePages: SHARE_PAGES_2026,
+  },
 };
 
 export function designFor(version: string): Design | null {

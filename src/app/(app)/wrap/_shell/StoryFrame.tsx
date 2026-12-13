@@ -89,6 +89,8 @@ export type StoryBottomArgs = {
   mode: SceneMode;
   isLast: boolean;
   say: (text: string) => void;
+  /** This playback's quiz answers, so a page drawn again shows what was answered. */
+  answered: SceneControls['answered'];
 };
 
 export type StoryFrameProps<L> = {
@@ -490,7 +492,15 @@ export function StoryFrame<L>({
         </div>
       )}
 
-      {bottom?.({ layout: wide ? 'wide' : 'card', index, key: scene.key, mode, isLast, say })}
+      {bottom?.({
+        layout: wide ? 'wide' : 'card',
+        index,
+        key: scene.key,
+        mode,
+        isLast,
+        say,
+        answered: ctl.answered,
+      })}
 
       {wide && (
         <div className={styles.nav}>

@@ -18,7 +18,7 @@ type Note = {
   text: string;
   by:
     | { kind: 'quote'; firstName: string | null; score: number }
-    | { kind: 'review'; stars: number; writtenOn: string };
+    | { kind: 'review'; firstName: string | null; stars: number; writtenOn: string };
 };
 
 const fromQuote = (q: WrapQuote): Note => ({
@@ -30,7 +30,7 @@ const fromQuote = (q: WrapQuote): Note => ({
 const fromReview = (r: WrapReview, i: number): Note => ({
   id: r.id ?? `${i}-${r.writtenOn}`,
   text: r.text,
-  by: { kind: 'review', stars: r.stars, writtenOn: r.writtenOn },
+  by: { kind: 'review', firstName: r.menteeFirstName, stars: r.stars, writtenOn: r.writtenOn },
 });
 
 const notesOf = (v: RatingView): Note[] =>
@@ -113,7 +113,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
             {C.kindTail}
           </h2>
           {!single && (
-            <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.tapOpacity }}>
+            <div className={cx(wrap.mono, wrap.hint, styles.tap)} style={{ opacity: f.tapOpacity }}>
               {C.tapNote}
             </div>
           )}
@@ -152,8 +152,8 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                       </span>
                     </span>
                   ) : (
-                    // A written review: its stars and date. Never a name (contract v2).
-                    <ReviewByline stars={q.by.stars} writtenOn={q.by.writtenOn} />
+                    // A written review: its stars and date, and the mentee's first name when there is one.
+                    <ReviewByline {...q.by} />
                   )}
                 </>
               );
@@ -193,15 +193,31 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   );
 }
 
-function ReviewByline({ stars, writtenOn }: { stars: number; writtenOn: string }) {
-  return (
-    <span className={styles.byline}>
+function ReviewByline({
+  firstName,
+  stars,
+  writtenOn,
+}: {
+  firstName: string | null;
+  stars: number;
+  writtenOn: string;
+}) {
+  const meta = (
+    <>
       <span className={styles.reviewStars} role="img" aria-label={C.reviewStars(stars)}>
         {Array.from({ length: 5 }, (_, s) => (
           <Icon key={s} name="star" size={16} filled={s < stars} />
         ))}
       </span>
       <span className={cx(wrap.mono, styles.score)}>{formatLetterDate(writtenOn, 'short')}</span>
+    </>
+  );
+  // No name: the stars and the date across the row, as before names came.
+  if (!firstName) return <span className={styles.byline}>{meta}</span>;
+  return (
+    <span className={styles.byline}>
+      <span className={cx(wrap.ital, styles.name)}>{firstName}</span>
+      <span className={styles.reviewMeta}>{meta}</span>
     </span>
   );
 }

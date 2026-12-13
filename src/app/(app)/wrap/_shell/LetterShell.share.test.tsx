@@ -115,3 +115,59 @@ describe('LetterShell: Share swaps in the carousel', () => {
     expect(screen.getByText('scene minutes')).toBeVisible();
   });
 });
+
+describe('LetterShell: a page shares itself (owner, 2026-12-13)', () => {
+  /** Shares the first page; `run` is held open until the test settles it. */
+  function pageShare(settle: Promise<string | null> = Promise.resolve(null)) {
+    return {
+      shares: (key: string) => key === 'minutes',
+      run: vi.fn((_key: string, _action: 'share' | 'download', _a: unknown) => settle),
+    };
+  }
+  const sharePage = () => screen.getByRole('button', { name: 'Share this page' });
+
+  it('on a page it shares: Share this page and Download this page, not the carousel', async () => {
+    const ps = pageShare(Promise.resolve('Image saved and link copied'));
+    open({ carousel, pageShare: ps, onDownload: vi.fn(async () => {}) });
+    expect(screen.queryByRole('button', { name: 'Share your letter' })).toBeNull();
+    sharePage().focus();
+    fireEvent.click(sharePage());
+    expect(ps.run).toHaveBeenCalledWith('minutes', 'share', expect.any(Function));
+    expect(await screen.findByText('Image saved and link copied')).toBeInTheDocument();
+    // Focus stays on the button: nothing was swapped out.
+    expect(sharePage()).toHaveFocus();
+    expect(screen.queryByRole('heading', { name: 'The carousel' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Download this page' }));
+    expect(ps.run).toHaveBeenLastCalledWith('minutes', 'download', expect.any(Function));
+  });
+
+  it('busy while the image is drawn; a second tap waits', async () => {
+    let done: (v: string | null) => void = () => {};
+    const ps = pageShare(new Promise((r) => (done = r)));
+    open({ pageShare: ps });
+    fireEvent.click(sharePage());
+    expect(sharePage()).toHaveAttribute('aria-busy', 'true');
+    fireEvent.click(sharePage());
+    expect(ps.run).toHaveBeenCalledTimes(1);
+    await act(async () => done(null));
+    expect(sharePage()).not.toHaveAttribute('aria-busy');
+  });
+
+  it('an image that fails says so; the button is the retry', async () => {
+    const ps = pageShare(Promise.reject(new Error('blank')));
+    open({ pageShare: ps });
+    fireEvent.click(sharePage());
+    expect(
+      await screen.findByText("Couldn't make your image. Tap Share to try again."),
+    ).toBeInTheDocument();
+    expect(sharePage()).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('the last page shares the whole letter: the carousel', () => {
+    open({ carousel, pageShare: { shares: () => true, run: vi.fn() } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.queryByRole('button', { name: 'Share this page' })).toBeNull();
+    fireEvent.click(share());
+    expect(screen.getByRole('heading', { name: 'The carousel' })).toHaveFocus();
+  });
+});
