@@ -190,7 +190,7 @@ export function ExploreScreen() {
           </Notice>
         )}
         <PageHero
-          title="Find a mentor for your study-abroad journey"
+          title="Find a mentor for your grad school applications"
           subtitle="Get guidance from mentors who have been through the process. Explore free 1:1 mentorship sessions."
         />
 

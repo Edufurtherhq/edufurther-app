@@ -17,6 +17,15 @@
   transform: scale(0.8);
   transform-origin: 0 0;
 }
+/* The carousel's rhythm page draws it at 70%: a 140×168 box. */
+.card {
+  width: 140px;
+  height: 168px;
+}
+.card .shrink {
+  transform: scale(0.7);
+  transform-origin: 0 0;
+}
 
 .paper {
   position: relative;
@@ -47,6 +56,22 @@
 .art {
   position: absolute;
   inset: 0;
+}
+
+/* v2: the badge's glyph in the art's place, scaled up by transform from the
+   atom's 40px so the font stays one size. It takes the face's ink. */
+.glyphFrame {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+}
+.glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  transform: translate(-50%, -40%) scale(2);
 }
 
 .name {

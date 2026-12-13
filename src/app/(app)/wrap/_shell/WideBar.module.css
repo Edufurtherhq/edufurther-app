@@ -1,0 +1,29 @@
+/* Wide's bottom bar (OptionB.dc.html). Three columns across the row: the
+   outer two share what is left equally, so the switch sits at the window's
+   centre when there is room, and a column never shrinks below its content,
+   so when there is not the switch moves right instead of over the actions.
+   The right column keeps the arrows' room (StoryFrame .nav: two 56px
+   buttons, 14px apart). Taps pass through the empty parts. */
+.bar {
+  position: absolute;
+  left: var(--wide-pad);
+  right: var(--wide-pad);
+  bottom: 40px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(calc(2 * 56px + 14px), 1fr);
+  align-items: center;
+  column-gap: var(--space-6);
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.start {
+  grid-column: 1;
+  display: flex;
+  gap: var(--space-3);
+}
+.middle {
+  grid-column: 2;
+}

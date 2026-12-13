@@ -1,0 +1,72 @@
+/* A 2026 carousel page (CarouselV2/V3.dc.html) on its 432×540 frame: the
+   ground, the ink and the footer. Each page's own pieces are in pages/. */
+
+.page {
+  /* The design's page sets no line height: text sits at each face's own. */
+  line-height: normal;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+}
+
+/* The ground and its ink, on their own: the page, the board's thumbnails and
+   its wipe all take them from here. */
+.ground {
+  color: var(--navy-900);
+}
+.ground[data-tone='dark'] {
+  color: var(--white);
+}
+
+.ground[data-ground='blue'] {
+  background: var(--blue-500);
+}
+.ground[data-ground='blueDeep'] {
+  background: var(--blue-700);
+}
+.ground[data-ground='mint'] {
+  background: var(--mint-400);
+}
+.ground[data-ground='blueTint'] {
+  background: var(--blue-50);
+}
+.ground[data-ground='violet'] {
+  background: var(--wrap-violet-500);
+}
+.ground[data-ground='forest'] {
+  background: var(--green-700);
+}
+.ground[data-ground='mintTint'] {
+  background: var(--mint-50);
+}
+.ground[data-ground='paper'] {
+  background: var(--wrap-paper);
+}
+.ground[data-ground='gold'] {
+  background: var(--wrap-gold-500);
+}
+.ground[data-ground='navy'] {
+  background: var(--navy-900);
+}
+
+.footer {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 13px;
+}
+.page[data-tone='dark'] .logo {
+  filter: brightness(0) invert(1);
+}
+.folio {
+  font-size: var(--wrap-text-9);
+}

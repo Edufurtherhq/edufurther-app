@@ -21,7 +21,7 @@
   font-size: var(--wrap-text-11);
   color: var(--blue-700);
 }
-.value {
+.scene .value {
   margin: 6px 0 0 -6px;
   font-size: var(--wrap-text-168);
   letter-spacing: -0.06em;
@@ -63,18 +63,25 @@
   font-size: var(--wrap-text-10);
   color: var(--blue-700);
 }
+/* The notes: stacked on the phone (each card at its --card-bottom), or a
+   column where every note shows whole (Wide; a still image of the page).
+   One layout, switched by --notes-* below. */
 .stack {
   position: relative;
   flex: 1;
+  display: var(--notes-display, block);
+  flex-direction: column;
+  gap: var(--notes-gap, 0);
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .card {
-  position: absolute;
+  position: var(--notes-card-position, absolute);
   left: 0;
   right: 0;
+  bottom: var(--notes-card-bottom, var(--card-bottom));
   display: block;
   box-sizing: border-box;
   padding: 18px 18px var(--space-4);
@@ -161,4 +168,125 @@
 .score {
   font-size: var(--wrap-text-9);
   color: var(--wrap-slate-700);
+}
+
+/* v2 reviews: the note's stars where a quote has its name; the row says its
+   rating in words (aria-label). */
+.reviewStars {
+  display: flex;
+  gap: 2px;
+  /* Blue, not the rating's gold: these small stars carry the rating on a
+     white card, where gold-500 (and gold-700) fall short of 3:1. */
+  color: var(--blue-500);
+}
+/* A named review: the name where a quote has it, the stars over the date. */
+.reviewMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* A still image (a shared page): the notes as a column, every byline in view. */
+:global([data-wrap-still]) .scene {
+  --notes-display: flex;
+  --notes-gap: var(--space-6);
+  --notes-card-position: relative;
+  --notes-card-bottom: auto;
+}
+:global([data-wrap-still]) .stack {
+  flex: none;
+  margin-top: var(--space-8);
+}
+/* Three notes at most, each whole: its words come clipped (toShareableLetter). */
+:global([data-wrap-still]) .stack > li:nth-child(n + 4) {
+  display: none;
+}
+:global([data-wrap-still]) .text {
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+
+/* ── Wide (wide-screen PR 2, _shell/
+   wrapLayout.ts): the reviews scene (contract v2: notes, no rating) on the
+   1200×780 canvas, two columns vertically centred (OptionB.dc.html): the
+   words left, the notes' stack right. Rating itself is not wide. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    --notes-display: flex;
+    --notes-gap: var(--space-5);
+    --notes-card-position: relative;
+    --notes-card-bottom: auto;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+  .part {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kind {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-48);
+  }
+  .kindWords {
+    font-size: var(--wrap-text-52);
+  }
+  .tap {
+    grid-area: 3 / 1;
+    margin-top: var(--space-5);
+    font-size: var(--wrap-text-12);
+  }
+  /* The notes in a column, each at a readable size with its tilt and
+     shadow: the phone's bottom offsets overlap each card's stars and date,
+     and at this width the tilt would carry the next card over its words. */
+  .stack {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  .card {
+    padding: var(--space-7) var(--space-7) var(--space-6);
+    border-radius: 24px;
+  }
+  .dot {
+    right: var(--space-6);
+    top: -20px;
+    width: 46px;
+    height: 46px;
+  }
+  .dot span {
+    margin-top: var(--space-4);
+    font-size: var(--wrap-text-46);
+  }
+  .text {
+    font-size: var(--wrap-text-22);
+  }
+  .textWhole {
+    margin-top: var(--space-3);
+    font-size: var(--wrap-text-30);
+  }
+  /* Centred, not on the baseline: an outlined star's glyph sits lower than a
+     filled one's, and at this size it pushed the date down a line. */
+  .byline {
+    align-items: center;
+    margin-top: var(--space-4);
+  }
+  .name {
+    font-size: var(--wrap-text-28);
+  }
+  .score {
+    font-size: var(--wrap-text-13);
+  }
+  .reviewStars {
+    gap: var(--space-1);
+  }
+  .reviewStars > * {
+    width: 22px;
+    height: 22px;
+    font-size: var(--wrap-text-22);
+  }
 }

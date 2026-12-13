@@ -113,7 +113,7 @@
   inset: -13px -6px;
 }
 
-.pct {
+.answer .pct {
   margin-top: 6px;
   font-size: var(--wrap-text-116);
   letter-spacing: -0.05em;
@@ -168,4 +168,73 @@
   font-weight: var(--weight-bold);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* ── Wide (wide-screen PR 1, _shell/
+   wrapLayout.ts): the 1200×780 canvas, words in the left column, the card and the pie in the
+   right (the phone drawing's 390 at x 720, WIDE_PICTURE_X). ── */
+@container wrap-scene (min-width: 800px) {
+  .ask,
+  .answer {
+    left: 64px;
+    right: 64px;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    column-gap: 96px;
+    align-content: center;
+  }
+  .ask {
+    grid-template-areas:
+      'kicker card'
+      'question card'
+      '. or';
+  }
+  .answer {
+    grid-template-areas:
+      'kicker pie'
+      'pct pie'
+      'ofAll pie'
+      'means pie';
+    transform-origin: 30% 50%;
+  }
+  .ask .kicker,
+  .answer .kicker {
+    grid-area: kicker;
+    align-self: end;
+  }
+  .ask .question {
+    grid-area: question;
+    align-self: start;
+    font-size: var(--wrap-text-40);
+  }
+  .question .you {
+    font-size: var(--wrap-text-44);
+  }
+  .card {
+    grid-area: card;
+    align-self: center;
+    margin-top: 0;
+  }
+  .or {
+    grid-area: or;
+  }
+  .answer .pct {
+    grid-area: pct;
+  }
+  .answer .ofAll {
+    grid-area: ofAll;
+    font-size: var(--wrap-text-28);
+  }
+  .pie {
+    grid-area: pie;
+    align-self: center;
+    margin: 0 auto;
+  }
+  .means {
+    grid-area: means;
+    max-width: 520px;
+    font-size: var(--wrap-text-22);
+  }
 }

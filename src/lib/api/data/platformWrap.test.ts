@@ -92,7 +92,7 @@ describe('toPlatformWrap', () => {
 
   it('keeps first names on the signed-in read', () => {
     const w = toPlatformWrap(platformWrapFixture(), 'member');
-    expect(w.content.quotes.map((q) => q.firstName)).toEqual(['Blessing', 'Aisha', 'Yusuf']);
+    expect(w.content.quotes.map((q) => q.firstName)).toEqual(['Chiamaka', 'Halima', 'Tobi']);
   });
 
   it('never carries a mentee name on the public read, whatever the payload says', () => {
@@ -100,7 +100,7 @@ describe('toPlatformWrap', () => {
     const leaky = platformWrapFixture();
     const w = toPlatformWrap(leaky, 'public');
     expect(w.content.quotes.every((q) => q.firstName === null)).toBe(true);
-    expect(JSON.stringify(w.content)).not.toMatch(/Blessing|Aisha|Yusuf/);
+    expect(JSON.stringify(w.content)).not.toMatch(/Chiamaka|Halima|Tobi/);
   });
 
   it('loads a guest photo only from our public storage', () => {

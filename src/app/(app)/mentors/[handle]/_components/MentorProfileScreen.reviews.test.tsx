@@ -384,7 +384,7 @@ describe('MentorProfileScreen — writing a review', () => {
       await user.click(
         within(
           screen.getByRole('radiogroup', {
-            name: 'How much did this session move you toward your study abroad goals?',
+            name: 'How much did this session move your grad school applications forward?',
           }),
         ).getByRole('radio', {
           name: '5',

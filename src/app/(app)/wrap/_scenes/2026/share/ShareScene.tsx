@@ -17,8 +17,9 @@ export const REVEAL_MS = 3400;
 
 /**
  * Scene 7, your share (LetterV2.dc.html). It asks first: a scratch card hides
- * the mentor's share of the platform's mentoring time. Scratching it away, or
- * "tap to reveal", shows the number and the pie, then the letter moves on.
+ * the mentor's share of the platform's mentoring time. Scratching it away (it
+ * comes off once they lift their finger), or "tap to reveal", shows the number
+ * and the pie; the reading time runs once they have drawn, then the letter moves on.
  */
 export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
   // Back on the card after revealing it in this playback: the reveal, as left.
@@ -66,7 +67,7 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
         <div className={styles.card}>
           <div className={styles.cardHead}>
             <span className={wrap.mono}>{C.shareCard(view.year)}</span>
-            <span className={cx(wrap.mono, styles.hint)}>{C.scratchHint}</span>
+            <span className={cx(wrap.mono, wrap.hint, styles.hint)}>{C.scratchHint}</span>
           </div>
           <div className={styles.area}>
             {/* Under the cover: read out only once revealed (the next screen). */}

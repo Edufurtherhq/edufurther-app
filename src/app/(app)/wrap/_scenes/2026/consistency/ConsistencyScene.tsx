@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { formatCount, monthName } from '@/lib/utils/format';
@@ -6,6 +7,7 @@ import { typed } from '../../../_engine/timeline';
 import type { SceneProps } from '../../../_engine/types';
 import { StampBlock } from '../stamp/StampBlock';
 import { consistencyFrame, type ConsistencyView } from './consistencyFrame';
+import { MonthCalendar } from './MonthCalendar';
 import styles from './ConsistencyScene.module.css';
 
 /** The first stamp's sunrise (LetterV2 "First Light"): rays, a half sun, its horizon. */
@@ -46,44 +48,72 @@ export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyVie
   const chartLabel = C.monthsChart(
     view.months.map((n, i) => C.monthPart(monthName(i + 1), n)).join(', '),
   );
+  const said = C.consistencySaid(view.activeMonths, busiest);
 
   return (
     <div className={styles.scene}>
+      <p className="sr-only">{said}</p>
       <div className={cx(wrap.mono, styles.kicker)}>{C.consistencyKicker}</div>
       <div
         className={styles.top}
-        style={{ opacity: f.topOpacity, transform: `translateY(${f.topY.toFixed(1)}px)` }}
+        // As variables, not inline opacity: Wide keeps the count (topIn) where
+        // the phone fades it for the rising chart.
+        style={
+          {
+            '--top-in': f.topIn,
+            '--top-opacity': f.topOpacity,
+            '--top-y': `${f.topY.toFixed(1)}px`,
+          } as CSSProperties
+        }
       >
-        <div className={cx(wrap.disp, styles.count)}>{formatCount(f.count)}</div>
-        <div className={cx(wrap.head, styles.showed)}>{C.showedUp(view.activeMonths)}</div>
+        <div className={cx(wrap.disp, styles.count)} aria-hidden>
+          {formatCount(f.count)}
+        </div>
+        <div className={cx(wrap.head, styles.showed)} aria-hidden>
+          {C.showedUp(view.activeMonths)}
+        </div>
       </div>
 
       <div className={styles.chart} style={{ transform: `translateY(${f.chartY.toFixed(1)}px)` }}>
-        <div className={styles.bars} role="img" aria-label={chartLabel}>
-          {f.bars.map((b, i) => (
-            <div key={i} className={styles.col}>
-              <div className={styles.well}>
-                <div
-                  className={cx(styles.bar, b.pulse && wrap.pulse)}
-                  data-empty={b.empty || undefined}
-                  data-busiest={b.busiest || undefined}
-                  style={{
-                    height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
-                    transform: b.empty ? undefined : `scaleY(${b.grow.toFixed(3)})`,
-                  }}
-                >
-                  {b.glow > 0 && <span className={styles.glow} style={{ opacity: b.glow }} />}
+        {view.calendar ? (
+          <MonthCalendar
+            months={view.calendar}
+            busiest={view.busiestMonth}
+            ink={reduced ? 1 : f.ink}
+            className={styles.calendar}
+            monthClassName={styles.calMonth}
+          />
+        ) : (
+          <div className={styles.bars} role="img" aria-label={chartLabel}>
+            {f.bars.map((b, i) => (
+              <div key={i} className={styles.col}>
+                <div className={styles.well}>
+                  <div
+                    className={cx(styles.bar, b.pulse && wrap.pulse)}
+                    data-empty={b.empty || undefined}
+                    data-busiest={b.busiest || undefined}
+                    style={{
+                      height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
+                      transform: b.empty ? undefined : `scaleY(${b.grow.toFixed(3)})`,
+                    }}
+                  >
+                    {b.glow > 0 && <span className={styles.glow} style={{ opacity: b.glow }} />}
+                  </div>
                 </div>
+                <span className={cx(wrap.mono, styles.month)} aria-hidden>
+                  {monthName(i + 1, 'narrow')}
+                </span>
               </div>
-              <span className={cx(wrap.mono, styles.month)} aria-hidden>
-                {monthName(i + 1, 'narrow')}
-              </span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         <div className={styles.lines}>
-          <div className={cx(wrap.head, styles.caption)} style={{ opacity: f.captionOpacity }}>
+          <div
+            className={cx(wrap.head, styles.caption)}
+            style={{ opacity: f.captionOpacity }}
+            aria-hidden
+          >
             {typed(caption, f.caption)}
             {f.caret && !reduced && <span className={wrap.caret} aria-hidden />}
           </div>

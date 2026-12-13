@@ -1,5 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useState } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState, type ComponentProps } from 'react';
+import { previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewStore';
 import { SILENT, type SceneEntry } from '../_engine/types';
 import { LetterShell } from './LetterShell';
 
@@ -17,8 +19,13 @@ const scene = (key: string): SceneEntry<L> => ({
   ),
 });
 
-function open(width = 1280) {
+function open(
+  width = 1280,
+  height = 768,
+  extra: Partial<ComponentProps<typeof LetterShell<L>>> = {},
+) {
   Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
+  Object.defineProperty(window, 'innerHeight', { value: height, configurable: true });
   return render(
     <LetterShell
       letter={{}}
@@ -31,6 +38,7 @@ function open(width = 1280) {
       sealed={false}
       sound={SILENT}
       onClose={() => {}}
+      {...extra}
     />,
   );
 }
@@ -103,7 +111,7 @@ describe('LetterShell', () => {
           {
             ...scene('rhythm'),
             render: ({ ctl }) => (
-              <button type="button" onClick={() => ctl.answer(3)}>
+              <button type="button" onClick={() => ctl.answer(3, { correct: true })}>
                 Wednesday
               </button>
             ),
@@ -120,7 +128,7 @@ describe('LetterShell', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Wednesday' }));
-    expect(onAnswer).toHaveBeenCalledWith('rhythm', 3);
+    expect(onAnswer).toHaveBeenCalledWith('rhythm', 3, true);
   });
 
   it('keeps an answer for the playback; one kept only is not sent', () => {
@@ -157,5 +165,105 @@ describe('LetterShell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reveal' }));
     expect(read?.()).toBe(1);
     expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  describe('the layout choice (Card by default, Wide on a large screen if chosen)', () => {
+    const frame = () => document.querySelector('[data-chrome="letter"]');
+    const KEY = 'ef-wrap-layout';
+    beforeEach(() => localStorage.clear());
+    afterEach(() => resetPreviewStoreForTests());
+
+    it('the card by default, on a large screen too', () => {
+      open(1440, 900);
+      expect(frame()).not.toHaveAttribute('data-layout');
+      expect(screen.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('choosing Wide lays it out wide, saves it and reports it once', () => {
+      const onLayoutChange = vi.fn();
+      open(1440, 900, { onLayoutChange });
+      fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      expect(localStorage.getItem(KEY)).toBe('wide');
+      expect(onLayoutChange).toHaveBeenCalledExactlyOnceWith('wide');
+      // Pressing the layout already in force reports nothing.
+      fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
+      expect(onLayoutChange).toHaveBeenCalledTimes(1);
+      // Wide keeps the page arrows, the keys and the controls.
+      expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+      expect(screen.getByRole('button', { name: 'go from member_since' })).toBeInTheDocument();
+    });
+
+    it('a saved Wide opens wide on a large screen', () => {
+      localStorage.setItem(KEY, 'wide');
+      open(1194, 834);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+    });
+
+    it('a saved Wide on a small window is the card, without the toggle, and is kept', () => {
+      localStorage.setItem(KEY, 'wide');
+      open(390, 844);
+      expect(frame()).not.toHaveAttribute('data-layout');
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+      cleanup();
+      open(1024, 1366);
+      expect(frame()).not.toHaveAttribute('data-layout');
+      expect(localStorage.getItem(KEY)).toBe('wide');
+    });
+
+    it('a stored value it does not know reads as the card', () => {
+      localStorage.setItem(KEY, 'huge');
+      open(1440, 900);
+      expect(frame()).not.toHaveAttribute('data-layout');
+    });
+
+    it('the toggle: a group named by its visible label, two toggle buttons, keyboard operable', async () => {
+      const user = userEvent.setup();
+      open(1440, 900);
+      // The switch moves with the layout (top-left on the card, Wide's bottom
+      // bar): look it up again after each choice; focus moves with it.
+      const option = (name: 'Card' | 'Wide') =>
+        within(screen.getByRole('group', { name: 'Layout' })).getByRole('button', { name });
+      expect(
+        within(screen.getByRole('group', { name: 'Layout' })).getByText('Layout'),
+      ).toBeVisible();
+      expect(option('Card')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Wide')).toHaveAttribute('aria-pressed', 'false');
+      option('Wide').focus();
+      await user.keyboard('{Enter}');
+      expect(option('Wide')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Card')).toHaveAttribute('aria-pressed', 'false');
+      expect(option('Wide')).toHaveFocus();
+      // Tab order is checked in the browser: jsdom has no layout, so the
+      // dialog's focus trap sees only the focused button.
+      option('Card').focus();
+      await user.keyboard(' ');
+      expect(option('Card')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('Card')).toHaveFocus();
+      expect(frame()).not.toHaveAttribute('data-layout');
+    });
+
+    it('in Preview as user: switches for the visit, saves nothing and reports nothing', () => {
+      previewStore.started(
+        's-1',
+        {
+          id: 'u-1',
+          email: 'm@example.test',
+          name: 'M',
+          firstName: 'M',
+          initials: 'M',
+          role: 'mentor',
+        },
+        { revealed: false, canReveal: false },
+        '/admin/mentors',
+      );
+      const onLayoutChange = vi.fn();
+      open(1440, 900, { onLayoutChange });
+      fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(onLayoutChange).not.toHaveBeenCalled();
+    });
   });
 });

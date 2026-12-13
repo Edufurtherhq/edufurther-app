@@ -54,6 +54,26 @@
   mask: var(--pf-mask);
 }
 
+/* ── Rays ── a disc of thin rays fading out from its middle, centred on
+   (--rays-x, else 50%; --rays-y): the archetype's white ones, the Platform
+   outro's gold. Each use sets the variables (never the properties, which a
+   one-class rule could lose to this one); .rays (below) turns it. */
+.raysDisc {
+  position: absolute;
+  left: var(--rays-x, 50%);
+  top: var(--rays-y);
+  width: var(--rays-size);
+  height: var(--rays-size);
+  margin: calc(var(--rays-size) / -2) 0 0 calc(var(--rays-size) / -2);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--rays-ink) 0deg 5deg,
+    transparent 5deg var(--rays-gap)
+  );
+  mask-image: radial-gradient(circle, black 10%, transparent 60%);
+}
+
 /* ── Airmail stripe ── */
 .air {
   background: var(--wrap-airmail-stripe);
@@ -190,13 +210,19 @@
   }
 
   to {
-    transform: translateX(-51px);
+    transform: translateX(var(--wrap-drift-by, -51px));
   }
 }
 
 /* ── Buttons ── the letter's full-width action (.btn, LetterV2.dc.html): mint
    on every ground ("Open my envelope", "Let's see", "Set my 2027 goals"), navy
    for the secondary. A <button> with `wrap.btn wrap.btnMint`. */
+/* An interaction hint ("Tap a note…", "Tap a day"): read on screen, never drawn
+   in a still image of the page (a shared page carries data-wrap-still). */
+[data-wrap-still] .hint {
+  display: none;
+}
+
 .btn {
   display: flex;
   align-items: center;

@@ -19,7 +19,7 @@
   font-size: var(--wrap-text-11);
 }
 
-.count {
+.scene .count {
   margin-top: 2px;
   margin-left: calc(-1 * var(--space-2));
   font-size: var(--wrap-text-210);
@@ -101,42 +101,92 @@
     0 18px 34px -14px rgba(9, 22, 35, 0.55),
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
 }
-.card[data-tone='deep'] {
-  background: var(--blue-700);
-  color: var(--white);
-  fill: var(--mint-400);
-}
-.card[data-tone='white'] {
-  background: var(--white);
-  color: var(--navy-900);
-  fill: var(--blue-500);
-}
-.card[data-tone='navy'] {
-  background: var(--navy-900);
-  color: var(--white);
-  fill: var(--wrap-gold-500);
-}
-.card[data-tone='gold'] {
-  background: var(--wrap-gold-500);
-  color: var(--navy-900);
-  fill: var(--white);
-}
-.card[data-tone='blue'] {
-  background: var(--blue-500);
-  color: var(--white);
-  fill: var(--mint-200);
-}
 .person {
   display: block;
+  width: 72px;
+  height: 70px;
 }
-.future {
+.card .future {
   margin-top: var(--space-4);
   font-size: var(--wrap-text-11);
   letter-spacing: 0.2em;
   opacity: 0.8;
 }
-.cardNo {
+.card .cardNo {
   margin-top: var(--space-1);
   font-size: var(--wrap-text-40);
   letter-spacing: -0.03em;
+}
+
+/* ── Wide (wide-screen PR 2, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html): the number and its words left, the people right.
+   Returning draws with these classes too. ── */
+@container wrap-scene (min-width: 800px) {
+  /* Dots: .top holds every piece, so it is the grid. */
+  .scene[data-layout='dots'] .top {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  .scene .count {
+    grid-area: 3 / 1;
+  }
+  .sub {
+    grid-area: 4 / 1;
+    font-size: var(--wrap-text-32);
+  }
+  .back {
+    grid-area: 5 / 1;
+    font-size: var(--wrap-text-26);
+  }
+  .caption {
+    grid-area: 6 / 1;
+    max-width: 440px;
+    font-size: var(--wrap-text-19);
+  }
+  .dots {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    grid-template-columns: repeat(7, 60px);
+    row-gap: var(--space-5);
+    margin-top: 0;
+  }
+  .dot {
+    width: 60px;
+    height: 60px;
+  }
+  .dot svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Cards: the words left, the fan right, both centred. */
+  .scene[data-layout='cards'] {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    column-gap: var(--wrap-wide-gutter);
+    align-items: center;
+  }
+  .scene[data-layout='cards'] .top,
+  .fan {
+    position: relative;
+    inset: auto;
+  }
+  .scene[data-layout='cards'] .top {
+    grid-area: 1 / 1;
+  }
+  .fan {
+    grid-area: 1 / 2;
+    height: 320px;
+  }
 }

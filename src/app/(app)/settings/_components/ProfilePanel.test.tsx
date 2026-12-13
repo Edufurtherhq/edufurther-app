@@ -312,7 +312,7 @@ describe('ProfilePanel: writing_assist_used (PRD 30)', () => {
 
   it('a saved AI draft is accepted, once', async () => {
     ready();
-    assist.mockResolvedValue({ text: 'I want to study abroad.', promptVersion: 'v1' });
+    assist.mockResolvedValue({ text: 'I want to apply to grad school.', promptVersion: 'v1' });
     render(<ProfilePanel userId="u1" />);
     await userEvent.click(screen.getByRole('button', { name: 'Write a draft' }));
     expect(outcomes()).toEqual([]);
@@ -323,7 +323,7 @@ describe('ProfilePanel: writing_assist_used (PRD 30)', () => {
 
   it('Discard throws the AI draft away: discarded', async () => {
     ready();
-    assist.mockResolvedValue({ text: 'I want to study abroad.', promptVersion: 'v1' });
+    assist.mockResolvedValue({ text: 'I want to apply to grad school.', promptVersion: 'v1' });
     render(<ProfilePanel userId="u1" />);
     await userEvent.click(screen.getByRole('button', { name: 'Write a draft' }));
     await userEvent.click(screen.getByRole('button', { name: SAVE_COPY.discard }));

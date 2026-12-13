@@ -2,7 +2,7 @@ import avatars from './avatars/manifest.json';
 import type {
   WirePlatformMentor,
   WirePlatformWrap,
-  WireWrapEditionSummary,
+  WireWrapEditionSummaryV2,
 } from '@/lib/api/data/wrapsWire';
 import { mockWrapMentor } from './wraps';
 
@@ -52,19 +52,19 @@ const QUOTES = [
   {
     review_id: 'rev-p-1',
     text: 'My mentor read my statement three times and never once made me feel behind.',
-    first_name: 'Blessing',
+    first_name: 'Chiamaka',
     recommend_score: 10,
   },
   {
     review_id: 'rev-p-2',
     text: 'I came in with ten schools and left with three I believe in.',
-    first_name: 'Aisha',
+    first_name: 'Halima',
     recommend_score: 10,
   },
   {
     review_id: 'rev-p-3',
     text: 'Honest, kind and specific. I finally knew what to do next.',
-    first_name: 'Yusuf',
+    first_name: 'Tobi',
     recommend_score: 9,
   },
 ];
@@ -141,7 +141,8 @@ export function platformWrapFixture(): WirePlatformWrap {
     mentors: mentors(),
     content: {
       wins: 318,
-      wins_line: 'admissions, scholarships and visas our mentees told us about',
+      // The Wins caption, as the PRD's content file writes it.
+      wins_line: '318 futures, officially unlocked.',
       shipped_period: 'Aug - Nov 2026',
       journeys_line: null,
       shipped: [
@@ -176,7 +177,7 @@ export const mockPlatformOn = () => mockWrapMentor() !== null;
 export const mockPublicBusy = () => process.env.MOCK_PLATFORM_WRAP === 'busy';
 
 /** /current's row for the Platform wrap (kind `platform`): no letter, no banner. */
-export function platformEditionFixture(): WireWrapEditionSummary {
+export function platformEditionFixture(): WireWrapEditionSummaryV2 {
   const w = platformWrapFixture();
   return {
     key: w.edition.key,

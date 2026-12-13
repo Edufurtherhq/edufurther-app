@@ -15,8 +15,10 @@ export const GROUND_TONE: Record<Ground, Tone> = {
   green: 'dark',
   navy: 'dark',
   mint: 'bright',
+  mintBright: 'bright',
   gold: 'bright',
   blueTint: 'light',
   mintTint: 'light',
   paper: 'light',
+  page: 'light',
 };

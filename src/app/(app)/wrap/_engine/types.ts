@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { CueName, CueOpts, SceneCueState, WrapSound } from '@/lib/wrap/sound';
-import type { SceneMode } from './timeline';
+import type { SceneMode, WipeDir } from './timeline';
 
 /**
  * The ground a scene stands on. The scene says which; the shell turns it into
@@ -13,12 +13,14 @@ export type Ground =
   | 'blueDeep' // --blue-700
   | 'blueTint' // --blue-50
   | 'mint' // --mint-400
+  | 'mintBright' // --wrap-mint-bright (PlatformWrap s4)
   | 'mintTint' // --mint-50
   | 'violet' // --violet-500
   | 'green' // --green-700
   | 'navy' // --navy-900
   | 'gold' // --gold-500
-  | 'paper'; // --wrap-paper
+  | 'paper' // --wrap-paper
+  | 'page'; // --wrap-page (PlatformWrap s9b)
 
 /** What a scene may ask of the letter around it. */
 export type SceneControls = {
@@ -44,9 +46,10 @@ export type SceneControls = {
    * Record this scene's quiz answer (PRD 32: kept for metrics only). The
    * letter sends it for the scene on screen; a preview sends nothing. It is
    * also kept for this playback (`answered`); `{ send: false }` only keeps it
-   * (a reveal, which is not a quiz answer).
+   * (a reveal, which is not a quiz answer). `correct`: whether the guess was
+   * right, as the scene judges it (counted: wrap_quiz_answered).
    */
-  answer: (answer: number | string, opts?: { send?: boolean }) => void;
+  answer: (answer: number | string, opts?: { send?: boolean; correct?: boolean }) => void;
   /**
    * The answer a scene was given earlier in this playback, if any: going back
    * to a quiz opens on its answer, as the design does, not on the question.
@@ -69,6 +72,13 @@ export type LetterGoals = { mentees: number; hours: number; sessions: number };
  */
 export type WriteOutcome = 'ok' | 'sealed' | 'invalid' | 'off' | 'failed';
 
+/**
+ * Draws a node off screen, in the page's own React tree (a portal on
+ * <body>), until the returned function takes it away: how a download draws
+ * a scene to capture it, with no second React root.
+ */
+export type MountOffscreen = (node: ReactNode) => () => void;
+
 /** The letter's writes, as the page provides them to the shell. */
 export type LetterWrites = Pick<SceneControls, 'saveGoals' | 'seal'>;
 
@@ -84,6 +94,12 @@ export type SceneProps<V> = {
   t: number;
   /** prefers-reduced-motion: no count-ups, wipes or typing; text in full. */
   reduced: boolean;
+  /**
+   * 0..1 of the page's reading time while it dwells (under reduced motion,
+   * every timeline does). A scene drawn in phases cuts between them on it,
+   * still, rather than show only its last frame. Absent: 0.
+   */
+  dwell?: number;
   view: V;
   ctl: SceneControls;
 };
@@ -101,10 +117,24 @@ export type SceneDef<L, V = unknown> = {
   initialMode: SceneMode;
   /** Reading-time floor in `dwell` mode (LetterV2 SEC). */
   minDwellSeconds?: number;
+  /**
+   * The point (0..1 of its own timeline) where its content is all on screen
+   * and still: the reading time is held there. A scene whose timeline ends
+   * on a hand-off into the next (contents' tile growing full-screen) sets it
+   * before that, so nobody reads a blank exit frame. Default 1.
+   */
+  restT?: number;
   /** The frame's ground at `t` (some scenes change it mid-way). */
   ground: (t: number) => Ground;
+  /** The wipe this scene comes in with (PlatformWrap's own per scene); else the letter's rotation. */
+  wipe?: WipeDir;
   /** The bottom bar (Download / Share) is hidden on this scene while it waits for an answer. */
   asks?: boolean;
+  /**
+   * It has a two-column arrangement for the wide page (its CSS, by container
+   * query): drawn on the wide canvas. Else its phone drawing, centred.
+   */
+  wide?: boolean;
   /** Shown in the contents grid; the scene's tile label and icon. */
   tile?: { label: string; icon: IconName };
   /** The scene's slice of the letter. Pure, so it's tested without rendering. */
@@ -117,7 +147,13 @@ export type SceneDef<L, V = unknown> = {
  * the scene's own view type, so one list can hold scenes of different views.
  */
 export type SceneEntry<L> = Omit<SceneDef<L>, 'select' | 'Component'> & {
-  render: (args: { t: number; reduced: boolean; letter: L; ctl: SceneControls }) => ReactNode;
+  render: (args: {
+    t: number;
+    reduced: boolean;
+    dwell?: number;
+    letter: L;
+    ctl: SceneControls;
+  }) => ReactNode;
 };
 
 /** Register a scene. Its view is selected once per letter, not every frame. */
@@ -134,8 +170,8 @@ export function defineScene<L extends object, V>(def: SceneDef<L, V>): SceneEntr
   };
   return {
     ...timing,
-    render: ({ t, reduced, letter, ctl }) =>
-      createElement(Component, { t, reduced, view: viewOf(letter), ctl }),
+    render: ({ t, reduced, dwell, letter, ctl }) =>
+      createElement(Component, { t, reduced, dwell, view: viewOf(letter), ctl }),
   };
 }
 

@@ -575,7 +575,7 @@ export type ReviewAnswers = {
   knowledge: AttributeScore;
   support: AttributeScore;
   practicality: AttributeScore;
-  /** "How much did this session move you toward your study abroad goals?" 1–5. */
+  /** "How much did this session move your grad school applications forward?" 1–5. */
   value: number;
   /** "How likely are you to recommend {first}?" 1–10. */
   recommend: number;

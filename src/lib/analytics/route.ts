@@ -44,6 +44,7 @@ const ROUTES = [
   '/settings/[tab]',
   '/signup',
   '/thank-you/[token]',
+  '/wrapped/[year]',
 ] as const;
 
 export const ROUTE_TEMPLATES: readonly string[] = ROUTES;

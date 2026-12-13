@@ -1,6 +1,7 @@
-import { ICON_NAMES, type IconName } from '@/components/atoms/Icon/iconNames';
+import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import type { StampArchetype } from '../../../_parts/stampStyle';
 import {
   formatCount,
   formatDecimal,
@@ -14,7 +15,14 @@ import {
 export type TileTone =
   'blueDeep' | 'blue' | 'mint' | 'blueTint' | 'gold' | 'violet' | 'green' | 'mintTint' | 'white';
 
-export type RecapTile = { icon: IconName; stat: string; label: string; tone: TileTone };
+export type RecapTile = {
+  icon: IconName;
+  stat: string;
+  label: string;
+  tone: TileTone;
+  /** The archetype tile draws the archetype's stamp in place of the icon. */
+  archetype?: StampArchetype;
+};
 
 export type RecapView = {
   year: number;
@@ -26,10 +34,6 @@ export type RecapView = {
   /** Which four tiles stay and settle on the poster, in the order they land. */
   keys: [number, number, number, number];
 };
-
-const ICONS: ReadonlySet<string> = new Set(ICON_NAMES);
-const icon = (name: string | null | undefined, fallback: IconName): IconName =>
-  name && ICONS.has(name) ? (name as IconName) : fallback;
 
 /**
  * The year at a glance (LetterV2/V3 scene 14), from the letter's figures. The
@@ -43,6 +47,27 @@ export function recapView(l: WrapLetter): RecapView {
   const momentum = l.scenes.includes('momentum');
   const hasShare = f.sharePct !== null;
   const top = f.topics[0];
+  // v2 names the top topic by sessions, never a percentage.
+  const topTopic = f.topTopic;
+  const arch = l.content.archetype;
+  const monthsTile: RecapTile = {
+    icon: 'calendar_month',
+    stat: formatCount(f.activeMonths),
+    label: C.tileMonths,
+    tone: 'blueTint',
+  };
+  const busiestTile: RecapTile = {
+    icon: 'trending_up',
+    stat: monthName(f.busiestMonth, 'short'),
+    label: C.tileBusiestMonth,
+    tone: 'blueTint',
+  };
+  const stampsTile = (tone: TileTone): RecapTile => ({
+    icon: 'workspace_premium',
+    stat: formatCount(l.content.stamps.length),
+    label: C.tileStamps,
+    tone,
+  });
 
   const tiles: RecapTile[] = [
     {
@@ -53,25 +78,17 @@ export function recapView(l: WrapLetter): RecapView {
     },
     { icon: 'schedule', stat: formatCount(f.minutes), label: C.tileMinutes, tone: 'blue' },
     { icon: 'groups', stat: formatCount(f.mentees), label: C.tileMentees, tone: 'mint' },
-    momentum
+    momentum ? busiestTile : monthsTile,
+    // No archetype (v2): the stamps take the middle, so the green tile can't repeat them.
+    arch
       ? {
-          icon: 'trending_up',
-          stat: monthName(f.busiestMonth, 'short'),
-          label: C.tileBusiestMonth,
-          tone: 'blueTint',
+          icon: 'workspace_premium',
+          archetype: arch,
+          stat: arch.name,
+          label: C.tileSignature,
+          tone: 'gold',
         }
-      : {
-          icon: 'calendar_month',
-          stat: formatCount(f.activeMonths),
-          label: C.tileMonths,
-          tone: 'blueTint',
-        },
-    {
-      icon: icon(l.content.archetype.icon, 'anchor'),
-      stat: l.content.archetype.name,
-      label: C.tileSignature,
-      tone: 'gold',
-    },
+      : stampsTile('gold'),
     {
       icon: 'event_repeat',
       stat: weekdayName(f.favouriteDay, 'short'),
@@ -85,25 +102,29 @@ export function recapView(l: WrapLetter): RecapView {
           label: C.recapShare,
           tone: 'green',
         }
-      : {
-          icon: 'workspace_premium',
-          stat: formatCount(l.content.stamps.length),
-          label: C.tileStamps,
-          tone: 'green',
-        },
-    top
+      : arch
+        ? stampsTile('green')
+        : { ...(momentum ? monthsTile : busiestTile), tone: 'green' },
+    topTopic
       ? {
           icon: 'lightbulb',
-          stat: `${Math.round(top.pct)}%`,
-          label: `${C.topicsTop} · ${top.displayName.toLowerCase()}`,
+          stat: formatCount(topTopic.sessions),
+          label: C.tileTopTopic(topTopic.displayName),
           tone: 'mintTint',
         }
-      : {
-          icon: 'event_repeat',
-          stat: formatCount(f.returning),
-          label: C.tileReturning,
-          tone: 'mintTint',
-        },
+      : top && topTopic === undefined
+        ? {
+            icon: 'lightbulb',
+            stat: `${Math.round(top.pct)}%`,
+            label: `${C.topicsTop} · ${top.displayName.toLowerCase()}`,
+            tone: 'mintTint',
+          }
+        : {
+            icon: 'event_repeat',
+            stat: formatCount(f.returning),
+            label: C.tileReturning,
+            tone: 'mintTint',
+          },
     f.rating
       ? { icon: 'star', stat: formatRating(f.rating.value), label: C.ratingLabel, tone: 'white' }
       : {

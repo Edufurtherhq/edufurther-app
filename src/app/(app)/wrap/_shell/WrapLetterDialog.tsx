@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ApiError } from '@/lib/api/data/errors';
 import {
   usePatchWrapState,
@@ -18,10 +19,15 @@ import { AIRMAIL_PACK, useWrapSound } from '@/lib/wrap/sound';
 import { useLatest } from '@/lib/utils/useLatest';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useWrapFontsReady } from '@/styles/wrap';
-import type { LetterWrites, WriteOutcome } from '../_engine/types';
+import type { LetterWrites, MountOffscreen, WriteOutcome } from '../_engine/types';
+import { usePageShare } from '../_capture/usePageShare';
+import { CarouselView } from '../_carousel/2026/CarouselView';
+import { carouselFor } from '../_carousel';
+import { resolvePages } from '../_carousel/types';
 import { designFor, resolveScenes } from '../_scenes';
 import { LetterShell } from './LetterShell';
 import { LetterStatus } from './LetterStatus';
+import type { WrapLayout } from './wrapLayout';
 
 export type WrapLetterDialogProps = {
   userId: string;
@@ -31,6 +37,8 @@ export type WrapLetterDialogProps = {
   entry: WrapEntry;
   onClose: () => void;
 };
+
+const NO_PAGES: ReadonlySet<string> = new Set();
 
 /** This mentor's letter edition for the year, if they have one. */
 export function letterEdition(editions: readonly WrapEdition[] | null, year: number) {
@@ -82,6 +90,14 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     () => (letter.data && design ? resolveScenes(design.registry, letter.data.scenes) : []),
     [letter.data, design],
   );
+
+  // The carousel's pages this letter can draw: none, no Share button.
+  const pages = useMemo(() => {
+    const registry = letter.data ? carouselFor(letter.data.edition.designVersion) : null;
+    return letter.data && registry
+      ? resolvePages(registry, letter.data.carouselPages, letter.data)
+      : [];
+  }, [letter.data]);
 
   // Nothing to show: close, so Home is as it was.
   const settledEmpty =
@@ -137,24 +153,45 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     [saveGoalsAsync, sealAsync],
   );
 
-  // The final page as a PNG, drawn here in the browser (loaded on first use).
+  // The final page as a PNG, drawn here in the browser (loaded on first use):
+  // the scene is drawn off screen, in this tree, while it is captured.
+  const [offscreen, setOffscreen] = useState<ReactNode>(null);
+  const mount: MountOffscreen = useCallback((node) => {
+    setOffscreen(node);
+    return () => setOffscreen(null);
+  }, []);
   const letterRef = useLatest(letter.data);
   const saveLetter = design?.saveLetter;
   const canDownload = !!letter.data?.edition.flags.letterDownload && !!saveLetter;
   const onDownload = useCallback(async () => {
     const l = letterRef.current;
     if (!l || !saveLetter) return;
-    await saveLetter(l);
+    await saveLetter(l, mount);
     track('wrap_letter_downloaded', { edition: l.edition.key });
-  }, [letterRef, saveLetter]);
+  }, [letterRef, saveLetter, mount]);
+
+  // A page's own Share and Download (drawn off screen too, on the tap).
+  const pageShare = usePageShare(letter.data, scenes, design?.sharePages ?? NO_PAGES, mount);
+
+  // Card or Wide, chosen on a large screen (useWrapLayout skips a preview).
+  const onLayoutChange = useCallback(
+    (layout: WrapLayout) => {
+      if (editionKey) track('wrap_layout_changed', { edition: editionKey, layout });
+    },
+    [editionKey],
+  );
 
   // A quiz answer, for metrics only: a failed save is not the mentor's problem.
+  // Counted too (wrap_quiz_answered); track() and the write are both off in a preview.
   const onAnswer = useCallback(
-    (key: string, answer: number | string) => {
-      if (isWrapSceneKey(key))
-        mutate({ quizAnswer: { sceneKey: key, answer } }, { onError: () => {} });
+    (key: string, answer: number | string, correct?: boolean) => {
+      if (!isWrapSceneKey(key)) return;
+      mutate({ quizAnswer: { sceneKey: key, answer } }, { onError: () => {} });
+      const edition = letterRef.current?.edition.key;
+      if (edition && correct !== undefined)
+        track('wrap_quiz_answered', { edition, scene_key: key, correct });
     },
-    [mutate],
+    [mutate, letterRef],
   );
 
   // An error only while there is nothing to show: a background refetch that
@@ -170,21 +207,31 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
 
   const l = letter.data;
   return (
-    <LetterShell
-      letter={l}
-      year={l.edition.year}
-      scenes={scenes}
-      slideSeconds={l.edition.flags.slideSeconds}
-      autoAdvance={l.edition.flags.autoAdvance}
-      reduced={reduced}
-      barFrom={design.barFrom}
-      sealed={l.state.sealedAt !== null}
-      sound={sound}
-      onClose={onClose}
-      onSceneEnter={onSceneEnter}
-      writes={writes}
-      onDownload={canDownload ? onDownload : undefined}
-      onAnswer={onAnswer}
-    />
+    <>
+      <LetterShell
+        letter={l}
+        year={l.edition.year}
+        scenes={scenes}
+        slideSeconds={l.edition.flags.slideSeconds}
+        autoAdvance={l.edition.flags.autoAdvance}
+        reduced={reduced}
+        barFrom={design.barFrom}
+        sealed={l.state.sealedAt !== null}
+        sound={sound}
+        onClose={onClose}
+        onSceneEnter={onSceneEnter}
+        onLayoutChange={onLayoutChange}
+        writes={writes}
+        onDownload={canDownload ? onDownload : undefined}
+        pageShare={pageShare}
+        carousel={
+          pages.length > 0
+            ? (back) => <CarouselView letter={l} pages={pages} reduced={reduced} onBack={back} />
+            : undefined
+        }
+        onAnswer={onAnswer}
+      />
+      {offscreen && createPortal(offscreen, document.body)}
+    </>
   );
 }

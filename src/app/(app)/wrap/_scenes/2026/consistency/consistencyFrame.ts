@@ -19,7 +19,57 @@ export type ConsistencyView = {
   /** Where that stretch sits in the year: the line before the stamp. */
   stretch: YearPart;
   stamp: StampView | null;
+  /**
+   * v2 `rules.month_view` 'calendar': the months shown up in, each a small
+   * calendar with the session dates inked, in the bars' place. Null: bars.
+   */
+  calendar: CalendarMonth[] | null;
 };
+
+/** One month of the calendar: Monday-first grid, its inked days. */
+export type CalendarMonth = {
+  /** 1–12. */
+  month: number;
+  /** Blank cells before the 1st (0 = it falls on a Monday). */
+  lead: number;
+  days: number;
+  /** Days of the month with a session (from `session_dates`), ascending. */
+  inked: number[];
+};
+
+/**
+ * The calendar's months: every month with a session, January first, its days
+ * inked from the server's session dates (a date outside `year` is skipped).
+ */
+export function calendarMonths(
+  year: number,
+  months: readonly number[],
+  sessionDates: readonly string[],
+): CalendarMonth[] {
+  const inked = new Map<number, Set<number>>();
+  for (const iso of sessionDates) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+    if (!m || Number(m[1]) !== year) continue;
+    const month = Number(m[2]);
+    const set = inked.get(month) ?? new Set<number>();
+    set.add(Number(m[3]));
+    inked.set(month, set);
+  }
+  return months.flatMap((n, i) => {
+    const month = i + 1;
+    if (n <= 0) return [];
+    // getUTCDay: 0 Sunday … 6 Saturday; Monday first, so Sunday leads by 6.
+    const first = new Date(Date.UTC(year, i, 1)).getUTCDay();
+    return [
+      {
+        month,
+        lead: (first + 6) % 7,
+        days: new Date(Date.UTC(year, i + 1, 0)).getUTCDate(),
+        inked: [...(inked.get(month) ?? [])].sort((a, b) => a - b),
+      },
+    ];
+  });
+}
 
 /** How long the glowing stretch is (the design: January to April). */
 export const STRETCH = 4;
@@ -55,6 +105,10 @@ export function selectConsistency(l: WrapLetter): ConsistencyView {
     stretchStart,
     stretch: yearPart(stretchStart),
     stamp: selectStamp(l, 2),
+    calendar:
+      l.rules?.monthView === 'calendar'
+        ? calendarMonths(l.edition.year, f.months, f.sessionDates)
+        : null,
   };
 }
 
@@ -72,11 +126,15 @@ export type MonthBar = {
 
 export type ConsistencyFrame = {
   count: number;
+  /** The count's fade-in alone: Wide keeps it, as its chart never rises over it. */
+  topIn: number;
   topOpacity: number;
   topY: number;
   /** px from the kicker's top: the chart rises from 300 to 24. */
   chartY: number;
   bars: MonthBar[];
+  /** The calendar's inking, 0..1 across every inked date (bars' grow time). */
+  ink: number;
   captionOpacity: number;
   caption: number;
   caret: boolean;
@@ -93,6 +151,7 @@ export function consistencyFrame(t: number, view: ConsistencyView): ConsistencyF
   const max = Math.max(1, ...view.months);
   return {
     count: countUp(view.activeMonths, sg(0.02, 0.14)),
+    topIn: sg(0, 0.04),
     topOpacity: sg(0, 0.04) * (1 - sg(0.48, 0.54)),
     topY: -sg(0.48, 0.56) * 30,
     chartY: 300 - 276 * easeInOut(sg(0.5, 0.6)),
@@ -108,6 +167,7 @@ export function consistencyFrame(t: number, view: ConsistencyView): ConsistencyF
         pulse: glow >= 1,
       };
     }),
+    ink: sg(0.04, 0.28),
     captionOpacity: sg(0.3, 0.31) * (1 - sg(0.48, 0.53)),
     caption: sg(0.3, 0.42),
     caret: t > 0.29 && t < 0.44,

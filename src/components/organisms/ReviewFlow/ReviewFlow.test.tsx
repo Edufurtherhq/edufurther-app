@@ -361,7 +361,7 @@ describe('ReviewFlow', () => {
     }
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     const value = screen.getByRole('radiogroup', {
-      name: 'How much did this session move you toward your study abroad goals?',
+      name: 'How much did this session move your grad school applications forward?',
     });
     expect(value).toHaveAccessibleDescription(/Not at all\s*A lot/);
   });

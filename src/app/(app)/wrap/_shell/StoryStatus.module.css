@@ -1,5 +1,6 @@
-/* The letter's loading and failed states: the letter's own dialog (dimmed
-   Home behind), a white card where the letter will stand. */
+/* A wrap story's loading and failed states: a white card where the story
+   will stand. The letter shows it as its dialog over dimmed Home (.root,
+   .overlay); the Platform wrap on its own page. */
 .root {
   position: fixed;
   inset: 0;

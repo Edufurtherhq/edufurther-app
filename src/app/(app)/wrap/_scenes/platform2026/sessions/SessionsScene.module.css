@@ -1,0 +1,243 @@
+/* PlatformWrap.dc.html s4, on the 540×960 canvas (px are the design's).
+   Navy ink on the bright mint ground (the frame sets it): 9:1. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+}
+
+/* Phase A: the year's booked sessions. */
+.booked {
+  position: absolute;
+  left: 30px;
+  top: 144px;
+}
+.count {
+  font-size: calc(var(--wrap-text-260) * var(--wrap-fit, 1));
+}
+.unit {
+  font-size: var(--wrap-text-44);
+  margin: 22px 0 0 10px;
+}
+
+/* Every session ever booked, one cell each (sessionsFrame GRID_MAX). */
+.grid {
+  position: absolute;
+  left: 40px;
+  top: 492px;
+  width: 460px;
+  display: grid;
+  grid-template-columns: repeat(43, 1fr);
+  gap: 2.5px;
+}
+.cellEarlier,
+.cellYear {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+.cellEarlier {
+  box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--navy-900) 50%, transparent);
+}
+.cellYear {
+  background: var(--navy-900);
+  box-shadow: inset 0 0 0 1.2px var(--navy-900);
+}
+
+/* Only the wrap role here, not its tighter Platform tracking: the legend sets its own. */
+.scene .legend {
+  position: absolute;
+  left: 40px;
+  top: 612px;
+  display: flex;
+  gap: 18px;
+  font-size: var(--wrap-text-11);
+  letter-spacing: 0.08em;
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatchYear,
+.swatchEarlier {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.swatchYear {
+  background: var(--navy-900);
+}
+.swatchEarlier {
+  box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--navy-900) 50%, transparent);
+}
+
+.share {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 668px;
+}
+.shareLine {
+  font-size: var(--wrap-text-44);
+}
+/* Mint on navy: 13:1. */
+.pill {
+  display: inline-block;
+  padding: 0 var(--space-3) var(--space-1);
+  border-radius: 12px;
+  background: var(--navy-900);
+  color: var(--mint-400);
+}
+.shareEnd {
+  font-size: var(--wrap-text-42);
+  line-height: 1.05;
+  margin-top: var(--space-2);
+}
+
+/* Phase B: the average session. */
+.average {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 136px;
+}
+.clock {
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 18px 28px color-mix(in srgb, var(--navy-900) 28%, transparent));
+}
+.face {
+  fill: var(--white);
+}
+/* The design's blue-500 at 0.9 over the white face, mixed opaque: Sweep's two
+   halves overlap a hair at the centre line, and a translucent fill would
+   show that as a darker seam. */
+.wedge {
+  fill: color-mix(in srgb, var(--blue-500) 90%, var(--white));
+}
+.major,
+.minor {
+  stroke: var(--navy-900);
+  stroke-linecap: round;
+  fill: none;
+}
+.major {
+  stroke-width: 3.5;
+}
+.minor {
+  stroke-width: 1.5;
+  stroke-opacity: 0.35;
+}
+.num {
+  font-family: var(--font-wrap-mono);
+  font-size: var(--wrap-text-15);
+  font-weight: 500;
+  fill: var(--navy-900);
+}
+.rim {
+  fill: none;
+  stroke: var(--navy-900);
+  stroke-width: 5;
+}
+.hand {
+  stroke: var(--navy-900);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.tip {
+  fill: var(--wrap-gold-500);
+  stroke: var(--navy-900);
+  stroke-width: 2.5;
+}
+.hub {
+  fill: var(--navy-900);
+}
+.pin {
+  fill: var(--wrap-gold-500);
+}
+
+.avgRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.avg {
+  font-size: calc(var(--wrap-text-120) * var(--wrap-fit, 1));
+}
+.avgUnit {
+  font-size: var(--wrap-text-40);
+}
+.avgLine {
+  font-size: var(--wrap-text-32);
+  text-align: center;
+  margin-top: var(--space-2);
+}
+
+.caption {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 726px;
+  font-size: var(--wrap-text-38);
+  line-height: 1.08;
+  text-align: center;
+}
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). Phase A: the count and the share line left, the cell grid and its legend right. Phase B: the caption left, the clock and the average right. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr repeat(3, auto) 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .booked,
+  .share,
+  .caption {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .booked {
+    grid-area: 3 / 1;
+    margin-top: var(--space-3);
+  }
+  .share {
+    grid-area: 4 / 1;
+    margin-top: var(--space-8);
+  }
+  .caption {
+    grid-area: 3 / 1 / 5 / 2;
+    align-self: center;
+    text-align: left;
+  }
+  /* The grid the column's width (its cells grow with it). */
+  .grid,
+  .scene .legend {
+    left: 0;
+    translate: var(--wrap-wide-platform-x) -190px;
+  }
+  .grid {
+    width: 540px;
+  }
+  .scene .legend {
+    top: 632px;
+  }
+  .average {
+    left: calc(var(--wrap-wide-col) + var(--wrap-wide-gutter));
+    top: 50%;
+    translate: 0 -50%;
+  }
+}

@@ -1,0 +1,91 @@
+/* Page 8, the archetype (CarouselV2/V3.dc.html pg7), on the gold ground. */
+
+.gold {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 38%,
+    var(--wrap-gold-100) 0%,
+    var(--wrap-gold-350) 34%,
+    var(--wrap-gold-500) 62%,
+    var(--wrap-gold-600) 100%
+  );
+}
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 210px;
+  width: 700px;
+  height: 700px;
+  margin: -350px 0 0 -350px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.5) 0deg 5deg,
+    transparent 5deg 16deg
+  );
+  mask-image: radial-gradient(circle, black 10%, transparent 60%);
+  --wrap-anim-duration: 50s;
+}
+.sparkles {
+  position: absolute;
+  inset: 0;
+}
+.spark {
+  position: absolute;
+  display: block;
+  fill: var(--white);
+}
+
+.signature {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+  text-align: center;
+}
+/* The design's 208×250 stamp box; the shared 150×184 stamp is drawn up to its width. */
+.badge {
+  position: absolute;
+  left: 112px;
+  top: 72px;
+  width: 208px;
+  height: 250px;
+  filter: drop-shadow(0 18px 22px rgba(90, 60, 0, 0.4));
+}
+.stamp {
+  position: absolute;
+  left: 29px;
+  top: 33px;
+  scale: 1.3867;
+}
+
+.reveal {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 342px;
+  text-align: center;
+}
+.reveal .name {
+  margin: 0;
+  font-size: var(--wrap-text-52);
+  white-space: nowrap;
+}
+.name .word {
+  font-weight: 400;
+  font-size: var(--wrap-text-58);
+  color: var(--blue-700);
+}
+.reveal .name[data-long] {
+  font-size: var(--wrap-text-48);
+}
+.name[data-long] .word {
+  font-size: var(--wrap-text-54);
+}
+.line {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-15);
+  line-height: 1.45;
+}

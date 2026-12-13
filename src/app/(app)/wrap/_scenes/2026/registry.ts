@@ -1,4 +1,4 @@
-import type { WrapLetter } from '@/lib/api/data/wraps';
+import type { WrapLetter, WrapSceneKey } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
@@ -6,6 +6,7 @@ import { GOLD_AT, selectArchetype } from './archetype/archetypeFrame';
 import { ArchetypeScene } from './archetype/ArchetypeScene';
 import { selectConsistency } from './consistency/consistencyFrame';
 import { ConsistencyScene } from './consistency/ConsistencyScene';
+import { CONTENTS_REST_T } from './contents/contentsFrame';
 import { ContentsScene } from './contents/ContentsScene';
 import { selectContents } from './contents/contentsView';
 import { EnvelopeScene } from './envelope/EnvelopeScene';
@@ -19,11 +20,15 @@ import { MinutesScene } from './minutes/MinutesScene';
 import { letterView } from './letter/letterView';
 import { selectMomentum } from './momentum/momentumFrame';
 import { MomentumScene } from './momentum/MomentumScene';
-import { selectRating } from './rating/ratingFrame';
+import { selectRating, selectReviews } from './rating/ratingFrame';
 import { RatingScene } from './rating/RatingScene';
 import { selectReach } from './reach/reachFrame';
 import { ReachScene } from './reach/ReachScene';
 import { RecapScene } from './recap/RecapScene';
+import { selectReturning } from './returning/returningFrame';
+import { ReturningScene } from './returning/ReturningScene';
+import { selectStamps } from './stamps/stampsFrame';
+import { StampsScene } from './stamps/StampsScene';
 import { recapView } from './recap/recapView';
 import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
 import { RhythmScene } from './rhythm/RhythmScene';
@@ -64,10 +69,13 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     Component: MemberSinceScene,
   }),
   // The break, then the grid: a tile per scene this letter plays (each scene's `tile`).
+  // It ends handing off (its first tile grows full-screen into the next scene),
+  // so it is read at the grid at rest.
   contents: defineScene({
     key: 'contents',
     durationMs: 18000,
     initialMode: 'timeline',
+    restT: CONTENTS_REST_T,
     ground: () => 'blueDeep',
     // Read when a letter opens, after the registry exists.
     select: (l: WrapLetter) => selectContents(l, REGISTRY_2026),
@@ -119,13 +127,36 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     select: selectRating,
     Component: RatingScene,
   }),
+  // Contract v2, in rating's place: written reviews as rating's notes, no rating.
+  // No design yet (check with the designer).
+  reviews: defineScene({
+    key: 'reviews',
+    durationMs: 9000,
+    initialMode: 'dwell',
+    minDwellSeconds: 14,
+    ground: () => 'blueTint',
+    tile: { label: C.tileReviews, icon: 'rate_review' },
+    select: selectReviews,
+    Component: RatingScene,
+  }),
+  // Contract v2: the stamps collect on the envelope before the archetype. No
+  // tile (the contents grid holds nine) and no design yet.
+  stamps: defineScene({
+    key: 'stamps',
+    durationMs: 7000,
+    initialMode: 'dwell',
+    minDwellSeconds: 8,
+    ground: () => 'blue',
+    select: selectStamps,
+    Component: StampsScene,
+  }),
   archetype: defineScene({
     key: 'archetype',
     durationMs: 8000,
     initialMode: 'dwell',
     minDwellSeconds: 13,
     ground: (t) => (t >= GOLD_AT ? 'gold' : 'navy'),
-    // The tile is per design, not per letter: a generic badge, not one archetype's glyph.
+    // The contents tile draws this letter's stamp (selectContents); the icon is its fallback.
     tile: { label: C.tileArchetype, icon: 'workspace_premium' },
     select: selectArchetype,
     Component: ArchetypeScene,
@@ -137,8 +168,19 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     minDwellSeconds: 10,
     ground: () => 'mint',
     tile: { label: C.reachKicker, icon: 'groups' },
-    select: selectReach,
+    select: (l: WrapLetter) => selectReach(l, playsScene(l, 'returning')),
     Component: ReachScene,
+  }),
+  // Contract v2, after reach: repeat mentees (sent from three). Reach's page,
+  // no tile and no design yet.
+  returning: defineScene({
+    key: 'returning',
+    durationMs: 6000,
+    initialMode: 'dwell',
+    minDwellSeconds: 8,
+    ground: () => 'mint',
+    select: selectReturning,
+    Component: ReturningScene,
   }),
   consistency: defineScene({
     key: 'consistency',
@@ -199,6 +241,11 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     Component: LetterScene,
   }),
 };
+
+/** The letter plays `key`: this design has the scene and the server listed it. */
+export function playsScene(l: WrapLetter, key: WrapSceneKey): boolean {
+  return Object.hasOwn(REGISTRY_2026, key) && l.scenes.includes(key);
+}
 
 /** The scene the Download / Share bar starts on (the design: from Minutes). */
 export const BAR_FROM_2026 = 'minutes';

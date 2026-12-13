@@ -10,12 +10,15 @@ const view: RhythmView = {
   weekdays: [6, 5, 12, 5, 4, 2, 2],
   stamp: {
     slot: 3,
+    n: 3,
     of: 3,
     name: 'Midweek Ally',
     sub: 'Wednesday · 33%',
     caption1: 'Right in the middle of a busy week, you made time.',
     caption2: null,
+    icon: null,
   },
+  dayGuess: true,
 };
 
 describe('RhythmScene', () => {
@@ -42,7 +45,7 @@ describe('RhythmScene', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Friday' }));
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', 12000);
-    expect(ctl.answer).toHaveBeenCalledWith(5);
+    expect(ctl.answer).toHaveBeenCalledWith(5, { correct: false });
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getAllByText('You guessed Friday. Close, but…').length).toBeGreaterThan(0);
     expect(screen.getByText('Wednesday.')).toBeInTheDocument();

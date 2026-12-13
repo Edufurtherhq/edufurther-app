@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from 'react';
 import { BrandLogo } from '@/components/atoms/BrandLogo/BrandLogo';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
@@ -10,6 +17,16 @@ import type { SceneProps } from '../../../_engine/types';
 import { WrapSeal } from '../../../_parts/WrapSeal';
 import { HOLD_MS, letterFrame, type LetterView } from './letterView';
 import styles from './LetterScene.module.css';
+
+/**
+ * The wide page (a mentor's choice on a large screen, _shell/wrapLayout.ts):
+ * the letter centred on the 780-tall canvas, as large as fits with the hint
+ * below it, up to 1.5×. Its CSS reads --card-h and --wide-fit.
+ */
+const WIDE_ROOM = 780 - 2 * 24 - 56;
+const WIDE_MAX = 1.5;
+export const wideFit = (cardH: number) =>
+  cardH > 0 ? Math.max(1, Math.min(WIDE_MAX, WIDE_ROOM / cardH)) : WIDE_MAX;
 
 /** After sealing, a short timeline so the paper-fold cue plays (LetterV2 anim(500)). */
 export const SEALED_MS = 500;
@@ -30,6 +47,15 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
   const isSealed = sealed || view.sealed;
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  // The card's drawn height (offsetHeight ignores transforms), for the wide fit.
+  const cardRef = useRef<HTMLElement>(null);
+  const [cardH, setCardH] = useState(0);
+  useLayoutEffect(() => setCardH(cardRef.current?.offsetHeight ?? 0), [view.ps]);
+  const fitVars = {
+    '--card-h': `${cardH}px`,
+    '--wide-fit': wideFit(cardH).toFixed(3),
+  } as CSSProperties;
 
   const seal = async () => {
     if (isSealed || busy) return;
@@ -73,8 +99,9 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
   const sealTurn = isSealed ? 'rotate(-8deg)' : `scale(${(1 - 0.07 * hold).toFixed(3)})`;
 
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} style={fitVars}>
       <article
+        ref={cardRef}
         className={styles.card}
         style={{ opacity: f.cardOpacity, transform: `translateY(${f.cardY.toFixed(1)}px)` }}
       >
@@ -90,58 +117,61 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <div className={styles.signoff}>
-            <div>
-              <p className={cx(wrap.ital, styles.gratitude)}>{C.withGratitude}</p>
-              <p className={cx(wrap.head, styles.team)}>{C.signedBy}</p>
-              <p className={cx(wrap.mono, styles.thanks)}>{view.thanks}</p>
+          {/* The footer, pinned to the card's foot: short letters leave room above it. */}
+          <div className={styles.footer}>
+            <div className={styles.signoff}>
+              <div>
+                <p className={cx(wrap.ital, styles.gratitude)}>{C.withGratitude}</p>
+                <p className={cx(wrap.head, styles.team)}>{C.signedBy}</p>
+                <p className={cx(wrap.mono, styles.thanks)}>{view.thanks}</p>
+              </div>
+              <div className={styles.sealBox}>
+                <svg className={styles.ring} viewBox="0 0 96 96" aria-hidden>
+                  <circle cx="48" cy="48" r="45" className={styles.ringTrack} />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="45"
+                    pathLength={1}
+                    className={styles.ringFill}
+                    style={{ strokeDashoffset: (1 - ring).toFixed(3) }}
+                  />
+                </svg>
+                {view.canSeal ? (
+                  <button
+                    type="button"
+                    className={cx(styles.seal, wrap.focus)}
+                    style={{ transform: sealTurn }}
+                    aria-label={isSealed ? C.sealDone : C.sealAction}
+                    aria-disabled={isSealed || undefined}
+                    aria-busy={busy || undefined}
+                    onPointerDown={start}
+                    onPointerUp={stop}
+                    onPointerLeave={stop}
+                    onPointerCancel={stop}
+                    onClick={press}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
+                  </button>
+                ) : (
+                  <span className={styles.seal} style={{ transform: sealTurn }} aria-hidden>
+                    <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
+                  </span>
+                )}
+              </div>
             </div>
-            <div className={styles.sealBox}>
-              <svg className={styles.ring} viewBox="0 0 96 96" aria-hidden>
-                <circle cx="48" cy="48" r="45" className={styles.ringTrack} />
-                <circle
-                  cx="48"
-                  cy="48"
-                  r="45"
-                  pathLength={1}
-                  className={styles.ringFill}
-                  style={{ strokeDashoffset: (1 - ring).toFixed(3) }}
-                />
-              </svg>
-              {view.canSeal ? (
-                <button
-                  type="button"
-                  className={cx(styles.seal, wrap.focus)}
-                  style={{ transform: sealTurn }}
-                  aria-label={isSealed ? C.sealDone : C.sealAction}
-                  aria-disabled={isSealed || undefined}
-                  aria-busy={busy || undefined}
-                  onPointerDown={start}
-                  onPointerUp={stop}
-                  onPointerLeave={stop}
-                  onPointerCancel={stop}
-                  onClick={press}
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
-                </button>
-              ) : (
-                <span className={styles.seal} style={{ transform: sealTurn }} aria-hidden>
-                  <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
-                </span>
-              )}
-            </div>
+            {view.ps && (
+              <p className={styles.ps}>
+                <span className={styles.psMark}>{C.ps}</span> {view.ps}
+              </p>
+            )}
           </div>
-          {view.ps && (
-            <p className={styles.ps}>
-              <span className={styles.psMark}>{C.ps}</span> {view.ps}
-            </p>
-          )}
         </div>
       </article>
       {view.canSeal && (
         <p
-          className={cx(styles.hint, view.ps && styles.hintLow)}
+          className={styles.hint}
           style={{ opacity: f.hintOpacity }}
           aria-hidden={isSealed || undefined}
         >

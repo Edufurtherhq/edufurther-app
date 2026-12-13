@@ -134,7 +134,7 @@
   font-size: var(--wrap-text-15);
   font-weight: var(--weight-semibold);
 }
-.rank {
+.row .rank {
   width: 22px;
   font-size: var(--wrap-text-10);
   letter-spacing: 0;
@@ -157,4 +157,90 @@
   height: 100%;
   border-radius: var(--radius-xs);
   background: var(--navy-900);
+}
+
+/* v2: the top topic's session count, in the percentage's place under its
+   name (no design yet). Large type on the card's own ink; scoped under .top
+   because it sets a display role property (letter-spacing). */
+.top .topSessions {
+  margin-top: var(--space-3);
+  font-size: var(--wrap-text-44);
+  letter-spacing: -0.03em;
+}
+
+/* ── Wide (wide-screen PR 2, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html): the question or the verdict left, the options or the
+   ranking right. The tab order stays the question, then the options. ── */
+@container wrap-scene (min-width: 800px) {
+  .ask,
+  .answer {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .ask {
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+  .answer {
+    grid-template-rows: 1fr repeat(3, auto) 1fr;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  .question {
+    grid-area: 3 / 1;
+    min-height: 0;
+    font-size: var(--wrap-text-40);
+  }
+  .options {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    gap: 14px;
+    margin-top: 0;
+  }
+  .opt {
+    min-height: 64px;
+    font-size: var(--wrap-text-18);
+  }
+  .verdict {
+    grid-area: 3 / 1;
+    font-size: var(--wrap-text-32);
+  }
+  .lead {
+    grid-area: 4 / 1;
+    margin-top: var(--space-3);
+    font-size: var(--wrap-text-40);
+  }
+  /* v1's ranking, or v2's top topic alone. */
+  .list,
+  .answer > .top {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+  }
+  .answer > .top,
+  .list > .top {
+    margin: 0;
+  }
+  .top {
+    padding: var(--space-7);
+    border-radius: 24px;
+  }
+  .topHead {
+    font-size: var(--wrap-text-12);
+  }
+  .topName {
+    font-size: var(--wrap-text-36);
+  }
+  .top .topSessions {
+    font-size: var(--wrap-text-58);
+  }
+  .row {
+    font-size: var(--wrap-text-17);
+  }
 }

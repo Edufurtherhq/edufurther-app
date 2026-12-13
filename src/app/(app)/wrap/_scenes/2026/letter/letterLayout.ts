@@ -1,187 +1,94 @@
-/**
- * The final letter page laid out for the PNG download, in the page's own px
- * (390×780), from the same numbers LetterScene.module.css uses (LetterV2.dc.html
- * scene 11). Pure: text is measured through `measure`, so it is tested
- * without a canvas.
+import type { WrapLetter } from '@/lib/api/data/wraps';
+
+/*
+ * The final page is one height (owner, 13 Dec): the card as tall as the
+ * design's fullest page (LetterV2 scene 11), the footer (sign-off, seal,
+ * P.S.) pinned to its foot, and the body the server's words only, with room
+ * for LetterV2's body and no more: 19 lines at 12px. Past that, the body is
+ * cut at the end of a whole sentence, never mid-sentence, so it never runs
+ * into the footer. Heights from the drawn page: a 12px × 1.45 line, 5px
+ * between paragraphs; the card's 600px less its 245px of stripe,
+ * letterhead, footer and P.S. (measured at 390) leaves 355px of body. One
+ * budget with or without the P.S., so setting goals never takes words away.
  */
-
-/** The page and the card on it. */
-export const PAGE = { w: 390, h: 780 } as const;
-export const CARD = {
-  x: 18,
-  y: 76,
-  w: 354,
-  radius: 10,
-  stripe: 8,
-  padX: 20,
-  padTop: 14,
-  padBottom: 16,
-};
-export const SEAL = { box: 84, margin: 4, ring: 6 } as const;
-export const TEXT = {
-  body: 12,
-  bodyLh: 1.45,
-  gap: 5,
-  gratitude: 22,
-  gratitudeLh: 1.1,
-  team: 16,
-  teamLh: 1.04,
-  thanks: 8.5,
-  mono: 9,
-} as const;
-
-export type Measure = (text: string) => number;
-
+const LINE_PX = 12 * 1.45;
+const GAP_PX = 5;
+export const BODY_PX = 355;
 /**
- * Greedy word wrap, as the browser does for plain text: words stay whole; a
- * word wider than the line sits on its own line. `indent` is how much of the
- * first line is already taken (the bold "P.S." before the P.S.).
+ * The body's word limit when the server sends none (`content.body_max_words`):
+ * 19 lines of about 8.4 words. The line budget still decides, as long words
+ * wrap sooner.
  */
-export function wrapLines(text: string, maxWidth: number, measure: Measure, indent = 0): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = '';
-  let room = maxWidth - indent;
-  for (const w of words) {
-    const next = line ? `${line} ${w}` : w;
-    if (line && measure(next) > room) {
-      lines.push(line);
-      line = w;
-      room = maxWidth;
-    } else {
-      line = next;
+export const LETTER_MAX_WORDS = 160;
+/** Characters on a line of the 314px column, counted short so a guess runs long. */
+const LINE_CHARS = 50;
+
+/** Lines a paragraph wraps to, greedily by word. */
+export function lineCount(text: string, width = LINE_CHARS): number {
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (used === 0) used = word.length;
+    else if (used + 1 + word.length <= width) used += 1 + word.length;
+    else {
+      lines += 1;
+      used = word.length;
     }
   }
-  if (line || lines.length === 0) lines.push(line);
   return lines;
 }
 
-/** Line boxes of the page, top to bottom: what LetterScene's card stacks. */
-export type LetterLayout = {
-  contentX: number;
-  contentW: number;
-  /** The letterhead row's top (logo and date). */
-  headTop: number;
-  labelTop: number;
-  /** Each paragraph's lines and its top. */
-  paragraphs: { top: number; lines: string[] }[];
-  signoffTop: number;
-  signoffH: number;
-  gratitudeTop: number;
-  teamTop: number;
-  thanksTop: number;
-  /** The seal's centre. */
-  sealX: number;
-  sealY: number;
-  ps: { ruleTop: number; top: number; lines: string[] } | null;
-  cardH: number;
-};
+/** The body's drawn height, estimated. */
+export const bodyPx = (paragraphs: readonly string[]) =>
+  paragraphs.reduce((h, p) => h + lineCount(p) * LINE_PX, 0) +
+  Math.max(0, paragraphs.length - 1) * GAP_PX;
 
-export type LayoutInput = {
-  paragraphs: readonly string[];
-  ps: string | null;
-  /** Measures body text (12px DM Sans). */
-  measureBody: Measure;
-  /** The bold "P.S. " run's width. */
-  psMarkWidth: number;
-  /** CSS `line-height: normal` of the 9px mono, the 8.5px mono and the date row. */
-  monoLine: number;
-  thanksLine: number;
-};
+export const wordCount = (paragraphs: readonly string[]) =>
+  paragraphs.reduce((n, p) => n + p.split(/\s+/).filter(Boolean).length, 0);
 
-export function layoutLetter(i: LayoutInput): LetterLayout {
-  const contentX = CARD.x + CARD.padX;
-  const contentW = CARD.w - 2 * CARD.padX;
-  const bodyLine = TEXT.body * TEXT.bodyLh;
-  let y = CARD.y + CARD.stripe + CARD.padTop;
+/** A cut point ends a sentence: a closing mark, then any closing quote or bracket. */
+const CLOSED = /[.!?][”"’)]*$/;
+/** Titles and abbreviations a sentence can't end on ("thanks to Dr."). */
+const ABBREVIATION = /\b(?:[A-Z]|Dr|Mr|Mrs|Ms|Prof|St|No|vs|etc|e\.g|i\.e|U\.S|U\.K)\.$/;
 
-  const headTop = y;
-  y += Math.max(14, i.monoLine);
-  const labelTop = y + 12;
-  y = labelTop + i.monoLine + 10;
-
-  const paragraphs = i.paragraphs.map((p, n) => {
-    const top = y + (n > 0 ? TEXT.gap : 0);
-    const lines = wrapLines(p, contentW, i.measureBody);
-    y = top + lines.length * bodyLine;
-    return { top, lines };
-  });
-
-  const signoffTop = y + 12;
-  const leftH = TEXT.gratitude * TEXT.gratitudeLh + 2 + TEXT.team * TEXT.teamLh + 5 + i.thanksLine;
-  const sealH = SEAL.box + 2 * SEAL.margin;
-  const signoffH = Math.max(leftH, sealH);
-  const leftTop = signoffTop + (signoffH - leftH) / 2;
-  const gratitudeTop = leftTop;
-  const teamTop = gratitudeTop + TEXT.gratitude * TEXT.gratitudeLh + 2;
-  const thanksTop = teamTop + TEXT.team * TEXT.teamLh + 5;
-  const sealX = contentX + contentW - SEAL.margin - SEAL.box / 2;
-  const sealY = signoffTop + signoffH / 2;
-  y = signoffTop + signoffH;
-
-  let ps: LetterLayout['ps'] = null;
-  if (i.ps) {
-    const ruleTop = y + 10;
-    const top = ruleTop + 1 + 9;
-    const lines = wrapLines(i.ps, contentW, i.measureBody, i.psMarkWidth);
-    ps = { ruleTop, top, lines };
-    y = top + lines.length * bodyLine;
+/**
+ * Where a paragraph may be cut, as offsets into the paragraph as sent: the
+ * platform's sentence segmenter (dots inside "4.5 hours" or a URL are not
+ * ends), less any end on an abbreviation. Browsers without Intl.Segmenter
+ * (Firefox before 125) fall back to a closing mark before whitespace and a
+ * word that is not lower case.
+ */
+export function sentenceEnds(p: string): number[] {
+  const ends: number[] = [];
+  if (typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+    for (const s of segmenter.segment(p)) ends.push(s.index + s.segment.trimEnd().length);
+  } else {
+    for (const m of p.matchAll(/[.!?][”"’)]*(?=\s+(?![a-z])|\s*$)/g))
+      ends.push(m.index + m[0].length);
   }
-
-  const cardH = y + CARD.padBottom - CARD.y;
-  return {
-    contentX,
-    contentW,
-    headTop,
-    labelTop,
-    paragraphs,
-    signoffTop,
-    signoffH,
-    gratitudeTop,
-    teamTop,
-    thanksTop,
-    sealX,
-    sealY,
-    ps,
-    cardH,
-  };
+  return ends.filter((e) => {
+    const before = p.slice(0, e);
+    return CLOSED.test(before) && !ABBREVIATION.test(before.replace(/[”"’)]+$/, ''));
+  });
 }
 
 /**
- * The airmail stripe's bands (repeating-linear-gradient 135deg: blue 12,
- * white 5, gold 12, white 5, mint 12, white 5 = 51px) along the gradient line.
- * Returns each band's start and end, by colour role, covering `length`.
+ * The letter's paragraphs as the page draws them: the server's, unchanged
+ * when they fit. Past the page or the word limit, cut at the end of a whole
+ * sentence: the last sentence goes first, an emptied paragraph with it, the
+ * salutation stays. Every kept paragraph is a prefix of the server's own,
+ * byte for byte.
  */
-export type Band = { from: number; to: number; role: 'blue' | 'white' | 'gold' | 'mint' };
-const PERIOD: readonly [number, number, Band['role']][] = [
-  [0, 12, 'blue'],
-  [12, 17, 'white'],
-  [17, 29, 'gold'],
-  [29, 34, 'white'],
-  [34, 46, 'mint'],
-  [46, 51, 'white'],
-];
-export function airmailBands(length: number): Band[] {
-  const out: Band[] = [];
-  for (let base = 0; base < length; base += 51) {
-    for (const [a, b, role] of PERIOD) {
-      if (base + a >= length) break;
-      out.push({ from: base + a, to: Math.min(length, base + b), role });
-    }
+export function letterParagraphs(l: WrapLetter): string[] {
+  const maxWords = l.content.bodyMaxWords ?? LETTER_MAX_WORDS;
+  const fits = (ps: readonly string[]) => bodyPx(ps) <= BODY_PX && wordCount(ps) <= maxWords;
+  const out = [...l.content.letter];
+  while (!fits(out) && out.length > 1) {
+    const last = out[out.length - 1]!;
+    const keep = sentenceEnds(last).filter((e) => e < last.trimEnd().length);
+    if (keep.length > 0) out[out.length - 1] = last.slice(0, keep[keep.length - 1]);
+    else out.pop();
   }
   return out;
-}
-
-/** The gradient line of a 135deg gradient over a w×h box (CSS Images 3). */
-export function gradientLine(w: number, h: number) {
-  const a = (135 * Math.PI) / 180;
-  const length = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
-  const dx = Math.sin(a);
-  const dy = -Math.cos(a);
-  return {
-    length,
-    x0: w / 2 - (dx * length) / 2,
-    y0: h / 2 - (dy * length) / 2,
-    angle: Math.atan2(dy, dx),
-  };
 }

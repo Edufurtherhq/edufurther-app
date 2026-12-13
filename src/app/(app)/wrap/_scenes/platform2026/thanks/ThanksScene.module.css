@@ -1,0 +1,124 @@
+/* PlatformWrap.dc.html s9b, on the 540×960 canvas (px are the design's).
+   Navy ink on the page ground (the frame sets it); the italic words are
+   blue-500 (4.6:1). The faces are drawn (hidden; the heading names them). */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+  color: var(--blue-700);
+}
+
+/* The two lines share one place: the first goes as the second comes. */
+.scene .line {
+  position: absolute;
+  left: 40px;
+  right: 30px;
+  top: 130px;
+  font-size: var(--wrap-text-76);
+  line-height: 0.92;
+}
+.scene .lineEnd {
+  font-size: var(--wrap-text-84);
+  letter-spacing: -0.02em;
+  color: var(--blue-500);
+}
+
+/* A face's 128-px box: the 96-px circle 16 in, its name below. */
+.faceBox {
+  position: absolute;
+  width: 128px;
+  height: 128px;
+}
+/* The shared Avatar, drawn the design's way: 96 across, a 4-px ring of its
+   own colour and a soft shadow, the initial in the display face, navy.
+   Three classes: it beats the Avatar's own size and tone rules. */
+.scene .faceBox .face {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--face);
+  box-shadow:
+    0 0 0 4px var(--face),
+    0 10px 18px -8px rgba(9, 22, 35, 0.4);
+  color: var(--navy-900);
+  font-family: var(--font-wrap-display);
+  font-weight: 800;
+  font-size: var(--wrap-text-44);
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  font-variation-settings: 'opsz' 96;
+}
+.faceBox[data-ground='blue'] {
+  --face: var(--blue-500);
+}
+.faceBox[data-ground='mintBright'] {
+  --face: var(--wrap-mint-bright);
+}
+.faceBox[data-ground='gold'] {
+  --face: var(--wrap-gold-500);
+}
+.faceBox[data-ground='violet'] {
+  --face: var(--wrap-violet-500);
+}
+.faceBox[data-ground='mint'] {
+  --face: var(--mint-400);
+}
+.faceBox[data-ground='blueDeep'] {
+  --face: var(--blue-700);
+}
+
+.name {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 116px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-15);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  color: var(--navy-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The kicker and the two lines (one place, one after the other) left; the faces right, centred on the column whatever their rows (--face-rows). ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .scene .line {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .scene .line {
+    grid-area: 3 / 1;
+    margin-top: var(--space-4);
+  }
+  /* The first row's boxes start 328 down the faces' box (faceSlot); a row is
+     128 with the names, the second column 36 lower. */
+  .faces {
+    position: absolute;
+    left: var(--wrap-wide-platform-x);
+    top: calc(390px - 328px - (var(--face-rows) * 128px + 60px) / 2);
+    width: 540px;
+  }
+}

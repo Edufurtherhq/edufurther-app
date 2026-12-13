@@ -9,6 +9,7 @@ import { wrap } from '@/styles/wrap';
 import { GROUND_TONE } from '../../../_engine/grounds';
 import grounds from '../../../_engine/grounds.module.css';
 import type { SceneProps } from '../../../_engine/types';
+import { ArchetypeStamp } from '../../../_parts/ArchetypeStamp';
 import { Confetti } from '../shared/Confetti';
 import { BREAK_LINES, CONTENTS_REST_T, contentsFrame, tileAt } from './contentsFrame';
 import type { ContentsView } from './contentsView';
@@ -73,8 +74,17 @@ export function ContentsScene({ t, reduced, view, ctl }: SceneProps<ContentsView
           }}
           aria-hidden
         >
-          <svg width="156" height="156" viewBox="0 0 156 156" className={cx(wrap.spin, styles.ring)}>
-            <path id={ringId} d="M78,78 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0" fill="none" />
+          <svg
+            width="156"
+            height="156"
+            viewBox="0 0 156 156"
+            className={cx(wrap.spin, styles.ring)}
+          >
+            <path
+              id={ringId}
+              d="M78,78 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0"
+              fill="none"
+            />
             <text textLength="384" lengthAdjust="spacing">
               <textPath href={`#${ringId}`}>{C.shallWe}</textPath>
             </text>
@@ -87,7 +97,11 @@ export function ContentsScene({ t, reduced, view, ctl }: SceneProps<ContentsView
         </div>
       )}
 
-      <div className={styles.head} style={{ opacity: f.headOpacity }} aria-hidden={f.headOpacity === 0}>
+      <div
+        className={styles.head}
+        style={{ opacity: f.headOpacity }}
+        aria-hidden={f.headOpacity === 0}
+      >
         <div className={cx(wrap.mono, styles.kicker)}>{C.insideLetter}</div>
         <h2 className={cx(wrap.head, styles.title)}>
           {C.worthLooking}
@@ -95,55 +109,68 @@ export function ContentsScene({ t, reduced, view, ctl }: SceneProps<ContentsView
         </h2>
       </div>
 
-      {view.tiles.map((tile, i) => {
-        const tf = f.tiles[i];
-        if (!tf) return null;
-        const { x, y } = tileAt(i);
-        const g = tf.grow;
-        const bg: CSSProperties | undefined = g
-          ? {
-              transform: `translate(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px) scale(${g.sx.toFixed(4)}, ${g.sy.toFixed(4)})`,
-              borderRadius: `${g.rx.toFixed(2)}px / ${g.ry.toFixed(2)}px`,
-            }
-          : undefined;
-        const live = tf.active && tf.opacity > 0;
-        return (
-          <button
-            key={tile.key}
-            type="button"
-            className={cx(styles.tile, wrap.focus, i === 0 && styles.first)}
-            data-tone={GROUND_TONE[tile.ground]}
-            style={{
-              left: `${x}px`,
-              top: `${y}px`,
-              opacity: tf.opacity,
-              transform: `translateY(${tf.y.toFixed(1)}px)`,
-              pointerEvents: live ? 'auto' : 'none',
-            }}
-            aria-label={C.goTo(tile.label)}
-            // Not reachable while it isn't there to see or tap.
-            tabIndex={live ? 0 : -1}
-            aria-hidden={live ? undefined : true}
-            onClick={() => {
-              ctl.cue(EVENT_CUES.tap);
-              ctl.goTo(tile.key);
-            }}
-          >
-            <span
-              className={cx(grounds.ground, styles.tileGround)}
-              data-ground={tile.ground}
-              style={bg}
-              aria-hidden
-            />
-            <span className={styles.tileIcon} style={{ opacity: tf.labels }}>
-              <Icon name={tile.icon} size={32} filled={tile.key === 'rating'} />
-            </span>
-            <span className={cx(wrap.head, styles.tileLabel)} style={{ opacity: tf.labels }}>
-              {tile.label}
-            </span>
-          </button>
-        );
-      })}
+      {/* The tiles' own box: the page on the card, the right column when wide. */}
+      <div className={styles.grid}>
+        {view.tiles.map((tile, i) => {
+          const tf = f.tiles[i];
+          if (!tf) return null;
+          const { x, y } = tileAt(i);
+          const g = tf.grow;
+          const bg: CSSProperties | undefined = g
+            ? {
+                transform: `translate(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px) scale(${g.sx.toFixed(4)}, ${g.sy.toFixed(4)})`,
+                borderRadius: `${g.rx.toFixed(2)}px / ${g.ry.toFixed(2)}px`,
+              }
+            : undefined;
+          const live = tf.active && tf.opacity > 0;
+          return (
+            <button
+              key={tile.key}
+              type="button"
+              className={cx(styles.tile, wrap.focus, i === 0 && styles.first)}
+              data-tone={GROUND_TONE[tile.ground]}
+              style={{
+                left: `${x}px`,
+                top: `${y}px`,
+                opacity: tf.opacity,
+                transform: `translateY(${tf.y.toFixed(1)}px)`,
+                pointerEvents: live ? 'auto' : 'none',
+              }}
+              aria-label={C.goTo(tile.label)}
+              // Not reachable while it isn't there to see or tap.
+              tabIndex={live ? 0 : -1}
+              aria-hidden={live ? undefined : true}
+              onClick={() => {
+                ctl.cue(EVENT_CUES.tap);
+                ctl.goTo(tile.key);
+              }}
+            >
+              <span
+                className={cx(grounds.ground, styles.tileGround)}
+                data-ground={tile.ground}
+                style={bg}
+                aria-hidden
+              />
+              <span className={styles.tileIcon} style={{ opacity: tf.labels }}>
+                {tile.archetype ? (
+                  // The button's name says where it goes; the stamp is the picture.
+                  <ArchetypeStamp
+                    archetype={tile.archetype}
+                    year={view.year}
+                    size="sm"
+                    decorative
+                  />
+                ) : (
+                  <Icon name={tile.icon} size={32} filled={tile.key === 'rating'} />
+                )}
+              </span>
+              <span className={cx(wrap.head, styles.tileLabel)} style={{ opacity: tf.labels }}>
+                {tile.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       <Confetti pieces={f.confetti} />
     </div>

@@ -2,6 +2,8 @@
    that move are set inline from envelopeFrame(); these are the fixed parts. */
 
 .scene {
+  /* Reset the app body's 1.45: the design measures from normal, like every other scene. */
+  line-height: normal;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -33,7 +35,7 @@
   font-size: var(--wrap-text-58);
   color: var(--white);
 }
-.mail {
+.title .mail {
   font-size: var(--wrap-text-64);
   letter-spacing: -0.01em;
   /* The design's gold-500 is 2.5:1 on --blue-500, short of 3:1 for large
@@ -182,4 +184,45 @@
   left: var(--space-6);
   right: var(--space-6);
   bottom: 34px;
+}
+
+/* ── Wide (wide-screen PR 1, _shell/
+   wrapLayout.ts): the 1200×780 canvas, words in the left column, the envelope and the letter in the
+   right (the phone drawing's 390 at x 720, WIDE_PICTURE_X). ── */
+@container wrap-scene (min-width: 800px) {
+  /* The airmail stripe runs the window's width, past the canvas. */
+  .scene {
+    overflow: visible;
+  }
+  .stripe {
+    left: -500px;
+    right: -500px;
+  }
+  .stripeRun {
+    width: 2400px;
+  }
+  .cover {
+    left: 64px;
+    right: auto;
+    width: 560px;
+    top: 220px;
+  }
+  .sub {
+    max-width: 440px;
+  }
+  .action {
+    left: 64px;
+    right: auto;
+    width: 340px;
+    top: 470px;
+    bottom: auto;
+  }
+  .envelope {
+    left: 755px;
+  }
+  .clip {
+    left: 720px;
+    right: auto;
+    width: 390px;
+  }
 }

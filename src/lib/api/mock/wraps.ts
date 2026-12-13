@@ -1,10 +1,12 @@
+import { activeLetterV2, lightLetterV2 } from './wrapsV2';
 import type {
-  WireWrapEditionSummary,
+  WireWrapEditionSummaryV2,
   WireWrapGoals,
   WireWrapLetter,
+  WireWrapLetterV2,
   WireWrapState,
   WireWrapStatePatch,
-  WireWrapsCurrent,
+  WireWrapsCurrentV2,
 } from '@/lib/api/data/wrapsWire';
 
 /**
@@ -21,7 +23,8 @@ import type {
 
 export const MOCK_WRAP_KEY = 'mentor_2026';
 
-export type MockWrapMentor = 'goodness' | 'muhammad';
+/** goodness, muhammad: contract v1 letters; active, light: contract v2 (wrapsV2.ts). */
+export type MockWrapMentor = 'goodness' | 'muhammad' | 'active' | 'light';
 
 const FLAGS = {
   quizzes: true,
@@ -73,7 +76,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       first_name: 'Goodness',
       handle: 'goodness-ajamu',
       profile_url:
-        'https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026',
+        'https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       member_since: '2024-09-13',
     },
     scenes: [
@@ -161,8 +164,8 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       letter: [
         'To whom it may concern,',
         'It is my privilege to recommend Goodness, who has mentored on EduFurther since September 2024.',
-        'Your notes on statements of purpose became the draft three mentees took to their deadlines.',
-        'This year, 21 students preparing to study abroad came to Goodness, many with a draft that wasn’t ready and a deadline that wouldn’t move. Goodness gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
+        'Goodness’s notes on statements of purpose became the draft three mentees took to their deadlines.',
+        'This year, 21 students working on their grad school applications came to Goodness, many with a draft that wasn’t ready and a deadline that wouldn’t move. Goodness gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
       ],
       comparison: {
         unit_label: 'university lectures',
@@ -178,7 +181,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         limits: LIMITS,
       },
       carousel_post:
-        'EduFurther wrote me a letter of recommendation for 2026. Swipe through it, one page at a time.',
+        'EduFurther wrote me a letter of recommendation for 2026. Swipe through it, one page at a time.\n\nApplying to fully funded grad school abroad? Book a session with me: https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       banner_body: 'Goodness, your 2026 letter has arrived.',
       quotes: [
         {
@@ -214,7 +217,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
       first_name: 'Muhammad',
       handle: 'muhammad-bello',
       profile_url:
-        'https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026',
+        'https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       member_since: '2025-03-04',
     },
     scenes: [
@@ -314,7 +317,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         limits: LIMITS,
       },
       carousel_post:
-        'EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.',
+        'EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.\n\nApplying to fully funded grad school abroad? Book a session with me: https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       banner_body: 'Muhammad, your 2026 letter has arrived.',
       quotes: [
         {
@@ -330,14 +333,26 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
   };
 }
 
-export const mockWrapLetter = (who: MockWrapMentor, state: Partial<WireWrapState> = {}) =>
-  who === 'muhammad' ? muhammadLetter(state) : goodnessLetter(state);
+const LETTERS: Record<
+  MockWrapMentor,
+  (state: Partial<WireWrapState>) => WireWrapLetter | WireWrapLetterV2
+> = {
+  goodness: goodnessLetter,
+  muhammad: muhammadLetter,
+  active: (s) => activeLetterV2(s),
+  light: (s) => lightLetterV2(s),
+};
+
+export const mockWrapLetter = (
+  who: MockWrapMentor,
+  state: Partial<WireWrapState> = {},
+): WireWrapLetter | WireWrapLetterV2 => LETTERS[who](state);
 
 /** /current's edition for a letter and its state. */
 export function wrapEditionFixture(
-  letter: WireWrapLetter,
-  over: Partial<WireWrapEditionSummary> = {},
-): WireWrapEditionSummary {
+  letter: WireWrapLetter | WireWrapLetterV2,
+  over: Partial<WireWrapEditionSummaryV2> = {},
+): WireWrapEditionSummaryV2 {
   const s = letter.state;
   return {
     key: letter.edition.key,
@@ -353,14 +368,18 @@ export function wrapEditionFixture(
     banner_dismissed: s.banner_dismissed,
     banner: {
       first_name: letter.mentor.first_name,
-      archetype_icon: letter.content.archetype.icon,
+      // v2 (backend #794): no archetype, no key and no icon. A v1 letter has no key.
+      archetype_key: (letter as WireWrapLetterV2).content.archetype?.key ?? null,
+      archetype_icon: letter.content.archetype?.icon ?? null,
       body: letter.content.banner_body,
     },
     ...over,
   };
 }
 
-export function wrapsCurrentFixture(letters: WireWrapLetter[]): WireWrapsCurrent {
+export function wrapsCurrentFixture(
+  letters: (WireWrapLetter | WireWrapLetterV2)[],
+): WireWrapsCurrentV2 {
   return { editions: letters.map((l) => wrapEditionFixture(l)) };
 }
 
@@ -404,16 +423,17 @@ export function mockSealWrap(): WireWrapState {
 
 /**
  * Which fixture the phase A mock serves: server-only `MOCK_WRAP` = `goodness`
- * (default), `muhammad`, or `off` (every wrap route answers as the switch off).
+ * (default), `muhammad`, `active` or `light` (contract v2), or `off` (every
+ * wrap route answers as the switch off).
  */
 export function mockWrapMentor(): MockWrapMentor | null {
   const v = process.env.MOCK_WRAP;
   if (v === 'off') return null;
-  return v === 'muhammad' ? 'muhammad' : 'goodness';
+  return v === 'muhammad' || v === 'active' || v === 'light' ? v : 'goodness';
 }
 
 /** The mock's letter for `key` with its saved state, or null (a 404). */
-export function mockWrapLetterFor(key: string): WireWrapLetter | null {
+export function mockWrapLetterFor(key: string): WireWrapLetter | WireWrapLetterV2 | null {
   const who = mockWrapMentor();
   if (!who || key !== MOCK_WRAP_KEY) return null;
   return { ...mockWrapLetter(who), state: mockWrapState() };

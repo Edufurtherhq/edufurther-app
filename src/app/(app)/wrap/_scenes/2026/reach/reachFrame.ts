@@ -15,12 +15,27 @@ export type ReachView = {
   layout: 'cards' | 'dots';
 };
 
+/** A v1 letter: cards up to five mentees (LetterV3), else the grid. */
 export const CARD_LIMIT = 5;
+/** The most cards the fan draws: v2's `mentees_view` 'cards' goes up to six. */
+export const CARD_MAX = 6;
 export const DOT_LIMIT = 21;
 
-export function selectReach(l: WrapLetter): ReachView {
+/**
+ * v2: the server picks the drawing (`rules.mentees_view`). `returningPlays`:
+ * the returning scene is registered and in this letter's list, so it says
+ * "came back" and reach leaves it out, not saying it twice. When it doesn't
+ * play, reach keeps the figure: no other page would show it.
+ */
+export function selectReach(l: WrapLetter, returningPlays = false): ReachView {
   const { mentees, returning } = l.figures;
-  return { mentees, returning, layout: mentees <= CARD_LIMIT ? 'cards' : 'dots' };
+  const r = l.rules;
+  const cards = r ? r.menteesView === 'cards' : mentees <= CARD_LIMIT;
+  return {
+    mentees,
+    returning: returningPlays ? 0 : returning,
+    layout: cards ? 'cards' : 'dots',
+  };
 }
 
 export type ReachDot = { gold: boolean; opacity: number; scale: number };
@@ -68,12 +83,15 @@ export function dotCounts(mentees: number, returning: number) {
   return { count, gold };
 }
 
+/** The cards' colourings, left to right (LetterV3 CB); v2's sixth card is mint. */
+export const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue', 'mint'] as const;
+
 // The fan as drawn for five cards, by place from left (-1) to right (1).
 const FAN_X = [-118, -60, 0, 60, 118];
 const FAN_R = [-15, -7.5, 0, 7.5, 15];
 const FAN_Y = [26, 8, 0, 8, 26];
-/** The fan's value at place `u` (-1..1), between the drawn five. */
-function fan(table: readonly number[], u: number) {
+/** The fan's value at place `u` (-1..1), between the drawn five (the carousel draws its own five). */
+export function fan(table: readonly number[], u: number) {
   const x = (u + 1) * 2;
   const i = Math.min(3, Math.floor(x));
   const f = x - i;
@@ -83,7 +101,7 @@ function fan(table: readonly number[], u: number) {
 export function reachFrame(t: number, view: ReachView): ReachFrame {
   const sg = (a: number, b: number) => segment(t, a, b);
   if (view.layout === 'cards') {
-    const n = Math.min(view.mentees, CARD_LIMIT);
+    const n = Math.min(view.mentees, CARD_MAX);
     const spread = easeOut(sg(0.66, 0.78));
     const f = 0.35 + 0.65 * spread;
     return {

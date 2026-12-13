@@ -1,0 +1,131 @@
+/* PlatformWrap.dc.html s5, on the 540×960 canvas (px are the design's).
+   White ink on the blue-700 ground (the frame sets it): mint is 6.5:1 on it,
+   gold 4.3:1 (large text). */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.headline {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 92px;
+  font-size: var(--wrap-text-48);
+}
+.headlineEnd {
+  font-size: var(--wrap-text-54);
+  color: var(--mint-400);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+.fromPath,
+.toPath {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fromPath {
+  stroke: var(--mint-400);
+}
+.toPath {
+  stroke: var(--wrap-gold-500);
+}
+.fromDot {
+  fill: var(--white);
+}
+.toDot {
+  fill: var(--wrap-gold-500);
+}
+.hub {
+  fill: var(--white);
+}
+
+/* The mark on the white hub. */
+.mark {
+  position: absolute;
+  left: 240px;
+  top: 470px;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mark img {
+  display: block;
+}
+
+/* Where mentees come from: right-aligned to 200 (the paths start at 206). */
+.origin {
+  position: absolute;
+  right: 340px;
+  font-size: var(--wrap-text-24);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Where they hope to study: from 340, two lines at most in 170. Its own
+   line height, so the role's tracking is the Platform wrap's (type.module.css)
+   set here too, under the scene (#793). */
+.scene .destination {
+  position: absolute;
+  left: 340px;
+  width: 170px;
+  font-size: var(--wrap-text-30);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--wrap-gold-500);
+}
+
+.end {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 790px;
+  text-align: right;
+}
+.endLead {
+  font-size: var(--wrap-text-48);
+}
+.endItal {
+  font-size: var(--wrap-text-54);
+  color: var(--wrap-gold-500);
+}
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The headline and the closing line left; the map, its hub and the place names right (moved whole: drawn in canvas px). ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .headline,
+  .end {
+    position: static;
+  }
+  .headline {
+    grid-area: 2 / 1;
+  }
+  .end {
+    grid-area: 3 / 1;
+    margin-top: var(--space-10);
+    text-align: left;
+  }
+  .map,
+  .mark,
+  .origin,
+  .destination {
+    translate: var(--wrap-wide-platform-x) -120px;
+  }
+  /* Still right-aligned to 200 of the card drawing, not of the wide canvas. */
+  .origin {
+    right: calc(100% - 200px);
+  }
+}

@@ -18,7 +18,12 @@ const edition = (over: Partial<WrapEdition> = {}): WrapEdition => ({
   sealed: false,
   sealedAt: null,
   bannerDismissed: false,
-  banner: { firstName: 'Goodness', archetypeIcon: 'anchor', body: 'A letter.' },
+  banner: {
+    firstName: 'Goodness',
+    archetypeKey: 'anchor',
+    archetypeIcon: 'anchor',
+    body: 'A letter.',
+  },
   ...over,
 });
 

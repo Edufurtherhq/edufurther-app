@@ -26,11 +26,16 @@
      softer mint), so it gets its own name. */
   --wrap-mint-bright: #00d66d;
   --wrap-mint-bright-hover: #00c463;
+  /* The wide minutes' underline (OptionB.dc.html): a softer mint than the
+     bright one, not --mint-500 (#52ca8c). */
+  --wrap-mint-500: #34d399;
 
   --wrap-violet-500: #5b3cf5;
   /* The scratch card's light corner (its gradient runs on to --blue-500, --blue-700). */
   --wrap-blue-400: #2a7dff;
   --wrap-yellow-200: #ffe98a;
+  /* The Wordsmith stamp's ink on navy (archetype badges, Main.dc.html). */
+  --wrap-yellow-300: #ffd866;
   /* The navy button's hover, one step up from --navy-900. */
   --wrap-navy-800: #14283c;
   /* Navy-tinted text greys on the paper grounds. */
@@ -77,6 +82,18 @@
     var(--white) 46px 51px
   );
 
+  /* The Platform wrap's wider stripe (PlatformWrap.dc.html .air): 14px bands,
+     6px gaps, a 60px period (its drift moves one period). */
+  --wrap-airmail-stripe-wide: repeating-linear-gradient(
+    135deg,
+    var(--blue-500) 0 14px,
+    var(--white) 14px 20px,
+    var(--wrap-gold-500) 20px 34px,
+    var(--white) 34px 40px,
+    var(--wrap-mint-bright) 40px 54px,
+    var(--white) 54px 60px
+  );
+
   /* Type sizes on the letter's fixed 390x780 canvas (LetterV2.dc.html). Not the
      --text-* scale: that steps down on phones, and the letter scales as one
      drawing instead, so a size here is the design's px at 100%. A test
@@ -119,14 +136,32 @@
   --wrap-text-72: 72px;
   --wrap-text-74: 74px;
   --wrap-text-76: 76px;
+  --wrap-text-80: 80px;
   --wrap-text-104: 104px;
   --wrap-text-116: 116px;
+  --wrap-text-118: 118px;
+  --wrap-text-120: 120px;
   --wrap-text-124: 124px;
   --wrap-text-128: 128px;
+  --wrap-text-130: 130px;
   --wrap-text-150: 150px;
+  --wrap-text-160: 160px;
   --wrap-text-168: 168px;
+  --wrap-text-170: 170px;
+  --wrap-text-180: 180px;
   --wrap-text-190: 190px;
+  /* The wide page's big figure (OptionB.dc.html). */
+  --wrap-text-200: 200px;
   --wrap-text-210: 210px;
+  /* The wide page's two columns (OptionB.dc.html): the 1200×780 wide canvas
+     is the design's grid inside its 40px padding, so two 552 columns, 96
+     apart (wrap/_shell/wrapLayout.ts). */
+  --wrap-wide-gutter: 96px;
+  --wrap-wide-col: 552px;
+  /* The Platform wrap's 540-wide card drawing centred in that right column:
+     a picture drawn in its canvas px moves there whole (PR 7f). */
+  --wrap-wide-platform-x: calc(var(--wrap-wide-col) * 1.5 + var(--wrap-wide-gutter) - 270px);
+
   /* Half sizes: the final letter's "With thanks from" line (8.5px) and the
      recap tile labels and goals stamp (9.5px), LetterV2.dc.html. */
   --wrap-text-8-5: 8.5px;
@@ -137,6 +172,23 @@
      and --blue-100, which the DS doesn't name). */
   --wrap-text-8: 8px;
   --wrap-text-220: 220px;
+  /* The Platform wrap's title numerals (PlatformWrap.dc.html s1, on its 540x960 canvas). */
+  --wrap-text-330: 330px;
+  /* Its mentees, mentors and pairs scenes (s2b, s2m, s2). */
+  --wrap-text-54: 54px;
+  --wrap-text-56: 56px;
+  --wrap-text-60: 60px;
+  --wrap-text-270: 270px;
+  --wrap-text-420: 420px;
+  /* Its sessions scene (s4): the booked count, the average and its lines. */
+  --wrap-text-42: 42px;
+  --wrap-text-120: 120px;
+  --wrap-text-260: 260px;
+  /* Its wins scene (s7): the count. */
+  --wrap-text-400: 400px;
+  /* Its thank-you and outro scenes (s9b, s10). */
+  --wrap-text-84: 84px;
+  --wrap-text-96: 96px;
   --wrap-envelope-line: #c9d7ee;
   --wrap-note-line: #cce0ff;
 }

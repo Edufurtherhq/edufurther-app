@@ -171,7 +171,7 @@ export const MOCK_SESSION_TYPES: SessionTypeRead[] = [
     id: 'st-general',
     name: 'General mentorship',
     description:
-      'An open conversation about your study-abroad plans: schools, funding and next steps.',
+      'An open conversation about your grad school applications: schools, funding and next steps.',
     duration_minutes: 60,
     min_notice_minutes: 120,
     // Its own two weeks (booking modal: two pages).

@@ -1,6 +1,6 @@
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { goodness, muhammad } from '../sceneTestKit';
-import { answerFrame, askFrame, optionOrder, selectTopics, topicIcon } from './topicsFrame';
+import { answerFrame, askFrame, optionOrder, selectTopics } from './topicsFrame';
 
 describe('topics scene maths', () => {
   it('selects the topics in the backend order', () => {
@@ -21,11 +21,6 @@ describe('topics scene maths', () => {
     // Muhammad's top topic (School & program selection) comes second.
     const m = selectTopics(muhammad()).topics;
     expect(optionOrder(m)[0]).not.toBe(0);
-  });
-
-  it('draws each help area with its glyph, and an unknown one with the scene glyph', () => {
-    expect(topicIcon('document-preparation')).toBe('description');
-    expect(topicIcon('something-new')).toBe('lightbulb');
   });
 
   it('types the question in, then shows the options', () => {

@@ -11,6 +11,7 @@ import { Stamp } from '../stamp/Stamp';
 import { splitLastWord } from '../stamp/stampView';
 import { ANSWER_MS, fractionOf, rhythmFrame, weekdayBars, type RhythmView } from './rhythmFrame';
 import { useEarlierAnswer } from '../shared/useEarlierAnswer';
+import { useRevealOnly } from '../shared/useRevealOnly';
 import styles from './RhythmScene.module.css';
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -18,8 +19,8 @@ const DAYS = [1, 2, 3, 4, 5, 6, 7];
 const STAR =
   '0,-29 2.7,-21.7 10.5,-21.4 4.4,-16.6 6.5,-9.1 0,-13.4 -6.5,-9.1 -4.4,-16.6 -10.5,-21.4 -2.7,-21.7';
 
-/** Stamp 3 (LetterV2 "Midweek Ally"): the week's seven bars, the favourite dark with a star. */
-function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite: number }) {
+/** Stamp 3 (LetterV2 "Midweek Ally"): the week's seven bars, the favourite dark with a star. The carousel's page 5 draws it too. */
+export function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite: number }) {
   const bars = weekdayBars(weekdays);
   return (
     <g>
@@ -58,7 +59,10 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
     ctl.setMode('timeline', ANSWER_MS);
   });
   const [picked, setPicked] = useState<number | null>(typeof earlier === 'number' ? earlier : null);
-  const answered = picked !== null;
+  // v2 rules.day_guess false: no question; the day is stated, with no guess to react to.
+  const direct = !view.dayGuess;
+  useRevealOnly(ctl, direct, ANSWER_MS);
+  const answered = picked !== null || direct;
   const f = rhythmFrame(reduced ? 1 : t, answered);
   const day = weekdayName(view.favouriteDay);
 
@@ -69,7 +73,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
     ctl.cueState({ done: true, wrong });
     setPicked(iso);
     ctl.setMode('timeline', ANSWER_MS);
-    ctl.answer(iso);
+    ctl.answer(iso, { correct: !wrong });
   };
 
   if (!answered) {
@@ -95,22 +99,32 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
             </button>
           ))}
         </div>
-        <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.buttons }} aria-hidden>
+        <div
+          className={cx(wrap.mono, wrap.hint, styles.tap)}
+          style={{ opacity: f.buttons }}
+          aria-hidden
+        >
           {C.tapDay}
         </div>
       </div>
     );
   }
 
-  const react = picked === view.favouriteDay ? C.dayRight : C.dayWrong(weekdayName(picked));
+  const react =
+    picked === null
+      ? C.dayLead
+      : picked === view.favouriteDay
+        ? C.dayRight
+        : C.dayWrong(weekdayName(picked));
   const share = C.dayShare(fractionOf(view.favouriteDayPct), view.favouriteDayPct, day);
   const stamp = view.stamp;
   const [nameLead, nameLast] = stamp ? splitLastWord(stamp.name) : ['', ''];
-  const of = stamp ? C.stampOf(stamp.slot, stamp.of) : '';
+  const of = stamp ? C.stampOf(stamp.n, stamp.of) : '';
 
   return (
     <div className={styles.scene}>
       <div className={cx(wrap.mono, styles.kicker)}>{C.rhythmKicker}</div>
+      <p className="sr-only">{C.rhythmSaid(day)}</p>
       <div className={styles.answer}>
         <div
           className={styles.first}
@@ -123,6 +137,8 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
           <div
             className={cx(wrap.disp, styles.dayName)}
             style={{ opacity: f.dayOpacity, transform: `translateY(${f.dayY.toFixed(1)}px)` }}
+            // Said by the summary above.
+            aria-hidden
           >
             {day}.
           </div>
@@ -158,6 +174,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
               tilt={-3}
               drop={f.drop}
               art={<WeekArt weekdays={view.weekdays} favourite={view.favouriteDay} />}
+              icon={stamp.icon}
             />
             <div
               className={cx(wrap.disp, styles.name)}

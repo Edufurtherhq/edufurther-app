@@ -13,6 +13,9 @@
 .ground[data-ground='mint'] {
   --ground: var(--mint-400);
 }
+.ground[data-ground='mintBright'] {
+  --ground: var(--wrap-mint-bright);
+}
 .ground[data-ground='mintTint'] {
   --ground: var(--mint-50);
 }
@@ -30,4 +33,7 @@
 }
 .ground[data-ground='paper'] {
   --ground: var(--wrap-paper);
+}
+.ground[data-ground='page'] {
+  --ground: var(--wrap-page);
 }

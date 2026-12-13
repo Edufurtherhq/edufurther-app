@@ -10,7 +10,7 @@
 }
 
 /* The year, outlined and huge, bleeding off the bottom right. */
-.numeral {
+.banner .numeral {
   position: absolute;
   right: -10px;
   bottom: -42px;
@@ -54,20 +54,20 @@
 /* The design's .mono is regular weight; wrap.mono is medium. White, not the
    design's --blue-50: that is 4.3:1 on the banner's blue, short of 4.5:1 for
    11px text (axe, CI page review). */
-.eyebrow {
+.banner .eyebrow {
   font-size: var(--wrap-text-11);
   font-weight: 400;
   color: var(--white);
 }
 
-.title {
+.banner .title {
   margin: 0;
   max-width: 560px;
   font-size: var(--wrap-text-46);
   line-height: 0.98;
   overflow-wrap: anywhere;
 }
-.mail {
+.banner .mail {
   font-size: var(--wrap-text-52);
   letter-spacing: -0.01em;
   /* The design's gold-500 is 2.5:1 on --blue-500, short of 3:1 for large
@@ -175,32 +175,12 @@
     var(--white) 30px 40px
   );
 }
+/* The shared archetype stamp (48px strip), placed on the envelope. */
 .stamp {
   position: absolute;
   right: 12px;
   top: 18px;
-  width: 52px;
-  height: 60px;
-  padding: 7px;
-  box-sizing: border-box;
-  background: var(--white);
   transform: rotate(5deg);
-}
-.stampFace {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  background: var(--blue-700);
-  color: var(--white);
-}
-.stampYear {
-  font-size: var(--wrap-text-8);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
 }
 .to {
   position: absolute;
@@ -208,12 +188,12 @@
   bottom: 18px;
   color: var(--navy-900);
 }
-.toLabel {
+.banner .toLabel {
   font-size: var(--wrap-text-9);
   font-weight: 400;
   color: var(--ink-500);
 }
-.toName {
+.banner .toName {
   font-size: var(--wrap-text-22);
   line-height: 1;
   letter-spacing: -0.01em;

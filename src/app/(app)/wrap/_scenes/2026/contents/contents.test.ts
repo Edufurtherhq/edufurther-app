@@ -25,7 +25,11 @@ describe('selectContents', () => {
       icon: 'schedule',
       ground: 'blue',
     });
-    expect(v.tiles.find((t) => t.key === 'archetype')?.ground).toBe('navy');
+    const arch = v.tiles.find((t) => t.key === 'archetype');
+    expect(arch?.ground).toBe('navy');
+    // The archetype tile carries this letter's archetype for its stamp; no other tile does.
+    expect(arch?.archetype).toMatchObject({ name: 'The Anchor', icon: 'anchor' });
+    expect(v.tiles.filter((t) => t.archetype)).toHaveLength(1);
   });
 
   it('V3: only the scenes it plays (momentum, no share): eight', () => {
@@ -62,7 +66,14 @@ describe('contentsFrame', () => {
 
   it('ends with the first tile grown over the page and the rest gone', () => {
     const f = contentsFrame(1, 9);
-    expect(f.tiles[0]?.grow).toEqual({ x: -24, y: -214, sx: 390 / 108, sy: 780 / 120, rx: 0, ry: 0 });
+    expect(f.tiles[0]?.grow).toEqual({
+      x: -24,
+      y: -214,
+      sx: 390 / 108,
+      sy: 780 / 120,
+      rx: 0,
+      ry: 0,
+    });
     expect(f.tiles[0]?.labels).toBe(0);
     expect(f.tiles.slice(1).every((t) => t.opacity === 0 && !t.active)).toBe(true);
   });

@@ -9,6 +9,7 @@ import { Notice } from '@/components/molecules/Notice/Notice';
 import type { ShareKind, ShareMethod } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
 import { cx } from '@/lib/utils/cx';
+import { shareOrCopy } from '@/lib/utils/shareLink';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import styles from './LinkSharePanel.module.css';
 
@@ -112,29 +113,18 @@ export function LinkSharePanel({
   };
 
   const copyLink = async () => {
-    if (!url) return;
+    if (!url) return false;
     // The same words Share sends, so a pasted link says what it is.
     const copied = await copy(content.copyText(url));
     say(copied ? COPIED : COPY_FAILED);
     if (copied) shared('copy');
+    return copied;
   };
 
+  // The share sheet, else a copy (shareOrCopy); a copy counts itself above.
   const share = async () => {
     if (!url) return;
-    const payload = content.share(url);
-    // Checked first, so the fallback copy still runs inside the click: after a
-    // refused share the gesture is spent and Safari would refuse the copy too.
-    if (typeof navigator.share !== 'function' || navigator.canShare?.(payload) === false) {
-      return copyLink();
-    }
-    try {
-      await navigator.share(payload);
-      shared('native');
-    } catch (e) {
-      // Dismissing the share sheet is not a failure. Anything else falls back
-      // to copying, as no share at all does.
-      if ((e as { name?: string } | null)?.name !== 'AbortError') await copyLink();
-    }
+    if ((await shareOrCopy(content.share(url), copyLink)) === 'native') shared('native');
   };
 
   return (

@@ -6,6 +6,8 @@ import {
   easeInOut,
   enterScene,
   isIdle,
+  readingMs,
+  setPaused,
   skipTime,
   startTimeline,
   tick,
@@ -30,6 +32,8 @@ export type PlayerConfig = {
 export type PlayerView = {
   index: number;
   t: number;
+  /** 0..1 of the reading time, in `dwell` mode (every timeline, under reduced motion). */
+  dwell: number;
   mode: SceneMode;
   paused: boolean;
   wipe: Wipe | null;
@@ -78,10 +82,12 @@ export class Player<L> {
       startedAt: 0,
       durationMs: first?.durationMs ?? 0,
       t: 0,
+      restT: first?.restT ?? 1,
       dwell: 0,
       dwellAt: 0,
       mode: first?.initialMode ?? 'wait',
       paused: false,
+      pausedAt: 0,
     };
     this.view = this.snapshot();
   }
@@ -131,16 +137,18 @@ export class Player<L> {
   }
 
   // ── controls ──
+  /** Turning a page plays it, as stories do: a paused page stays paused only until then. */
   go = (index: number) => {
     if (this.wipeRun || index < 0 || index >= this.scenes.length) return;
     const target = this.scenes[index];
     if (!target) return;
+    if (this.clock.paused) this.clock = { ...this.clock, paused: false };
     if (index === this.clock.index || this.config.reduced) {
       this.enter(index);
       return;
     }
     this.wipeRun = {
-      dir: wipeFor(index),
+      dir: target.wipe ?? wipeFor(index),
       ground: target.ground(0),
       e: 0,
       startedAt: this.time.now(),
@@ -154,17 +162,28 @@ export class Player<L> {
     const i = this.scenes.findIndex((s) => s.key === key);
     if (i >= 0) this.go(i);
   };
-  /** Change how the scene moves on; `restartMs` restarts its timeline (an answer). */
+  /**
+   * Change how the scene moves on; `restartMs` restarts its timeline (an
+   * answer), which plays even if the page was paused: an answer frozen on its
+   * first frame would look broken.
+   */
   setMode = (mode: SceneMode, restartMs?: number) => {
     const at = this.time.now();
     this.clock =
       restartMs === undefined
         ? { ...this.clock, mode, dwell: 0, dwellAt: at }
-        : startTimeline({ ...this.clock, mode }, at, restartMs, this.config.reduced);
+        : startTimeline({ ...this.clock, mode, paused: false }, at, restartMs, this.config.reduced);
     this.publish();
   };
+  /** From the start, playing (PlatformWrap's Replay). */
+  replay = () => this.go(0);
   togglePause = () => {
-    this.clock = { ...this.clock, paused: !this.clock.paused, dwellAt: this.time.now() };
+    this.clock = setPaused(this.clock, !this.clock.paused, this.time.now());
+    // Paused, the loop idles at once (a wipe already under way still finishes).
+    if (this.clock.paused && !this.wipeRun && this.raf) {
+      this.time.cancel(this.raf);
+      this.raf = 0;
+    }
     this.publish();
   };
   /** Where the scene stands for its timed sounds (set by the scene, read per frame). */
@@ -185,6 +204,7 @@ export class Player<L> {
       this.time.now(),
       s.durationMs,
       this.config.reduced,
+      s.restT,
     );
     this.publish();
     this.config.onEnter?.(s.key, index);
@@ -206,16 +226,19 @@ export class Player<L> {
       }
       return;
     }
-    const s = this.scenes[this.clock.index];
-    const r = tick(this.clock, at, {
-      slideSeconds: this.config.slideSeconds,
-      autoAdvance: this.config.autoAdvance,
-      minDwellSeconds: s?.minDwellSeconds ?? 0,
-    });
+    const r = tick(this.clock, at, this.clockConfig());
     this.clock = r.state;
     this.publish();
     if (r.advance) this.go(this.clock.index + 1);
   };
+
+  private clockConfig() {
+    return {
+      slideSeconds: this.config.slideSeconds,
+      autoAdvance: this.config.autoAdvance,
+      minDwellSeconds: this.scenes[this.clock.index]?.minDwellSeconds ?? 0,
+    };
+  }
 
   /** Ask for a frame while anything moves. */
   private kick() {
@@ -233,15 +256,17 @@ export class Player<L> {
 
   private snapshot(): PlayerView {
     const c = this.clock;
+    const fill = barFill(c, readingMs(c.mode, this.clockConfig(), c.durationMs));
     return {
       index: c.index,
       t: c.t,
+      dwell: c.dwell,
       mode: c.mode,
       paused: c.paused,
       wipe: this.wipeRun
         ? { dir: this.wipeRun.dir, ground: this.wipeRun.ground, e: this.wipeRun.e }
         : null,
-      bars: this.scenes.map((_, i) => (i < c.index ? 1 : i === c.index ? barFill(c) : 0)),
+      bars: this.scenes.map((_, i) => (i < c.index ? 1 : i === c.index ? fill : 0)),
     };
   }
 }

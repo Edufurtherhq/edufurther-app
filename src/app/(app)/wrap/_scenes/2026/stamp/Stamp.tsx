@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Icon } from '@/components/atoms/Icon/Icon';
+import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import type { StampDrop } from '../frame';
@@ -21,10 +23,15 @@ type StampProps = {
   tilt: number;
   /** Where the drop is (frame.ts stampDrop). */
   drop: StampDrop;
-  /** Drawn at 80% (160×192), as consistency and momentum. */
-  small?: boolean;
-  /** The face's picture: a 180×220 SVG, decorative. */
+  /** `small`: 80% (160×192), as consistency and momentum; `card`: 70% (140×168), the carousel's. */
+  size?: 'small' | 'card';
+  /** The face's picture: a 180×220 SVG, decorative. The generic art when `icon` is null. */
   art: ReactNode;
+  /**
+   * v2: the badge's own glyph (the server names it), drawn in the art's
+   * place. Null or absent (a v1 letter, or a name the icon font lacks): `art`.
+   */
+  icon?: IconName | null;
   className?: string;
 };
 
@@ -40,8 +47,9 @@ export function Stamp({
   figure,
   tilt,
   drop,
-  small,
+  size,
   art,
+  icon,
   className,
 }: StampProps) {
   const style: CSSProperties = {
@@ -50,20 +58,30 @@ export function Stamp({
     filter: `drop-shadow(0 ${drop.shadowY.toFixed(1)}px ${drop.shadowBlur.toFixed(1)}px rgba(9, 22, 35, ${drop.shadowAlpha.toFixed(3)}))`,
   };
   return (
-    <div className={cx(styles.holder, small && styles.small, className)} style={style}>
+    <div className={cx(styles.holder, size && styles[size], className)} style={style}>
       <div className={styles.shrink}>
         <div className={cx(wrap.pf, styles.paper)}>
           <div className={styles.face} data-face={face}>
             <svg width="180" height="220" viewBox="0 0 180 220" className={styles.art} aria-hidden>
-              {art}
+              {icon ? (
+                <rect x="7" y="7" width="166" height="206" rx="2" className={styles.glyphFrame} />
+              ) : (
+                art
+              )}
             </svg>
+            {icon && (
+              <span className={styles.glyph}>
+                <Icon name={icon} size={40} />
+              </span>
+            )}
             <p
               className={cx(nameSize === 'kicker' ? wrap.mono : wrap.head, styles.name)}
               data-size={nameSize}
             >
               {name}
             </p>
-            {figure && (
+            {/* The glyph stands where stamp 1's figure would: one or the other. */}
+            {figure && !icon && (
               <div className={cx(wrap.disp, styles.figure)} aria-hidden>
                 {figure}
               </div>

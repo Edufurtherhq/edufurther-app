@@ -15,7 +15,22 @@ export const WRAP_COPY = {
   close: 'Close letter',
   download: 'Download your letter',
   share: 'Share your letter',
+  // The Card/Wide choice on a large screen.
+  layoutSwitch: { label: 'Layout', card: 'Card', wide: 'Wide' },
   saved: 'Letter saved to your device',
+  // One page shared on its own (owner, 2026-12-13); the last page shares the whole letter.
+  sharePage: 'Share this page',
+  downloadPage: 'Download this page',
+  pageSavedCopied: 'Image saved and link copied',
+  pageSaved: 'Image saved to your device',
+  pageReady: 'Your image is ready. Tap Share again to send it.',
+  pageFailed: "Couldn't make your image. Tap Share to try again.",
+  pageDownloadFailed: "Couldn't save your image. Try again.",
+  // Preview as user: an admin's tap saves the image here, it never goes out as the mentor.
+  pagePreview: 'Preview: image saved here, not shared',
+  pageShareTitle: (year: number) => `My ${year} on EduFurther`,
+  pageShareText: (year: number) => `My ${year} as a mentor on EduFurther. Book a session with me:`,
+  pageImageLead: (first: string) => `Book a session with ${first}`,
   downloadFailed: "Couldn't save your letter. Try again.",
   // No drawn state for these (PRD 32): plain, and Close always works.
   loading: 'Opening your letter…',
@@ -24,7 +39,7 @@ export const WRAP_COPY = {
   // Envelope (scene 0).
   gotMail: (first: string) => `${first}, you've got `,
   mail: 'mail.',
-  arrived: (year: number) => `A letter about your ${year} just arrived.`,
+  arrived: (year: number) => `A letter about your ${year} in mentoring just arrived.`,
   concern: 'To whom it may concern,',
   dear: (first: string) => `Dear ${first},`,
   envelopeBody: "You've been part of so many stories this year. It's time we told yours.",
@@ -71,9 +86,22 @@ export const WRAP_COPY = {
   kindTail: ' for you.',
   tapNote: 'Tap a note to read it in full',
   recommends: (score: number) => `Recommends ${score}/10`,
-  menteeReview: (year: number) => `Mentee review · ${year}`,
+  // Year-neutral: a quote can come from a review written before this edition (owner, 12 Dec).
+  menteeReview: 'Mentee review',
   // Archetype (scene 10).
   tileArchetype: 'Your archetype',
+  // The archetype stamp (Main.dc.html option A): its mono top line, and the
+  // short italic word at its foot, by archetype key. A key not here shows the
+  // name without "The".
+  stampLine: (year: number) => `EduFurther ${year}`,
+  stampWord: {
+    anchor: 'Anchor',
+    trusted_guide: 'Guide',
+    steady_hand: 'Steady',
+    all_rounder: 'All-Rounder',
+    wordsmith: 'Wordsmith',
+    pathfinder: 'Pathfinder',
+  } as Record<string, string | undefined>,
   callLead: 'We call mentors ',
   callLikeYou: 'like you…',
   drumroll: 'Drumroll, please…',
@@ -82,7 +110,7 @@ export const WRAP_COPY = {
   stampOf: (n: number, of: number) => `Stamp ${n} of ${of}`,
   earned: ' earned you ',
   something: 'something.',
-  // Reach.
+  // Reach and returning.
   reachKicker: 'Mentees mentored',
   reachSub: (n: number) =>
     n === 1
@@ -189,7 +217,6 @@ export const WRAP_COPY = {
   sealAction: 'Press and hold to seal your letter',
   sealDone: 'Letter sealed',
   sealFailed: "Couldn't seal your letter. Try again.",
-  letterFile: (year: number) => `edufurther-${year}-letter.png`,
   // Member since (scene 2): the date, the all-time figures, stamp 1.
   memberSince: 'Member since',
   storyStarted: (weekday: string) => `Our story started on a ${weekday} in `,
@@ -221,26 +248,95 @@ export const WRAP_COPY = {
   letsSee: "Let's see",
   guessedClose: (n: string) => `You guessed ${n}. Almost exactly right.`,
   guessedOff: (n: string) => `You guessed ${n}. The real number:`,
-  minutesSpent: 'minutes spent helping someone get closer to their study-abroad goals.',
+  minutesSpent: 'minutes spent helping someone with their grad school applications.',
   sameTimeIn: (unit: string) => `The same time, in ${unit}`,
   unitMin: (n: string) => `${n} min`,
   eachUnit: (n: string) => `${n} minutes each`,
-} as const;
+  // ---- Contract v2 (the engineering handoff, 12 Dec) ------------------------
+  // Plain words. Never "only" or "just", no comparisons with other mentors, and
+  // never the words active, light or tier.
 
-/**
- * Mentor Home's way into the letter (PRD 32, Main.dc.html): the banner, the
- * slim bar after "Remind me later", and the plain Platform wrap link. The
- * banner's body comes from the edition (`banner.body`), never from here.
- */
-export const WRAP_HOME_COPY = {
-  badge: 'New',
-  eyebrow: (year: number) => `EduFurther Mentor Wrap ${year}`,
-  gotMail: (first: string) => `${first}, you’ve got `,
-  mail: 'mail.',
-  open: 'Open your letter',
-  later: 'Remind me later',
-  to: 'To',
-  slimTitle: (year: number) => `Your ${year} letter is waiting.`,
-  slimBody: 'Open it whenever you’re ready.',
-  platform: (year: number) => `See EduFurther’s ${year} Wrapped`,
+  // Minutes: what the time would fly (rules.travel), in the lecture ticket's place.
+  travelHead: 'The same time, in flights',
+  travelRoute: {
+    lagos_accra: 'Lagos to Accra',
+    lagos_london: 'Lagos to London',
+    round_trip: 'Lagos to London, return',
+  },
+  travelEach: {
+    lagos_accra: 'about 1 hour each way',
+    lagos_london: 'about 6½ hours each way',
+    round_trip: 'about 13 hours each',
+  },
+  travelLine: (
+    route: 'lagos_accra' | 'lagos_london' | 'round_trip',
+    n: number,
+    almost: boolean,
+  ) => {
+    const about = almost ? 'almost ' : '';
+    if (route === 'round_trip')
+      return `That's ${about}${n} ${n === 1 ? 'round trip' : 'round trips'} between Lagos and London.`;
+    const to = route === 'lagos_accra' ? 'Accra' : 'London';
+    return `That's ${about}${n} ${n === 1 ? 'flight' : 'flights'} from Lagos to ${to}.`;
+  },
+  /**
+   * In the ticket's place for a v2 letter under two hours (no flights to
+   * show, owner 13 Dec): the same time in seconds. A bigger number, said
+   * lightly; the line above already says what the time was for.
+   */
+  minutesSeconds: (n: string) => `Or ${n} seconds, if you like a bigger number.`,
+  minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
+
+  // Member since, when the all-time figures are hidden: the first session's date.
+  firstSession: 'Your first session',
+  firstSessionOn: (weekday: string, date: string) => `${weekday}, ${date}.`,
+  firstSessionSub: 'The day your story on EduFurther started.',
+  memberSinceSaid: (monthYear: string) => `You have been on EduFurther since ${monthYear}.`,
+  firstSessionSaid: (date: string) => `Your first session on EduFurther was on ${date}.`,
+
+  // Reach.
+  reachSaid: (n: number) =>
+    `${n} ${n === 1 ? 'mentee' : 'mentees'} trusted you with their academic goals.`,
+
+  returningKicker: 'Came back for more',
+  returningSub: (n: number) =>
+    n === 1
+      ? 'mentee came back for more sessions with you.'
+      : 'mentees came back for more sessions with you.',
+  returningSaid: (n: number) =>
+    `${n} ${n === 1 ? 'mentee' : 'mentees'} came back for more sessions with you.`,
+
+  // Consistency as a calendar (rules.month_view 'calendar').
+  calendarMonth: (month: string, days: string) =>
+    days ? `${month}: sessions on ${days}` : `${month}: no dates`,
+  calendarChart: (parts: string) => `Your sessions by date. ${parts}.`,
+  consistencySaid: (n: number, busiest: string) =>
+    `You showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year, and ${busiest} was your busiest.`,
+
+  // Rhythm with no guess (rules.day_guess false).
+  dayLead: 'The day you mentored most:',
+  rhythmSaid: (day: string) => `You mentored most on ${day}.`,
+
+  // Topics (v2): the top topic and its sessions.
+  topicSessions: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`,
+  topicsSaid: (topic: string, n: number) =>
+    `People needed your help most with ${topic}: ${n} ${n === 1 ? 'session' : 'sessions'}.`,
+  tileTopTopic: (topic: string) => `sessions on ${topic.toLowerCase()}`,
+
+  // Archetype.
+  archetypeSaid: (article: string, word: string, line: string) =>
+    `Your mentor signature: ${article ? `${article} ` : ''}${word}. ${line}`,
+
+  // Reviews (v2, in rating's place): stars and a date, never a name.
+  tileReviews: 'Reviews',
+  reviewStars: (n: number) => `Rated ${n} out of 5`,
+  reviewsSaid: (n: number) =>
+    n === 1 ? 'A mentee wrote you a review.' : `${n} mentees wrote you reviews.`,
+
+  // Stamps on the envelope, before the archetype.
+  stampsKicker: 'Your stamps',
+  stampsLead: 'Your year, ',
+  stampsEm: 'stamped.',
+  stampsSub: 'Every stamp you earned, on one envelope.',
+  stampsSaid: (names: string) => `Your stamps: ${names}.`,
 } as const;

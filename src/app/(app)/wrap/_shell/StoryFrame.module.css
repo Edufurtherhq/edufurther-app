@@ -1,0 +1,317 @@
+/* The wrap's story frame (LetterV2.dc.html frame and chrome), shared by the
+   mentor letter and the Platform wrap. Everything inside .letter is drawn on
+   the design's fixed 390×780 canvas and scaled as one drawing
+   (--letter-scale), so sizes here are the design's px at 100%. */
+
+/* The box the scaled stage occupies, so a scrolled dialog (below the 45%
+   floor) scrolls the real size, not the unscaled one. */
+.fit {
+  width: calc(var(--stage-w) * var(--letter-scale));
+  height: calc(var(--stage-h) * var(--letter-scale));
+  flex: none;
+}
+
+.stage {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: scale(var(--letter-scale));
+  transform-origin: 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Wide: the 560×820 navy stage with the arrows either side. */
+/* Phones: the arrows sit at the letter's edge, seen only when focused. */
+.edgeNav {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+}
+.edgeNav:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+.edgePrev {
+  left: var(--space-2);
+}
+.edgeNext {
+  right: var(--space-2);
+}
+
+.withArrows {
+  gap: 14px;
+  background: var(--navy-900);
+  border-radius: 30px;
+}
+
+/* ── grounds: the letter and the wipe both carry .ground; the colours are
+   the engine's (grounds.module.css), shared with the contents tiles ── */
+.ground {
+  composes: ground from '../_engine/grounds.module.css';
+}
+
+.letter {
+  --ink: var(--navy-900);
+  --track: rgba(9, 22, 35, 0.15);
+  position: relative;
+  flex: none;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
+}
+.letter[data-tone='dark'] {
+  --ink: var(--white);
+  --track: rgba(255, 255, 255, 0.3);
+}
+
+/* Tap zones: back on the left 30%, forward on the right 70%. */
+.tapPrev,
+.tapNext {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}
+.tapPrev {
+  left: 0;
+  width: 30%;
+  cursor: w-resize;
+}
+.tapNext {
+  right: 0;
+  width: 70%;
+  cursor: e-resize;
+}
+
+/* A scene draws over the tap zones but lets taps through, except on its own
+   controls (each scene turns pointer events back on for those). */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--ground);
+  pointer-events: none;
+}
+
+/* ── chrome ── */
+.bars {
+  position: absolute;
+  top: 18px;
+  left: var(--space-6);
+  right: var(--space-6);
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+}
+.bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.top {
+  position: absolute;
+  top: 30px;
+  left: var(--space-6);
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 16px;
+}
+.letter[data-tone='dark'] .logo {
+  filter: brightness(0) invert(1);
+}
+.letter[data-tone='bright'] .logo {
+  filter: brightness(0);
+}
+.controls {
+  display: flex;
+  gap: 2px;
+}
+
+/* The design's .ibtn on the app's IconButton: 44px, the scene's ink, a grey wash. */
+.ibtn,
+.ibtn:hover {
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  color: inherit;
+}
+.ibtn:hover {
+  background: var(--wrap-hover-wash);
+}
+/* ── The Platform wrap's chrome (PlatformWrap.dc.html), on its 540×960 canvas:
+   square corners, bars lower, a larger logo, the "2026 Wrapped" label in the
+   letter's control spot, and Replay / Pause bottom right. ── */
+.letter[data-chrome='platform'] {
+  --track: rgba(9, 22, 35, 0.18);
+  border-radius: 0;
+  box-shadow: none;
+}
+.letter[data-chrome='platform'][data-tone='dark'] {
+  --track: rgba(255, 255, 255, 0.3);
+}
+.letter[data-chrome='platform'] .bars {
+  top: 26px;
+}
+.letter[data-chrome='platform'] .top {
+  top: 46px;
+  left: 40px;
+  right: 40px;
+  align-items: flex-start;
+}
+.letter[data-chrome='platform'] .logo {
+  height: 18px;
+}
+.label {
+  margin-top: var(--space-1);
+  color: var(--ink);
+  font-size: var(--wrap-text-11);
+}
+.corner {
+  position: absolute;
+  right: var(--space-6);
+  bottom: 22px;
+  z-index: 4;
+  display: flex;
+  gap: var(--space-2);
+}
+.ctl,
+.ctl:hover {
+  border-radius: 22px;
+  background: rgba(9, 22, 35, 0.1);
+}
+.letter[data-tone='dark'] .ctl {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* The toast sits above the bottom bar (design: bottom 96). */
+.toast {
+  --snackbar-bottom: 96px;
+}
+
+/* ── The wide page (OptionB.dc.html 1440×900, OptionCLandscape 1194×834).
+   A mentor's choice on a large screen (wrapLayout.ts). Here the letter is not
+   scaled: it fills the window in real px. The scene's drawing is scaled
+   alone, in the band between the chrome (--wide-top / --wide-bottom, from
+   fitWide), so the chrome keeps its size whatever the window. ── */
+.wideFit {
+  position: absolute;
+  inset: 0;
+}
+.letter[data-layout='wide'] {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Above the tap zones, as .scene is on the card; taps still pass through. */
+.wideStage {
+  position: absolute;
+  top: var(--wide-top);
+  bottom: var(--wide-bottom);
+  left: var(--wide-pad);
+  right: var(--wide-pad);
+  z-index: 2;
+  pointer-events: none;
+}
+.canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 50%;
+}
+/* A scene arranges itself for the canvas it is drawn on (its CSS asks
+   `@container wrap-scene (min-width: …)`): 390 on the card, 1200 wide. */
+.scene {
+  container: wrap-scene / inline-size;
+}
+.letter[data-layout='wide'] .bars {
+  top: 28px;
+  left: var(--wide-pad);
+  right: var(--wide-pad);
+  gap: 6px;
+}
+.letter[data-layout='wide'] .top {
+  top: 44px;
+  left: var(--wide-pad);
+  right: calc(var(--wide-pad) - 10px);
+  align-items: center;
+}
+/* The Platform wrap's label, beside its controls. */
+.letter[data-layout='wide'] .label {
+  margin: 0 var(--space-3) 0 0;
+  align-self: center;
+}
+.letter[data-layout='wide'] .logo {
+  height: 22px;
+}
+.letter[data-layout='wide'] .controls {
+  gap: var(--space-2);
+}
+.nav {
+  position: absolute;
+  right: var(--wide-pad);
+  bottom: 40px;
+  z-index: 4;
+  display: flex;
+  gap: 14px;
+}
+/* The page arrows, round in the scene's ink with the ground's colour for the
+   chevron: contrast on every ground, light or dark. */
+.letter .round {
+  width: 56px;
+  height: 56px;
+  background: var(--ink);
+  color: var(--ground);
+}
+.letter .round:hover {
+  background: var(--ink);
+  color: var(--ground);
+  opacity: 0.88;
+}
+.letter .round:disabled,
+.letter .round:disabled:hover {
+  background: var(--ink);
+  color: var(--ground);
+  opacity: 0.35;
+}
+.letter[data-layout='wide'] .toast {
+  --snackbar-bottom: 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    transition: none;
+  }
+}

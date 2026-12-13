@@ -1,0 +1,21 @@
+/* The public page's "Find a mentor" (PRD 32; not drawn): the wrap's mint
+   button on the last page, on the 540×960 canvas, left of Replay and Pause
+   (the corner: right 24, two 44px buttons, gap 8) and above the tap zones.
+   Doubled class: it wins over wrap.btn's full width whatever the order the
+   stylesheets load in. */
+.cta.cta {
+  position: absolute;
+  left: var(--space-10);
+  right: 144px;
+  bottom: 16px;
+  z-index: 4;
+  width: auto;
+  text-decoration: none;
+}
+
+/* Wide: in the bar's left column (WideBar), at its own width. */
+.ctaWide.ctaWide {
+  width: auto;
+  padding-inline: var(--space-8);
+  text-decoration: none;
+}

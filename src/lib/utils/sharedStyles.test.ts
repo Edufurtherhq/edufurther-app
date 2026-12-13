@@ -35,10 +35,14 @@ it('every class used from a shared CSS module is defined in it', () => {
   const users = new Map<string, { file: string; used: string[] }[]>();
   for (const file of files(SRC)) {
     const src = readFileSync(file, 'utf8');
+    // Usages are read with the CSS module imports taken out: a binding named
+    // like its file (`grounds` from '…/grounds.module.css') would otherwise
+    // match its own import path and report a class `.module`.
+    const code = src.replace(/import\s+\w+\s+from\s+'[^']+\.module\.css';?/g, '');
     for (const { name, path } of moduleImports(file, src)) {
       const used = [
-        ...src.matchAll(new RegExp(String.raw`\b${name}\.([A-Za-z_]\w*)`, 'g')),
-        ...src.matchAll(new RegExp(String.raw`\b${name}\['([^']+)'\]`, 'g')),
+        ...code.matchAll(new RegExp(String.raw`\b${name}\.([A-Za-z_]\w*)`, 'g')),
+        ...code.matchAll(new RegExp(String.raw`\b${name}\['([^']+)'\]`, 'g')),
       ].map((m) => m[1]!);
       users.set(path, [...(users.get(path) ?? []), { file, used }]);
     }

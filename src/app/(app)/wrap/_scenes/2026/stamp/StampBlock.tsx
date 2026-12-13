@@ -34,7 +34,7 @@ export function StampBlock({
   nameSize,
   art,
 }: StampBlockProps) {
-  const of = C.stampOf(stamp.slot, stamp.of);
+  const of = C.stampOf(stamp.n, stamp.of);
   return (
     <div className={styles.block}>
       {/* Typed in for the eye; said once, whole, for a screen reader. */}
@@ -50,8 +50,9 @@ export function StampBlock({
         nameSize={nameSize}
         tilt={3}
         drop={drop}
-        small
+        size="small"
         art={art}
+        icon={stamp.icon}
       />
       <div className={cx(wrap.ital, styles.cap1)} style={{ opacity: cap1 }}>
         {stamp.caption1}

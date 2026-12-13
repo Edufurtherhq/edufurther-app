@@ -143,3 +143,104 @@
 .rule {
   stroke-width: 1;
 }
+
+/* ── Wide (wide-screen PR 2, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html). The figures: the words left, the all-time figures
+   right. The stamp: its words left, the stamp right, drawn larger. ── */
+@container wrap-scene (min-width: 800px) {
+  /* The circle opens across the whole window, not the canvas's box. */
+  .scene {
+    overflow: visible;
+  }
+  .intro,
+  .found {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    column-gap: var(--wrap-wide-gutter);
+    align-items: start;
+  }
+  .intro {
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  .headline {
+    grid-area: 3 / 1;
+    font-size: var(--wrap-text-48);
+  }
+  .month {
+    font-size: var(--wrap-text-52);
+  }
+  .sub {
+    grid-area: 4 / 1;
+    max-width: 440px;
+    font-size: var(--wrap-text-19);
+  }
+  .counting {
+    grid-area: 5 / 1;
+    text-align: left;
+  }
+  .stats {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    margin-top: 0;
+  }
+  .figure {
+    font-size: var(--wrap-text-72);
+  }
+  .figureLabel {
+    font-size: var(--wrap-text-17);
+  }
+
+  /* Centred on the canvas (600, 480) and big enough for any window's
+     corners at the wide page's scale. */
+  .circle {
+    left: -1000px;
+    top: -1120px;
+    width: 3200px;
+    height: 3200px;
+  }
+
+  .found {
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+  }
+  .line {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-52);
+  }
+  .toYou {
+    font-size: var(--wrap-text-58);
+  }
+  .label {
+    grid-area: 3 / 1;
+    margin-top: var(--space-5);
+    font-size: var(--wrap-text-14);
+  }
+  .caption1 {
+    grid-area: 4 / 1;
+    max-width: 440px;
+    margin-top: var(--space-6);
+    font-size: var(--wrap-text-32);
+    text-align: left;
+  }
+  .caption2 {
+    grid-area: 5 / 1;
+    max-width: 440px;
+    font-size: var(--wrap-text-17);
+  }
+  /* The stamp's 200×240 at 1.4, centred in its column. */
+  .stamp {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    justify-self: center;
+    margin-top: 0;
+    scale: 1.4;
+  }
+}

@@ -2,6 +2,8 @@
    What moves is set inline from goalsFrame(); these are the fixed parts. */
 
 .scene {
+  /* Reset the app body's 1.45: the design measures from normal, like every other scene. */
+  line-height: normal;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -304,4 +306,41 @@
 .done:focus,
 .sub:focus {
   outline: none;
+}
+
+/* ── Wide (wide-screen PR 1, _shell/
+   wrapLayout.ts): the 1200×780 canvas, words in the left column, the goals and the stamp in the
+   right (the phone drawing's 390 at x 720, WIDE_PICTURE_X). ── */
+@container wrap-scene (min-width: 800px) {
+  /* The dawn rises across the whole window, not the canvas's box. */
+  .scene {
+    overflow: visible;
+  }
+  .dawn {
+    inset: -200px -700px -260px;
+  }
+  .head {
+    left: 64px;
+    right: auto;
+    width: 540px;
+    top: 250px;
+  }
+  .rows {
+    left: 680px;
+    right: auto;
+    width: 460px;
+    top: 200px;
+  }
+  .cta {
+    left: 680px;
+    right: auto;
+    width: 460px;
+    top: 494px;
+  }
+  .done {
+    left: 680px;
+    right: auto;
+    width: 460px;
+    top: 150px;
+  }
 }

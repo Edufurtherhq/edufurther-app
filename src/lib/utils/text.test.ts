@@ -1,4 +1,4 @@
-import { norm, rankByMatch, safeDecode } from './text';
+import { clipWords, norm, rankByMatch, safeDecode } from './text';
 
 it('norm ignores case and accents', () => {
   expect(norm('Côte d’Ivoire')).toBe('cote d’ivoire');
@@ -61,5 +61,15 @@ describe('safeDecode', () => {
   });
   it('is null for a malformed one, never a throw', () => {
     expect(safeDecode('%E0')).toBeNull();
+  });
+});
+
+describe('clipWords', () => {
+  it('keeps text that fits, else cuts at a word with an ellipsis', () => {
+    expect(clipWords('Short and sweet.', 84)).toBe('Short and sweet.');
+    expect(
+      clipWords('Adaeze went through my statement line by line, and showed me what to cut.', 40),
+    ).toBe('Adaeze went through my statement line…');
+    expect(clipWords('x'.repeat(50), 10)).toBe(`${'x'.repeat(9)}…`);
   });
 });

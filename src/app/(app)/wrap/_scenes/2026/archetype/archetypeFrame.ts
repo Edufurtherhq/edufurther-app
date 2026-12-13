@@ -1,5 +1,5 @@
-import { ICON_NAMES, type IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
+import type { StampArchetype } from '../../../_parts/stampStyle';
 import { easeBack, easeOut, segment } from '../../../_engine/timeline';
 
 export type ArchetypeView = {
@@ -7,23 +7,21 @@ export type ArchetypeView = {
   article: string;
   word: string;
   line: string;
-  icon: IconName;
+  /** The archetype's stamp (_parts/ArchetypeStamp): its key, name and glyph. */
+  stamp: StampArchetype;
   year: number;
 };
 
-const KNOWN: ReadonlySet<string> = new Set(ICON_NAMES);
-/** The content file names a glyph; one outside the app's icon font would draw as its name. */
-const glyph = (name: string): IconName =>
-  KNOWN.has(name) ? (name as IconName) : 'workspace_premium';
-
-export function selectArchetype(l: WrapLetter): ArchetypeView {
-  const { name, line, icon } = l.content.archetype;
+/** null: no archetype this year (v2). The mapper drops the scene then; this is the guard. */
+export function selectArchetype(l: WrapLetter): ArchetypeView | null {
+  if (!l.content.archetype) return null;
+  const { key, name, line, icon } = l.content.archetype;
   const m = /^(The)\s+(.+)$/.exec(name.trim());
   return {
     article: m ? m[1]! : '',
     word: m ? m[2]! : name.trim(),
     line,
-    icon: glyph(icon),
+    stamp: { key, name, icon },
     year: l.edition.year,
   };
 }
@@ -33,6 +31,10 @@ export const isLongWord = (word: string) => word.length > 6;
 
 /** The ground turns gold as the badge lands (LetterV2 BG: navy → gold at t ≥ .47). */
 export const GOLD_AT = 0.47;
+
+/** A four-point sparkle on a 10×10 box (the design's twinkles). */
+export const SPARK =
+  'M5,0 C5.4,3.6 6.4,4.6 10,5 C6.4,5.4 5.4,6.4 5,10 C4.6,6.4 3.6,5.4 0,5 C3.6,4.6 4.6,3.6 5,0 Z';
 
 /** The sparkles round the badge: left, top, size (px), twinkle period and delay (s). */
 export const SPARKLES: readonly (readonly [number, number, number, number, number])[] = [
@@ -69,7 +71,8 @@ export function archetypeFrame(t: number) {
     sparklesOpacity: sg(0.48, 0.62),
     badgeOpacity: sg(0.47, 0.53),
     badgeScale: 0.55 + 0.45 * easeBack(b),
-    badgeRotate: -3 - 12 * (1 - easeOut(b)),
+    // Lands upright: the stamp carries its archetype's own tilt.
+    badgeRotate: 12 * (easeOut(b) - 1),
     nameOpacity: sg(0.62, 0.7),
     nameY: (1 - sg(0.62, 0.7)) * 14,
     lineOpacity: sg(0.7, 0.78),

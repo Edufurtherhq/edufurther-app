@@ -1,0 +1,115 @@
+/* Page 2, minutes (CarouselV2/V3.dc.html pg1), on the deep blue ground. */
+
+.kicker {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  font-size: var(--wrap-text-10);
+  color: var(--wrap-yellow-200);
+}
+.top {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 70px;
+}
+.top .count {
+  font-size: var(--wrap-text-118);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.given {
+  margin: 10px 0 0;
+  font-size: var(--wrap-text-22);
+}
+/* V3: three figures or fewer, larger and a little higher. */
+.top[data-size='lg'] {
+  top: 64px;
+}
+.top[data-size='lg'] .count {
+  margin-left: -6px;
+  font-size: var(--wrap-text-160);
+  letter-spacing: -0.06em;
+}
+.top[data-size='lg'] .given {
+  margin-top: 6px;
+}
+.top[data-size='sm'] .count {
+  font-size: var(--wrap-text-104);
+}
+
+.units {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 300px;
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: rgba(255, 255, 255, 0.1);
+}
+.units[data-cards] {
+  top: 318px;
+}
+.unitsHead {
+  font-size: var(--wrap-text-9);
+  color: var(--mint-200);
+}
+
+/* V2: a block per unit, twelve to a row, white and mint by turns. */
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+.block {
+  height: 16px;
+  border-radius: var(--radius-xs);
+  background: var(--white);
+}
+.block[data-tone='1'] {
+  background: var(--mint-400);
+}
+.each {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+.eachN {
+  font-size: var(--wrap-text-44);
+  color: var(--wrap-gold-500);
+}
+.eachWords {
+  font-size: var(--wrap-text-17);
+}
+
+/* V3: a numbered card per unit, white, mint and gold by turns. */
+.cards {
+  display: grid;
+  gap: 10px;
+  margin-top: var(--space-3);
+}
+.card {
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-2) 10px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--navy-900);
+}
+.card[data-tone='1'] {
+  background: var(--mint-400);
+}
+.card[data-tone='2'] {
+  background: var(--wrap-gold-500);
+}
+.cardN {
+  font-size: var(--wrap-text-26);
+}
+.own {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-16);
+}

@@ -398,7 +398,7 @@ export function ReviewFlow(p: ReviewFlowProps) {
         <>
           <div className={styles.question}>
             <span className={styles.questionText} id={qid('value')}>
-              How much did this session move you toward your study abroad goals?
+              How much did this session move your grad school applications forward?
             </span>
             <ChoiceScale
               options={VALUE}

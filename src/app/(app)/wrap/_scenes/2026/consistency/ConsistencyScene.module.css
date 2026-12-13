@@ -22,8 +22,10 @@
   left: 0;
   right: 0;
   top: 24px;
+  opacity: var(--top-opacity);
+  transform: translateY(var(--top-y));
 }
-.count {
+.scene .count {
   margin-left: -6px;
   font-size: var(--wrap-text-190);
   letter-spacing: -0.06em;
@@ -91,7 +93,7 @@
 .bar[data-busiest] .glow {
   box-shadow: 0 0 22px 4px color-mix(in srgb, var(--wrap-gold-500) 70%, transparent);
 }
-.month {
+.scene .month {
   font-size: var(--wrap-text-10);
   letter-spacing: 0;
   color: var(--navy-900);
@@ -147,4 +149,89 @@
 }
 .sunrise .sun {
   fill: var(--wrap-gold-500);
+}
+
+/* v2's calendar (month_view 'calendar', MonthCalendar) in the bars' place. */
+.calendar {
+  min-height: 168px;
+}
+
+/* ── Wide (wide-screen PR 2, _shell/
+   wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
+   (OptionB.dc.html): the words left, the chart over the stamp right. The
+   chart's box steps aside (display: contents) so its pieces take the
+   columns, and its phone move (chartY) is not drawn: the count sits beside
+   the bars, and the caption lines beside the stamp. Momentum is not wide. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker {
+    grid-area: 2 / 1;
+    font-size: var(--wrap-text-14);
+  }
+  /* Under the kicker, its foot on the bars' baseline. */
+  /* Stays once counted: on the phone it fades as the chart rises into its
+     place, but here the chart has its own column. */
+  .top {
+    grid-area: 2 / 1;
+    align-self: end;
+    margin-top: var(--space-8);
+    opacity: var(--top-in);
+    transform: none;
+  }
+  .top,
+  .lines {
+    position: relative;
+    inset: auto;
+  }
+  .lines {
+    grid-area: 3 / 1;
+    height: 120px;
+    margin-top: var(--space-6);
+  }
+  .showed {
+    font-size: var(--wrap-text-32);
+  }
+  .chart {
+    display: contents;
+  }
+  .bars,
+  .calendar {
+    grid-area: 2 / 2;
+    align-self: end;
+  }
+  /* The calendar fills the bars' place: one month about the wide well's
+     height (220) plus its name, four across the column. */
+  .calendar {
+    --cal-month-max: 264px;
+  }
+  .well {
+    height: 220px;
+  }
+  .scene .month,
+  .scene .calMonth {
+    font-size: var(--wrap-text-12);
+  }
+  .caption {
+    font-size: var(--wrap-text-28);
+  }
+  .line {
+    font-size: var(--wrap-text-32);
+  }
+  .something {
+    font-size: var(--wrap-text-36);
+  }
+  /* Stamp 2's block (StampBlock), under the chart. */
+  .chart > :not(.bars, .calendar, .lines) {
+    grid-area: 3 / 2;
+    margin-top: var(--space-6);
+  }
 }

@@ -1,0 +1,149 @@
+/* PlatformWrap.dc.html s2m, on the 540×960 canvas (px are the design's).
+   White ink on the navy ground (the frame sets it). Mint and gold are 14:1
+   and 9:1 on navy. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Phase A: the count. */
+.phaseA {
+  position: absolute;
+  left: 40px;
+  top: 120px;
+}
+.count {
+  font-size: calc(var(--wrap-text-420) * var(--wrap-fit, 1));
+  color: var(--mint-400);
+}
+.gave {
+  margin-top: 14px;
+  font-size: var(--wrap-text-54);
+}
+.gaveEnd {
+  font-size: var(--wrap-text-60);
+  color: var(--wrap-gold-500);
+}
+
+/* Phase B: the heading over the globe. */
+.phaseB {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 96px;
+}
+.kicker {
+  font-size: var(--wrap-text-13);
+  color: var(--mint-400);
+}
+.world {
+  margin-top: var(--space-3);
+  font-size: var(--wrap-text-50);
+}
+.worldEnd {
+  font-size: var(--wrap-text-56);
+  color: var(--wrap-gold-500);
+}
+
+.globe {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--mint-400);
+}
+.rim {
+  fill: color-mix(in srgb, var(--mint-400) 5%, transparent);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+.meridian {
+  stroke-opacity: 0.28;
+  stroke-width: 1.2;
+}
+.parallel {
+  stroke-opacity: 0.2;
+  stroke-width: 1;
+}
+
+/* A country's pin: a white pill, a coloured dot and the name. */
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 14px var(--space-2) 10px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy-900);
+  font-family: var(--font-ui);
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+/* The "+N more" pill has no dot: even padding. */
+.more {
+  padding: var(--space-2) 14px;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pin-tone);
+  box-shadow: 0 0 0 4px var(--pin-ring);
+}
+.tone0 {
+  --pin-tone: var(--mint-400);
+  --pin-ring: color-mix(in srgb, var(--mint-400) 35%, transparent);
+}
+.tone1 {
+  --pin-tone: var(--wrap-gold-500);
+  --pin-ring: color-mix(in srgb, var(--wrap-gold-500) 35%, transparent);
+}
+.tone2 {
+  --pin-tone: var(--blue-500);
+  --pin-ring: color-mix(in srgb, var(--blue-500) 30%, transparent);
+}
+.name {
+  font-size: var(--wrap-text-17);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.caption {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 836px;
+  font-size: var(--wrap-text-32);
+  text-align: center;
+}
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The count, then the heading, in one place left with the caption under it; the globe and its pins right (moved whole: they are drawn in canvas px). ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .phaseA,
+  .phaseB,
+  .caption {
+    position: static;
+  }
+  .phaseA,
+  .phaseB {
+    grid-area: 2 / 1;
+    align-self: center;
+  }
+  .caption {
+    grid-area: 3 / 1;
+    margin-top: var(--space-8);
+    text-align: left;
+  }
+  .globe,
+  .pin {
+    translate: var(--wrap-wide-platform-x) -190px;
+  }
+}

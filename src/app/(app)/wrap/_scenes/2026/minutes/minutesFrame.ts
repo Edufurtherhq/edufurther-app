@@ -1,5 +1,5 @@
 import type { WrapSceneKey } from '@/lib/api/data/wrapsWire';
-import type { WrapContent, WrapLetter } from '@/lib/api/data/wraps';
+import type { WrapContent, WrapLetter, WrapTravel } from '@/lib/api/data/wraps';
 import { clamp01, easeOut, segment } from '../../../_engine/timeline';
 
 /**
@@ -13,13 +13,23 @@ export type MinutesView = {
   minutes: number;
   quiz: WrapContent['quizMinutes'];
   comparison: WrapContent['comparison'];
+  /** v2 `rules.minutes_guess`; a v1 letter always asks. False: the answer only. */
+  guess: boolean;
+  /**
+   * The ticket under the answer: the edition's comparison (v1), the flights
+   * the server worked out (v2 `rules.travel`), or none (v2, under two hours).
+   */
+  ticket: 'comparison' | WrapTravel | null;
 };
 
 export function selectMinutes(l: WrapLetter): MinutesView {
+  const r = l.rules;
   return {
     minutes: l.figures.minutes,
     quiz: { ...l.content.quizMinutes },
     comparison: { ...l.content.comparison },
+    guess: r ? r.minutesGuess : true,
+    ticket: r ? r.travel && { ...r.travel } : 'comparison',
   };
 }
 

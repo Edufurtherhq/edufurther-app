@@ -1,0 +1,60 @@
+/* Page 9, the P.S. (CarouselV2/V3.dc.html pg8), on the navy ground. */
+
+.edge {
+  position: absolute;
+  inset: 0;
+}
+.card {
+  position: absolute;
+  inset: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--navy-900);
+}
+.words {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 70px;
+}
+.ps {
+  font-size: var(--wrap-text-10);
+  color: var(--mint-400);
+}
+.ask {
+  margin: 14px 0 0;
+  font-size: var(--wrap-text-40);
+}
+.words .book {
+  margin: var(--space-3) 0 0;
+  font-size: var(--wrap-text-30);
+  line-height: 1.1;
+  color: var(--wrap-gold-500);
+}
+.sealAt {
+  position: absolute;
+  left: 36px;
+  top: 330px;
+  width: 96px;
+  height: 96px;
+}
+.seal {
+  left: 0;
+  top: 0;
+}
+.url {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 456px;
+  white-space: nowrap;
+}
+/* pageViews' fitUrl picks the step; it shortens the address past the last. */
+.url.md {
+  font-size: var(--wrap-text-12);
+}
+.url.sm {
+  font-size: var(--wrap-text-10);
+}
+.url.xs {
+  font-size: var(--wrap-text-9);
+}

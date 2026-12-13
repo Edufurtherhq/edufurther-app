@@ -6,12 +6,14 @@ import styles from './WrapSeal.module.css';
 
 /**
  * lg: the envelope scene's 128px seal; md: Home banner's 92px (Main.dc.html);
+ * page: the carousel's 96px (CarouselV2/V3, pages 1 and 9);
  * sm: the final letter's 84px seal; xs: the recap poster's 34px (LetterV2).
  * The two small ones have no words round the rim.
  */
 const LOGO = {
   lg: { width: 54, height: 23 },
   md: { width: 38, height: 16 },
+  page: { width: 40, height: 17 },
   sm: { width: 38, height: 16 },
   xs: { width: 16, height: 7 },
 } as const;
@@ -36,8 +38,8 @@ export function WrapSeal({
   const ringId = useId();
   return (
     <div className={cx(styles.seal, styles[size], className)} style={style} aria-hidden>
-      {/* Drawn on the 128 grid; the md seal is the same drawing at 92px. */}
-      {(size === 'lg' || size === 'md') && (
+      {/* Drawn on the 128 grid; md and page are the same drawing at 92 and 96px. */}
+      {(size === 'lg' || size === 'md' || size === 'page') && (
         <svg viewBox="0 0 128 128" className={styles.ring}>
           <path id={ringId} d="M64,64 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" fill="none" />
           <text textLength="280" lengthAdjust="spacing">

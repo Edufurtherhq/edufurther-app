@@ -5,11 +5,36 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { PUBLIC_QUOTE_BYLINE } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
-import { formatTenths } from '@/lib/utils/format';
+import { formatLetterDate, formatTenths } from '@/lib/utils/format';
 import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { ratingFrame, type RatingView } from './ratingFrame';
+import type { WrapQuote, WrapReview } from '@/lib/api/data/wraps';
+
+/** One note on the stack: a v1 quote (name and score) or a v2 review (stars and date). */
+type Note = {
+  id: string;
+  text: string;
+  by:
+    | { kind: 'quote'; firstName: string | null; score: number }
+    | { kind: 'review'; firstName: string | null; stars: number; writtenOn: string };
+};
+
+const fromQuote = (q: WrapQuote): Note => ({
+  id: q.reviewId,
+  text: q.text,
+  by: { kind: 'quote', firstName: q.firstName, score: q.recommendScore },
+});
+// Keyed by its id; a letter sent before review ids land keys by place and date.
+const fromReview = (r: WrapReview, i: number): Note => ({
+  id: r.id ?? `${i}-${r.writtenOn}`,
+  text: r.text,
+  by: { kind: 'review', firstName: r.menteeFirstName, stars: r.stars, writtenOn: r.writtenOn },
+});
+
+const notesOf = (v: RatingView): Note[] =>
+  v.quotes.length ? v.quotes.map(fromQuote) : v.reviews.map(fromReview);
 import styles from './RatingScene.module.css';
 
 /** The quote mark's disc, card by card (LetterV2 QDOT). */
@@ -23,8 +48,9 @@ const DOTS = [styles.dotGold, styles.dotMint, styles.dotMintPale, styles.dotMint
  */
 export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   const [open, setOpen] = useState<number | null>(null);
-  const { rating, quotes, year } = view;
-  const f = ratingFrame(t, rating?.value ?? null, quotes.length);
+  const { rating } = view;
+  const quotes = notesOf(view);
+  const f = ratingFrame(reduced ? 1 : t, rating?.value ?? null, quotes.length);
   const single = quotes.length === 1;
 
   // Each note plays its flutter as it lands (EVENT_CUES.quoteCard); not when
@@ -42,6 +68,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
 
   return (
     <div className={styles.scene}>
+      {view.reviews.length > 0 && <p className="sr-only">{C.reviewsSaid(view.reviews.length)}</p>}
       {rating && (
         <div
           className={styles.part}
@@ -86,7 +113,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
             {C.kindTail}
           </h2>
           {!single && (
-            <div className={cx(wrap.mono, styles.tap)} style={{ opacity: f.tapOpacity }}>
+            <div className={cx(wrap.mono, wrap.hint, styles.tap)} style={{ opacity: f.tapOpacity }}>
               {C.tapNote}
             </div>
           )}
@@ -95,7 +122,8 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
               const c = f.cards[i]!;
               const isOpen = open === i;
               const style: CSSProperties = {
-                bottom: c.bottom,
+                // Where the card rests on the phone's stack (Wide lays them out in a column).
+                ['--card-bottom' as string]: `${c.bottom}px`,
                 zIndex: isOpen ? 10 : i + 1,
                 opacity: c.shown ? 1 : 0,
                 transform: `translateY(${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scaleY(${c.squash.toFixed(3)})`,
@@ -114,18 +142,23 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                   >
                     {q.text}
                   </span>
-                  <span className={styles.byline}>
-                    <span className={cx(wrap.ital, styles.name)}>
-                      {q.firstName ?? PUBLIC_QUOTE_BYLINE}
+                  {q.by.kind === 'quote' ? (
+                    <span className={styles.byline}>
+                      <span className={cx(wrap.ital, styles.name)}>
+                        {q.by.firstName ?? PUBLIC_QUOTE_BYLINE}
+                      </span>
+                      <span className={cx(wrap.mono, styles.score)}>
+                        {single ? C.menteeReview : C.recommends(q.by.score)}
+                      </span>
                     </span>
-                    <span className={cx(wrap.mono, styles.score)}>
-                      {single ? C.menteeReview(year) : C.recommends(q.recommendScore)}
-                    </span>
-                  </span>
+                  ) : (
+                    // A written review: its stars and date, and the mentee's first name when there is one.
+                    <ReviewByline {...q.by} />
+                  )}
                 </>
               );
               return (
-                <li key={q.reviewId}>
+                <li key={q.id}>
                   {single ? (
                     <div className={styles.card} style={style}>
                       {body}
@@ -157,5 +190,34 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
         </div>
       )}
     </div>
+  );
+}
+
+function ReviewByline({
+  firstName,
+  stars,
+  writtenOn,
+}: {
+  firstName: string | null;
+  stars: number;
+  writtenOn: string;
+}) {
+  const meta = (
+    <>
+      <span className={styles.reviewStars} role="img" aria-label={C.reviewStars(stars)}>
+        {Array.from({ length: 5 }, (_, s) => (
+          <Icon key={s} name="star" size={16} filled={s < stars} />
+        ))}
+      </span>
+      <span className={cx(wrap.mono, styles.score)}>{formatLetterDate(writtenOn, 'short')}</span>
+    </>
+  );
+  // No name: the stars and the date across the row, as before names came.
+  if (!firstName) return <span className={styles.byline}>{meta}</span>;
+  return (
+    <span className={styles.byline}>
+      <span className={cx(wrap.ital, styles.name)}>{firstName}</span>
+      <span className={styles.reviewMeta}>{meta}</span>
+    </span>
   );
 }

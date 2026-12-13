@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { REVEAL_AT, clearedFraction, scratchDots } from './shareFrame';
+import { clearedFraction, scratchDots, shouldReveal } from './shareFrame';
 import styles from './ShareScene.module.css';
 
 /** The canvas's own pixels (LetterV2: 536×280, drawn down to the card). */
@@ -82,13 +82,14 @@ export function ScratchCard({ year, onCleared, onReveal }: Props) {
     if (ref.current) paint(ref.current, year);
   }, [year]);
 
-  const check = () => {
+  /** `held`: the finger is still down, so it reveals only when nearly all is gone. */
+  const check = (held: boolean) => {
     const c = ref.current;
     const x = c?.getContext('2d');
     if (!c || !x) return;
     const f = clearedFraction(x.getImageData(0, 0, W, H).data);
     onCleared(f);
-    if (f > REVEAL_AT) onReveal();
+    if (shouldReveal(f, held)) onReveal();
   };
 
   const scratch = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -110,14 +111,14 @@ export function ScratchCard({ year, onCleared, onReveal }: Props) {
     x.stroke();
     last.current = [px, py];
     moves.current += 1;
-    if (moves.current % CHECK_EVERY === 0) check();
+    if (moves.current % CHECK_EVERY === 0) check(true);
   };
 
   const end = () => {
     if (!drawing.current) return;
     drawing.current = false;
     last.current = null;
-    check();
+    check(false);
   };
 
   return (

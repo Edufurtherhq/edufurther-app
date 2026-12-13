@@ -1,0 +1,45 @@
+/* v2's calendar (month_view 'calendar'): no design yet. The months side by
+   side on a shared baseline, each at most 150px wide (a caller may set
+   --cal-month-max: the consistency scene's Wide layout draws them larger). */
+.calendar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+/* The carousel's page 4: the month names on one line at the top. */
+.calendar[data-align='top'] {
+  align-items: flex-start;
+}
+.cal {
+  flex: 1 1 0;
+  max-width: var(--cal-month-max, 150px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.calMonth {
+  font-size: var(--wrap-text-10);
+  color: var(--navy-900);
+}
+/* Navy on the blue-tint ground: the busiest month's name, underlined in gold. */
+.calMonth[data-busiest] {
+  text-decoration: underline 2px var(--wrap-gold-500);
+  text-underline-offset: 3px;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.calDay {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--navy-900) 10%, transparent);
+}
+.calInk {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: var(--blue-500);
+}

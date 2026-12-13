@@ -18,7 +18,7 @@ const PREVIEW_BOTS = [
 ];
 
 /** The shared pages; their card images (opengraph-image) sit under them. */
-const SHARED_PAGES = ['/mentors/', '/invite/', '/og/'];
+const SHARED_PAGES = ['/mentors/', '/invite/', '/wrapped/', '/og/'];
 
 /**
  * Crawlers cost what a visit costs (owner's Vercel cost rules, 2026-11-07).

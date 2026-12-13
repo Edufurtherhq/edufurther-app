@@ -58,4 +58,16 @@ describe('recapView', () => {
     expect(v.tiles[6]?.label).toBe('stamps earned');
     expect(v.keys).toEqual([1, 5, 2, 4]);
   });
+
+  it('counts the stamps the letter has: two when backend drops the day stamp', () => {
+    for (const n of [3, 2, 1]) {
+      const l = muhammad();
+      const v = recapView({
+        ...l,
+        content: { ...l.content, stamps: l.content.stamps.slice(0, n) },
+      });
+      const tile = v.tiles.find((t) => t.label === 'stamps earned');
+      expect(tile?.stat).toBe(String(n));
+    }
+  });
 });
