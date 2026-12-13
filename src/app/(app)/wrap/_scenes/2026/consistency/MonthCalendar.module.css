@@ -1,5 +1,6 @@
 /* v2's calendar (month_view 'calendar'): no design yet. The months side by
-   side on a shared baseline, each at most 150px wide. */
+   side on a shared baseline, each at most 150px wide (a caller may set
+   --cal-month-max: the consistency scene's Wide layout draws them larger). */
 .calendar {
   display: flex;
   align-items: flex-end;
@@ -11,7 +12,7 @@
 }
 .cal {
   flex: 1 1 0;
-  max-width: 150px;
+  max-width: var(--cal-month-max, 150px);
   display: flex;
   flex-direction: column;
   gap: 6px;

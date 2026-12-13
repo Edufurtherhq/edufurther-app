@@ -4,7 +4,8 @@ import { selectReviews } from './rating/ratingFrame';
 import { RatingScene } from './rating/RatingScene';
 import { returningFrame, selectReturning } from './returning/returningFrame';
 import { ReturningScene } from './returning/ReturningScene';
-import { selectStamps, stampsFrame } from './stamps/stampsFrame';
+import { selectStamp } from './stamp/stampView';
+import { selectStamps, stampPlaces, stampsFrame } from './stamps/stampsFrame';
 import { StampsScene } from './stamps/StampsScene';
 
 /** Contract v2's three new scenes (no design yet): returning, reviews, stamps. */
@@ -14,9 +15,7 @@ describe('returning', () => {
     const view = selectReturning(active());
     expect(view).toEqual({ returning: 6 });
     const { container } = render(<ReturningScene t={1} reduced view={view} ctl={mockCtl()} />);
-    expect(
-      screen.getByText('6 mentees came back for more sessions with you.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('6 mentees came back for more sessions with you.')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-gold]')).toHaveLength(6);
   });
 
@@ -76,5 +75,38 @@ describe('stamps', () => {
     expect(early.drops[2]!.opacity).toBe(0);
     const end = stampsFrame(1, 3);
     expect(end.drops.every((d) => d.opacity === 1 && d.rotate === 0)).toBe(true);
+  });
+
+  // Backend drops rhythm and its day stamp when the year has no clear top day
+  // or under three sessions: two stamps (joining, activity), or one.
+  const withStamps = (n: number) => {
+    const l = active();
+    return { ...l, content: { ...l.content, stamps: l.content.stamps.slice(0, n) } };
+  };
+
+  it('two stamps: both on the envelope, counted as two everywhere', () => {
+    const l = withStamps(2);
+    const view = selectStamps(l);
+    expect(view.stamps.map((s) => s.name)).toEqual(['Founding Mentor', 'First Light']);
+    expect(selectStamp(l, 1)?.of).toBe(2);
+    expect(selectStamp(l, 2)?.of).toBe(2);
+    expect(selectStamp(l, 3)).toBeNull();
+    render(<StampsScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(screen.getByText('Your stamps: Founding Mentor, First Light.')).toBeInTheDocument();
+  });
+
+  it('fewer stamps keep the three-stamp step and sit centred on the front', () => {
+    const centre = (ps: { x: number }[]) => (ps[0]!.x + ps[ps.length - 1]!.x) / 2;
+    const three = stampPlaces(3);
+    expect(stampPlaces(2).map((p) => p.x)).toEqual([69, 171]);
+    expect(stampPlaces(1).map((p) => p.x)).toEqual([120]);
+    for (const n of [1, 2]) expect(centre(stampPlaces(n))).toBe(centre(three));
+    expect(stampPlaces(5)).toHaveLength(3);
+  });
+
+  it('one stamp: alone in the middle', () => {
+    const view = selectStamps(withStamps(1));
+    render(<StampsScene t={1} reduced view={view} ctl={mockCtl()} />);
+    expect(screen.getByText('Your stamps: Founding Mentor.')).toBeInTheDocument();
   });
 });

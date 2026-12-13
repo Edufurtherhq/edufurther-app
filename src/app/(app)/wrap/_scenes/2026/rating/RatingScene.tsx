@@ -122,7 +122,8 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
               const c = f.cards[i]!;
               const isOpen = open === i;
               const style: CSSProperties = {
-                bottom: c.bottom,
+                // Where the card rests on the phone's stack (Wide lays them out in a column).
+                ['--card-bottom' as string]: `${c.bottom}px`,
                 zIndex: isOpen ? 10 : i + 1,
                 opacity: c.shown ? 1 : 0,
                 transform: `translateY(${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scaleY(${c.squash.toFixed(3)})`,

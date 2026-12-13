@@ -202,6 +202,11 @@
     grid-area: 2 / 2;
     align-self: end;
   }
+  /* The calendar fills the bars' place: one month about the wide well's
+     height (220) plus its name, four across the column. */
+  .calendar {
+    --cal-month-max: 264px;
+  }
   .well {
     height: 220px;
   }

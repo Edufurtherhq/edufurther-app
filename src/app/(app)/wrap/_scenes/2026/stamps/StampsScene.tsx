@@ -4,17 +4,11 @@ import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { EnvelopeFront } from '../envelope/EnvelopeFront';
 import { Stamp, type StampFace } from '../stamp/Stamp';
-import { stampsFrame, type StampsView } from './stampsFrame';
+import { stampPlaces, stampsFrame, type StampsView } from './stampsFrame';
 import styles from './StampsScene.module.css';
 
 /** Each stamp keeps its own scene's face: 1 gold (member since), 2 blue, 3 mint (rhythm). */
 const FACES: Record<number, StampFace> = { 1: 'gold', 2: 'blue', 3: 'mint' };
-/** Where each lands on the envelope's front, and its tilt there. */
-const PLACES = [
-  { x: 18, tilt: -6 },
-  { x: 120, tilt: 3 },
-  { x: 222, tilt: -2 },
-];
 /** A stamp with no glyph (an unknown icon name): the frame alone. */
 const GENERIC_ART = <rect x="7" y="7" width="166" height="206" rx="2" className={styles.frame} />;
 
@@ -26,6 +20,7 @@ const GENERIC_ART = <rect x="7" y="7" width="166" height="206" rx="2" className=
 export function StampsScene({ t, reduced, view }: SceneProps<StampsView>) {
   const f = stampsFrame(reduced ? 1 : t, view.stamps.length);
   const names = view.stamps.map((s) => s.name);
+  const places = stampPlaces(view.stamps.length);
   if (!names.length) return null;
   return (
     <div className={styles.scene}>
@@ -51,8 +46,8 @@ export function StampsScene({ t, reduced, view }: SceneProps<StampsView>) {
         aria-hidden
       >
         <EnvelopeFront year={view.year} seal={false} />
-        {view.stamps.slice(0, PLACES.length).map((s, i) => {
-          const place = PLACES[i]!;
+        {view.stamps.slice(0, places.length).map((s, i) => {
+          const place = places[i]!;
           return (
             <div key={s.slot} className={styles.slot} style={{ left: place.x }}>
               <Stamp
