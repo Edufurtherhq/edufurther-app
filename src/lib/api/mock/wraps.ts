@@ -165,7 +165,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         'To whom it may concern,',
         'It is my privilege to recommend Goodness, who has mentored on EduFurther since September 2024.',
         'Goodness’s notes on statements of purpose became the draft three mentees took to their deadlines.',
-        'This year, 21 students preparing to study abroad came to Goodness, many with a draft that wasn’t ready and a deadline that wouldn’t move. Goodness gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
+        'This year, 21 students working on their grad school applications came to Goodness, many with a draft that wasn’t ready and a deadline that wouldn’t move. Goodness gave them 2,160 minutes, much of it midweek. 6 mentees came back for more, which tells you everything about their first conversation.',
       ],
       comparison: {
         unit_label: 'university lectures',
@@ -181,7 +181,7 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         limits: LIMITS,
       },
       carousel_post:
-        'EduFurther wrote me a letter of recommendation for 2026. Swipe through it, one page at a time.\n\nApplying to study abroad? Book a session with me: https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
+        'EduFurther wrote me a letter of recommendation for 2026. Swipe through it, one page at a time.\n\nApplying to fully funded grad school abroad? Book a session with me: https://app.edufurther.org/mentors/goodness-ajamu?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       banner_body: 'Goodness, your 2026 letter has arrived.',
       quotes: [
         {
@@ -317,7 +317,7 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         limits: LIMITS,
       },
       carousel_post:
-        'EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.\n\nApplying to study abroad? Book a session with me: https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
+        'EduFurther wrote me a letter of recommendation for 2026. Here it is, one page at a time.\n\nApplying to fully funded grad school abroad? Book a session with me: https://app.edufurther.org/mentors/muhammad-bello?utm_source=linkedin&utm_medium=wrap&utm_campaign=mentor_2026&utm_content=carousel',
       banner_body: 'Muhammad, your 2026 letter has arrived.',
       quotes: [
         {

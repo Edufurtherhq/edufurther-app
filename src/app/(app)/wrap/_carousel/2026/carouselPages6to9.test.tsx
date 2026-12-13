@@ -152,7 +152,9 @@ describe('page 9, the P.S.', () => {
   it('asks about next year and prints the profile without scheme or tracking', () => {
     const l = goodness();
     renderPages(l, ['ps']);
-    expect(screen.getByText('Applying to fully funded grad school in 2027?')).toBeInTheDocument();
+    expect(
+      screen.getByText('Applying to fully funded grad school abroad in 2027?'),
+    ).toBeInTheDocument();
     expect(screen.getByText('app.edufurther.org/mentors/goodness-ajamu')).toBeInTheDocument();
   });
 

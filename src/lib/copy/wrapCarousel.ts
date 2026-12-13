@@ -110,7 +110,7 @@ export const WRAP_CAROUSEL_COPY = {
     `${possessive(first)} EduFurther ${year} mentor signature`,
 
   // Page 9, the P.S.
-  psAsk: (year: number) => `Applying to fully funded grad school in ${year}?`,
+  psAsk: (year: number) => `Applying to fully funded grad school abroad in ${year}?`,
   psBook: 'I mentor on EduFurther. Book a session with me.',
 } as const;
 
