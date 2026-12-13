@@ -20,4 +20,5 @@ export const GROUND_TONE: Record<Ground, Tone> = {
   blueTint: 'light',
   mintTint: 'light',
   paper: 'light',
+  page: 'light',
 };

@@ -183,6 +183,9 @@
   --wrap-text-260: 260px;
   /* Its wins scene (s7): the count. */
   --wrap-text-400: 400px;
+  /* Its thank-you and outro scenes (s9b, s10). */
+  --wrap-text-84: 84px;
+  --wrap-text-96: 96px;
   --wrap-envelope-line: #c9d7ee;
   --wrap-note-line: #cce0ff;
 }

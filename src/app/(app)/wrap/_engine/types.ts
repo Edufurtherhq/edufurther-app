@@ -19,7 +19,8 @@ export type Ground =
   | 'green' // --green-700
   | 'navy' // --navy-900
   | 'gold' // --gold-500
-  | 'paper'; // --wrap-paper
+  | 'paper' // --wrap-paper
+  | 'page'; // --wrap-page (PlatformWrap s9b)
 
 /** What a scene may ask of the letter around it. */
 export type SceneControls = {

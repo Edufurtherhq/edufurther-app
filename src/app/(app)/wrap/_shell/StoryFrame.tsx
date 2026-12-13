@@ -65,9 +65,18 @@ export type StorySound = {
  * phone with sound, pause and Close top right and arrows beside it on wide
  * screens. `platform` (PlatformWrap.dc.html): the 540×960 canvas, its label
  * top right ("2026 Wrapped"), Replay and Pause bottom right, no sound and no
- * Close (it is a page; Back leaves it), arrows only on focus.
+ * Close (it is a page; Back leaves it), arrows only on focus. Its `share`
+ * (the in-app page only) adds a Share button before Replay; it says how the
+ * share went with the frame's toast.
  */
-export type StoryChrome = { kind: 'letter' } | { kind: 'platform'; label: string; replay: string };
+export type StoryChrome =
+  | { kind: 'letter' }
+  | {
+      kind: 'platform';
+      label: string;
+      replay: string;
+      share?: { label: string; onShare: (say: (text: string) => void) => void };
+    };
 
 const LETTER_CHROME: StoryChrome = { kind: 'letter' };
 
@@ -455,6 +464,18 @@ export function StoryFrame<L>({
 
       {platform && (
         <div className={styles.corner}>
+          {platform.share && (
+            <IconButton
+              className={cx(styles.ibtn, styles.ctl, wrap.focus)}
+              glyph={22}
+              icon="ios_share"
+              aria-label={platform.share.label}
+              onClick={() => {
+                sound.play(EVENT_CUES.tap);
+                platform.share?.onShare(say);
+              }}
+            />
+          )}
           <IconButton
             className={cx(styles.ibtn, styles.ctl, wrap.focus)}
             glyph={22}

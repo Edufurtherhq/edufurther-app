@@ -10,7 +10,7 @@ const yearOf = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : null);
 
 /**
  * The share card's words. The words are the same for every visitor and name
- * no one; the picture (opengraph-image) is a later PR.
+ * no one; the picture is opengraph-image.tsx (figures only).
  */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const year = yearOf((await params).year);

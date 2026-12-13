@@ -23,6 +23,20 @@ export const PLATFORM_WRAP_COPY = {
   /** The frame's label, top right (PlatformWrap.dc.html). */
   wrapped: (year: number) => `${year} Wrapped`,
   replay: 'Replay from the start',
+  // Share (in-app only; PRD 32: not drawn, a plain Share until it is).
+  share: 'Share',
+  shareText: (year: number) =>
+    `EduFurther’s ${year}, wrapped: the mentors, the mentees and the sessions.`,
+  shareCopied: 'Link copied',
+  shareFailed: 'Couldn’t copy the link. Try again.',
+  /** The public page's closing button for a visitor (PRD 32: to /explore). */
+  findMentor: 'Find a mentor',
+  // The link preview image (opengraph-image): figures only, never a name.
+  ogAlt: 'EduFurther Wrapped: a year of mentorship in figures',
+  ogEyebrow: 'EduFurther presents',
+  ogFigures: (mentees: string, mentors: string, minutes: string) =>
+    `${mentees} mentees, ${mentors} mentors, ${minutes} minutes of mentoring.`,
+  ogFallback: 'A year of getting further, together.',
   // No drawn state for these (PRD 32): plain, and Close always works.
   loading: (year: number) => `Opening EduFurther’s ${year}…`,
   loadFailed: (year: number) =>
@@ -131,4 +145,43 @@ export const PLATFORM_WRAP_COPY = {
   winsStamp: (year: number) => `${year} win`,
   winsHeading: (wins: string, n: number, caption: string) =>
     `The ones that count. ${wins} ${n === 1 ? 'admission or scholarship' : 'admissions & scholarships'} won. ${caption}`,
+  // Voices (scene 11): the rating, and mentees' words signed "A mentee"
+  // (the PRD's public form, in-app too). The design's "— " before it is
+  // dropped: no em dash reaches a user (check-copy).
+  voicesKicker: 'In their words',
+  voicesReviews: (count: string, n: number) =>
+    `average rating · ${count} ${n === 1 ? 'review' : 'reviews'}`,
+  voicesMark: '“',
+  voicesBy: (year: number) => `A mentee, ${year}`,
+  voicesHeading: (
+    rating: { value: string; count: string; n: number } | null,
+    quotes: readonly string[],
+    year: number,
+  ) =>
+    [
+      'In their words.',
+      rating &&
+        `An average rating of ${rating.value} out of 5, from ${rating.count} ${rating.n === 1 ? 'review' : 'reviews'}.`,
+      ...quotes.map((q) => `“${q}” A mentee, ${year}.`),
+    ]
+      .filter(Boolean)
+      .join(' '),
+  // Shipped (scene 12). The period is the team's ("Aug - Nov 2026").
+  shippedLead: 'And we rebuilt EduFurther ',
+  shippedLeadEnd: 'from the ground up.',
+  shippedList: 'What we shipped',
+  // Thank you (scene 13): the mentors who held sessions, by first name.
+  thanksKicker: 'The heart of EduFurther',
+  thanksLead: 'To all of our ',
+  thanksLeadEnd: 'mentors…',
+  thanksSay: 'We say ',
+  thanksSayEnd: 'thank you.',
+  thanksHeading: (names: readonly string[]) =>
+    `The heart of EduFurther. To all of our mentors, ${new Intl.ListFormat('en-GB').format(names)}: we say thank you.`,
+  // Outro (scene 14): the next year.
+  outroKicker: 'Thank you, mentors & mentees',
+  outroLead: 'Here’s to',
+  outroLine: 'Let’s get further, together.',
+  outroHeading: (next: number) =>
+    `Thank you, mentors and mentees. Here’s to ${next}. Let’s get further, together.`,
 } as const;

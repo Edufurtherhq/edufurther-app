@@ -25,7 +25,11 @@ export function ArchetypeScene({ t, reduced, view }: SceneProps<ArchetypeView | 
   return (
     <div className={styles.scene}>
       <div className={styles.gold} style={{ opacity: f.goldOpacity }} aria-hidden />
-      <div className={cx(styles.rays, wrap.rays)} style={{ opacity: f.raysOpacity }} aria-hidden />
+      <div
+        className={cx(wrap.raysDisc, styles.rays, wrap.rays)}
+        style={{ opacity: f.raysOpacity }}
+        aria-hidden
+      />
       <div className={styles.sparkles} style={{ opacity: f.sparklesOpacity }} aria-hidden>
         {SPARKLES.map(([x, y, size, period, delay], i) => (
           <svg

@@ -11,15 +11,33 @@ import { MINUTES_SECONDS, selectMinutes } from './minutes/minutesFrame';
 import { MENTORS_SECONDS, selectMentors } from './mentors/mentorsFrame';
 import { PairsScene } from './pairs/PairsScene';
 import { PAIRS_SECONDS, selectPairs } from './pairs/pairsFrame';
+import { OutroScene } from './outro/OutroScene';
+import { OUTRO_SECONDS, selectOutro } from './outro/outroFrame';
 import { RhythmScene } from './rhythm/RhythmScene';
 import { RHYTHM_SECONDS, hasRhythm, selectRhythm } from './rhythm/rhythmFrame';
 import { SessionsScene } from './sessions/SessionsScene';
+import { ShippedScene } from './shipped/ShippedScene';
+import { SHIPPED_SECONDS, hasShipped, selectShipped } from './shipped/shippedFrame';
 import { REDUCED_DWELL_SECONDS, SESSIONS_SECONDS, selectSessions } from './sessions/sessionsFrame';
+import { ThanksScene } from './thanks/ThanksScene';
+import {
+  THANKS_DWELL_SECONDS,
+  THANKS_SECONDS,
+  hasThanks,
+  selectThanks,
+} from './thanks/thanksFrame';
 import { TitleScene } from './title/TitleScene';
 import { TITLE_SECONDS, selectTitle } from './title/titleFrame';
 import { TopicsScene } from './topics/TopicsScene';
 import { TOPICS_SECONDS, selectPlatformTopics } from './topics/topicsFrame';
 import { WinsScene } from './wins/WinsScene';
+import { VoicesScene } from './voices/VoicesScene';
+import {
+  VOICES_DWELL_SECONDS,
+  VOICES_SECONDS,
+  hasVoices,
+  selectVoices,
+} from './voices/voicesFrame';
 import { WINS_SECONDS, hasWins, selectWins } from './wins/winsFrame';
 
 /** The scenes that draw only when the year has something for them. */
@@ -28,6 +46,9 @@ const SHOWS: Record<string, (w: PlatformWrap) => boolean> = {
   journeys: (w) => w.figures.origins.length + w.figures.destinations.length > 0,
   rhythm: hasRhythm,
   wins: hasWins,
+  voices: hasVoices,
+  shipped: hasShipped,
+  thanks: hasThanks,
 };
 
 /**
@@ -35,10 +56,11 @@ const SHOWS: Record<string, (w: PlatformWrap) => boolean> = {
  * design's order. The design is one autoplaying timeline: every scene is
  * `timeline`, each with its own wipe; grounds are its SC table. Scenes land
  * in batches (PR 7a: the title; 7b: mentees, mentors, pairs; 7c: minutes, sessions,
- * topics; 7d: journeys, rhythm, wins); a key in `order` with no scene yet is
- * skipped, so each batch plays end to end. A scene with nothing to draw is
- * skipped too: topics with no topics, journeys with no countries, rhythm with
- * no sessions, wins with no count from the team.
+ * topics; 7d: journeys, rhythm, wins; 7e: voices, shipped, thanks, outro).
+ * A scene with nothing to draw is skipped: topics with no topics, journeys
+ * with no countries, rhythm with no sessions, wins with no count from the
+ * team, voices with no rating or quote, shipped with no list, thanks with no
+ * mentor.
  */
 export const PLATFORM_2026: PlatformDesign = {
   order: [
@@ -149,6 +171,46 @@ export const PLATFORM_2026: PlatformDesign = {
       ground: () => 'green',
       select: selectWins,
       Component: WinsScene,
+    }),
+    voices: defineScene({
+      key: 'voices',
+      durationMs: VOICES_SECONDS * 1000,
+      initialMode: 'timeline',
+      // Under reduced motion the quotes read one at a time (reducedQuote).
+      minDwellSeconds: VOICES_DWELL_SECONDS,
+      wipe: 'l',
+      ground: () => 'paper',
+      select: selectVoices,
+      Component: VoicesScene,
+    }),
+    shipped: defineScene({
+      key: 'shipped',
+      durationMs: SHIPPED_SECONDS * 1000,
+      initialMode: 'timeline',
+      wipe: 'b',
+      ground: () => 'blue',
+      select: selectShipped,
+      Component: ShippedScene,
+    }),
+    thanks: defineScene({
+      key: 'thanks',
+      durationMs: THANKS_SECONDS * 1000,
+      initialMode: 'timeline',
+      // Under reduced motion its two lines read one after the other (reducedTime).
+      minDwellSeconds: THANKS_DWELL_SECONDS,
+      wipe: 'r',
+      ground: () => 'page',
+      select: selectThanks,
+      Component: ThanksScene,
+    }),
+    outro: defineScene({
+      key: 'outro',
+      durationMs: OUTRO_SECONDS * 1000,
+      initialMode: 'timeline',
+      wipe: 'c',
+      ground: () => 'navy',
+      select: selectOutro,
+      Component: OutroScene,
     }),
   },
   shows: (key, w) => SHOWS[key]?.(w) ?? true,

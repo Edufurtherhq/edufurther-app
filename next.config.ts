@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/invite/**': ['./src/app/fonts/og/*.ttf', './public/brand/*.png'],
     '/mentors/**': ['./src/app/fonts/og/*.ttf', './public/brand/*.png'],
+    '/wrapped/**': ['./src/app/fonts/og/*.ttf', './public/brand/*.png'],
   },
   async headers() {
     return [...SECURITY_HEADERS, ...PWA_HEADERS];

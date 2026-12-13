@@ -34,3 +34,6 @@
 .ground[data-ground='paper'] {
   --ground: var(--wrap-paper);
 }
+.ground[data-ground='page'] {
+  --ground: var(--wrap-page);
+}
