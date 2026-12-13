@@ -117,58 +117,61 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <div className={styles.signoff}>
-            <div>
-              <p className={cx(wrap.ital, styles.gratitude)}>{C.withGratitude}</p>
-              <p className={cx(wrap.head, styles.team)}>{C.signedBy}</p>
-              <p className={cx(wrap.mono, styles.thanks)}>{view.thanks}</p>
+          {/* The footer, pinned to the card's foot: short letters leave room above it. */}
+          <div className={styles.footer}>
+            <div className={styles.signoff}>
+              <div>
+                <p className={cx(wrap.ital, styles.gratitude)}>{C.withGratitude}</p>
+                <p className={cx(wrap.head, styles.team)}>{C.signedBy}</p>
+                <p className={cx(wrap.mono, styles.thanks)}>{view.thanks}</p>
+              </div>
+              <div className={styles.sealBox}>
+                <svg className={styles.ring} viewBox="0 0 96 96" aria-hidden>
+                  <circle cx="48" cy="48" r="45" className={styles.ringTrack} />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="45"
+                    pathLength={1}
+                    className={styles.ringFill}
+                    style={{ strokeDashoffset: (1 - ring).toFixed(3) }}
+                  />
+                </svg>
+                {view.canSeal ? (
+                  <button
+                    type="button"
+                    className={cx(styles.seal, wrap.focus)}
+                    style={{ transform: sealTurn }}
+                    aria-label={isSealed ? C.sealDone : C.sealAction}
+                    aria-disabled={isSealed || undefined}
+                    aria-busy={busy || undefined}
+                    onPointerDown={start}
+                    onPointerUp={stop}
+                    onPointerLeave={stop}
+                    onPointerCancel={stop}
+                    onClick={press}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
+                  </button>
+                ) : (
+                  <span className={styles.seal} style={{ transform: sealTurn }} aria-hidden>
+                    <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
+                  </span>
+                )}
+              </div>
             </div>
-            <div className={styles.sealBox}>
-              <svg className={styles.ring} viewBox="0 0 96 96" aria-hidden>
-                <circle cx="48" cy="48" r="45" className={styles.ringTrack} />
-                <circle
-                  cx="48"
-                  cy="48"
-                  r="45"
-                  pathLength={1}
-                  className={styles.ringFill}
-                  style={{ strokeDashoffset: (1 - ring).toFixed(3) }}
-                />
-              </svg>
-              {view.canSeal ? (
-                <button
-                  type="button"
-                  className={cx(styles.seal, wrap.focus)}
-                  style={{ transform: sealTurn }}
-                  aria-label={isSealed ? C.sealDone : C.sealAction}
-                  aria-disabled={isSealed || undefined}
-                  aria-busy={busy || undefined}
-                  onPointerDown={start}
-                  onPointerUp={stop}
-                  onPointerLeave={stop}
-                  onPointerCancel={stop}
-                  onClick={press}
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
-                </button>
-              ) : (
-                <span className={styles.seal} style={{ transform: sealTurn }} aria-hidden>
-                  <WrapSeal year={view.year} size="sm" className={styles.sealArt} />
-                </span>
-              )}
-            </div>
+            {view.ps && (
+              <p className={styles.ps}>
+                <span className={styles.psMark}>{C.ps}</span> {view.ps}
+              </p>
+            )}
           </div>
-          {view.ps && (
-            <p className={styles.ps}>
-              <span className={styles.psMark}>{C.ps}</span> {view.ps}
-            </p>
-          )}
         </div>
       </article>
       {view.canSeal && (
         <p
-          className={cx(styles.hint, view.ps && styles.hintLow)}
+          className={styles.hint}
           style={{ opacity: f.hintOpacity }}
           aria-hidden={isSealed || undefined}
         >

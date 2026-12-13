@@ -131,6 +131,8 @@ export type WireWrapStampV2 = WireWrapStamp & {
 export type WireWrapContentV2 = Omit<WireWrapContent, 'archetype' | 'stamps'> & {
   archetype: WireWrapArchetypeV2 | null;
   stamps: WireWrapStampV2[];
+  /** The letter body's word limit (backend, coming): the final page cuts at a sentence past it. */
+  body_max_words?: number | null;
 };
 
 export type WireWrapTravel = {
