@@ -2,6 +2,7 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { easeOut, segment } from '../../../_engine/timeline';
+import { letterParagraphs } from './letterLayout';
 
 /**
  * The final letter page (LetterV2/V3.dc.html scene 11), as the screen and the
@@ -11,7 +12,7 @@ export type LetterView = {
   year: number;
   /** "1 Dec 2026". */
   dated: string;
-  /** The letter's paragraphs, already personalised by the server; plain text. */
+  /** The server's paragraphs, then the design's closing ones it doesn't say (letterLayout); plain text. */
   paragraphs: string[];
   /** "With thanks from 21 mentees". */
   thanks: string;
@@ -32,7 +33,7 @@ export function letterView(l: WrapLetter): LetterView {
   return {
     year: l.edition.year,
     dated: formatLetterDate(l.edition.letterDate, 'short'),
-    paragraphs: [...l.content.letter],
+    paragraphs: letterParagraphs(l),
     thanks: C.thanksFrom(l.figures.mentees),
     ps: psBody(l.state.ps),
     sealed: l.state.sealedAt !== null,

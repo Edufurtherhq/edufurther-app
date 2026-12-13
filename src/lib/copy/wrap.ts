@@ -213,6 +213,31 @@ export const WRAP_COPY = {
   signedBy: 'The EduFurther team',
   thanksFrom: (n: number) => `With thanks from ${n} ${n === 1 ? 'mentee' : 'mentees'}`,
   ps: 'P.S.',
+  /*
+   * The letter's closing paragraphs as LetterV2/V3 write them (scene 11),
+   * by name where the design says "she"/"he" (no pronouns on the wire).
+   * Added only when the server's letter doesn't already say them (letterLayout).
+   */
+  letterFiveStars: (first: string, count: number) =>
+    count === 1
+      ? `The review ${first} received this year was five stars.`
+      : `Every review ${first} received this year was five stars.`,
+  /** V3: the one review, quoted where the design names "exactly what makes him valuable". */
+  letterOneReview: (first: string, text: string) =>
+    `The review ${first} received this year was five stars, and it named exactly what makes ${first} valuable: “${text}”`,
+  /** V3, for the Momentum Maker stamp: "He saved his strongest months for last…". */
+  letterMomentum: (first: string) =>
+    `${first} saved the strongest months for last, building momentum as the year moved towards its close.`,
+  /** "One in every three minutes of mentoring on EduFurther this year was Goodness's, placing…". */
+  letterShare: (inEvery: string, first: string, topPct: number | null) =>
+    `One in every ${inEvery} minutes of mentoring on EduFurther this year was ${first}'s${
+      topPct === null ? '' : `, placing ${first} in the top ${topPct}% of our mentors`
+    }.`,
+  /** "We call Goodness the Anchor, and we recommend Goodness without reservation." */
+  letterClose: (first: string, archetype: string) =>
+    `We call ${first} ${archetype}, and we recommend ${first} without reservation.`,
+  /** The design spells a small share out ("one in every three"). */
+  numberWords: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
   sealHint: 'Press and hold the seal to make it official.',
   sealAction: 'Press and hold to seal your letter',
   sealDone: 'Letter sealed',
