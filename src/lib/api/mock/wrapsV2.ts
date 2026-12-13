@@ -48,18 +48,21 @@ const ACTIVE_REVIEWS: WireWrapReview[] = [
     text: 'Adaeze went through my statement line by line and showed me what to cut. I submitted it the next week.',
     stars: 5,
     written_on: '2026-11-28',
+    mentee_first_name: 'Kemi',
   },
   {
     id: 'rv-adaeze-2',
     text: 'Patient, clear and honest about what my application needed.',
     stars: 5,
     written_on: '2026-10-14',
+    mentee_first_name: null,
   },
   {
     id: 'rv-adaeze-3',
     text: 'I left with a plan and a deadline I could meet.',
     stars: 4,
     written_on: '2026-08-02',
+    mentee_first_name: 'Ifeoma',
   },
 ];
 
@@ -322,6 +325,7 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
         text: 'Tolu helped me rewrite my personal statement so it finally sounded like me.',
         stars: 5,
         written_on: '2026-11-20',
+        mentee_first_name: 'Chidi',
       },
     ],
   };

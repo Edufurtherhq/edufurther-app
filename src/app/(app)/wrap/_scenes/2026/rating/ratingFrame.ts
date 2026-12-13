@@ -8,7 +8,7 @@ export type RatingView = {
   quotes: WrapQuote[];
   /**
    * v2's written reviews (the reviews scene): stars and a date under each,
-   * never a name. Empty on the rating scene.
+   * and the mentee's first name in the private letter. Empty on the rating scene.
    */
   reviews: WrapReview[];
   year: number;

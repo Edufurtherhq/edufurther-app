@@ -62,7 +62,10 @@ describe('toWrapLetter, contract v2', () => {
       text: expect.any(String),
       stars: 5,
       writtenOn: '2026-11-28',
+      menteeFirstName: 'Kemi',
     });
+    // A deleted account, or one with no first name: no name.
+    expect(l.reviews[1]!.menteeFirstName).toBeNull();
   });
 
   it('a null archetype leaves the scene out, even when the list still has it', () => {
@@ -73,10 +76,15 @@ describe('toWrapLetter, contract v2', () => {
     expect(l.scenes).not.toContain('archetype');
   });
 
-  it('a review never carries a name, whatever the payload sends', () => {
+  it('a review carries only mentee_first_name as its name, never another field the payload sends', () => {
     const w = activeLetterV2();
-    w.reviews = [{ ...w.reviews![0]!, first_name: 'Blessing' } as never];
-    expect(Object.keys(toWrapLetter(w).reviews[0]!)).toEqual(['id', 'text', 'stars', 'writtenOn']);
+    w.reviews = [
+      { ...w.reviews![0]!, mentee_first_name: undefined, first_name: 'Blessing' } as never,
+    ];
+    const r = toWrapLetter(w).reviews[0]!;
+    expect(Object.keys(r)).toEqual(['id', 'text', 'stars', 'writtenOn', 'menteeFirstName']);
+    // Absent (the server not yet sending it): no name.
+    expect(r.menteeFirstName).toBeNull();
   });
 
   it('a light year with no share (share_pct null) leaves the share scene out', () => {

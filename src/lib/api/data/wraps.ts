@@ -136,9 +136,18 @@ export type WrapRules = {
   travel: WrapTravel | null;
 };
 
-/** v2: a written review. No mentee name, by contract and by type. */
-/** `id` matches a quote's reviewId; null until the backend sends it. */
-export type WrapReview = { id: string | null; text: string; stars: number; writtenOn: string };
+/**
+ * v2: a written review. `id` matches a quote's reviewId; null until the
+ * backend sends it. `menteeFirstName`: the private letter's byline only
+ * (null: no name); a shared image draws the public byline (toShareableLetter).
+ */
+export type WrapReview = {
+  id: string | null;
+  text: string;
+  stars: number;
+  writtenOn: string;
+  menteeFirstName: string | null;
+};
 
 export type WrapFigures = {
   sessions: number;
@@ -451,10 +460,13 @@ export function toWrapLetter(w: WireWrapLetter | WireWrapLetterV2): WrapLetter {
           travel: r.travel && { ...r.travel },
         }
       : null,
-    // Id, text, stars and date only: a name the payload might carry is never read.
-    reviews: (v2.reviews ?? [])
-      .slice(0, 3)
-      .map((x) => ({ id: x.id ?? null, text: x.text, stars: x.stars, writtenOn: x.written_on })),
+    reviews: (v2.reviews ?? []).slice(0, 3).map((x) => ({
+      id: x.id ?? null,
+      text: x.text,
+      stars: x.stars,
+      writtenOn: x.written_on,
+      menteeFirstName: x.mentee_first_name ?? null,
+    })),
   };
 }
 
@@ -487,6 +499,26 @@ export type PublicWrapQuote = Omit<WrapQuote, 'firstName'> & { byline: string };
 /** The only way to a public quote: the first name is dropped, not hidden. */
 export function toPublicQuote({ firstName: _dropped, ...q }: WrapQuote): PublicWrapQuote {
   return { ...q, byline: PUBLIC_QUOTE_BYLINE };
+}
+
+/**
+ * The letter as a shared page image may draw it (owner, 2026-12-13): every
+ * quote's first name dropped (the notes then read "A mentee"), every written
+ * review's name replaced by the public byline, and no no-show figure. The
+ * only letter a per-page share draws from.
+ */
+export function toShareableLetter(l: WrapLetter): WrapLetter {
+  const unnamed = (q: WrapQuote): WrapQuote => ({ ...q, firstName: null });
+  return {
+    ...l,
+    reviews: l.reviews.map((r) => ({ ...r, menteeFirstName: PUBLIC_QUOTE_BYLINE })),
+    figures: { ...l.figures, noShowSessions: null },
+    content: {
+      ...l.content,
+      quotes: l.content.quotes.map(unnamed),
+      carouselQuote: l.content.carouselQuote && unnamed(l.content.carouselQuote),
+    },
+  };
 }
 
 // ---- Local state (Preview as user) ------------------------------------------

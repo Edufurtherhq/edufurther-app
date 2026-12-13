@@ -27,7 +27,7 @@ describe('returning', () => {
 });
 
 describe('reviews', () => {
-  it('stacks up to three, newest first, with stars and a date and never a name', () => {
+  it('stacks up to three, newest first, with stars, a date and the mentee’s first name when there is one', () => {
     const view = selectReviews(active());
     expect(view.rating).toBeNull();
     render(<RatingScene t={1} reduced view={view} ctl={mockCtl()} />);
@@ -37,6 +37,10 @@ describe('reviews', () => {
     expect(screen.getAllByRole('img', { name: 'Rated 5 out of 5' })).toHaveLength(2);
     expect(screen.getByRole('img', { name: 'Rated 4 out of 5' })).toBeInTheDocument();
     expect(screen.getByText('28 Nov 2026')).toBeInTheDocument();
+    // The private letter names the reviewer; a review with no name shows none.
+    expect(cards[0]).toHaveTextContent('Kemi');
+    expect(cards[2]).toHaveTextContent('Ifeoma');
+    expect(cards[1]).not.toHaveTextContent(/Kemi|Ifeoma|A mentee/);
     expect(screen.queryByText('A mentee')).toBeNull();
   });
 

@@ -9,7 +9,8 @@ import { cx } from '@/lib/utils/cx';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { EVENT_CUES, cuesForCrossing, cuesOnEnter, sceneMusic } from '@/lib/wrap/sound';
 import { wrap, wrapRootClassName } from '@/styles/wrap';
-import type { LetterWrites, SceneEntry, SoundPort } from '../_engine/types';
+import type { PageAction, PageShare } from '../_capture/usePageShare';
+import type { LetterWrites, SceneControls, SceneEntry, SoundPort } from '../_engine/types';
 import { LayoutSwitch } from './LayoutSwitch';
 import { StoryFrame, type StoryFrameCopy, type StorySound } from './StoryFrame';
 import { useWrapLayout } from './useWrapLayout';
@@ -62,6 +63,12 @@ export type LetterShellProps<L> = {
    * Share button.
    */
   carousel?: (back: () => void) => ReactNode;
+  /**
+   * A page's own Share and Download (owner, 2026-12-13): on the pages it
+   * `shares`, but never the last, the bar sends that page alone. Absent, or
+   * any other page: the whole letter's (onDownload, carousel).
+   */
+  pageShare?: PageShare;
   /** The goals and seal writes. Absent: kept here only (Storybook, tests). */
   writes?: LetterWrites;
 };
@@ -93,6 +100,7 @@ export function LetterShell<L>({
   onAnswer,
   onDownload,
   carousel,
+  pageShare,
   writes,
 }: LetterShellProps<L>) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -127,8 +135,9 @@ export function LetterShell<L>({
   }, []);
 
   const [busy, setBusy] = useState(false);
+  const [pageBusy, setPageBusy] = useState<PageAction | null>(null);
   const download = async (say: (text: string) => void) => {
-    if (!onDownload || busy) return;
+    if (!onDownload || busy || pageBusy) return;
     sound.play(EVENT_CUES.tap);
     setBusy(true);
     try {
@@ -138,6 +147,26 @@ export function LetterShell<L>({
       say(C.downloadFailed);
     } finally {
       setBusy(false);
+    }
+  };
+  // The page's image is drawn on the tap: the button says it is busy until
+  // then, keeps its focus, and a failure says so (the button is the retry).
+  const runPage = async (
+    key: string,
+    action: PageAction,
+    answered: SceneControls['answered'],
+    say: (text: string) => void,
+  ) => {
+    if (!pageShare || busy || pageBusy) return;
+    sound.play(EVENT_CUES.tap);
+    setPageBusy(action);
+    try {
+      const note = await pageShare.run(key, action, answered);
+      if (note) say(note);
+    } catch {
+      say(action === 'share' ? C.pageFailed : C.pageDownloadFailed);
+    } finally {
+      setPageBusy(null);
     }
   };
 
@@ -169,9 +198,15 @@ export function LetterShell<L>({
             writes={writes}
             layout={layout}
             suspended={sharing}
-            bottom={({ layout: at, index, mode, isLast, say }) => {
+            bottom={({ layout: at, index, key, mode, isLast, say, answered }) => {
+              const perPage = !isLast && !!pageShare?.shares(key);
               const actions =
-                barAt >= 0 && index >= barAt && mode !== 'wait' && (!!onDownload || !!carousel);
+                barAt >= 0 &&
+                index >= barAt &&
+                mode !== 'wait' &&
+                (perPage || !!onDownload || !!carousel);
+              const downloadName = perPage ? C.downloadPage : C.download;
+              const downloadBusy = perPage ? pageBusy === 'download' : busy;
               // Wide: the Layout switch sits in the bar's middle column, so it
               // can never run into Download, Share or the arrows.
               const switchHere = at === 'wide' && canSwitch;
@@ -185,16 +220,30 @@ export function LetterShell<L>({
                           type="button"
                           className={cx(styles.download, wrap.focus)}
                           // Wide: the label is drawn (OptionB), and names it.
-                          aria-label={at === 'wide' ? undefined : C.download}
-                          aria-busy={busy || undefined}
-                          aria-disabled={busy || undefined}
-                          onClick={() => void download(say)}
+                          aria-label={at === 'wide' ? undefined : downloadName}
+                          aria-busy={downloadBusy || undefined}
+                          aria-disabled={downloadBusy || undefined}
+                          onClick={() =>
+                            void (perPage ? runPage(key, 'download', answered, say) : download(say))
+                          }
                         >
                           <Icon name="download" size={24} />
-                          {at === 'wide' && C.download}
+                          {at === 'wide' && downloadName}
                         </button>
                       )}
-                      {carousel && (
+                      {perPage && (
+                        <button
+                          type="button"
+                          className={cx(styles.share, wrap.focus)}
+                          aria-busy={pageBusy === 'share' || undefined}
+                          aria-disabled={pageBusy === 'share' || undefined}
+                          onClick={() => void runPage(key, 'share', answered, say)}
+                        >
+                          <Icon name="ios_share" size={22} />
+                          {C.sharePage}
+                        </button>
+                      )}
+                      {!perPage && carousel && (
                         <button
                           ref={shareRef}
                           type="button"

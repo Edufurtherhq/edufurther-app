@@ -1,0 +1,78 @@
+/* A scene's page drawn for its image: the letter's 390×780 phone page, in the
+   window (so its logo loads) but behind everything and out of reach. Ground,
+   ink and logo as StoryFrame draws them (grounds.module.css, by tone). */
+.host {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ground {
+  composes: ground from '../_engine/grounds.module.css';
+}
+
+.page {
+  --ink: var(--navy-900);
+  position: relative;
+  width: 390px;
+  height: 780px;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+.page[data-tone='dark'] {
+  --ink: var(--white);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Where the frame draws its logo (StoryFrame .top). */
+.logo {
+  position: absolute;
+  top: 30px;
+  left: var(--space-6);
+  display: block;
+  width: auto;
+  height: 16px;
+}
+.page[data-tone='dark'] .logo {
+  filter: brightness(0) invert(1);
+}
+.page[data-tone='bright'] .logo {
+  filter: brightness(0);
+}
+
+/* In the bottom bar's band (LetterShell .bottom: 22px up, 56px tall). */
+.footer {
+  position: absolute;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: 22px;
+  min-height: 56px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-2xl);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  text-align: center;
+}
+.lead {
+  font-size: var(--wrap-text-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.link {
+  font-size: var(--wrap-text-14);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}

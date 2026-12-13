@@ -71,7 +71,8 @@
   width: 58px;
   padding: 0;
 }
-.download[aria-busy='true'] {
+.download[aria-busy='true'],
+.share[aria-busy='true'] {
   cursor: progress;
   opacity: 0.6;
 }

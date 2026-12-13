@@ -20,6 +20,7 @@ import { useLatest } from '@/lib/utils/useLatest';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useWrapFontsReady } from '@/styles/wrap';
 import type { LetterWrites, MountOffscreen, WriteOutcome } from '../_engine/types';
+import { usePageShare } from '../_capture/usePageShare';
 import { CarouselView } from '../_carousel/2026/CarouselView';
 import { carouselFor } from '../_carousel';
 import { resolvePages } from '../_carousel/types';
@@ -36,6 +37,8 @@ export type WrapLetterDialogProps = {
   entry: WrapEntry;
   onClose: () => void;
 };
+
+const NO_PAGES: ReadonlySet<string> = new Set();
 
 /** This mentor's letter edition for the year, if they have one. */
 export function letterEdition(editions: readonly WrapEdition[] | null, year: number) {
@@ -167,6 +170,9 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     track('wrap_letter_downloaded', { edition: l.edition.key });
   }, [letterRef, saveLetter, mount]);
 
+  // A page's own Share and Download (drawn off screen too, on the tap).
+  const pageShare = usePageShare(letter.data, scenes, design?.sharePages ?? NO_PAGES, mount);
+
   // Card or Wide, chosen on a large screen (useWrapLayout skips a preview).
   const onLayoutChange = useCallback(
     (layout: WrapLayout) => {
@@ -217,6 +223,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
         onLayoutChange={onLayoutChange}
         writes={writes}
         onDownload={canDownload ? onDownload : undefined}
+        pageShare={pageShare}
         carousel={
           pages.length > 0
             ? (back) => <CarouselView letter={l} pages={pages} reduced={reduced} onBack={back} />

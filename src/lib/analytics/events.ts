@@ -214,6 +214,12 @@ export type AnalyticsEvents = {
   wrap_quiz_answered: { edition: string; scene_key: string; correct: boolean };
   wrap_goals_skipped: { edition: string };
   wrap_letter_downloaded: { edition: string };
+  /** One page shared on its own: the share sheet, the image saved, or saved with the link copied. */
+  wrap_scene_shared: {
+    edition: string;
+    scene_key: string;
+    method: 'share_sheet' | 'download' | 'copy';
+  };
   /** Share opened the LinkedIn carousel board in the letter. */
   wrap_carousel_opened: { edition: string };
   wrap_carousel_downloaded: { edition: string };

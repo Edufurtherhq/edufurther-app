@@ -173,6 +173,13 @@
      white card, where gold-500 (and gold-700) fall short of 3:1. */
   color: var(--blue-500);
 }
+/* A named review: the name where a quote has it, the stars over the date. */
+.reviewMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
 
 /* ── Wide (wide-screen PR 2, _shell/
    wrapLayout.ts): the reviews scene (contract v2: notes, no rating) on the

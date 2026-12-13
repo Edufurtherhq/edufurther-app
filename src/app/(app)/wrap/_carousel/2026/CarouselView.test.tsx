@@ -245,6 +245,8 @@ describe('no mentee name reaches the board or its post text', () => {
     const l0 = letter();
     const l: WrapLetter = {
       ...l0,
+      // The private letter's review bylines (mentee_first_name) never reach the carousel.
+      reviews: l0.reviews.map((r) => ({ ...r, menteeFirstName: SENTINEL })),
       content: {
         ...l0.content,
         quotes: l0.content.quotes.map((q) => ({ ...q, firstName: SENTINEL })),
