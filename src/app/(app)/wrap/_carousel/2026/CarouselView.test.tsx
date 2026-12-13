@@ -7,8 +7,23 @@ import { resolvePages } from '../types';
 import { CarouselView } from './CarouselView';
 import { CAROUSEL_2026 } from './registry';
 
-const h = vi.hoisted(() => ({ track: vi.fn() }));
+/** Every page drawn in turn, two frames each: longer than findBy's 1 s default. */
+const SLOW = { timeout: 8000 };
+
+const h = vi.hoisted(() => ({
+  track: vi.fn(),
+  capture: vi.fn(),
+  download: vi.fn(),
+}));
 vi.mock('@/lib/analytics/track', () => ({ track: h.track }));
+// The capture needs a real browser; its seam answers with a tiny real JPEG.
+vi.mock('@/lib/vendor/screenshot', () => ({ captureJpeg: h.capture }));
+vi.mock('@/lib/utils/download', () => ({ downloadFile: h.download }));
+/** SOI, SOF0 1080×1350 RGB, EOI: enough for the PDF writer. */
+const JPEG = new Uint8Array([
+  0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x05, 0x46, 0x04, 0x38, 0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0xff, 0xd9,
+]);
 
 const pagesOf = (l: WrapLetter) => resolvePages(CAROUSEL_2026, l.carouselPages, l);
 
@@ -26,13 +41,22 @@ const thumbs = () =>
 const clip = (writeText: (t: string) => Promise<void>) =>
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
-beforeEach(() => h.track.mockClear());
+beforeEach(() => {
+  h.track.mockClear();
+  h.download.mockClear();
+  h.capture.mockReset();
+  h.capture.mockResolvedValue(JPEG);
+});
 
 describe('CarouselView (CarouselV2/V3 board)', () => {
   it('opens on page 1 with focus on its heading, every page a thumbnail', () => {
     const { pages } = open();
     expect(screen.getByRole('heading', { name: "Goodness's 2026, page by page." })).toHaveFocus();
-    expect(screen.getByText(`${pages.length} pages · 1080 × 1350 px.`)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `${pages.length} pages · 1080 × 1350 px. Download the PDF and post it on LinkedIn as a document.`,
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole('region', { name: "Goodness's LinkedIn carousel" })).toHaveAttribute(
       'aria-roledescription',
       'carousel',
@@ -111,7 +135,7 @@ describe('CarouselView (CarouselV2/V3 board)', () => {
     expect(h.track).not.toHaveBeenCalled();
   });
 
-  it('carousel_download off: no Copy (and no Download); the post text stays to read', () => {
+  it('carousel_download off: no Download, no Copy, no how-to; the post text stays to read', () => {
     const l = goodness();
     open({
       ...l,
@@ -119,6 +143,8 @@ describe('CarouselView (CarouselV2/V3 board)', () => {
     });
     expect(screen.queryByRole('button', { name: 'Copy post text' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
+    expect(screen.queryByText(/On LinkedIn:/)).toBeNull();
+    expect(screen.queryByText(/Download the PDF/)).toBeNull();
     expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
 
@@ -136,6 +162,65 @@ describe('CarouselView (CarouselV2/V3 board)', () => {
     open({ ...l, content: { ...l.content, carouselPost: '' } });
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy post text' })).toBeNull();
+  });
+});
+
+describe('Download carousel PDF', () => {
+  it('draws every page still, one at a time, then saves the PDF, says so and counts it', async () => {
+    const l = goodness();
+    const { pages } = open(l);
+    const button = screen.getByRole('button', { name: 'Download carousel PDF' });
+    fireEvent.click(button);
+    expect(
+      await screen.findByText(`Preparing page 1 of ${pages.length}`, {
+        selector: '[role="status"] span',
+      }),
+    ).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await screen.findByText(
+      `Carousel saved · ${pages.length} pages, 1080 × 1350 PDF`,
+      undefined,
+      SLOW,
+    );
+    expect(h.capture).toHaveBeenCalledTimes(pages.length);
+    // Each capture is of one page, at the PDF's scale.
+    expect(h.capture.mock.calls[0]![0]).toHaveAttribute('aria-roledescription', 'slide');
+    expect(h.capture.mock.calls[0]![1]).toMatchObject({ width: 432, height: 540, scale: 2.5 });
+    // Still: the archetype's rays and twinkles are held, not turning under the capture.
+    const gold = h.capture.mock.calls
+      .map((c) => c[0] as HTMLElement)
+      .find((n) => n.dataset.ground === 'gold');
+    expect(gold?.querySelectorAll('[style*="animation-play-state: paused"]').length).toBe(9);
+    const [name, bytes, type] = h.download.mock.calls[0]!;
+    expect(name).toBe('EduFurther-Wrap-2026-Goodness.pdf');
+    expect(type).toBe('application/pdf');
+    const pdf = new TextDecoder('latin1').decode(bytes as Uint8Array);
+    expect(pdf).toContain(`/Count ${pages.length}`);
+    expect(h.track).toHaveBeenCalledWith('wrap_carousel_downloaded', { edition: l.edition.key });
+    expect(button).not.toHaveAttribute('aria-busy');
+    expect(button).toHaveTextContent('Download carousel PDF');
+  });
+
+  it('a second press while busy does nothing', async () => {
+    const { pages } = open();
+    const button = screen.getByRole('button', { name: 'Download carousel PDF' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await screen.findByText(/Carousel saved/, undefined, SLOW);
+    expect(h.capture).toHaveBeenCalledTimes(pages.length);
+    expect(h.download).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed draw: says so, saves nothing, counts nothing, and can be tried again', async () => {
+    h.capture.mockRejectedValueOnce(new Error('blank'));
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Download carousel PDF' }));
+    await screen.findByText("Couldn't make the PDF. Try again.", undefined, SLOW);
+    expect(h.download).not.toHaveBeenCalled();
+    expect(h.track).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Download carousel PDF' }));
+    await screen.findByText(/Carousel saved/, undefined, SLOW);
+    expect(h.download).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -168,5 +253,15 @@ describe('no mentee name reaches the board or its post text', () => {
     expect(
       (screen.queryByRole('textbox') as HTMLTextAreaElement | null)?.value ?? '',
     ).not.toContain(SENTINEL);
+  });
+});
+
+describe('carouselFileName', () => {
+  it('plain letters, digits and dashes; accents folded; never empty', async () => {
+    const { carouselFileName } = await import('./CarouselExport');
+    expect(carouselFileName(2026, 'Goodness')).toBe('EduFurther-Wrap-2026-Goodness.pdf');
+    expect(carouselFileName(2026, 'Adébáyọ̀ Jr.')).toBe('EduFurther-Wrap-2026-Adebayo-Jr.pdf');
+    expect(carouselFileName(2026, '../../x')).toBe('EduFurther-Wrap-2026-x.pdf');
+    expect(carouselFileName(2026, '李')).toBe('EduFurther-Wrap-2026-Mentor.pdf');
   });
 });

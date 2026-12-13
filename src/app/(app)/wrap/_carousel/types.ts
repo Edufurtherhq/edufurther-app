@@ -15,8 +15,11 @@ export type Rise = { opacity: number; y: number };
 /** A page's entrance at a moment: three staggered rises and the seal's scale. */
 export type PageMotion = { e1: Rise; e2: Rise; e3: Rise; seal: number };
 
-/** What every page knows besides its own view. */
-export type PageContext = { first: string; year: number };
+/**
+ * What every page knows besides its own view. `still`: drawn for the PDF, so
+ * nothing that loops (the archetype's rays and twinkles) moves under the capture.
+ */
+export type PageContext = { first: string; year: number; still?: boolean };
 
 export type PageProps<V> = { view: V; m: PageMotion; ctx: PageContext };
 

@@ -9,11 +9,13 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
 import { track } from '@/lib/analytics/track';
 import { WRAP_BOARD_COPY as C, WRAP_CAROUSEL_COPY as P } from '@/lib/copy/wrapCarousel';
 import { cx } from '@/lib/utils/cx';
+import { downloadFile } from '@/lib/utils/download';
 import { useLatest } from '@/lib/utils/useLatest';
 import { wrap } from '@/styles/wrap';
 import { wipeClip } from '../../_engine/timeline';
 import { useViewport } from '../../_shell/useFit';
 import type { PageContext, ResolvedPage } from '../types';
+import { CarouselExport, carouselFileName } from './CarouselExport';
 import { CarouselPage, groundAttrs, type CarouselGround } from './CarouselPage';
 import { CarouselPostText } from './CarouselPostText';
 import { pageMotion } from './pageMotion';
@@ -42,8 +44,9 @@ export type CarouselViewProps = {
  * The LinkedIn carousel board in the letter dialog (CarouselV2/V3.dc.html):
  * the preview with its arrows and dots, every page as a thumbnail, and the
  * post text to go with it. ←/→ turn the pages (not while typing). Focus
- * starts on the heading. Download (PR 6d) joins Copy under the post text; both
- * show only with the edition's `carousel_download` switch.
+ * starts on the heading. Download makes the PDF here in the browser
+ * (CarouselExport); Download, Copy and the how-to show only with the
+ * edition's `carousel_download` switch.
  */
 export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewProps) {
   const { index, t, wipe, go } = useCarouselDeck(pages.length, reduced);
@@ -52,7 +55,7 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
   const year = letter.edition.year;
   const ctx: PageContext = useMemo(() => ({ first, year }), [first, year]);
   const title = C.title(first, year);
-  const canCopy = letter.edition.flags.carouselDownload;
+  const canShare = letter.edition.flags.carouselDownload;
 
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
@@ -62,6 +65,29 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
     (text: string) => setToast((s) => ({ text, stamp: (s?.stamp ?? 0) + 1 })),
     [setToast],
   );
+
+  // The PDF: made while CarouselExport is mounted; each page it draws is said.
+  const [exporting, setExporting] = useState(false);
+  const [progress, setProgress] = useState<{ n: number; of: number } | null>(null);
+  const [exportNote, setExportNote] = useState<{ text: string; id: number } | null>(null);
+  const onProgress = useCallback((n: number, of: number) => {
+    setProgress({ n, of });
+    setExportNote((x) => ({ text: C.preparing(n, of), id: (x?.id ?? 0) + 1 }));
+  }, []);
+  const endExport = () => {
+    setExporting(false);
+    setProgress(null);
+  };
+  const onDone = (pdf: Uint8Array<ArrayBuffer>) => {
+    endExport();
+    downloadFile(carouselFileName(year, first), pdf, 'application/pdf');
+    say(C.saved(pages.length));
+    track('wrap_carousel_downloaded', { edition: letter.edition.key });
+  };
+  const onFail = () => {
+    endExport();
+    say(C.downloadFailed);
+  };
 
   // Each page that arrives is announced; the first is the heading's to say.
   const [note, setNote] = useState<{ text: string; id: number } | null>(null);
@@ -113,7 +139,10 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
               <span className={cx(wrap.ital, styles.titleItal)}>{title.ital}</span>
             </h2>
           </div>
-          <p className={styles.counter}>{C.counter(pages.length)}</p>
+          <p className={styles.counter}>
+            {C.counter(pages.length)}
+            {canShare && C.counterDownload}
+          </p>
         </header>
 
         <div className={styles.left} style={fit}>
@@ -184,14 +213,14 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
               );
             })}
           </div>
-          {letter.content.carouselPost && (
-            <CarouselPostText
-              text={letter.content.carouselPost}
-              canCopy={canCopy}
-              say={say}
-              onCopied={() => track('wrap_post_copied', { edition: letter.edition.key })}
-            />
-          )}
+          <CarouselPostText
+            text={letter.content.carouselPost}
+            canShare={canShare}
+            say={say}
+            onCopied={() => track('wrap_post_copied', { edition: letter.edition.key })}
+            onDownload={() => setExporting(true)}
+            progress={progress && C.preparing(progress.n, progress.of)}
+          />
         </div>
       </div>
 
@@ -199,6 +228,16 @@ export function CarouselView({ letter, pages, reduced, onBack }: CarouselViewPro
         <Snackbar inline message={toast?.text ?? null} stamp={toast?.stamp ?? 0} />
       </div>
       <LiveRegion message={note} />
+      <LiveRegion message={exportNote} />
+      {exporting && (
+        <CarouselExport
+          pages={pages}
+          ctx={ctx}
+          onProgress={onProgress}
+          onDone={onDone}
+          onFail={onFail}
+        />
+      )}
     </section>
   );
 }
