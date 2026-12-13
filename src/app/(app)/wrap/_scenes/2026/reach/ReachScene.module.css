@@ -118,7 +118,7 @@
   letter-spacing: -0.03em;
 }
 
-/* ── Wide (wide-screen PR 2; TEMPORARY with the layout switch, _shell/
+/* ── Wide (wide-screen PR 2, _shell/
    wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
    (OptionB.dc.html): the number and its words left, the people right.
    Returning draws with these classes too. ── */

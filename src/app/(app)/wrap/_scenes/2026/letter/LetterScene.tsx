@@ -19,7 +19,7 @@ import { HOLD_MS, letterFrame, type LetterView } from './letterView';
 import styles from './LetterScene.module.css';
 
 /**
- * The wide page (TEMPORARY with the layout switch, _shell/wrapLayout.ts):
+ * The wide page (a mentor's choice on a large screen, _shell/wrapLayout.ts):
  * the letter centred on the 780-tall canvas, as large as fits with the hint
  * below it, up to 1.5×. Its CSS reads --card-h and --wide-fit.
  */

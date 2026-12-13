@@ -13,6 +13,7 @@ import type { LetterWrites, SceneEntry, SoundPort } from '../_engine/types';
 import { LayoutSwitch } from './LayoutSwitch';
 import { StoryFrame, type StoryFrameCopy, type StorySound } from './StoryFrame';
 import { useWrapLayout } from './useWrapLayout';
+import type { WrapLayout } from './wrapLayout';
 import styles from './LetterShell.module.css';
 
 /** The letter's frame words (stable: StoryFrame announces pages with it). */
@@ -49,6 +50,8 @@ export type LetterShellProps<L> = {
   sound: SoundPort;
   onClose: () => void;
   onSceneEnter?: (key: string, index: number) => void;
+  /** The mentor chose Card or Wide (never called in a preview), for the event. */
+  onLayoutChange?: (layout: WrapLayout) => void;
   /** A scene's quiz answer (minutes, rhythm, topics), for the state write. */
   onAnswer?: (key: string, answer: number | string) => void;
   /** Saves the letter (PNG). Absent: no download button (switch off). Resolves once saved. */
@@ -86,6 +89,7 @@ export function LetterShell<L>({
   sound,
   onClose,
   onSceneEnter,
+  onLayoutChange,
   onAnswer,
   onDownload,
   carousel,
@@ -105,7 +109,7 @@ export function LetterShell<L>({
   }, [sharing]);
   useFocusTrap(dialogRef, sharing ? back : onClose);
   const barAt = scenes.findIndex((s) => s.key === barFrom);
-  const { layout, canSwitch, choose } = useWrapLayout();
+  const { layout, canSwitch, choose } = useWrapLayout(onLayoutChange);
 
   const [busy, setBusy] = useState(false);
   const download = async (say: (text: string) => void) => {

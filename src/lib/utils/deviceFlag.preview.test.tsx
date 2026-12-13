@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewStore';
-import { useDeviceFlag } from './deviceFlag';
+import { useDeviceChoice, useDeviceFlag } from './deviceFlag';
 
 const amara = {
   id: 'u-1',
@@ -29,4 +29,14 @@ it('outside a preview it is saved as before', () => {
   const { result } = renderHook(() => useDeviceFlag('invite-shared', 'u-2'));
   act(() => result.current[1](true));
   expect(localStorage.getItem('ef-invite-shared-u-2')).toBe('1');
+});
+
+it('in Preview as user a device choice lasts for the visit and is never saved', () => {
+  previewStore.started('s-1', amara, { revealed: false, canReveal: false }, '/admin/mentors');
+  const { result } = renderHook(() =>
+    useDeviceChoice('ef-wrap-layout', ['card', 'wide'] as const, 'card'),
+  );
+  act(() => result.current[1]('wide'));
+  expect(result.current[0]).toBe('wide');
+  expect(localStorage.getItem('ef-wrap-layout')).toBeNull();
 });

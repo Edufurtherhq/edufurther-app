@@ -19,8 +19,7 @@ const saveLetter2026 = (l: WrapLetter) =>
  * The 2026 scenes with a wide arrangement (wide-screen PRs 1 to 3). Kept
  * here, not in the registry, while scenes are being changed elsewhere. Not
  * wide: momentum and rating (the server no longer sends them); they show
- * their phone drawing, centred. TEMPORARY with the layout switch
- * (_shell/wrapLayout.ts).
+ * their phone drawing, centred (_shell/wrapLayout.ts).
  */
 export const WIDE_2026: ReadonlySet<string> = new Set([
   'envelope',

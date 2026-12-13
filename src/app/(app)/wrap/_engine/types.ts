@@ -117,7 +117,6 @@ export type SceneDef<L, V = unknown> = {
   /**
    * It has a two-column arrangement for the wide page (its CSS, by container
    * query): drawn on the wide canvas. Else its phone drawing, centred.
-   * TEMPORARY with the layout switch (_shell/wrapLayout.ts).
    */
   wide?: boolean;
   /** Shown in the contents grid; the scene's tile label and icon. */

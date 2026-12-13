@@ -25,6 +25,7 @@ import { resolvePages } from '../_carousel/types';
 import { designFor, resolveScenes } from '../_scenes';
 import { LetterShell } from './LetterShell';
 import { LetterStatus } from './LetterStatus';
+import type { WrapLayout } from './wrapLayout';
 
 export type WrapLetterDialogProps = {
   userId: string;
@@ -159,6 +160,14 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
     track('wrap_letter_downloaded', { edition: l.edition.key });
   }, [letterRef, saveLetter]);
 
+  // Card or Wide, chosen on a large screen (useWrapLayout skips a preview).
+  const onLayoutChange = useCallback(
+    (layout: WrapLayout) => {
+      if (editionKey) track('wrap_layout_changed', { edition: editionKey, layout });
+    },
+    [editionKey],
+  );
+
   // A quiz answer, for metrics only: a failed save is not the mentor's problem.
   const onAnswer = useCallback(
     (key: string, answer: number | string) => {
@@ -193,6 +202,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
       sound={sound}
       onClose={onClose}
       onSceneEnter={onSceneEnter}
+      onLayoutChange={onLayoutChange}
       writes={writes}
       onDownload={canDownload ? onDownload : undefined}
       carousel={

@@ -1,14 +1,9 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useState } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState, type ComponentProps } from 'react';
+import { previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewStore';
 import { SILENT, type SceneEntry } from '../_engine/types';
 import { LetterShell } from './LetterShell';
-
-const h = vi.hoisted(() => ({ search: '', replaceQuery: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(h.search),
-  usePathname: () => '/dashboard',
-}));
-vi.mock('@/lib/utils/replaceQuery', () => ({ replaceQuery: h.replaceQuery }));
 
 type L = object;
 /** A scene with its own button that turns the page (and unmounts with it). */
@@ -24,7 +19,11 @@ const scene = (key: string): SceneEntry<L> => ({
   ),
 });
 
-function open(width = 1280, height = 768) {
+function open(
+  width = 1280,
+  height = 768,
+  extra: Partial<ComponentProps<typeof LetterShell<L>>> = {},
+) {
   Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
   Object.defineProperty(window, 'innerHeight', { value: height, configurable: true });
   return render(
@@ -39,6 +38,7 @@ function open(width = 1280, height = 768) {
       sealed={false}
       sound={SILENT}
       onClose={() => {}}
+      {...extra}
     />,
   );
 }
@@ -167,77 +167,98 @@ describe('LetterShell', () => {
     expect(onAnswer).not.toHaveBeenCalled();
   });
 
-  // TEMPORARY with the layout switch (wrapLayout.ts).
-  describe('the layout switch', () => {
+  describe('the layout choice (Card by default, Wide on a large screen if chosen)', () => {
     const frame = () => document.querySelector('[data-chrome="letter"]');
-    afterEach(() => {
-      h.search = '';
-      h.replaceQuery.mockClear();
-      vi.unstubAllEnvs();
-    });
+    const KEY = 'ef-wrap-layout';
+    beforeEach(() => localStorage.clear());
+    afterEach(() => resetPreviewStoreForTests());
 
-    it('auto: the card on a phone', () => {
-      open(390, 844);
-      expect(frame()).not.toHaveAttribute('data-layout');
-    });
-
-    it('auto: wide on a landscape window from 1024', () => {
+    it('the card by default, on a large screen too', () => {
       open(1440, 900);
+      expect(frame()).not.toHaveAttribute('data-layout');
+      expect(screen.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('choosing Wide lays it out wide, saves it and reports it once', () => {
+      const onLayoutChange = vi.fn();
+      open(1440, 900, { onLayoutChange });
+      fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
       expect(frame()).toHaveAttribute('data-layout', 'wide');
+      expect(localStorage.getItem(KEY)).toBe('wide');
+      expect(onLayoutChange).toHaveBeenCalledExactlyOnceWith('wide');
+      // Pressing the layout already in force reports nothing.
+      fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
+      expect(onLayoutChange).toHaveBeenCalledTimes(1);
       // Wide keeps the page arrows, the keys and the controls.
       expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
       fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
       expect(screen.getByRole('button', { name: 'go from member_since' })).toBeInTheDocument();
     });
 
-    it('?wrapLayout= overrides it outside production', () => {
-      h.search = 'wrap=2026&wrapLayout=card';
+    it('a saved Wide opens wide on a large screen', () => {
+      localStorage.setItem(KEY, 'wide');
+      open(1194, 834);
+      expect(frame()).toHaveAttribute('data-layout', 'wide');
+    });
+
+    it('a saved Wide on a small window is the card, without the toggle, and is kept', () => {
+      localStorage.setItem(KEY, 'wide');
+      open(390, 844);
+      expect(frame()).not.toHaveAttribute('data-layout');
+      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+      cleanup();
+      open(1024, 1366);
+      expect(frame()).not.toHaveAttribute('data-layout');
+      expect(localStorage.getItem(KEY)).toBe('wide');
+    });
+
+    it('a stored value it does not know reads as the card', () => {
+      localStorage.setItem(KEY, 'huge');
       open(1440, 900);
       expect(frame()).not.toHaveAttribute('data-layout');
     });
 
-    it('the toggle shows the layout in force and sets the param, keeping the rest of the query', () => {
-      h.search = 'wrap=2026&wrapLayout=wide';
-      window.history.replaceState(null, '', '/dashboard?wrap=2026&wrapLayout=wide');
-      open(1194, 834);
-      expect(frame()).toHaveAttribute('data-layout', 'wide');
+    it('the toggle: a group named by its visible label, two toggle buttons, keyboard operable', async () => {
+      const user = userEvent.setup();
+      open(1440, 900);
       const group = screen.getByRole('group', { name: 'Layout' });
-      expect(group).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Wide' })).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getByRole('button', { name: 'Card' })).toHaveAttribute('aria-pressed', 'false');
-      fireEvent.click(screen.getByRole('button', { name: 'Card' }));
-      expect(h.replaceQuery).toHaveBeenCalledWith('/dashboard?wrap=2026&wrapLayout=card');
+      expect(within(group).getByText('Layout')).toBeVisible();
+      const card = within(group).getByRole('button', { name: 'Card' });
+      const wide = within(group).getByRole('button', { name: 'Wide' });
+      expect(card).toHaveAttribute('aria-pressed', 'true');
+      expect(wide).toHaveAttribute('aria-pressed', 'false');
+      wide.focus();
+      await user.keyboard('{Enter}');
+      expect(wide).toHaveAttribute('aria-pressed', 'true');
+      expect(card).toHaveAttribute('aria-pressed', 'false');
+      // Tab order is checked in the browser: jsdom has no layout, so the
+      // dialog's focus trap sees only the focused button.
+      card.focus();
+      await user.keyboard(' ');
+      expect(card).toHaveAttribute('aria-pressed', 'true');
+      expect(frame()).not.toHaveAttribute('data-layout');
     });
 
-    it('no toggle on a phone or a portrait tablet, where Card and Wide look alike', () => {
-      open(390, 844);
-      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
-      cleanup();
-      open(1024, 1366);
-      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
-    });
-
-    it('a forced layout on a phone still applies, without the toggle', () => {
-      h.search = 'wrap=2026&wrapLayout=wide';
-      open(390, 844);
+    it('in Preview as user: switches for the visit, saves nothing and reports nothing', () => {
+      previewStore.started(
+        's-1',
+        {
+          id: 'u-1',
+          email: 'm@example.test',
+          name: 'M',
+          firstName: 'M',
+          initials: 'M',
+          role: 'mentor',
+        },
+        { revealed: false, canReveal: false },
+        '/admin/mentors',
+      );
+      const onLayoutChange = vi.fn();
+      open(1440, 900, { onLayoutChange });
+      fireEvent.click(screen.getByRole('button', { name: 'Wide' }));
       expect(frame()).toHaveAttribute('data-layout', 'wide');
-      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
-    });
-
-    it('production: no toggle, and the param is ignored', () => {
-      vi.stubEnv('NODE_ENV', 'production');
-      vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'production');
-      h.search = 'wrap=2026&wrapLayout=card';
-      open(1440, 900);
-      expect(frame()).toHaveAttribute('data-layout', 'wide');
-      expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
-    });
-
-    it('staging: the toggle shows', () => {
-      vi.stubEnv('NODE_ENV', 'production');
-      vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'staging');
-      open(1440, 900);
-      expect(screen.getByRole('group', { name: 'Layout' })).toBeInTheDocument();
+      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(onLayoutChange).not.toHaveBeenCalled();
     });
   });
 });

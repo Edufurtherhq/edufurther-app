@@ -109,7 +109,7 @@ export type StoryFrameProps<L> = {
    * `wide`: the letter fills the window (OptionB.dc.html): chrome along the
    * top and bottom, a scene with a wide arrangement on its two-column canvas,
    * any other centred as its phone drawing. The Platform wrap is always the
-   * card. TEMPORARY with the layout switch (wrapLayout.ts).
+   * card (wrapLayout.ts).
    */
   layout?: WrapLayout;
   /**

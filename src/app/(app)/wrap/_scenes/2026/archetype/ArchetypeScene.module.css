@@ -149,7 +149,7 @@
   line-height: 1.45;
 }
 
-/* ── Wide (wide-screen PR 3; TEMPORARY with the layout switch, _shell/
+/* ── Wide (wide-screen PR 3, _shell/
    wrapLayout.ts): on the 1200×780 canvas, two columns (OptionB.dc.html,
    552 | 96 | 552), vertically centred: the words left (the call, the
    drumroll, then the signature, name and line), the stamp right at 1.5×
