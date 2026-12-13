@@ -10,7 +10,7 @@ describe('MenteesScene', () => {
       <MenteesScene t={1} reduced={false} view={view} ctl={mockCtl()} />,
     );
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      '2,184 mentees served in 2026. Students got one step closer to studying abroad, one conversation at a time.',
+      '2,184 mentees served in 2026. Students got one step closer to grad school, one conversation at a time.',
     );
     const count = container.querySelector<HTMLElement>('[style*="--wrap-fit"]')!;
     expect(count).toHaveTextContent('2,184');

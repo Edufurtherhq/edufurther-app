@@ -3,7 +3,7 @@ import { ExploreScreen } from './_components/ExploreScreen';
 
 export const metadata: Metadata = {
   title: 'Find a mentor',
-  description: 'Find a mentor who has been through the study-abroad journey.',
+  description: 'Find a mentor who has been through grad school applications.',
 };
 
 export default function ExplorePage() {

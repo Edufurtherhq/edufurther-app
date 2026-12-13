@@ -18,7 +18,7 @@ describe('SessionsScene', () => {
       <SessionsScene t={1} reduced={false} view={view} ctl={mockCtl()} />,
     );
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      '5,218 sessions booked in 2026: 61% of every session ever booked on EduFurther. The average session was 42 minutes. Focused time, helping someone take their next step abroad.',
+      '5,218 sessions booked in 2026: 61% of every session ever booked on EduFurther. The average session was 42 minutes. Focused time, helping someone move their applications forward.',
     );
     expect(container.querySelectorAll('svg')).toHaveLength(1);
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
