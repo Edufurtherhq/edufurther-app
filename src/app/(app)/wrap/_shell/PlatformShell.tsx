@@ -55,6 +55,8 @@ export type PlatformShellProps<W> = {
   sound: SoundPort;
   onSceneEnter?: (key: string, index: number) => void;
   bottom?: (args: StoryBottomArgs) => ReactNode;
+  /** The in-app page's Share (StoryChrome's `share`); absent on the public read. */
+  onShare?: (say: (text: string) => void) => void;
 };
 
 /**
@@ -71,10 +73,16 @@ export function PlatformShell<W>({
   sound,
   onSceneEnter,
   bottom,
+  onShare,
 }: PlatformShellProps<W>) {
   const chrome = useMemo(
-    () => ({ kind: 'platform' as const, label: C.wrapped(year), replay: C.replay }),
-    [year],
+    () => ({
+      kind: 'platform' as const,
+      label: C.wrapped(year),
+      replay: C.replay,
+      ...(onShare && { share: { label: C.share, onShare } }),
+    }),
+    [year, onShare],
   );
   const ref = useRef<HTMLElement>(null);
   return (

@@ -1,0 +1,69 @@
+/* PlatformWrap.dc.html s10, on the 540×960 canvas (px are the design's).
+   White ink on the navy ground (the frame sets it): white 17:1, mint 13:1,
+   gold 9.3:1. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The airmail stripe all round: the stripe under a navy panel 16 in. */
+.border {
+  position: absolute;
+  inset: 0;
+  background: var(--wrap-airmail-stripe-wide);
+}
+.panel {
+  position: absolute;
+  inset: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--navy-900);
+}
+
+/* Gold rays turning slowly behind the year (wrap.raysDisc). */
+.sun {
+  --rays-y: 420px;
+  --rays-size: 900px;
+  --rays-ink: rgba(220, 180, 46, 0.16);
+  --rays-gap: 15deg;
+}
+
+.block {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  top: 150px;
+  text-align: center;
+}
+.kicker {
+  font-size: var(--wrap-text-14);
+  color: var(--mint-400);
+}
+.lead {
+  margin-top: 34px;
+  font-size: var(--wrap-text-96);
+}
+.year {
+  margin-top: var(--space-2);
+  font-size: var(--wrap-text-180);
+  color: var(--wrap-gold-500);
+}
+.line {
+  margin-top: 30px;
+  font-size: var(--wrap-text-40);
+}
+
+.logo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 760px;
+  display: flex;
+  justify-content: center;
+}
+.logoImg {
+  display: block;
+  width: auto;
+  height: var(--space-10);
+  filter: brightness(0) invert(1);
+}

@@ -52,19 +52,19 @@ const QUOTES = [
   {
     review_id: 'rev-p-1',
     text: 'My mentor read my statement three times and never once made me feel behind.',
-    first_name: 'Blessing',
+    first_name: 'Chiamaka',
     recommend_score: 10,
   },
   {
     review_id: 'rev-p-2',
     text: 'I came in with ten schools and left with three I believe in.',
-    first_name: 'Aisha',
+    first_name: 'Halima',
     recommend_score: 10,
   },
   {
     review_id: 'rev-p-3',
     text: 'Honest, kind and specific. I finally knew what to do next.',
-    first_name: 'Yusuf',
+    first_name: 'Tobi',
     recommend_score: 9,
   },
 ];

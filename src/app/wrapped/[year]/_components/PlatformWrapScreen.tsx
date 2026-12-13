@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ErrorScreen } from '@/app/_shell/ErrorScreen';
 import { PlatformShell, PlatformStatus } from '@/app/(app)/wrap/_shell/PlatformShell';
@@ -11,14 +12,19 @@ import {
   type PlatformWrap,
 } from '@/lib/api/data/platformWrap';
 import { retryAfterMinutes } from '@/lib/api/data/errors';
+import { isPreviewing } from '@/lib/api/data/previewStore';
 import { useViewer } from '@/lib/api/data/viewer';
 import { useWrapsCurrent } from '@/lib/api/data/wraps';
 import { track } from '@/lib/analytics/track';
 import { PLATFORM_WRAP_COPY as C } from '@/lib/copy/platformWrap';
+import { cx } from '@/lib/utils/cx';
+import { shareOrCopy } from '@/lib/utils/shareLink';
+import { useCopyText } from '@/lib/utils/useCopyText';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useWrapSound } from '@/lib/wrap/sound';
-import { useWrapFontsReady } from '@/styles/wrap';
-import { platformEditionFor, readFor, type PlatformRead } from './platformRead';
+import { useWrapFontsReady, wrap as w } from '@/styles/wrap';
+import { platformEditionFor, platformShareUrl, readFor, type PlatformRead } from './platformRead';
+import styles from './PlatformWrapScreen.module.css';
 
 /** The share link's referral parameter (`?ref=…`); its value is never sent anywhere. */
 const REF_PARAM = 'ref';
@@ -73,6 +79,41 @@ export function PlatformWrapScreen({ year }: { year: number }) {
     }
   }, [editionKey, surface]);
 
+  // Share (the in-app read only): the share sheet, else a copy; counted unless
+  // an admin is previewing as this member.
+  const { copy } = useCopyText(2000);
+  const handle = member?.slug ?? null;
+  const onShare = useCallback(
+    (say: (text: string) => void) => {
+      if (!editionKey) return;
+      const url = platformShareUrl(window.location.origin, year, handle);
+      void shareOrCopy({ title: C.title(year), text: C.shareText(year), url }, () =>
+        copy(url),
+      ).then((how) => {
+        if (how === 'copy') say(C.shareCopied);
+        if (how === 'failed') say(C.shareFailed);
+        if ((how === 'native' || how === 'copy') && !isPreviewing())
+          track('wrap_platform_shared', {
+            edition: editionKey,
+            method: how === 'native' ? 'share_sheet' : 'copy',
+          });
+      });
+    },
+    [editionKey, year, handle, copy],
+  );
+
+  // A visitor who isn't signed in: "Find a mentor" on the last page (PRD 32).
+  const guest = viewer.kind === 'guest';
+  const bottom = useCallback(
+    ({ isLast }: { isLast: boolean }) =>
+      guest && isLast ? (
+        <Link href="/explore" className={cx(w.btn, w.btnMint, w.focus, styles.cta)}>
+          {C.findMentor}
+        </Link>
+      ) : null,
+    [guest],
+  );
+
   const onSceneEnter = useCallback(
     (key: string, index: number) => {
       if (editionKey)
@@ -118,6 +159,8 @@ export function PlatformWrapScreen({ year }: { year: number }) {
       reduced={reduced}
       sound={sound}
       onSceneEnter={onSceneEnter}
+      onShare={wrap.audience === 'member' ? onShare : undefined}
+      bottom={bottom}
     />
   );
 }

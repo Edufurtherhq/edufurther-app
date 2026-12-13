@@ -1,0 +1,109 @@
+/* PlatformWrap.dc.html s8, on the 540×960 canvas (px are the design's).
+   Navy ink on the paper ground (the frame sets it). The rating is blue-500
+   (4.7:1), the byline slate-700; the stars and the quote marks are drawn
+   pieces (hidden, the heading says it all), in the design's colours. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kicker {
+  position: absolute;
+  left: 40px;
+  top: 96px;
+  font-size: var(--wrap-text-14);
+  color: var(--blue-700);
+}
+
+.rating {
+  position: absolute;
+  left: 40px;
+  top: 128px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+}
+.value {
+  font-size: var(--wrap-text-200);
+  color: var(--blue-500);
+  white-space: nowrap;
+}
+.side {
+  padding-bottom: var(--space-5);
+}
+
+/* Five stars on a pale track, the gold ones over them cut to the rating. */
+.stars {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  color: rgba(9, 22, 35, 0.15);
+}
+.starsFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  color: var(--wrap-gold-500);
+}
+.count {
+  margin-top: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--wrap-text-17);
+  font-weight: var(--weight-semibold);
+}
+
+/* Each quote in the same place; the frame fades one out as the next comes. */
+.quote {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 400px;
+}
+.scene .mark {
+  font-size: var(--wrap-text-160);
+  line-height: 0.6;
+}
+.mark[data-mark='gold'] {
+  color: var(--wrap-gold-500);
+}
+.mark[data-mark='mint'] {
+  color: var(--wrap-mint-bright);
+}
+.mark[data-mark='blue'] {
+  color: var(--blue-500);
+}
+/* The design's 40px, shrunk by --quote-fit for a long quote. */
+.scene .text {
+  margin-top: var(--space-2);
+  font-size: calc(var(--wrap-text-40) * var(--quote-fit, 1));
+  line-height: 1.12;
+}
+.by {
+  margin-top: 22px;
+  font-size: var(--wrap-text-12);
+  color: var(--wrap-slate-700);
+}
+
+/* One pip a quote: the one on screen long and blue. */
+.pips {
+  position: absolute;
+  left: 40px;
+  top: 868px;
+  display: flex;
+  gap: var(--space-2);
+}
+.pip {
+  width: 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(9, 22, 35, 0.2);
+}
+.pip[data-active] {
+  width: 28px;
+  background: var(--blue-500);
+}

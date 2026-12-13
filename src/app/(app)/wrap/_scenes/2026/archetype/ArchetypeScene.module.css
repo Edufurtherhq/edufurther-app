@@ -22,19 +22,10 @@
   );
 }
 .rays {
-  position: absolute;
-  left: 50%;
-  top: 254px;
-  width: 820px;
-  height: 820px;
-  margin: -410px 0 0 -410px;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, 0.55) 0deg 5deg,
-    transparent 5deg 16deg
-  );
-  mask-image: radial-gradient(circle, black 10%, transparent 60%);
+  --rays-y: 254px;
+  --rays-size: 820px;
+  --rays-ink: rgba(255, 255, 255, 0.55);
+  --rays-gap: 16deg;
   --wrap-anim-duration: 50s;
 }
 .sparkles {
@@ -163,11 +154,9 @@
     inset: -200px -700px -260px;
   }
   .rays {
-    left: 924px;
-    top: 390px;
-    width: 1100px;
-    height: 1100px;
-    margin: -550px 0 0 -550px;
+    --rays-x: 924px;
+    --rays-y: 390px;
+    --rays-size: 1100px;
   }
   /* The phone drawing's sparkle field (390×780), centred on the column. */
   .sparkles {
