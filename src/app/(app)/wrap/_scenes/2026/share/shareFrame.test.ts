@@ -1,5 +1,13 @@
 import { goodness, muhammad } from '../sceneTestKit';
-import { clearedFraction, oneIn, pie, selectShare, shareFrame, underZoom } from './shareFrame';
+import {
+  clearedFraction,
+  oneIn,
+  pie,
+  selectShare,
+  shareFrame,
+  shouldReveal,
+  underZoom,
+} from './shareFrame';
 
 describe('share scene maths', () => {
   it('selects the share and the year; null when the mentor has none', () => {
@@ -19,6 +27,13 @@ describe('share scene maths', () => {
     expect(clearedFraction(alpha)).toBe(0.5);
     expect(underZoom(0)).toBe(0.84);
     expect(underZoom(1)).toBe(1);
+  });
+
+  it('reveals when the finger lifts past the threshold, mid-stroke only when nearly all is gone', () => {
+    expect(shouldReveal(0.6, true)).toBe(false);
+    expect(shouldReveal(0.96, true)).toBe(true);
+    expect(shouldReveal(0.43, false)).toBe(true);
+    expect(shouldReveal(0.3, false)).toBe(false);
   });
 
   it('draws the wedge as large as the share, past half with the long arc', () => {

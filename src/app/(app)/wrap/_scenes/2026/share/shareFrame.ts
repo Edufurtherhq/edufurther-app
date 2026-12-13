@@ -9,8 +9,19 @@ export const selectShare = (l: WrapLetter): ShareView => ({
   year: l.edition.year,
 });
 
-/** Cleared past this, the card reveals itself (LetterV2 checkScratch: 0.42). */
+/** Cleared past this when the finger lifts, the card comes off (LetterV2 checkScratch: 0.42). */
 export const REVEAL_AT = 0.42;
+
+/** So much of the card gone there is nothing left to scratch: it reveals even mid-stroke. */
+export const CLEARED_ALL = 0.95;
+
+/**
+ * Whether the card comes off now. Never while the mentor is still scratching
+ * (owner, 13 Dec: "let user finish the scratching"): only once they lift
+ * their finger past REVEAL_AT, or when the card is nearly all gone.
+ */
+export const shouldReveal = (cleared: number, held: boolean) =>
+  held ? cleared >= CLEARED_ALL : cleared > REVEAL_AT;
 
 /** "1 in 3": the share as one minute in every N (at least 1). */
 export const oneIn = (pct: number) => Math.max(1, Math.round(100 / pct));

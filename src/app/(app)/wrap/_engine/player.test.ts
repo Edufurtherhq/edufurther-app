@@ -61,14 +61,20 @@ describe('Player', () => {
     expect(p.getView().index).toBe(0);
   });
 
-  it('moves on at the end of a timeline, through a wipe, then enters the next', () => {
+  it('moves on after a timeline and its reading tail, through a wipe, then enters the next', () => {
     const time = fakeTime();
     const onEnter = vi.fn();
     const p = new Player([scene('a'), scene('b')], { ...config, onEnter }, time.clock);
     p.start();
     time.advance(500);
     expect(p.getView().t).toBeCloseTo(0.5);
-    time.advance(500); // t = 1: moves on, the wipe starts
+    time.advance(500); // t = 1: the reading tail (slideSeconds) starts
+    expect(p.getView()).toMatchObject({ t: 1, wipe: null });
+    // The bar keeps filling across the tail: 1 s animation + 6 s reading.
+    expect(p.getView().bars[0]).toBeCloseTo(1 / 7);
+    time.advance(3000);
+    expect(p.getView().bars[0]).toBeCloseTo(4 / 7);
+    time.advance(3000); // read: moves on, the wipe starts
     expect(p.getView().wipe).not.toBeNull();
     time.advance(WIPE_MS);
     expect(p.getView()).toMatchObject({ index: 1, wipe: null });
@@ -133,25 +139,46 @@ describe('Player', () => {
     expect(p.getCue()).toEqual({});
   });
 
-  it('a timeline that ends while paused moves on once Play is pressed', () => {
+  it('pause freezes the animation and the bar and stops the frames; Play goes on from there', () => {
     const time = fakeTime();
-    const p = new Player([scene('a'), scene('b')], config, time.clock);
+    const p = new Player([scene('a', { durationMs: 2000 }), scene('b')], config, time.clock);
     p.start();
-    p.togglePause();
     time.advance(500);
-    time.advance(600); // past t = 1, paused: no move
-    expect(p.getView()).toMatchObject({ index: 0, wipe: null });
+    const before = p.getView();
     p.togglePause();
-    time.advance(16);
-    expect(p.getView().wipe).not.toBeNull();
+    expect(time.waiting).toBe(false);
+    time.now += 60_000; // a minute paused: no frames, nothing moves
+    expect(p.getView()).toMatchObject({ index: 0, paused: true, t: before.t, bars: before.bars });
+    p.togglePause();
+    expect(time.waiting).toBe(true);
+    time.advance(500);
+    expect(p.getView()).toMatchObject({ index: 0, paused: false, t: 0.5 });
   });
 
-  it('the last scene stops asking for frames once its timeline ends', () => {
+  it('turning a page or answering while paused plays again', () => {
+    const time = fakeTime();
+    const p = new Player([scene('a'), scene('b', { initialMode: 'wait' })], config, time.clock);
+    p.start();
+    p.togglePause();
+    p.next();
+    time.advance(WIPE_MS);
+    expect(p.getView()).toMatchObject({ index: 1, paused: false });
+    p.togglePause();
+    p.setMode('timeline', 1000);
+    expect(p.getView().paused).toBe(false);
+    time.advance(500);
+    expect(p.getView().t).toBeCloseTo(0.5);
+  });
+
+  it('the last scene stops asking for frames once its timeline and reading tail end', () => {
     const time = fakeTime();
     const p = new Player([scene('a')], config, time.clock);
     p.start();
     time.advance(500);
     time.advance(600);
+    expect(time.waiting).toBe(true);
+    time.advance(6000);
+    expect(p.getView().bars).toEqual([1]);
     expect(time.waiting).toBe(false);
   });
 

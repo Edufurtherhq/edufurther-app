@@ -26,7 +26,7 @@ export const WRAP_COPY = {
   // Envelope (scene 0).
   gotMail: (first: string) => `${first}, you've got `,
   mail: 'mail.',
-  arrived: (year: number) => `A letter about your ${year} just arrived.`,
+  arrived: (year: number) => `A letter about your ${year} in mentoring just arrived.`,
   concern: 'To whom it may concern,',
   dear: (first: string) => `Dear ${first},`,
   envelopeBody: "You've been part of so many stories this year. It's time we told yours.",
