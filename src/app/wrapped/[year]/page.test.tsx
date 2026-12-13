@@ -34,10 +34,10 @@ describe('/wrapped/[year] while the switch is off', () => {
     expect(meta.title).toEqual({ absolute: 'EduFurther 2026 Wrapped' });
   });
 
-  it('a failed read leaves the page to its own error state', async () => {
+  it('a failed read renders nothing and names nothing, so nothing is cached', async () => {
     read.mockResolvedValue({ kind: 'failed' });
-    await expect(WrappedPage(params('2026'))).resolves.toBeTruthy();
-    expect(notFound).not.toHaveBeenCalled();
+    await expect(WrappedPage(params('2026'))).rejects.toThrow('Platform wrap read failed');
+    expect(await generateMetadata(params('2026'))).toEqual({});
   });
 
   it('a year that is not a year is a 404 without a read', async () => {

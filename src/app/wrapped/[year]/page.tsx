@@ -23,23 +23,21 @@ export function generateStaticParams() {
 const yearOf = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : null);
 
 /**
- * Whether the backend's switch is off for `year`: one public read per request,
- * shared by the metadata and the page. Only a definite 404 counts as off; a
- * failed read leaves the page to its own error state.
+ * The public read for `year`, once per request, shared by the metadata and the
+ * page: `ok` (switched on), `off` (the server's 404) or `failed`.
  */
-const isOff = cache(
-  async (year: number) =>
-    (await readPlatformPreviewOnServer(year, await mockOrigin())).kind === 'off',
+const readSwitch = cache(
+  async (year: number) => (await readPlatformPreviewOnServer(year, await mockOrigin())).kind,
 );
 
 /**
  * The share card's words. The words are the same for every visitor and name
  * no one; the picture is opengraph-image.tsx (figures only). While the switch
- * is off there are none: the wrap's name must not show before it goes live.
+ * is off, or the read fails, there are none: the wrap's name must not show before it goes live.
  */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const year = yearOf((await params).year);
-  if (year === null || (await isOff(year))) return {};
+  if (year === null || (await readSwitch(year)) !== 'ok') return {};
   const title = C.title(year);
   const description = C.description(year);
   return {
@@ -59,6 +57,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  */
 export default async function WrappedPage({ params }: Params) {
   const year = yearOf((await params).year);
-  if (year === null || (await isOff(year))) notFound();
+  if (year === null) notFound();
+  const state = await readSwitch(year);
+  if (state === 'off') notFound();
+  // A failed read proves nothing either way: throw rather than render, so the
+  // cache keeps the last good page (or the visitor gets the error page) and a
+  // switched-off wrap's name is never cached from a backend hiccup.
+  if (state === 'failed') throw new Error('Platform wrap read failed');
   return <PlatformWrapScreen year={year} />;
 }
