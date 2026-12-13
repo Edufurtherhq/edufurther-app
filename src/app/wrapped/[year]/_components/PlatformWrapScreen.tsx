@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ErrorScreen } from '@/app/_shell/ErrorScreen';
 import { PlatformShell, PlatformStatus } from '@/app/(app)/wrap/_shell/PlatformShell';
+import type { WrapLayout } from '@/app/(app)/wrap/_shell/wrapLayout';
 import { platformDesignFor, resolvePlatformScenes } from '@/app/(app)/wrap/_scenes';
 import {
   usePlatformWrap,
@@ -104,14 +105,26 @@ export function PlatformWrapScreen({ year }: { year: number }) {
 
   // A visitor who isn't signed in: "Find a mentor" on the last page (PRD 32).
   const guest = viewer.kind === 'guest';
+  // On the card it sits on the canvas; in Wide, in the bar's left column.
   const bottom = useCallback(
-    ({ isLast }: { isLast: boolean }) =>
+    ({ isLast, layout }: { isLast: boolean; layout: WrapLayout }) =>
       guest && isLast ? (
-        <Link href="/explore" className={cx(w.btn, w.btnMint, w.focus, styles.cta)}>
+        <Link
+          href="/explore"
+          className={cx(w.btn, w.btnMint, w.focus, layout === 'wide' ? styles.ctaWide : styles.cta)}
+        >
           {C.findMentor}
         </Link>
       ) : null,
     [guest],
+  );
+
+  // Card or Wide, chosen on a large screen (useWrapLayout skips a preview).
+  const onLayoutChange = useCallback(
+    (layout: WrapLayout) => {
+      if (editionKey) track('wrap_layout_changed', { edition: editionKey, layout });
+    },
+    [editionKey],
   );
 
   const onSceneEnter = useCallback(
@@ -161,6 +174,7 @@ export function PlatformWrapScreen({ year }: { year: number }) {
       onSceneEnter={onSceneEnter}
       onShare={wrap.audience === 'member' ? onShare : undefined}
       bottom={bottom}
+      onLayoutChange={onLayoutChange}
     />
   );
 }

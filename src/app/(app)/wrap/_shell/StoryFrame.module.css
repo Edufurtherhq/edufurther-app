@@ -266,6 +266,12 @@
   top: 44px;
   left: var(--wide-pad);
   right: calc(var(--wide-pad) - 10px);
+  align-items: center;
+}
+/* The Platform wrap's label, beside its controls. */
+.letter[data-layout='wide'] .label {
+  margin: 0 var(--space-3) 0 0;
+  align-self: center;
 }
 .letter[data-layout='wide'] .logo {
   height: 22px;

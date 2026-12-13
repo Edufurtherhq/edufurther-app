@@ -12,3 +12,10 @@
   width: auto;
   text-decoration: none;
 }
+
+/* Wide: in the bar's left column (WideBar), at its own width. */
+.ctaWide.ctaWide {
+  width: auto;
+  padding-inline: var(--space-8);
+  text-decoration: none;
+}

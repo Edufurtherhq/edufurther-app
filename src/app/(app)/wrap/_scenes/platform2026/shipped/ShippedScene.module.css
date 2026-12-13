@@ -67,3 +67,30 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The period and the heading left; the list right. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .scene .head,
+  .list {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .scene .head {
+    grid-area: 3 / 1;
+    margin-top: var(--space-3);
+  }
+  .list {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+  }
+}

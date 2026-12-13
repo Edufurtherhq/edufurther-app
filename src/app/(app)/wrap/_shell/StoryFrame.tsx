@@ -65,7 +65,8 @@ export type StorySound = {
  * phone with sound, pause and Close top right and arrows beside it on wide
  * screens. `platform` (PlatformWrap.dc.html): the 540×960 canvas, its label
  * top right ("2026 Wrapped"), Replay and Pause bottom right, no sound and no
- * Close (it is a page; Back leaves it), arrows only on focus. Its `share`
+ * Close (it is a page; Back leaves it), arrows only on focus (in Wide, the
+ * controls sit by the label and the arrows bottom right). Its `share`
  * (the in-app page only) adds a Share button before Replay; it says how the
  * share went with the frame's toast.
  */
@@ -117,10 +118,10 @@ export type StoryFrameProps<L> = {
   /** The story's writes (the letter's goals and seal). Absent: kept here only. */
   writes?: LetterWrites;
   /**
-   * `wide`: the letter fills the window (OptionB.dc.html): chrome along the
+   * `wide`: the story fills the window (OptionB.dc.html): chrome along the
    * top and bottom, a scene with a wide arrangement on its two-column canvas,
-   * any other centred as its phone drawing. The Platform wrap is always the
-   * card (wrapLayout.ts).
+   * any other centred as its card drawing (wrapLayout.ts). The Platform
+   * chrome's controls join its label top right, as the letter's are.
    */
   layout?: WrapLayout;
   /**
@@ -159,7 +160,7 @@ export function StoryFrame<L>({
   suspended = false,
 }: StoryFrameProps<L>) {
   const platform = chrome.kind === 'platform' ? chrome : null;
-  const wide = layout === 'wide' && !platform;
+  const wide = layout === 'wide';
   const fit = useFit(platform ? PLATFORM_CANVAS : LETTER, platform ? null : STAGE);
   const viewport = useViewport();
   const [toast, setToast] = useTimedToast<{ text: string; stamp: number }>(TOAST_MS);
@@ -328,6 +329,35 @@ export function StoryFrame<L>({
       }}
     />
   );
+  // The Platform chrome's own controls: bottom right on the card, beside its
+  // label top right in Wide (where the page arrows take the bottom right).
+  const platformControls = platform && (
+    <>
+      {platform.share && (
+        <IconButton
+          className={cx(styles.ibtn, styles.ctl, wrap.focus)}
+          glyph={22}
+          icon="ios_share"
+          aria-label={platform.share.label}
+          onClick={() => {
+            sound.play(EVENT_CUES.tap);
+            platform.share?.onShare(say);
+          }}
+        />
+      )}
+      <IconButton
+        className={cx(styles.ibtn, styles.ctl, wrap.focus)}
+        glyph={22}
+        icon="replay"
+        aria-label={platform.replay}
+        onClick={() => {
+          sound.play(EVENT_CUES.tap);
+          player.replay();
+        }}
+      />
+      {pause}
+    </>
+  );
   const ground = scene.ground(t);
   const tone = GROUND_TONE[ground];
   const isLast = index === scenes.length - 1;
@@ -339,9 +369,9 @@ export function StoryFrame<L>({
     '--stage-h': `${fit.h}px`,
   } as CSSProperties;
 
-  // Wide: the scene's drawing (two columns if it has them, else its phone
+  // Wide: the scene's drawing (two columns if it has them, else its card
   // page) scaled into the band between the chrome.
-  const drawing = scene.wide ? WIDE_SCENE : LETTER;
+  const drawing = scene.wide ? WIDE_SCENE : platform ? PLATFORM_CANVAS : LETTER;
   const wf = fitWide(viewport.w, viewport.h, drawing);
   const wideVars = {
     '--wide-pad': `${wf.padX}px`,
@@ -440,7 +470,12 @@ export function StoryFrame<L>({
 
       <div className={styles.top}>
         <BrandLogo width={120} height={16} className={styles.logo} alt="EduFurther" />
-        {platform ? (
+        {platform && wide ? (
+          <div className={styles.controls}>
+            <span className={cx(wrap.mono, styles.label)}>{platform.label}</span>
+            {platformControls}
+          </div>
+        ) : platform ? (
           <span className={cx(wrap.mono, styles.label)}>{platform.label}</span>
         ) : (
           <div className={styles.controls}>
@@ -464,33 +499,7 @@ export function StoryFrame<L>({
         )}
       </div>
 
-      {platform && (
-        <div className={styles.corner}>
-          {platform.share && (
-            <IconButton
-              className={cx(styles.ibtn, styles.ctl, wrap.focus)}
-              glyph={22}
-              icon="ios_share"
-              aria-label={platform.share.label}
-              onClick={() => {
-                sound.play(EVENT_CUES.tap);
-                platform.share?.onShare(say);
-              }}
-            />
-          )}
-          <IconButton
-            className={cx(styles.ibtn, styles.ctl, wrap.focus)}
-            glyph={22}
-            icon="replay"
-            aria-label={platform.replay}
-            onClick={() => {
-              sound.play(EVENT_CUES.tap);
-              player.replay();
-            }}
-          />
-          {pause}
-        </div>
-      )}
+      {platform && !wide && <div className={styles.corner}>{platformControls}</div>}
 
       {bottom?.({
         layout: wide ? 'wide' : 'card',

@@ -191,3 +191,53 @@
   line-height: 1.08;
   text-align: center;
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). Phase A: the count and the share line left, the cell grid and its legend right. Phase B: the caption left, the clock and the average right. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr repeat(3, auto) 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .booked,
+  .share,
+  .caption {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .booked {
+    grid-area: 3 / 1;
+    margin-top: var(--space-3);
+  }
+  .share {
+    grid-area: 4 / 1;
+    margin-top: var(--space-8);
+  }
+  .caption {
+    grid-area: 3 / 1 / 5 / 2;
+    align-self: center;
+    text-align: left;
+  }
+  /* The grid the column's width (its cells grow with it). */
+  .grid,
+  .scene .legend {
+    left: 0;
+    translate: var(--wrap-wide-platform-x) -190px;
+  }
+  .grid {
+    width: 540px;
+  }
+  .scene .legend {
+    top: 632px;
+  }
+  .average {
+    left: calc(var(--wrap-wide-col) + var(--wrap-wide-gutter));
+    top: 50%;
+    translate: 0 -50%;
+  }
+}

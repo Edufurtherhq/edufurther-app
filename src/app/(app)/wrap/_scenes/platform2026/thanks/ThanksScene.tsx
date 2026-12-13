@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { PLATFORM_WRAP_COPY as C } from '@/lib/copy/platformWrap';
 import { cx } from '@/lib/utils/cx';
@@ -7,7 +8,7 @@ import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
 import { px } from '../motion';
 import ty from '../type.module.css';
-import { faceSlot, reducedTime, thanksFrame, type ThanksView } from './thanksFrame';
+import { faceRows, faceSlot, reducedTime, thanksFrame, type ThanksView } from './thanksFrame';
 import styles from './ThanksScene.module.css';
 
 /**
@@ -45,7 +46,11 @@ export function ThanksScene({ t, reduced, dwell = 0, view }: SceneProps<ThanksVi
         <span className={cx(wrap.ital, ty.ital, styles.lineEnd)}>{C.thanksSayEnd}</span>
       </div>
 
-      <div aria-hidden>
+      <div
+        className={styles.faces}
+        style={{ '--face-rows': faceRows(view.faces.length) } as CSSProperties}
+        aria-hidden
+      >
         {view.faces.map((m, i) => {
           const slot = faceSlot(i);
           const k = f.faces[i]!;

@@ -81,3 +81,30 @@
   font-size: var(--wrap-text-30);
   text-align: center;
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The kicker, count and caption left; the network and its hub right (moved whole: drawn in canvas px). ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .head,
+  .caption {
+    position: static;
+  }
+  .head {
+    grid-area: 2 / 1;
+  }
+  .caption {
+    grid-area: 3 / 1;
+    margin-top: var(--space-8);
+    text-align: left;
+  }
+  .net,
+  .mark {
+    translate: var(--wrap-wide-platform-x) -195px;
+  }
+}

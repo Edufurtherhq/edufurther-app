@@ -1,7 +1,7 @@
 /**
- * How the letter lays out (owner, 13 Dec): the centred phone card, the
- * designed layout and everyone's default, or the two-column full-window page,
- * which a mentor may choose on a large screen.
+ * How a wrap lays out (owner, 13 Dec; the Platform wrap too, PRD 32 PR 7f):
+ * the centred phone card, the designed layout and everyone's default, or the
+ * two-column full-window page, which a reader may choose on a large screen.
  */
 export type WrapLayout = 'card' | 'wide';
 
@@ -10,7 +10,10 @@ export const WRAP_LAYOUTS: readonly WrapLayout[] = ['card', 'wide'];
 /** Everyone starts here, large screens included. */
 export const DEFAULT_LAYOUT: WrapLayout = 'card';
 
-/** The device's saved choice: a layout name only, nothing personal. */
+/**
+ * The device's saved choice: a layout name only, nothing personal. One key
+ * for the letter and the Platform wrap (useWrapLayout).
+ */
 export const LAYOUT_STORAGE_KEY = 'ef-wrap-layout';
 
 /**

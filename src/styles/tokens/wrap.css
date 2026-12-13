@@ -158,6 +158,9 @@
      apart (wrap/_shell/wrapLayout.ts). */
   --wrap-wide-gutter: 96px;
   --wrap-wide-col: 552px;
+  /* The Platform wrap's 540-wide card drawing centred in that right column:
+     a picture drawn in its canvas px moves there whole (PR 7f). */
+  --wrap-wide-platform-x: calc(var(--wrap-wide-col) * 1.5 + var(--wrap-wide-gutter) - 270px);
 
   /* Half sizes: the final letter's "With thanks from" line (8.5px) and the
      recap tile labels and goals stamp (9.5px), LetterV2.dc.html. */

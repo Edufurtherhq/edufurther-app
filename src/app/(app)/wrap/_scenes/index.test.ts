@@ -1,7 +1,15 @@
 import { toWrapLetter } from '@/lib/api/data/wraps';
 import { goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
-import { designFor, resolveScenes, WIDE_2026, withWide } from './index';
+import {
+  designFor,
+  platformDesignFor,
+  resolveScenes,
+  WIDE_2026,
+  WIDE_PLATFORM_2026,
+  withWide,
+} from './index';
 import { REGISTRY_2026 } from './2026/registry';
+import { PLATFORM_2026 } from './platform2026/registry';
 
 describe('scene registry', () => {
   it('picks the 2026 design for v2 and v3, and nothing for an unknown version', () => {
@@ -69,6 +77,22 @@ describe('scene registry', () => {
       expect(flagged.minutes?.wide).toBe(true);
       expect(REGISTRY_2026.minutes?.wide).toBeUndefined();
       expect(flagged.rating).toBe(REGISTRY_2026.rating);
+    });
+  });
+
+  describe('the Platform wrap’s wide arrangements (PR 7f)', () => {
+    it('flags every Platform scene but the outro, in every version that picks the design', () => {
+      for (const v of ['v1', 'v2', 'v3']) {
+        const { registry, order } = platformDesignFor(v)!;
+        const wide = order.filter((k) => registry[k]?.wide);
+        expect(wide).toEqual(order.filter((k) => k !== 'outro'));
+        expect(registry.outro?.wide).toBeFalsy();
+      }
+    });
+
+    it('names only scenes the design has, and leaves its registry as it was', () => {
+      for (const k of WIDE_PLATFORM_2026) expect(PLATFORM_2026.registry[k]).toBeDefined();
+      expect(PLATFORM_2026.registry.title?.wide).toBeUndefined();
     });
   });
 });
