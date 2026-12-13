@@ -23,7 +23,7 @@ describe('MinutesScene', () => {
     render(<MinutesScene t={1} reduced={false} view={view} ctl={ctl} />);
     fireEvent.change(screen.getByRole('slider'), { target: { value: '2100' } });
     await userEvent.click(screen.getByRole('button', { name: "Let's see" }));
-    expect(ctl.answer).toHaveBeenCalledWith(2100);
+    expect(ctl.answer).toHaveBeenCalledWith(2100, { correct: true });
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true });
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', ANSWER_MS);
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();

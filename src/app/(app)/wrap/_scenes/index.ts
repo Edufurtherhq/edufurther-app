@@ -1,6 +1,6 @@
 import type { PlatformWrap } from '@/lib/api/data/platformWrap';
 import type { WrapLetter } from '@/lib/api/data/wraps';
-import type { SceneEntry, SceneRegistry } from '../_engine/types';
+import type { MountOffscreen, SceneEntry, SceneRegistry } from '../_engine/types';
 import { BAR_FROM_2026, REGISTRY_2026 } from './2026/registry';
 import { PLATFORM_2026 } from './platform2026/registry';
 
@@ -8,12 +8,12 @@ type Design = {
   registry: SceneRegistry<WrapLetter>;
   barFrom: string;
   /** Saves the final letter page as an image (the Download button). */
-  saveLetter?: (letter: WrapLetter) => Promise<void>;
+  saveLetter?: (letter: WrapLetter, mount: MountOffscreen) => Promise<void>;
 };
 
 /** The 2026 letter's PNG: its drawing code loads only when Download is pressed. */
-const saveLetter2026 = (l: WrapLetter) =>
-  import('./2026/letter/letterPng').then((m) => m.downloadLetterPng(l));
+const saveLetter2026 = (l: WrapLetter, mount: MountOffscreen) =>
+  import('./2026/letter/letterImage').then((m) => m.downloadLetterPng(l, mount));
 
 /**
  * The 2026 scenes with a wide arrangement (wide-screen PRs 1 to 3). Kept

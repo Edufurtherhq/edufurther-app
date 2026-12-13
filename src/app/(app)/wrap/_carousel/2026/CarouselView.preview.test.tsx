@@ -16,7 +16,7 @@ const SLOW = { timeout: 8000 };
  */
 // The capture needs a real browser: its seam answers with a tiny real JPEG.
 vi.mock('@/lib/vendor/screenshot', () => ({
-  captureJpeg: async () =>
+  captureImage: async () =>
     new Uint8Array([
       0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x05, 0x46, 0x04, 0x38, 0x03, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0xff, 0xd9,
@@ -63,6 +63,9 @@ const writes = () =>
 describe('CarouselView in a preview', () => {
   it('outside a preview, Copy is counted (the guard is what stops it below)', async () => {
     await drive();
+    expect(sink.capture).toHaveBeenCalledWith('wrap_carousel_opened', {
+      edition: expect.any(String),
+    });
     expect(sink.capture).toHaveBeenCalledWith('wrap_post_copied', expect.any(Object));
     expect(sink.capture).toHaveBeenCalledWith('wrap_carousel_downloaded', expect.any(Object));
   });

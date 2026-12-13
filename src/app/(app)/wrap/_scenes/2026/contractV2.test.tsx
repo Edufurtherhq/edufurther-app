@@ -191,7 +191,7 @@ describe('topics (v2)', () => {
     const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
     expect(screen.getAllByRole('button')).toHaveLength(5);
     fireEvent.click(screen.getByRole('button', { name: 'Test preparation' }));
-    expect(ctl.answer).toHaveBeenCalledWith('test-preparation');
+    expect(ctl.answer).toHaveBeenCalledWith('test-preparation', { correct: false });
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
     rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
     expect(screen.getByText('15 sessions')).toBeInTheDocument();

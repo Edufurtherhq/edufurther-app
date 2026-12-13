@@ -1,5 +1,5 @@
 /* The final letter (LetterV2.dc.html scene 11) on the 390×780 paper canvas.
-   letterPng.ts draws the same page for the download: keep the two in step. */
+   letterImage.tsx captures this same scene, at rest, for the PNG download. */
 
 .scene {
   position: absolute;
@@ -16,8 +16,7 @@
   color: var(--navy-900);
   box-shadow: 0 24px 40px -24px rgba(9, 22, 35, 0.45);
   overflow: hidden;
-  /* The design's page sets no line height: browser normal, which the PNG
-     (letterLayout.ts) measures the same way. */
+  /* The design's page sets no line height: browser normal. */
   line-height: normal;
 }
 .stripe {

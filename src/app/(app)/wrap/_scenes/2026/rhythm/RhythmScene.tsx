@@ -73,7 +73,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
     ctl.cueState({ done: true, wrong });
     setPicked(iso);
     ctl.setMode('timeline', ANSWER_MS);
-    ctl.answer(iso);
+    ctl.answer(iso, { correct: !wrong });
   };
 
   if (!answered) {

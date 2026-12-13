@@ -100,7 +100,7 @@ export type StoryFrameProps<L> = {
   chrome?: StoryChrome;
   onSceneEnter?: (key: string, index: number) => void;
   /** A scene's quiz answer, with the key of the scene on screen. */
-  onAnswer?: (key: string, answer: number | string) => void;
+  onAnswer?: (key: string, answer: number | string, correct?: boolean) => void;
   /** The story's own bottom bar (the letter: Download / Share), or nothing. */
   bottom?: (args: StoryBottomArgs) => ReactNode;
   /** The story's writes (the letter's goals and seal). Absent: kept here only. */
@@ -229,10 +229,10 @@ export function StoryFrame<L>({
   // for this playback so going back to the quiz shows it again.
   // (A stable Map, held once; read only in handlers and a scene's first render.)
   const [answers] = useState(() => new Map<string, number | string>());
-  const answerTo = useLatest((a: number | string, send: boolean) => {
+  const answerTo = useLatest((a: number | string, send: boolean, correct?: boolean) => {
     if (!scene) return;
     answers.set(scene.key, a);
-    if (send) onAnswer?.(scene.key, a);
+    if (send) onAnswer?.(scene.key, a, correct);
   });
   const ctl: SceneControls = useMemo(
     () => ({
@@ -245,7 +245,7 @@ export function StoryFrame<L>({
       toast: say,
       saveGoals: writes.saveGoals,
       seal: writes.seal,
-      answer: (a, opts) => answerTo.current(a, opts?.send ?? true),
+      answer: (a, opts) => answerTo.current(a, opts?.send ?? true, opts?.correct),
       answered: (key) => answers.get(key),
     }),
     [player, sound, say, writes, answerTo, answers],

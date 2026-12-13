@@ -56,7 +56,7 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
     ctl.cueState({ done: true });
     setAnswered(true);
     ctl.setMode('timeline', ANSWER_MS);
-    ctl.answer(guess);
+    ctl.answer(guess, { correct: isClose(guess, view.minutes, quiz.tolerance) });
   };
 
   if (!answered) {
