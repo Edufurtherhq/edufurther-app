@@ -15,9 +15,11 @@
   color: var(--mint-200);
 }
 
-/* The count, drawn for one digit: more shrink to its width (--wrap-fit). */
+/* The count, drawn for one digit: more shrink to its width (--wrap-fit).
+   Proportional digits, as drawn (the design sets no tabular figures here). */
 .count {
   position: absolute;
+  white-space: nowrap;
   left: 24px;
   top: 118px;
   font-size: calc(var(--wrap-text-400) * var(--wrap-fit, 1));

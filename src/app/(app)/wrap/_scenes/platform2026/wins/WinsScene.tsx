@@ -34,7 +34,7 @@ export function WinsScene({ t, reduced, view }: SceneProps<WinsView>) {
       </div>
 
       <div
-        className={cx(wrap.disp, ty.disp, ty.figure, styles.count)}
+        className={cx(wrap.disp, ty.disp, styles.count)}
         style={
           {
             '--wrap-fit': figureFit(wins, 1),

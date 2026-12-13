@@ -142,7 +142,7 @@ export function platformWrapFixture(): WirePlatformWrap {
     content: {
       wins: 318,
       // The Wins caption, as the PRD's content file writes it.
-      wins_line: 'Three hundred futures and counting, officially unlocked.',
+      wins_line: '318 futures, officially unlocked.',
       shipped_period: 'Aug - Nov 2026',
       journeys_line: null,
       shipped: [
