@@ -14,6 +14,7 @@ import type { LetterWrites, SceneControls, SceneEntry, SoundPort } from '../_eng
 import { LayoutSwitch } from './LayoutSwitch';
 import { StoryFrame, type StoryFrameCopy, type StorySound } from './StoryFrame';
 import { useWrapLayout } from './useWrapLayout';
+import { WideBar } from './WideBar';
 import type { WrapLayout } from './wrapLayout';
 import styles from './LetterShell.module.css';
 
@@ -117,22 +118,7 @@ export function LetterShell<L>({
   }, [sharing]);
   useFocusTrap(dialogRef, sharing ? back : onClose);
   const barAt = scenes.findIndex((s) => s.key === barFrom);
-  const { layout, canSwitch, choose } = useWrapLayout(onLayoutChange);
-  // The switch moves with the layout (top-left on the card, in Wide's bottom
-  // bar), so the new one takes the focus the chosen button had.
-  const refocusSwitch = useRef(false);
-  const chooseLayout = useCallback(
-    (next: WrapLayout) => {
-      if (next !== layout) refocusSwitch.current = true;
-      choose(next);
-    },
-    [layout, choose],
-  );
-  const claimSwitchFocus = useCallback(() => {
-    const claim = refocusSwitch.current;
-    refocusSwitch.current = false;
-    return claim;
-  }, []);
+  const { layout, canSwitch, choose, claimFocus } = useWrapLayout(onLayoutChange);
 
   const [busy, setBusy] = useState(false);
   const [pageBusy, setPageBusy] = useState<PageAction | null>(null);
@@ -211,73 +197,77 @@ export function LetterShell<L>({
               // can never run into Download, Share or the arrows.
               const switchHere = at === 'wide' && canSwitch;
               if (!actions && !switchHere) return null;
+              const buttons = actions && (
+                <>
+                  {onDownload && (
+                    <button
+                      type="button"
+                      className={cx(styles.download, wrap.focus)}
+                      // Wide: the label is drawn (OptionB), and names it.
+                      aria-label={at === 'wide' ? undefined : downloadName}
+                      aria-busy={downloadBusy || undefined}
+                      aria-disabled={downloadBusy || undefined}
+                      onClick={() =>
+                        void (perPage ? runPage(key, 'download', answered, say) : download(say))
+                      }
+                    >
+                      <Icon name="download" size={24} />
+                      {at === 'wide' && downloadName}
+                    </button>
+                  )}
+                  {perPage && (
+                    <button
+                      type="button"
+                      className={cx(styles.share, wrap.focus)}
+                      aria-busy={pageBusy === 'share' || undefined}
+                      aria-disabled={pageBusy === 'share' || undefined}
+                      onClick={() => void runPage(key, 'share', answered, say)}
+                    >
+                      <Icon name="ios_share" size={22} />
+                      {C.sharePage}
+                    </button>
+                  )}
+                  {!perPage && carousel && (
+                    <button
+                      ref={shareRef}
+                      type="button"
+                      className={cx(
+                        styles.share,
+                        wrap.focus,
+                        sealed && isLast && styles.sharePrimary,
+                      )}
+                      onClick={() => {
+                        sound.play(EVENT_CUES.tap);
+                        setSharing(true);
+                      }}
+                    >
+                      <Icon name="ios_share" size={22} />
+                      {C.share}
+                    </button>
+                  )}
+                </>
+              );
+              if (at !== 'wide') return <div className={styles.bottom}>{buttons}</div>;
               return (
-                <div className={cx(styles.bottom, at === 'wide' && styles.bottomWide)}>
-                  {actions && (
-                    <div className={styles.actions}>
-                      {onDownload && (
-                        <button
-                          type="button"
-                          className={cx(styles.download, wrap.focus)}
-                          // Wide: the label is drawn (OptionB), and names it.
-                          aria-label={at === 'wide' ? undefined : downloadName}
-                          aria-busy={downloadBusy || undefined}
-                          aria-disabled={downloadBusy || undefined}
-                          onClick={() =>
-                            void (perPage ? runPage(key, 'download', answered, say) : download(say))
-                          }
-                        >
-                          <Icon name="download" size={24} />
-                          {at === 'wide' && downloadName}
-                        </button>
-                      )}
-                      {perPage && (
-                        <button
-                          type="button"
-                          className={cx(styles.share, wrap.focus)}
-                          aria-busy={pageBusy === 'share' || undefined}
-                          aria-disabled={pageBusy === 'share' || undefined}
-                          onClick={() => void runPage(key, 'share', answered, say)}
-                        >
-                          <Icon name="ios_share" size={22} />
-                          {C.sharePage}
-                        </button>
-                      )}
-                      {!perPage && carousel && (
-                        <button
-                          ref={shareRef}
-                          type="button"
-                          className={cx(
-                            styles.share,
-                            wrap.focus,
-                            sealed && isLast && styles.sharePrimary,
-                          )}
-                          onClick={() => {
-                            sound.play(EVENT_CUES.tap);
-                            setSharing(true);
-                          }}
-                        >
-                          <Icon name="ios_share" size={22} />
-                          {C.share}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {switchHere && (
-                    <LayoutSwitch
-                      layout={layout}
-                      onChoose={chooseLayout}
-                      claimFocus={claimSwitchFocus}
-                      inBar
-                      className={styles.barSwitch}
-                    />
-                  )}
-                </div>
+                <WideBar
+                  className={styles.bottomWide}
+                  start={buttons}
+                  middle={
+                    switchHere && (
+                      <LayoutSwitch
+                        layout={layout}
+                        onChoose={choose}
+                        claimFocus={claimFocus}
+                        inBar
+                      />
+                    )
+                  }
+                />
               );
             }}
           />
           {canSwitch && layout !== 'wide' && (
-            <LayoutSwitch layout={layout} onChoose={chooseLayout} claimFocus={claimSwitchFocus} />
+            <LayoutSwitch layout={layout} onChoose={choose} claimFocus={claimFocus} />
           )}
         </div>
         {sharing && carousel?.(back)}

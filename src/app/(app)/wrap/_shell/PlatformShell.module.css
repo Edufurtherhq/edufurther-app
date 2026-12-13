@@ -1,6 +1,8 @@
 /* The Platform wrap's page: the story on the wrap's navy, centred, filling
-   the window (the frame scales itself to fit: StoryFrame, useFit). */
+   the window (the frame scales itself to fit: StoryFrame, useFit). Wide
+   fills it instead (StoryFrame .wideFit, placed against this page). */
 .page {
+  position: relative;
   min-height: 100dvh;
   display: grid;
   place-items: center;

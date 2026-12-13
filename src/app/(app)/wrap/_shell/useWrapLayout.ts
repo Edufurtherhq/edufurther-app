@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { usePreview } from '@/lib/api/data/preview';
 import { useDeviceChoice } from '@/lib/utils/deviceFlag';
 import { useViewport } from './useFit';
@@ -19,11 +19,19 @@ export type WrapLayoutState = {
   canSwitch: boolean;
   /** Saves the choice on this device and reports it. */
   choose: (layout: WrapLayout) => void;
+  /**
+   * True once after a choice changed the layout: the switch moves with it
+   * (top-left on the card, in Wide's bottom bar), so the new one takes the
+   * focus the chosen button had (LayoutSwitch `claimFocus`).
+   */
+  claimFocus: () => boolean;
 };
 
 /**
- * The letter's layout for this window: the device's saved choice on a large
- * screen, the card everywhere else. In Preview as user the choice lasts for
+ * A wrap's layout for this window (the mentor letter and the Platform wrap):
+ * the device's saved choice on a large screen, the card everywhere else. One
+ * choice for both: it says how this screen likes a wrap drawn, and holds a
+ * layout name only, so a signed-out visitor's is as safe as a mentor's. In Preview as user the choice lasts for
  * the visit (useDeviceChoice writes nothing) and is not reported, so an
  * admin's choice never lands on the previewed mentor or in their metrics.
  */
@@ -32,13 +40,20 @@ export function useWrapLayout(onChange?: (layout: WrapLayout) => void): WrapLayo
   const [saved, save] = useDeviceChoice(LAYOUT_STORAGE_KEY, WRAP_LAYOUTS, DEFAULT_LAYOUT);
   const previewing = usePreview().sessionId !== null;
   const layout = decideLayout(saved, w, h);
+  const refocus = useRef(false);
   const choose = useCallback(
     (next: WrapLayout) => {
+      if (next !== layout) refocus.current = true;
       if (next === saved) return;
       save(next);
       if (!previewing) onChange?.(next);
     },
-    [saved, save, previewing, onChange],
+    [layout, saved, save, previewing, onChange],
   );
-  return { layout, canSwitch: isWideWindow(w, h), choose };
+  const claimFocus = useCallback(() => {
+    const claim = refocus.current;
+    refocus.current = false;
+    return claim;
+  }, []);
+  return { layout, canSwitch: isWideWindow(w, h), choose, claimFocus };
 }

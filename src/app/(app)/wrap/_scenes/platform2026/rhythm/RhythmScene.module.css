@@ -110,3 +110,37 @@
   font-size: var(--wrap-text-11);
   letter-spacing: 0;
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The kicker, the day line and the month strip left; the week's bars right, taller. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr repeat(3, auto) 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .dayLine,
+  .monthBlock,
+  .days {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .dayLine {
+    grid-area: 3 / 1;
+    margin-top: var(--space-4);
+  }
+  .monthBlock {
+    grid-area: 4 / 1;
+    margin-top: var(--space-12);
+  }
+  .days {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    height: 420px;
+    gap: var(--space-4);
+  }
+}

@@ -105,3 +105,33 @@
   background: var(--navy-900);
   transform-origin: 0 50%;
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The kicker and the top topic's card left; the other topics' bars right. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .list {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  /* Still the box its ring and icon are placed in. */
+  .card {
+    position: relative;
+    inset: auto;
+    grid-area: 3 / 1;
+    margin-top: var(--space-4);
+  }
+  .list {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    gap: var(--space-6);
+  }
+}

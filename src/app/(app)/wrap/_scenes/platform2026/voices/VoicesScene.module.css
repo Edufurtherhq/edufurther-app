@@ -107,3 +107,35 @@
   width: 28px;
   background: var(--blue-500);
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The kicker and the rating left; the quotes right, one at a time in one place, the pips under them. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .rating {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .rating {
+    grid-area: 3 / 1;
+    margin-top: var(--space-3);
+  }
+  .quote {
+    left: calc(var(--wrap-wide-col) + var(--wrap-wide-gutter));
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .pips {
+    left: calc(var(--wrap-wide-col) + var(--wrap-wide-gutter));
+    top: auto;
+    bottom: 120px;
+  }
+}

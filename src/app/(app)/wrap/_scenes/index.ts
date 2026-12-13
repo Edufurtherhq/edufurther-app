@@ -120,14 +120,41 @@ export type PlatformDesign = {
 };
 
 /**
+ * The 2026 Platform scenes with a wide arrangement (PR 7f, the letter's Wide
+ * pattern: words left, the picture right). Not wide: the outro, one sentence
+ * read top to bottom inside its airmail border; it shows its card drawing,
+ * centred.
+ */
+export const WIDE_PLATFORM_2026: ReadonlySet<string> = new Set([
+  'title',
+  'mentees',
+  'mentors',
+  'pairs',
+  'minutes',
+  'sessions',
+  'topics',
+  'journeys',
+  'rhythm',
+  'wins',
+  'voices',
+  'shipped',
+  'thanks',
+]);
+
+const WIDE_PLATFORM_DESIGN_2026: PlatformDesign = {
+  ...PLATFORM_2026,
+  registry: withWide(PLATFORM_2026.registry, WIDE_PLATFORM_2026),
+};
+
+/**
  * 2026 has one Platform design (PlatformWrap.dc.html). The platform edition's
  * design_version is the team's to set, so the versions the letters use pick
  * it too; a 2027 design adds its folder and its own versions here.
  */
 const PLATFORM_DESIGNS: Readonly<Record<string, PlatformDesign>> = {
-  v1: PLATFORM_2026,
-  v2: PLATFORM_2026,
-  v3: PLATFORM_2026,
+  v1: WIDE_PLATFORM_DESIGN_2026,
+  v2: WIDE_PLATFORM_DESIGN_2026,
+  v3: WIDE_PLATFORM_DESIGN_2026,
 };
 
 export function platformDesignFor(version: string): PlatformDesign | null {

@@ -35,6 +35,9 @@ const ROW_Y = [392, 520, 648, 776] as const;
 export const FACE_GROUNDS = ['blue', 'mintBright', 'gold', 'violet', 'mint', 'blueDeep'] as const;
 export type FaceGround = (typeof FACE_GROUNDS)[number];
 
+/** How many rows of faces there are (Wide centres them by it). */
+export const faceRows = (faces: number) => Math.ceil(faces / COL_X.length);
+
 /** Where face `i` sits (its 128-px box's top left) and its colour. */
 export function faceSlot(i: number): { left: number; top: number; ground: FaceGround } {
   const c = i % COL_X.length;

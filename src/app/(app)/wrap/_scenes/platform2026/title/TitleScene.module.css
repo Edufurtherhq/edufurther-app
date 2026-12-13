@@ -65,3 +65,42 @@
   font-size: var(--wrap-text-22);
   font-weight: var(--weight-medium);
 }
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The words left; the year's two halves right, the second under the first as drawn; the stripe across the foot. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene .kicker {
+    left: 0;
+    top: 230px;
+  }
+  .scene .year {
+    top: 40px;
+  }
+  .scene .head {
+    left: 680px;
+  }
+  .scene .tail {
+    top: 316px;
+    right: 40px;
+  }
+  .scene .wrapped {
+    left: 0;
+    top: 272px;
+  }
+  .sub {
+    left: 2px;
+    top: 384px;
+  }
+  /* The stripe runs the whole window, as it runs the whole card. */
+  .scene {
+    overflow: visible;
+  }
+  .stripe {
+    top: 690px;
+    left: -600px;
+    right: -600px;
+  }
+  .stripeRun {
+    width: 2600px;
+  }
+}

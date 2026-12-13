@@ -1,9 +1,10 @@
 /* PlatformWrap.dc.html s9, on the 540×960 canvas (px are the design's).
-   White ink on the blue-500 ground (the frame sets it): white 4.9:1, gold
-   2.6:1 on the 52px line only; the first row is navy on gold (8.6:1).
-   Two steps off the design, for contrast (WCAG 1.4.3): the kicker is cream,
-   not the design's yellow (4.0:1, 14px), and a row's white wash is 6%, not
-   12% (white on it 4.5:1, not 4.1:1, at 17px). */
+   White ink on the blue-500 ground (the frame sets it): white 4.9:1; the
+   first row is navy on gold (8.6:1). Three steps off the design, for
+   contrast (WCAG 1.4.3): the kicker is cream, not the design's yellow
+   (4.0:1, 14px); a row's white wash is 6%, not 12% (white on it 4.5:1, not
+   4.1:1, at 17px); and the italic line is gold-300, not gold-500 (2.6:1),
+   clearing 3:1 for large text, as the title's "26" and topics' name do. */
 .scene {
   position: absolute;
   inset: 0;
@@ -28,7 +29,7 @@
 }
 .headEnd {
   font-size: var(--wrap-text-52);
-  color: var(--wrap-gold-500);
+  color: var(--wrap-gold-300);
 }
 
 .list {
@@ -66,4 +67,31 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ── Wide (PR 7f, the letter's Wide pattern, _shell/wrapLayout.ts): the
+   1200×780 wide canvas in two columns (tokens/wrap.css). The period and the heading left; the list right. ── */
+@container wrap-scene (min-width: 800px) {
+  .scene {
+    display: grid;
+    grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--wrap-wide-gutter);
+  }
+  .kicker,
+  .scene .head,
+  .list {
+    position: static;
+  }
+  .kicker {
+    grid-area: 2 / 1;
+  }
+  .scene .head {
+    grid-area: 3 / 1;
+    margin-top: var(--space-3);
+  }
+  .list {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+  }
 }

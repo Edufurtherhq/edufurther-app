@@ -5,7 +5,7 @@ import { mockCtl } from '../../2026/sceneTestKit';
 import { resolvePlatformScenes } from '../../index';
 import { PLATFORM_2026 } from '../registry';
 import { ThanksScene } from './ThanksScene';
-import { faceSlot, reducedTime, selectThanks, thanksFrame } from './thanksFrame';
+import { faceRows, faceSlot, reducedTime, selectThanks, thanksFrame } from './thanksFrame';
 
 const FACES = [
   { firstName: 'Amina', avatarUrl: '/a.jpg' },
@@ -38,6 +38,10 @@ describe('thank-you scene', () => {
     expect(faceSlot(1)).toEqual({ left: 142, top: 364, ground: 'mintBright' });
     expect(faceSlot(4)).toEqual({ left: 10, top: 456, ground: 'blueDeep' });
     expect(faceSlot(15)).toEqual({ left: 406, top: 748, ground: 'blue' });
+  });
+
+  it('counts the rows of faces, four to a row (Wide centres them by it)', () => {
+    expect([1, 4, 5, 16].map(faceRows)).toEqual([1, 1, 2, 4]);
   });
 
   it('pops the faces in, then swaps the first line for the thank-you', () => {
