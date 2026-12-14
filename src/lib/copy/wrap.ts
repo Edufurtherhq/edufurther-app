@@ -42,7 +42,7 @@ export const WRAP_COPY = {
   arrived: (year: number) => `A letter about your ${year} in mentoring just arrived.`,
   concern: 'To whom it may concern,',
   dear: (first: string) => `Dear ${first},`,
-  envelopeBody: "You've been part of so many stories this year. It's time we told yours.",
+  envelopeBody: "You've been part of so many stories this year. This one is yours.",
   sealRing: (year: number) => `EDUFURTHER MENTOR WRAP ${year} ·`,
   open: 'Open my envelope',
   letterhead: 'EduFurther',
