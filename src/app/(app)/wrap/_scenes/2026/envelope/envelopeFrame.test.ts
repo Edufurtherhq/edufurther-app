@@ -35,3 +35,15 @@ describe('envelopeFrame', () => {
     expect(end.caret).toBe(false);
   });
 });
+
+describe('envelopeFrame centre (Wide: the envelope moves to the centre, then opens)', () => {
+  it('rests in the right column, and reaches the centre before the seal cracks', () => {
+    expect(envelopeFrame(1, false).centre).toBe(0);
+    expect(envelopeFrame(0, true).centre).toBe(0);
+    expect(envelopeFrame(0.06, true).centre).toBeGreaterThan(0);
+    expect(envelopeFrame(0.06, true).centre).toBeLessThan(1);
+    expect(envelopeFrame(0.1, true).centre).toBe(1);
+    expect(envelopeFrame(0.1, true).sealOpacity).toBe(1);
+    expect(envelopeFrame(1, true).centre).toBe(1);
+  });
+});
