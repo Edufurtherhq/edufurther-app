@@ -1,5 +1,5 @@
 import { toWrapLetter, type WrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
+import { asV1Letter, goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
 import { activeLetterV2, lightLetterV2 } from '@/lib/api/mock/wrapsV2';
 import type { SceneControls } from '../../_engine/types';
 
@@ -20,9 +20,12 @@ export function mockCtl() {
   } satisfies SceneControls;
 }
 
-/** The two mock letters as the app sees them: v2 (Goodness, with share) and v3 (Muhammad, topics). */
-export const goodness = (): WrapLetter => toWrapLetter(goodnessLetter());
-export const muhammad = (): WrapLetter => toWrapLetter(muhammadLetter());
+/**
+ * The two design letters as contract v1 read them (asV1Letter): v2 (Goodness,
+ * with share) and v3 (Muhammad, topics), covering the scenes' v1 paths.
+ */
+export const goodness = (): WrapLetter => asV1Letter(toWrapLetter(goodnessLetter()));
+export const muhammad = (): WrapLetter => asV1Letter(toWrapLetter(muhammadLetter()));
 
 /** Contract v2's two mentors: a busy year (Adaeze) and a first year (Tolu). */
 export const active = (): WrapLetter => toWrapLetter(activeLetterV2());

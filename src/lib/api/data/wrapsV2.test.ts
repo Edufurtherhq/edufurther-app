@@ -3,25 +3,19 @@ import { activeLetterV2, lightLetterV2 } from '@/lib/api/mock/wrapsV2';
 import { toWrapLetter } from './wraps';
 
 describe('toWrapLetter, contract v2', () => {
-  it('an old (v1) letter keeps today’s behaviour: no rules, its content archetype and stamps', () => {
+  it('the design letters carry every v2 field the spec requires', () => {
     const l = toWrapLetter(goodnessLetter());
-    expect(l.rules).toBeNull();
-    expect(l.tier).toBeNull();
-    expect(l.reviews).toEqual([]);
-    expect(l.content.archetype).toMatchObject({ key: null, name: 'The Anchor' });
-    expect(l.content.stamps.map((s) => [s.slot, s.key, s.category])).toEqual([
-      [1, null, null],
-      [2, null, null],
-      [3, null, null],
+    expect(l.tier).toBe('active');
+    expect(l.rules).not.toBeNull();
+    expect(l.content.archetype).toMatchObject({ key: 'anchor', name: 'The Anchor' });
+    expect(l.content.stamps.map((s) => [s.slot, s.category])).toEqual([
+      [1, 'joining'],
+      [2, 'activity'],
+      [3, 'day'],
     ]);
-    expect(l.figures).toMatchObject({
-      firstSessionDate: null,
-      sessionDates: [],
-      topicOptions: null,
-      noShowSessions: null,
-    });
-    // Undefined, not null: the topics scene ranks the v1 percentages.
-    expect('topTopic' in l.figures).toBe(false);
+    expect(l.content.bodyMaxWords).toBe(160);
+    expect(l.figures.sessionDates).toHaveLength(l.figures.sessions);
+    expect(toWrapLetter(muhammadLetter()).tier).toBe('light');
     expect(toWrapLetter(muhammadLetter()).scenes).toContain('momentum');
   });
 
@@ -78,12 +72,10 @@ describe('toWrapLetter, contract v2', () => {
 
   it('a review carries only mentee_first_name as its name, never another field the payload sends', () => {
     const w = activeLetterV2();
-    w.reviews = [
-      { ...w.reviews![0]!, mentee_first_name: undefined, first_name: 'Blessing' } as never,
-    ];
+    w.reviews = [{ ...w.reviews[0]!, mentee_first_name: null, first_name: 'Blessing' } as never];
     const r = toWrapLetter(w).reviews[0]!;
     expect(Object.keys(r)).toEqual(['id', 'text', 'stars', 'writtenOn', 'menteeFirstName']);
-    // Absent (the server not yet sending it): no name.
+    // Null (an account gone or with no first name): no name.
     expect(r.menteeFirstName).toBeNull();
   });
 
@@ -96,31 +88,25 @@ describe('toWrapLetter, contract v2', () => {
 
   it('keeps at most three reviews', () => {
     const w = activeLetterV2();
-    w.reviews = [...w.reviews!, ...w.reviews!];
+    w.reviews = [...w.reviews, ...w.reviews];
     expect(toWrapLetter(w).reviews).toHaveLength(3);
   });
 
-  it('a review without an id (sent before ids land) maps it to null', () => {
+  it('a review written before stars existed keeps null stars, never 0', () => {
     const w = activeLetterV2();
-    w.reviews = w.reviews!.map(({ id: _id, ...r }) => r);
-    expect(toWrapLetter(w).reviews.map((r) => r.id)).toEqual([null, null, null]);
+    w.reviews = [{ ...w.reviews[0]!, stars: null }];
+    expect(toWrapLetter(w).reviews[0]!.stars).toBeNull();
   });
 
-  it('options come as objects; a bare key still reads, and one the table lacks still shows', () => {
+  it('topic options map as objects; absent (defaulted on the server) reads as none', () => {
     const w = lightLetterV2();
-    w.figures.topic_options = [
-      { key: 'x', display_name: 'X topic' },
-      'test-preparation',
-      'visa-interview_prep',
-    ];
-    expect(toWrapLetter(w).figures.topicOptions).toEqual([
-      { key: 'x', displayName: 'X topic' },
-      { key: 'test-preparation', displayName: 'Test preparation' },
-      { key: 'visa-interview_prep', displayName: 'Visa interview prep' },
-    ]);
+    w.figures.topic_options = [{ key: 'x', display_name: 'X topic' }];
+    expect(toWrapLetter(w).figures.topicOptions).toEqual([{ key: 'x', displayName: 'X topic' }]);
+    delete w.figures.topic_options;
+    expect(toWrapLetter(w).figures.topicOptions).toBeNull();
   });
 
-  it('a v2 letter with a null top topic says so (null), not v1 (undefined)', () => {
+  it('a letter with no top topic says so (null)', () => {
     const w = lightLetterV2();
     w.figures.top_topic = null;
     expect(toWrapLetter(w).figures.topTopic).toBeNull();

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { toWrapLetter, type WrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter } from '@/lib/api/mock/wraps';
+import { asV1Letter, goodnessLetter } from '@/lib/api/mock/wraps';
 import { activeLetterV2, lightLetterV2 } from '@/lib/api/mock/wrapsV2';
 import { wrapRootClassName } from '@/styles/wrap';
 import { resolvePages } from '../types';
@@ -39,7 +39,7 @@ type Story = StoryObj<typeof meta>;
 
 export const BusyYear: Story = { args: { letter: toWrapLetter(activeLetterV2()) } };
 export const FirstYear: Story = { args: { letter: toWrapLetter(lightLetterV2()) } };
-export const ContractV1: Story = { args: { letter: toWrapLetter(goodnessLetter()) } };
+export const ContractV1: Story = { args: { letter: asV1Letter(toWrapLetter(goodnessLetter())) } };
 
 export const DesignV2: Story = { args: { letter: designV2Letter() } };
 export const DesignV3: Story = { args: { letter: designV3Letter() } };
