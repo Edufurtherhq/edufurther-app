@@ -10,7 +10,7 @@ import { letterParagraphs } from './letterLayout';
  */
 export type LetterView = {
   year: number;
-  /** "1 Dec 2026". */
+  /** "18 Dec 2026". */
   dated: string;
   /** The server's paragraphs, cut at a sentence past the page (letterLayout); plain text. */
   paragraphs: string[];

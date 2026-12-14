@@ -17,10 +17,9 @@ export const OPEN_MS = 9000;
 export type EnvelopeView = {
   firstName: string;
   year: number;
-  /** "1 December 2026": the letterhead date. */
+  /** "18 December 2026": the letterhead date. */
   dated: string;
 };
-
 
 /**
  * Scene 0, the envelope (LetterV2.dc.html, as drawn). It waits on "Open my

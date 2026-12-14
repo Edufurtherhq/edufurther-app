@@ -1,9 +1,10 @@
 import { toWrapLetter, type WrapLetter } from '@/lib/api/data/wraps';
-import { goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
+import { asV1Letter, goodnessLetter, muhammadLetter } from '@/lib/api/mock/wraps';
 
 /*
  * Stories only: the letters the fidelity check measures against
- * CarouselV2/V3.dc.html, for the pages and for the board.
+ * CarouselV2/V3.dc.html, for the pages and for the board. Read as contract v1
+ * did (asV1Letter), as the designs were drawn.
  */
 
 /** The quote each design sets, as the PM's carousel pick. */
@@ -15,7 +16,7 @@ const withQuote = (l: WrapLetter, text: string): WrapLetter => {
 /** Goodness's letter carries CarouselV2's numbers (its quote set as drawn): the fidelity check's V2. */
 export const designV2Letter = (): WrapLetter =>
   withQuote(
-    toWrapLetter(goodnessLetter()),
+    asV1Letter(toWrapLetter(goodnessLetter())),
     'Goodness reviewed my essays, identified areas I needed to rework… and shared useful tips on how to strengthen my ideas.',
   );
 
@@ -24,7 +25,7 @@ export const designV2Letter = (): WrapLetter =>
  * periods, 5 mentees as cards, a founding mentor, Sunday): the fidelity check's V3.
  */
 function designV3(): WrapLetter {
-  const l = toWrapLetter(muhammadLetter());
+  const l = asV1Letter(toWrapLetter(muhammadLetter()));
   return {
     ...l,
     rules: l.rules && { ...l.rules, menteesView: 'cards' },

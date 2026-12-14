@@ -1,15 +1,15 @@
 import type {
-  WireWrapLetterV2,
+  WireWrapLetter,
   WireWrapReview,
   WireWrapState,
-  WireWrapStampV2,
+  WireWrapStamp,
 } from '@/lib/api/data/wrapsWire';
-import { goodnessLetter, muhammadLetter } from './wraps';
+import { CANONICAL_TOPICS, datesFor, goodnessLetter, muhammadLetter } from './wraps';
 
 /**
  * Mentor Wrap 2026, contract v2 fixtures (the engineering handoff, 12 Dec):
  * the server computes every value, these stand in for it. Typed by the
- * hand-written v2 wire shapes (wrapsWire.ts) until the backend PR lands.
+ * generated spec (wrapsWire.ts).
  *
  * Two mentors the handoff's rules split: Adaeze, a busy year (every quiz,
  * bars, icons, all-time figures, round trips, returning, share), and Tolu, a
@@ -20,24 +20,7 @@ import { goodnessLetter, muhammadLetter } from './wraps';
  * Every export is a factory: a fresh object per call.
  */
 
-const CANONICAL = [
-  { key: 'document-preparation', display_name: 'Document preparation' },
-  { key: 'interview-preparation', display_name: 'Interview preparation' },
-  { key: 'test-preparation', display_name: 'Test preparation' },
-  { key: 'school-program-selection', display_name: 'School and program selection' },
-  { key: 'scholarships-financial-aid', display_name: 'Scholarships and financial aid' },
-];
-
-/** A session date per session, month by month (a fixture's stand-in for the server's list). */
-const datesFor = (months: readonly number[]) =>
-  months.flatMap((n, m) =>
-    Array.from(
-      { length: n },
-      (_, k) => `2026-${String(m + 1).padStart(2, '0')}-${String(3 + k * 2).padStart(2, '0')}`,
-    ),
-  );
-
-const stamp = (s: Omit<WireWrapStampV2, 'caption_2'>): WireWrapStampV2 => ({
+const stamp = (s: Omit<WireWrapStamp, 'caption_2'>): WireWrapStamp => ({
   ...s,
   caption_2: null,
 });
@@ -79,7 +62,7 @@ function namedContent(
   name: string,
   handle: string,
   letter: string[],
-  quotes: WireWrapLetterV2['content']['quotes'],
+  quotes: WireWrapLetter['content']['quotes'],
 ) {
   return {
     letter,
@@ -90,7 +73,7 @@ function namedContent(
 }
 
 /** Adaeze (v2, a busy year): every scene the contract sends to such a year. */
-export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLetterV2 {
+export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLetter {
   const base = goodnessLetter(state);
   const months = base.figures.months;
   return {
@@ -129,7 +112,7 @@ export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLett
         display_name: 'Document preparation',
         sessions: 15,
       },
-      topic_options: CANONICAL.map((o) => ({ ...o })),
+      topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
       no_show_sessions: 2,
     },
     tier: 'active',
@@ -198,7 +181,7 @@ export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLett
 }
 
 /** Tolu (v2, a first year): reveal only, the calendar, cards, the first-session date. */
-export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLetterV2 {
+export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLetter {
   const base = muhammadLetter(state);
   return {
     ...base,
@@ -256,7 +239,7 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       first_session_date: '2026-05-09',
       session_dates: ['2026-05-09', '2026-10-05', '2026-10-13', '2026-11-19'],
       top_topic: { key: 'document-preparation', display_name: 'Document preparation', sessions: 3 },
-      topic_options: CANONICAL.map((o) => ({ ...o })),
+      topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
       no_show_sessions: 0,
     },
     tier: 'light',
