@@ -55,7 +55,7 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
   const bodyText = reduced ? C.envelopeBody : typed(C.envelopeBody, f.body);
 
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} style={{ '--centre': f.centre.toFixed(3) } as CSSProperties}>
       <div className={styles.stripe} style={{ opacity: f.coverOpacity }} aria-hidden>
         <div className={cx(wrap.air, wrap.drift, styles.stripeRun)} />
       </div>
@@ -82,10 +82,7 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
       </div>
 
       {/* The letter, clipped to the envelope's mouth until it is out. */}
-      <div
-        className={styles.clip}
-        style={{ height: px(f.clipHeight), '--centre': f.letterCentre.toFixed(3) } as CSSProperties}
-      >
+      <div className={styles.clip} style={{ height: px(f.clipHeight) }}>
         <div
           className={styles.letter}
           style={{
