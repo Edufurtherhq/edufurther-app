@@ -217,11 +217,14 @@
     top: 470px;
     bottom: auto;
   }
+  /* Opened, the sealed envelope moves to the centre as the words fade, then
+     opens there (owner, 2026-12-13): the picture's column from x 720 to the
+     canvas's middle (x 405), the letter with it. */
   .envelope {
-    left: 755px;
+    left: calc(755px - 315px * var(--centre, 0));
   }
   .clip {
-    left: 720px;
+    left: calc(720px - 315px * var(--centre, 0));
     right: auto;
     width: 390px;
   }
