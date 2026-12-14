@@ -35,3 +35,14 @@ describe('envelopeFrame', () => {
     expect(end.caret).toBe(false);
   });
 });
+
+describe('envelopeFrame letterCentre (Wide: the opened letter moves to the centre)', () => {
+  it('stays in the right column until the letter is placed, then reaches the centre', () => {
+    expect(envelopeFrame(0.5, false).letterCentre).toBe(0);
+    expect(envelopeFrame(0.4, true).letterCentre).toBe(0);
+    expect(envelopeFrame(0.53, true).letterCentre).toBeGreaterThan(0);
+    expect(envelopeFrame(0.53, true).letterCentre).toBeLessThan(1);
+    expect(envelopeFrame(0.6, true).letterCentre).toBe(1);
+    expect(envelopeFrame(1, true).letterCentre).toBe(1);
+  });
+});

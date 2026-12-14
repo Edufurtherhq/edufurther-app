@@ -220,8 +220,11 @@
   .envelope {
     left: 755px;
   }
+  /* Opened, the letter is placed in the centre (owner, 2026-12-13): the words
+     have faded, so it moves from the right column (x 720) to the canvas's
+     middle (x 405) as it settles. */
   .clip {
-    left: 720px;
+    left: calc(720px - 315px * var(--centre, 0));
     right: auto;
     width: 390px;
   }

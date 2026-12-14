@@ -21,6 +21,8 @@ export type EnvelopeFrame = {
   clipHeight: number;
   letterTop: number;
   letterScale: number;
+  /** 0 to 1 as the letter is placed: Wide carries it from the right column to the centre (owner, 2026-12-13). */
+  letterCentre: number;
   strikeWidth: number;
   dear: number;
   body: number;
@@ -52,6 +54,7 @@ export function envelopeFrame(t: number, opened: boolean): EnvelopeFrame {
     letterTop:
       place > 0 ? risenTop + (96 - risenTop) * place : env0 + 14 + (risenTop - env0 - 14) * rise,
     letterScale: 1 + 0.08 * place,
+    letterCentre: place,
     strikeWidth: 182 * O(0.6, 0.64),
     dear: O(0.64, 0.72),
     body: O(0.72, 0.92),

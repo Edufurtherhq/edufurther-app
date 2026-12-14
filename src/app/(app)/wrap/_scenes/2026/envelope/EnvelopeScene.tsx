@@ -82,7 +82,10 @@ export function EnvelopeScene({ t, reduced, view, ctl }: SceneProps<EnvelopeView
       </div>
 
       {/* The letter, clipped to the envelope's mouth until it is out. */}
-      <div className={styles.clip} style={{ height: px(f.clipHeight) }}>
+      <div
+        className={styles.clip}
+        style={{ height: px(f.clipHeight), '--centre': f.letterCentre.toFixed(3) } as CSSProperties}
+      >
         <div
           className={styles.letter}
           style={{
