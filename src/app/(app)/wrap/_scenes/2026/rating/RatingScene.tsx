@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { PUBLIC_QUOTE_BYLINE } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
@@ -52,6 +52,14 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   const quotes = notesOf(view);
   const f = ratingFrame(reduced ? 1 : t, rating?.value ?? null, quotes.length);
   const single = quotes.length === 1;
+  // One note shows whole (V3) unless it runs past its lines: then it opens on tap like V2's.
+  const wholeRef = useRef<HTMLSpanElement>(null);
+  const [clipped, setClipped] = useState(false);
+  const firstText = quotes[0]?.text;
+  useLayoutEffect(() => {
+    const el = wholeRef.current;
+    setClipped(!!el && el.scrollHeight > el.clientHeight + 1);
+  }, [firstText, single]);
 
   // Each note plays its flutter as it lands (EVENT_CUES.quoteCard); not when
   // reduced motion puts them all down at once.
@@ -75,21 +83,24 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
           // Faded once the notes come in, but still read out: it is the scene's figure.
           style={{ opacity: f.ratingOpacity, transform: `translateY(${f.ratingY.toFixed(1)}px)` }}
         >
-          <div className={cx(wrap.mono, styles.kicker)}>{C.ratingKicker}</div>
-          <div className={cx(wrap.disp, styles.value)} aria-hidden>
-            {formatTenths(reduced ? rating.value : f.shown)}
+          {/* The figure as one block: in Wide it holds the left column, the line the right. */}
+          <div className={styles.figure}>
+            <div className={cx(wrap.mono, styles.kicker)}>{C.ratingKicker}</div>
+            <div className={cx(wrap.disp, styles.value)} aria-hidden>
+              {formatTenths(reduced ? rating.value : f.shown)}
+            </div>
+            <div
+              className={styles.stars}
+              role="img"
+              aria-label={C.ratingStars(formatTenths(rating.value), rating.count)}
+              style={{ opacity: f.starsOpacity }}
+            >
+              {Array.from({ length: 5 }, (_, i) => (
+                <Icon key={i} name="star" size={36} filled={i < stars} className={styles.star} />
+              ))}
+            </div>
+            <div className={styles.label}>{C.ratingLabel}</div>
           </div>
-          <div
-            className={styles.stars}
-            role="img"
-            aria-label={C.ratingStars(formatTenths(rating.value), rating.count)}
-            style={{ opacity: f.starsOpacity }}
-          >
-            {Array.from({ length: 5 }, (_, i) => (
-              <Icon key={i} name="star" size={36} filled={i < stars} className={styles.star} />
-            ))}
-          </div>
-          <div className={styles.label}>{C.ratingLabel}</div>
           {quotes.length > 0 && (
             <p className={cx(wrap.head, styles.numbers)}>
               <span className="sr-only">{C.ratingNumbers}</span>
@@ -135,6 +146,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                     <span className={wrap.ital}>“</span>
                   </span>
                   <span
+                    ref={single ? wholeRef : undefined}
                     className={cx(
                       single ? styles.textWhole : styles.text,
                       isOpen && styles.textOpen,
@@ -152,14 +164,15 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                       </span>
                     </span>
                   ) : (
-                    // A written review: its stars and date, and the mentee's first name when there is one.
-                    <ReviewByline {...q.by} />
+                    // A written review: its stars and date, and the mentee's first name when there is
+                    // one; the single note is labelled by its year instead, as V3 draws it.
+                    <ReviewByline {...q.by} single={single} />
                   )}
                 </>
               );
               return (
                 <li key={q.id}>
-                  {single ? (
+                  {single && !clipped ? (
                     <div className={styles.card} style={style}>
                       {body}
                     </div>
@@ -197,12 +210,17 @@ function ReviewByline({
   firstName,
   stars,
   writtenOn,
+  single,
 }: {
   firstName: string | null;
   stars: number | null;
   writtenOn: string;
+  single: boolean;
 }) {
-  const meta = (
+  // One note (V3): the name and "Mentee review · year", no stars, as drawn.
+  const meta = single ? (
+    <span className={cx(wrap.mono, styles.score)}>{C.menteeReviewIn(writtenOn.slice(0, 4))}</span>
+  ) : (
     <>
       {/* A review from before stars existed: the date alone, never "0 out of 5". */}
       {stars !== null && (
