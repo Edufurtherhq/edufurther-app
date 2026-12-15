@@ -37,8 +37,14 @@ export type MinutesTicket = {
 export const CARD_LIMIT = 6;
 /** The block grid stops at four rows of twelve; the count beside it stays exact. */
 export const BLOCK_LIMIT = 48;
-/** LetterV3 draws its class periods as one row of three cards; a second row runs under the page's buttons. */
-export const CARD_ROW = 3;
+/**
+ * LetterV3 draws its class periods as one row of cards, three across as
+ * drawn; up to eight share that row, one column each, at the same height (a
+ * second row would run under the page's buttons; owner, 15 Dec). More: blocks.
+ */
+export const CARD_ROW = 8;
+/** The design's own row: three across. Past it the cards narrow and stack centred. */
+export const CARDS_AS_DRAWN = 3;
 
 type Tier = NonNullable<WrapLetter['tier']>;
 
@@ -77,7 +83,7 @@ function tierTicket(l: WrapLetter, tier: Tier): MinutesTicket | null {
   const unitMinutes = TIER_UNIT_MINUTES[tier];
   const count = Math.round(l.figures.minutes / unitMinutes);
   if (count < 1) return null;
-  // A light year past one row of cards draws blocks, so the ticket stays on the page.
+  // A light year past one row of cards (eight) draws blocks, so the ticket stays on the page.
   const cards = tier === 'light' && count <= CARD_ROW;
   const c = l.content.comparison;
   if (c.unitMinutes === unitMinutes && c.count === count) return { ...comparisonTicket(c), cards };

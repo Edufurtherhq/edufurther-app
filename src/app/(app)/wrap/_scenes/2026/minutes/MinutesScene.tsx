@@ -13,7 +13,8 @@ import {
   ANSWER_MS,
   MINUTES_KEY,
   BLOCK_LIMIT,
-  CARD_LIMIT,
+  CARD_ROW,
+  CARDS_AS_DRAWN,
   isClose,
   minutesFrame,
   sliderTicks,
@@ -163,7 +164,10 @@ function Ticket({
 }) {
   const cards = k.cards;
   const cardLine = C.unitMin(formatCount(k.unitMinutes));
-  const cells = Math.min(k.count, cards ? CARD_LIMIT : BLOCK_LIMIT);
+  const cells = Math.min(k.count, cards ? CARD_ROW : BLOCK_LIMIT);
+  // Past the three drawn, one row of N narrower cards, each stacked and centred
+  // (owner, 15 Dec): 4–5 keep "50 min" on one line, 6–8 break it in two.
+  const across = cards && cells > CARDS_AS_DRAWN ? (cells <= 5 ? 'few' : 'many') : undefined;
   return (
     <div
       className={styles.ticket}
@@ -194,7 +198,11 @@ function Ticket({
           </span>
         </span>
       </div>
-      <div className={cards ? styles.cards : styles.blocks}>
+      <div
+        className={cards ? styles.cards : styles.blocks}
+        data-across={across}
+        style={across ? { gridTemplateColumns: `repeat(${cells}, minmax(0, 1fr))` } : undefined}
+      >
         {Array.from({ length: cells }, (_, i) => {
           const c = unitCell(f.units, i, cells);
           return (
