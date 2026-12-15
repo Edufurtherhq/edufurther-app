@@ -2,7 +2,6 @@
 
 import { useId, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { formatCount } from '@/lib/utils/format';
@@ -20,6 +19,7 @@ import {
   sliderTicks,
   ticketUnit,
   unitCell,
+  type MinutesTicket,
   type MinutesView,
 } from './minutesFrame';
 import { useEarlierAnswer } from '../shared/useEarlierAnswer';
@@ -108,9 +108,7 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
     : isClose(guess, view.minutes, quiz.tolerance)
       ? C.guessedClose(g)
       : C.guessedOff(g);
-  const ticket = ticketOf(view, total);
-  // v2 under two hours has no ticket: the seconds line takes its place and beat.
-  const seconds = C.minutesSeconds(formatCount(view.minutes * 60));
+  const ticket = view.ticket;
   const hide = 1 - f.underline;
 
   return (
@@ -118,7 +116,7 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
       <div className={cx(wrap.mono, styles.kicker)}>{C.minutesKicker}</div>
       <p className="sr-only">
         {C.minutesSaid(formatCount(view.minutes))}
-        {ticket ? ` ${ticket.closing}` : ` ${seconds}`}
+        {ticket && ` ${ticket.closing}`}
       </p>
       {said && (
         <p className={cx(wrap.ital, styles.said)} style={{ opacity: f.guessLine }}>
@@ -148,65 +146,23 @@ export function MinutesScene({ t, reduced, view, ctl }: SceneProps<MinutesView>)
         {C.minutesSpent}
       </p>
 
-      {ticket ? (
-        <Ticket ticket={ticket} f={f} />
-      ) : (
-        <p
-          className={cx(wrap.ital, styles.seconds)}
-          style={{ opacity: f.ticket, transform: `translateY(${f.ticketY.toFixed(1)}px)` }}
-          aria-hidden
-        >
-          {seconds}
-        </p>
-      )}
+      {ticket && <Ticket ticket={ticket} total={total} f={f} />}
     </div>
   );
 }
 
-/** What the ticket under the answer says: the edition's unit (v1) or the flights (v2). */
-type TicketWords = {
-  head: string;
+/** The ticket (LetterV2's lectures, LetterV3's class periods, as drawn). Read once, by the summary. */
+function Ticket({
+  ticket: k,
+  total,
+  f,
+}: {
+  ticket: MinutesTicket;
   total: string;
-  icon: IconName;
-  count: number;
-  name: string;
-  each: string;
-  /** Each card's small line; null draws the number alone. */
-  cardLine: string | null;
-  closing: string;
-};
-
-function ticketOf(view: MinutesView, total: string): TicketWords | null {
-  const t = view.ticket;
-  if (!t) return null;
-  if (t === 'comparison') {
-    const cmp = view.comparison;
-    return {
-      head: C.sameTimeIn(ticketUnit(C.sameTimeIn, cmp.unitLabel, total)),
-      total,
-      icon: 'school',
-      count: cmp.count,
-      name: cmp.unitLabel,
-      each: C.eachUnit(formatCount(cmp.unitMinutes)),
-      cardLine: C.unitMin(formatCount(cmp.unitMinutes)),
-      closing: cmp.closing,
-    };
-  }
-  return {
-    head: C.travelHead,
-    total,
-    icon: 'flight',
-    count: t.count,
-    name: C.travelRoute[t.route],
-    each: C.travelEach[t.route],
-    cardLine: null,
-    closing: C.travelLine(t.route, t.count, t.almost),
-  };
-}
-
-/** The ticket (LetterV2/V3's lecture ticket, as drawn), for either kind of unit. Read once, by the summary. */
-function Ticket({ ticket: k, f }: { ticket: TicketWords; f: ReturnType<typeof minutesFrame> }) {
-  const cards = k.count <= CARD_LIMIT;
+  f: ReturnType<typeof minutesFrame>;
+}) {
+  const cards = k.cards;
+  const cardLine = C.unitMin(formatCount(k.unitMinutes));
   const cells = Math.min(k.count, cards ? CARD_LIMIT : BLOCK_LIMIT);
   return (
     <div
@@ -218,20 +174,24 @@ function Ticket({ ticket: k, f }: { ticket: TicketWords; f: ReturnType<typeof mi
       aria-hidden
     >
       <div className={styles.ticketHead}>
-        <span className={wrap.mono}>{k.head}</span>
-        <span className={cx(wrap.mono, styles.total)}>{k.total}</span>
+        <span className={wrap.mono}>
+          {C.sameTimeIn(ticketUnit(C.sameTimeIn, k.headUnit, total))}
+        </span>
+        <span className={cx(wrap.mono, styles.total)}>{total}</span>
       </div>
       <div className={styles.unitRow}>
         <span className={styles.unitIcon}>
-          <Icon name={k.icon} size={30} />
+          <Icon name="school" size={30} />
         </span>
         <span className={cx(wrap.disp, styles.unitCount)}>
           {formatCount(Math.round(k.count * f.units))}
         </span>
         <span className={styles.unitName}>
-          {k.name}
+          {k.unitLabel}
           <br />
-          <span className={cx(wrap.mono, styles.unitEach)}>{k.each}</span>
+          <span className={cx(wrap.mono, styles.unitEach)}>
+            {C.eachUnit(formatCount(k.unitMinutes))}
+          </span>
         </span>
       </div>
       <div className={cards ? styles.cards : styles.blocks}>
@@ -248,9 +208,7 @@ function Ticket({ ticket: k, f }: { ticket: TicketWords; f: ReturnType<typeof mi
               {cards && (
                 <>
                   <span className={cx(wrap.disp, styles.cardN)}>{i + 1}</span>
-                  {k.cardLine && (
-                    <span className={cx(wrap.mono, styles.cardMin)}>{k.cardLine}</span>
-                  )}
+                  <span className={cx(wrap.mono, styles.cardMin)}>{cardLine}</span>
                 </>
               )}
             </div>

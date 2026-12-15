@@ -9,10 +9,12 @@ import { archetypeLine } from '@/lib/copy/wrapCarousel';
 import { WRAP_COPY } from '@/lib/copy/wrap';
 import { formatCount } from '@/lib/utils/format';
 import {
+  calendarMonths,
   selectConsistency,
+  type CalendarMonth,
   type ConsistencyView,
 } from '../../_scenes/2026/consistency/consistencyFrame';
-import { ticketUnit } from '../../_scenes/2026/minutes/minutesFrame';
+import { selectMinutes, ticketUnit } from '../../_scenes/2026/minutes/minutesFrame';
 import { stampKey } from '../../_parts/stampStyle';
 import { selectArchetype, type ArchetypeView } from '../../_scenes/2026/archetype/archetypeFrame';
 import { oneIn } from '../../_scenes/2026/share/shareFrame';
@@ -42,28 +44,37 @@ export function selectLetterPage(l: WrapLetter): LetterPageView {
 export type MinutesPageView = {
   minutes: number;
   /**
-   * The edition's unit (lectures, class periods); null when the minutes fill
-   * none. `heading` is the unit as the letter's ticket names it ("lectures"
-   * for "university lectures", CarouselV2; "class periods" whole, V3).
+   * The letter's ticket unit (lectures, class periods, by the mentor's year);
+   * null when the minutes fill none. `heading` is the unit as the letter's
+   * ticket names it ("lectures" for "university lectures", CarouselV2;
+   * "class periods" whole, V3). `cards`: numbered cards, else blocks.
    */
-  units: { label: string; heading: string; minutes: number; count: number } | null;
+  units: {
+    label: string;
+    heading: string;
+    minutes: number;
+    count: number;
+    cards: boolean;
+  } | null;
 };
 
+/** The minutes scene's own ticket (selectMinutes), so the page and the letter never differ. */
 export function selectMinutesPage(l: WrapLetter): MinutesPageView {
-  const c = l.content.comparison;
+  const t = selectMinutes(l).ticket;
   return {
     minutes: l.figures.minutes,
     units:
-      c.count > 0
+      t && t.count > 0
         ? {
-            label: c.unitLabel,
+            label: t.unitLabel,
             heading: ticketUnit(
               WRAP_COPY.sameTimeIn,
-              c.unitLabel,
+              t.headUnit,
               WRAP_COPY.unitMin(formatCount(l.figures.minutes)),
             ),
-            minutes: c.unitMinutes,
-            count: c.count,
+            minutes: t.unitMinutes,
+            count: t.count,
+            cards: t.cards,
           }
         : null,
   };
@@ -72,8 +83,16 @@ export function selectMinutesPage(l: WrapLetter): MinutesPageView {
 /** Reach as the letter draws it; the carousel always says who came back (it has no returning page). */
 export const selectReachPage = (l: WrapLetter): ReachView => selectReach(l, false);
 
-/** Consistency as the letter draws it: bars, or the calendar (`rules.month_view`). */
-export const selectConsistencyPage = (l: WrapLetter): ConsistencyView => selectConsistency(l);
+/** Consistency as the letter draws it, or the calendar (`rules.month_view`; null: bars). */
+export type ConsistencyPageView = ConsistencyView & { calendar: CalendarMonth[] | null };
+
+export const selectConsistencyPage = (l: WrapLetter): ConsistencyPageView => ({
+  ...selectConsistency(l),
+  calendar:
+    l.rules?.monthView === 'calendar'
+      ? calendarMonths(l.edition.year, l.figures.months, l.figures.sessionDates)
+      : null,
+});
 
 /** Rhythm as the letter tells it: the favourite day, its share and stamp 3. */
 export const selectRhythmPage = (l: WrapLetter): RhythmView => selectRhythm(l);

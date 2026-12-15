@@ -140,16 +140,20 @@ export const WRAP_COPY = {
   },
   monthsChart: (parts: string) => `Sessions by month: ${parts}.`,
   monthPart: (month: string, n: number) => `${month} ${n}`,
-  // Momentum (V3).
+  // Momentum (V3, the light tier). The design's "Your 2026 built up to
+  // November." reads true only for a late peak (owner, 15 Dec): the heading
+  // names the busiest month wherever it fell.
   momentumKicker: 'Your momentum',
-  builtUpTo: (year: number) => `Your ${year} built up to`,
-  // A strong finish only when the busiest month came late in the year.
+  busiestWas: 'Your busiest month was',
+  // A strong finish only when the second half of the year was the busier one.
   momentumSub: {
-    late: 'Your busiest month, and you finished the year stronger than you started it.',
-    other: 'Your busiest month of the year.',
+    stronger: 'You finished the year stronger than you started it.',
+    other: (n: number) =>
+      `${n} ${n === 1 ? 'session' : 'sessions'} that month, your most all year.`,
   },
   busiestNode: (month: string) => `${month} · busiest`,
-  momentumChart: (parts: string) => `Your year building up: ${parts}.`,
+  // The stamp line: a late surge only when the busiest month is September to December.
+  momentumLine: { late: 'That late surge', other: 'That busy month' },
   // Rhythm.
   rhythmKicker: 'Your mentoring rhythm',
   dayAsk: 'One more guess. Which day did you mentor the most?',
@@ -258,35 +262,18 @@ export const WRAP_COPY = {
   // Plain words. Never "only" or "just", no comparisons with other mentors, and
   // never the words active, light or tier.
 
-  // Minutes: what the time would fly (rules.travel), in the lecture ticket's place.
-  travelHead: 'The same time, in flights',
-  travelRoute: {
-    lagos_accra: 'Lagos to Accra',
-    lagos_london: 'Lagos to London',
-    round_trip: 'Lagos to London, return',
+  // Minutes: the ticket's unit by the mentor's year, as drawn (LetterV2
+  // lectures, LetterV3 class periods), when the server's comparison is not that unit.
+  tierUnit: {
+    active: (n: number) => (n === 1 ? 'university lecture' : 'university lectures'),
+    light: (n: number) => (n === 1 ? 'class period' : 'class periods'),
   },
-  travelEach: {
-    lagos_accra: 'about 1 hour each way',
-    lagos_london: 'about 6½ hours each way',
-    round_trip: 'about 13 hours each',
+  tierClosing: {
+    active: (n: number, count: string) =>
+      `Time you could have spent in ${count} ${n === 1 ? 'lecture' : 'lectures'} of your own, you gave to someone else's future.`,
+    light: (n: number, count: string) =>
+      `Time you could have spent in ${count} ${n === 1 ? 'class' : 'classes'} of your own, you gave to someone else's future.`,
   },
-  travelLine: (
-    route: 'lagos_accra' | 'lagos_london' | 'round_trip',
-    n: number,
-    almost: boolean,
-  ) => {
-    const about = almost ? 'almost ' : '';
-    if (route === 'round_trip')
-      return `That's ${about}${n} ${n === 1 ? 'round trip' : 'round trips'} between Lagos and London.`;
-    const to = route === 'lagos_accra' ? 'Accra' : 'London';
-    return `That's ${about}${n} ${n === 1 ? 'flight' : 'flights'} from Lagos to ${to}.`;
-  },
-  /**
-   * In the ticket's place for a v2 letter under two hours (no flights to
-   * show, owner 13 Dec): the same time in seconds. A bigger number, said
-   * lightly; the line above already says what the time was for.
-   */
-  minutesSeconds: (n: string) => `Or ${n} seconds, if you like a bigger number.`,
   minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
 
   // Member since, when the all-time figures are hidden: the first session's date.
@@ -319,10 +306,7 @@ export const WRAP_COPY = {
   dayLead: 'The day you mentored most:',
   rhythmSaid: (day: string) => `You mentored most on ${day}.`,
 
-  // Topics (v2): the top topic and its sessions.
-  topicSessions: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`,
-  topicsSaid: (topic: string, n: number) =>
-    `People needed your help most with ${topic}: ${n} ${n === 1 ? 'session' : 'sessions'}.`,
+  // Recap tile (v2): the top topic and its sessions.
   tileTopTopic: (topic: string) => `sessions on ${topic.toLowerCase()}`,
 
   // Archetype.

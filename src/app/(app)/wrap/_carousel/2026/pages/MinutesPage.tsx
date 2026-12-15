@@ -18,13 +18,13 @@ export const minutesSize = (text: string) =>
 
 /**
  * Page 2, minutes (CarouselV2/V3): the minutes given, then the same time in
- * the edition's unit. Up to six units are numbered cards (V3), more a grid of
- * blocks (V2), as the letter's minutes scene draws them.
+ * the letter's unit, as numbered cards (V3) or a grid of blocks (V2), exactly
+ * as the letter's minutes ticket draws them (selectMinutes).
  */
 export function MinutesPage({ view, m, ctx }: PageProps<MinutesPageView>) {
   const total = formatCount(view.minutes);
   const u = view.units;
-  const cards = u !== null && u.count <= CARD_LIMIT;
+  const cards = u !== null && u.cards;
   const cells = u ? Math.min(u.count, cards ? CARD_LIMIT : BLOCK_LIMIT) : 0;
   return (
     <>

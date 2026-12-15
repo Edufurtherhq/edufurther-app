@@ -90,8 +90,10 @@
 }
 .nodeLabel {
   position: absolute;
-  width: 90px;
-  margin-left: -45px;
+  /* Centred on its node and on one line ("Nov · busiest" runs past the
+     design's 90px box in DM Mono's tracking). */
+  translate: -50% 0;
+  white-space: nowrap;
   text-align: center;
   font-size: var(--wrap-text-10);
   color: var(--navy-900);

@@ -114,13 +114,6 @@ export type WrapTopic = { slug: string; displayName: string; pct: number };
 export type WrapTopTopic = { key: string; displayName: string; sessions: number };
 export type WrapTopicOption = { key: string; displayName: string };
 
-/** v2: what the mentor's minutes would fly. */
-export type WrapTravel = {
-  route: 'lagos_accra' | 'lagos_london' | 'round_trip';
-  count: number;
-  almost: boolean;
-};
-
 /**
  * v2 slide rules: the server decides each variant, the scenes follow. A v1
  * letter has none (`WrapLetter.rules` null) and every scene plays as before.
@@ -132,7 +125,6 @@ export type WrapRules = {
   menteesView: 'icons' | 'cards';
   showAllTimeMentees: boolean;
   showAllTimeSessions: boolean;
-  travel: WrapTravel | null;
 };
 
 /**
@@ -441,7 +433,6 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       menteesView: r.mentees_view,
       showAllTimeMentees: r.show_all_time_mentees,
       showAllTimeSessions: r.show_all_time_sessions,
-      travel: r.travel && { ...r.travel },
     },
     reviews: w.reviews.slice(0, 4).map((x) => ({
       id: x.id,

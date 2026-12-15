@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { active, dayTie, light, mockCtl } from './sceneTestKit';
 import { selectReviews } from './rating/ratingFrame';
@@ -123,8 +125,17 @@ describe('reviews', () => {
       render(<RatingScene t={1} reduced view={selectReviews(light())} ctl={mockCtl()} />);
       const note = screen.getByRole('button', { name: /rewrite my personal statement/ });
       expect(note).toHaveAttribute('aria-expanded', 'false');
+      const words = screen.getByText(/rewrite my personal statement/);
+      expect(words.className).not.toMatch(/textOpen/);
       fireEvent.click(note);
       expect(note).toHaveAttribute('aria-expanded', 'true');
+      // The nine-line clamp is released (.textOpen comes after .textWhole in the CSS).
+      expect(words.className).toMatch(/textWhole/);
+      expect(words.className).toMatch(/textOpen/);
+      // Equal specificity: .textOpen must come last in the sheet to win the clamp.
+      const css = readFileSync(join(__dirname, 'rating/RatingScene.module.css'), 'utf8');
+      expect(css.indexOf('.textOpen {')).toBeGreaterThan(css.indexOf('.textWhole {'));
+      expect(css.indexOf('.textOpen {')).toBeGreaterThan(css.indexOf('.text {'));
     } finally {
       tall.mockRestore();
     }

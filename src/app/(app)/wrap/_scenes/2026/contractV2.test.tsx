@@ -24,7 +24,7 @@ import { resolveScenes } from '../index';
 /** Contract v2's variants, scene by scene, and the old letter playing as before. */
 
 describe('minutes (v2)', () => {
-  it('minutes_guess false: no question, the answer and the trip at once', () => {
+  it('minutes_guess false: no question, the answer and the ticket at once', () => {
     const ctl = mockCtl();
     render(<MinutesScene t={1} reduced view={selectMinutes(light())} ctl={ctl} />);
     expect(screen.queryByRole('slider')).toBeNull();
@@ -32,8 +32,7 @@ describe('minutes (v2)', () => {
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', ANSWER_MS);
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true });
     expect(ctl.answer).not.toHaveBeenCalled();
-    expect(screen.getByText('The same time, in flights')).toBeInTheDocument();
-    expect(screen.getByText("That's almost 3 flights from Lagos to Accra.")).toBeInTheDocument();
+    expect(screen.getByText('The same time, in class periods')).toBeInTheDocument();
   });
 
   it('minutes_guess true still asks', () => {
@@ -41,26 +40,20 @@ describe('minutes (v2)', () => {
     expect(screen.getByRole('slider')).toBeInTheDocument();
   });
 
-  it('travel null: minutes only, no ticket', () => {
-    const w = activeLetterV2();
-    w.rules!.travel = null;
-    w.rules!.minutes_guess = false;
-    const view = selectMinutes(toWrapLetter(w));
-    expect(view.ticket).toBeNull();
-    render(<MinutesScene t={1} reduced view={view} ctl={mockCtl()} />);
-    expect(screen.queryByText(/The same time/)).toBeNull();
-  });
-
-  it('round trips, said without "almost" when the count is exact', () => {
-    const w = activeLetterV2();
-    w.rules!.travel = { route: 'round_trip', count: 2, almost: false };
-    w.rules!.minutes_guess = false;
-    render(<MinutesScene t={1} reduced view={selectMinutes(toWrapLetter(w))} ctl={mockCtl()} />);
-    expect(screen.getByText("That's 2 round trips between Lagos and London.")).toBeInTheDocument();
+  it('the ticket follows the year, not the trip the server worked out', () => {
+    expect(selectMinutes(active()).ticket).toMatchObject({
+      unitMinutes: 90,
+      count: 24,
+      cards: false,
+    });
+    expect(selectMinutes(light()).ticket).toMatchObject({ unitMinutes: 50, count: 3, cards: true });
   });
 
   it('an old letter keeps its comparison ticket', () => {
-    expect(selectMinutes(goodness())).toMatchObject({ guess: true, ticket: 'comparison' });
+    expect(selectMinutes(goodness())).toMatchObject({
+      guess: true,
+      ticket: { unitLabel: 'university lectures', count: 24 },
+    });
   });
 });
 
@@ -138,25 +131,26 @@ describe('reach (v2)', () => {
   });
 });
 
-describe('consistency (v2)', () => {
-  it('month_view calendar: the active months, inked from session_dates', () => {
-    const v = selectConsistency(light());
-    expect(v.calendar?.map((m) => [m.month, m.inked])).toEqual([
-      [5, [9]],
-      [10, [5, 13]],
-      [11, [19]],
-    ]);
-    render(<ConsistencyScene t={1} reduced view={v} ctl={mockCtl()} />);
-    expect(
-      screen.getByRole('img', { name: /May: sessions on 9\. October: sessions on 5, 13/ }),
-    ).toBeInTheDocument();
-    // The letter keeps its shared baseline; only the carousel top-aligns.
-    expect(screen.getByRole('img', { name: /sessions on 9/ })).not.toHaveAttribute('data-align');
-    // Stamp 2 stays.
+describe('the monthly page by tier (owner, 15 Dec)', () => {
+  it('an active letter: consistency draws its twelve bars, even with month_view calendar', () => {
+    const w = activeLetterV2();
+    w.rules!.month_view = 'calendar';
+    render(
+      <ConsistencyScene t={1} reduced view={selectConsistency(toWrapLetter(w))} ctl={mockCtl()} />,
+    );
+    expect(screen.getByRole('img', { name: /^Sessions by month: January/ })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /sessions on/ })).toBeNull();
     expect(screen.getAllByText('Stamp 2 of 3').length).toBeGreaterThan(0);
   });
 
-  it('lays each month out Monday first', () => {
+  it('a light letter plays momentum in consistency’s place', () => {
+    const l = light();
+    expect(l.tier).toBe('light');
+    expect(l.scenes).toContain('momentum');
+    expect(l.scenes).not.toContain('consistency');
+  });
+
+  it('the carousel’s calendar lays each month out Monday first', () => {
     // 1 May 2026 is a Friday: four blanks before it.
     expect(calendarMonths(2026, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], [])[0]).toMatchObject({
       month: 5,
@@ -164,11 +158,6 @@ describe('consistency (v2)', () => {
       days: 31,
       inked: [],
     });
-  });
-
-  it('bars stay for bars, and for an old letter', () => {
-    expect(selectConsistency(active()).calendar).toBeNull();
-    expect(selectConsistency(goodness()).calendar).toBeNull();
   });
 });
 
@@ -185,7 +174,7 @@ describe('rhythm (v2)', () => {
 });
 
 describe('topics (v2)', () => {
-  it('asks from topic_options and reveals the top topic with its sessions, no percentages', () => {
+  it('active: asks from topic_options, then ranks every topic by percentage', () => {
     const ctl = mockCtl();
     const view = selectTopics(active());
     const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
@@ -194,8 +183,78 @@ describe('topics (v2)', () => {
     expect(ctl.answer).toHaveBeenCalledWith('test-preparation', { correct: false });
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
     rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
-    expect(screen.getByText('15 sessions')).toBeInTheDocument();
+    const rows = screen.getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/^#1 topic.*Document preparation42%$/),
+      '02Scholarships & funding23%',
+      '03School & program selection17%',
+      '04Interview prep11%',
+      '05Test prepYour guess7%',
+    ]);
+    expect(screen.queryByText(/session/)).toBeNull();
+  });
+
+  it('light: the same ranking; fewer than five topics, fewer rows', () => {
+    const ctl = mockCtl();
+    const view = selectTopics(light());
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    // The canonical key matches the offering slug it gathers.
+    fireEvent.click(screen.getByRole('button', { name: 'School and program selection' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getByText('Not quite. You guessed school and program selection.')).toHaveFocus();
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Document preparation75%');
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent(
+      '02School & program selection',
+    );
+  });
+
+  it('one topic: the #1 card alone, the guess on it', () => {
+    const l = light();
+    l.figures.topics = [
+      { slug: 'document-preparation', displayName: 'Document preparation', pct: 100 },
+    ];
+    const ctl = mockCtl();
+    const view = selectTopics(l);
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Document preparation' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getByText('You knew it.')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent('100%');
+  });
+
+  it('a guess outside the ranking: no row marked', () => {
+    const ctl = mockCtl();
+    const view = selectTopics(light());
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Interview preparation' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getByText('Not quite. You guessed interview preparation.')).toBeInTheDocument();
+    expect(screen.queryByText('Your guess')).toBeNull();
+  });
+
+  it('no shares sent: the top topic alone, no percentage', () => {
+    const l = light();
+    l.figures.topics = [];
+    const ctl = mockCtl();
+    const view = selectTopics(l);
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Document preparation' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent('Document preparation');
     expect(screen.queryByText(/%/)).toBeNull();
+  });
+
+  it('no top topic: no reveal, the scene dwells empty', () => {
+    const l = light();
+    l.figures.topTopic = null;
+    const ctl = mockCtl();
+    const { container } = render(<TopicsScene t={1} reduced view={selectTopics(l)} ctl={ctl} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(ctl.setMode).toHaveBeenCalledWith('dwell');
   });
 
   it('the top topic is always an option, even when the server left it out', () => {
