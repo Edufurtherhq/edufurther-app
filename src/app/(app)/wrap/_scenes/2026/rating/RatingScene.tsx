@@ -17,7 +17,8 @@ type Note = {
   id: string;
   text: string;
   by:
-    | { kind: 'quote'; firstName: string | null; score: number }
+    // `named`: a v1 quote with no name falls back to the public byline; a review shows none.
+    | { kind: 'quote'; firstName: string | null; score: number; named?: boolean }
     | { kind: 'review'; firstName: string | null; stars: number | null; writtenOn: string };
 };
 
@@ -27,14 +28,21 @@ const fromQuote = (q: WrapQuote): Note => ({
   by: { kind: 'quote', firstName: q.firstName, score: q.recommendScore },
 });
 // Keyed by its id; a letter sent before review ids land keys by place and date.
-const fromReview = (r: WrapReview, i: number): Note => ({
+// On the stack (V2) a review with its recommend score signs off as V2 draws it,
+// "Recommends 10/10"; without one, its stars and date. The single note (V3) keeps its year.
+const fromReview = (r: WrapReview, i: number, single: boolean): Note => ({
   id: r.id ?? `${i}-${r.writtenOn}`,
   text: r.text,
-  by: { kind: 'review', firstName: r.menteeFirstName, stars: r.stars, writtenOn: r.writtenOn },
+  by:
+    !single && r.recommendScore !== null
+      ? { kind: 'quote', firstName: r.menteeFirstName, score: r.recommendScore, named: true }
+      : { kind: 'review', firstName: r.menteeFirstName, stars: r.stars, writtenOn: r.writtenOn },
 });
 
 const notesOf = (v: RatingView): Note[] =>
-  v.quotes.length ? v.quotes.map(fromQuote) : v.reviews.map(fromReview);
+  v.quotes.length
+    ? v.quotes.map(fromQuote)
+    : v.reviews.map((r, i) => fromReview(r, i, v.reviews.length === 1));
 import styles from './RatingScene.module.css';
 
 /** The quote mark's disc, card by card (LetterV2 QDOT). */
@@ -173,7 +181,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                   {q.by.kind === 'quote' ? (
                     <span className={styles.byline}>
                       <span className={cx(wrap.ital, styles.name)}>
-                        {q.by.firstName ?? PUBLIC_QUOTE_BYLINE}
+                        {q.by.firstName ?? (q.by.named ? null : PUBLIC_QUOTE_BYLINE)}
                       </span>
                       <span className={cx(wrap.mono, styles.score)}>
                         {single ? C.menteeReview : C.recommends(q.by.score)}

@@ -32,6 +32,7 @@ const ACTIVE_REVIEWS: WireWrapReview[] = [
     text: 'Adaeze went through my statement line by line and showed me what to cut. I submitted it the next week.',
     stars: 5,
     written_on: '2026-11-28',
+    recommend_score: 10,
     mentee_first_name: 'Kemi',
   },
   {
@@ -39,6 +40,7 @@ const ACTIVE_REVIEWS: WireWrapReview[] = [
     text: 'Patient, clear and honest about what my application needed.',
     stars: 5,
     written_on: '2026-10-14',
+    recommend_score: 9,
     mentee_first_name: null,
   },
   {
@@ -46,6 +48,7 @@ const ACTIVE_REVIEWS: WireWrapReview[] = [
     text: 'I left with a plan and a deadline I could meet.',
     stars: 4,
     written_on: '2026-08-02',
+    recommend_score: 10,
     mentee_first_name: 'Ifeoma',
   },
   {

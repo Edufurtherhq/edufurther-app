@@ -27,7 +27,7 @@ const rank = (n: number) => String(n).padStart(2, '0');
 
 /**
  * Scene 8, mentoring goal (LetterV2/V3.dc.html, both tiers alike): a quiz.
- * "What do you think people needed your help with most?" One pick, then the
+ * "Last guess. What do you think people needed your help with most?" One pick, then the
  * real ranking by percentage, the pick marked "Your guess".
  */
 export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
