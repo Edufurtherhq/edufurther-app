@@ -21,8 +21,8 @@ export interface MusicDeps {
 }
 
 /**
- * The music bed: the pack's looping file when it has one, the synth groove or
- * ambient otherwise. Never under reduced motion (owner rule from the design).
+ * The music bed: the pack's looping file when it has one, the synth (afro by
+ * default, or groove or ambient) otherwise. Never under reduced motion (owner rule from the design).
  */
 export class Music {
   private player: Player | null = null;
@@ -30,7 +30,8 @@ export class Music {
   // finishes after a stop or a newer start is dropped.
   private starting = false;
   private generation = 0;
-  private style: MusicStyle = 'groove';
+  // The designer's afro groove (owner, 15 Dec); a pack music file still wins.
+  private style: MusicStyle = 'afro';
   private intensity: MusicIntensity = 1;
 
   constructor(private readonly deps: MusicDeps) {}

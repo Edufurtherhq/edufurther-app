@@ -7,7 +7,13 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { isWrapSceneKey as isSceneKey } from '@/lib/api/data/wrapsWire';
 import { cx } from '@/lib/utils/cx';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
-import { EVENT_CUES, cuesForCrossing, cuesOnEnter, sceneMusic } from '@/lib/wrap/sound';
+import {
+  EVENT_CUES,
+  cuesForCrossing,
+  cuesOnEnter,
+  cuesOnSoundOn,
+  sceneMusic,
+} from '@/lib/wrap/sound';
 import { wrap, wrapRootClassName } from '@/styles/wrap';
 import type { PageAction, PageShare } from '../_capture/usePageShare';
 import type { LetterWrites, SceneControls, SceneEntry, SoundPort } from '../_engine/types';
@@ -34,6 +40,7 @@ const LETTER_SOUND: StorySound = {
   music: (key) => (isSceneKey(key) ? sceneMusic(key) : null),
   onEnter: (key) => (isSceneKey(key) ? cuesOnEnter(key) : []),
   crossing: (key, from, to, cue) => (isSceneKey(key) ? cuesForCrossing(key, from, to, cue) : []),
+  onSoundOn: (key, cue) => (isSceneKey(key) ? cuesOnSoundOn(key, cue) : []),
 };
 
 export type LetterShellProps<L> = {

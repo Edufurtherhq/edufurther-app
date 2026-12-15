@@ -18,6 +18,9 @@ export const CUE_NAMES = [
   'whoosh',
   'drumroll',
   'cymbal',
+  'fanfareHit',
+  'trophyShimmer',
+  'crowdCheer',
   'confettiPop',
   'paperFold',
   'sealPress',
@@ -33,5 +36,6 @@ export interface CueOpts {
   dur?: number;
 }
 
-export type MusicStyle = 'groove' | 'ambient';
+/** 'afro' is the default (owner, 15 Dec); 'groove' and 'ambient' stay selectable. */
+export type MusicStyle = 'afro' | 'groove' | 'ambient';
 export type MusicIntensity = 0 | 1;
