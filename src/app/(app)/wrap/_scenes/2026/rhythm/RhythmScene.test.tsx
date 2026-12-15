@@ -10,6 +10,7 @@ const view: RhythmView = {
   weekdays: [6, 5, 12, 5, 4, 2, 2],
   stamp: {
     slot: 3,
+    key: 'midweek_mvp',
     n: 3,
     of: 3,
     name: 'Midweek Ally',

@@ -175,6 +175,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
               drop={f.drop}
               art={<WeekArt weekdays={view.weekdays} favourite={view.favouriteDay} />}
               icon={stamp.icon}
+              badge={stamp.key}
             />
             <div
               className={cx(wrap.disp, styles.name)}

@@ -111,6 +111,7 @@ export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceVie
               drop={f.stamp}
               art={FOUNDING_ART}
               icon={s.icon}
+              badge={s.key}
             />
             <p className={cx(wrap.ital, styles.caption1)} style={fade(f.caption1)}>
               {s.caption1}

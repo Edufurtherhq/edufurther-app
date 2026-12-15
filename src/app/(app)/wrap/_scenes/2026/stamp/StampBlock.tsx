@@ -53,6 +53,7 @@ export function StampBlock({
         size="small"
         art={art}
         icon={stamp.icon}
+        badge={stamp.key}
       />
       <div className={cx(wrap.ital, styles.cap1)} style={{ opacity: cap1 }}>
         {stamp.caption1}
