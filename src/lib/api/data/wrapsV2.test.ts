@@ -86,10 +86,10 @@ describe('toWrapLetter, contract v2', () => {
     expect(toWrapLetter(activeLetterV2()).scenes).toContain('share');
   });
 
-  it('keeps at most three reviews', () => {
+  it('keeps at most four reviews', () => {
     const w = activeLetterV2();
     w.reviews = [...w.reviews, ...w.reviews];
-    expect(toWrapLetter(w).reviews).toHaveLength(3);
+    expect(toWrapLetter(w).reviews).toHaveLength(4);
   });
 
   it('a review written before stars existed keeps null stars, never 0', () => {

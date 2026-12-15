@@ -238,7 +238,7 @@ export type WrapLetter = {
   tier: 'active' | 'light' | null;
   /** v2 slide rules; null on a v1 letter (every scene plays its v1 way). */
   rules: WrapRules | null;
-  /** v2: up to three written reviews, newest first; [] on a v1 letter. */
+  /** v2: up to four written reviews, newest first (the stack's four, LetterV2); [] on a v1 letter. */
   reviews: WrapReview[];
 };
 
@@ -443,7 +443,7 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       showAllTimeSessions: r.show_all_time_sessions,
       travel: r.travel && { ...r.travel },
     },
-    reviews: w.reviews.slice(0, 3).map((x) => ({
+    reviews: w.reviews.slice(0, 4).map((x) => ({
       id: x.id,
       text: x.text,
       stars: x.stars,

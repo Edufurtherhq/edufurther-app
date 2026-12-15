@@ -127,13 +127,13 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     select: selectRating,
     Component: RatingScene,
   }),
-  // Contract v2, in rating's place: written reviews as rating's notes, no rating.
-  // No design yet (check with the designer).
+  // Contract v2, in rating's place: LetterV2/V3 scene 9, the average rating
+  // then the written reviews (12 s, as rating).
   reviews: defineScene({
     key: 'reviews',
-    durationMs: 9000,
+    durationMs: 12000,
     initialMode: 'dwell',
-    minDwellSeconds: 14,
+    minDwellSeconds: 16,
     ground: () => 'blueTint',
     tile: { label: C.tileReviews, icon: 'rate_review' },
     select: selectReviews,

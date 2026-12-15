@@ -47,6 +47,13 @@ const ACTIVE_REVIEWS: WireWrapReview[] = [
     written_on: '2026-08-02',
     mentee_first_name: 'Ifeoma',
   },
+  {
+    id: 'rv-adaeze-4',
+    text: 'Adaeze asked the questions an admissions panel would ask, then helped me answer them in my own words. By the end of our third session I finally understood what my essay was really about.',
+    stars: 5,
+    written_on: '2026-06-19',
+    mentee_first_name: 'Tunde',
+  },
 ];
 
 /** The mentor's public profile, as the server sends it for the carousel's last page. */
@@ -235,7 +242,8 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       share_pct: null,
       top_pct: null,
       topics: [],
-      rating: null,
+      // One review, one rating: a light letter opens its note with the average too (owner, 15 Dec).
+      rating: { value: 5.0, count: 1 },
       first_session_date: '2026-05-09',
       session_dates: ['2026-05-09', '2026-10-05', '2026-10-13', '2026-11-19'],
       top_topic: { key: 'document-preparation', display_name: 'Document preparation', sessions: 3 },
