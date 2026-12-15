@@ -18,10 +18,10 @@
   overflow: hidden;
   /* The design's page sets no line height: browser normal. */
   line-height: normal;
-  /* One height for every letter (owner, 13 Dec): the design's fullest page,
-     its P.S. ending just above the hint. letterLayout's BODY_PX is this less
-     the stripe, letterhead, footer and P.S. */
-  height: 600px;
+  /* One height for every letter (owner, 13 and 15 Dec): the Goodness page
+     (LetterV2), its 19 body lines and P.S. ending just above the hint.
+     letterLayout's BODY_PX is this less the stripe, letterhead, footer and P.S. */
+  height: 601px;
   display: flex;
   flex-direction: column;
 }

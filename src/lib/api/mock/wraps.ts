@@ -544,7 +544,6 @@ export function asV1Letter(l: WrapLetter): WrapLetter {
       firstSessionDate: null,
       sessionDates: [],
       topicOptions: null,
-      noShowSessions: null,
     },
     content: {
       ...l.content,

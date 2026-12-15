@@ -68,7 +68,7 @@ export const WRAP_COPY = {
   // Mentoring goal (scene 8, the topics quiz).
   tileTopics: 'Mentoring goal',
   topicsKicker: 'Mentoring goal',
-  topicsAsk: 'What do you think people needed your help with most this year?',
+  topicsAsk: 'Last guess. What do you think people needed your help with most this year?',
   topicsRight: 'You knew it.',
   topicsWrong: (topic: string) => `Not quite. You guessed ${topic}.`,
   topicsLead: "Here's what people needed your help with most.",
@@ -145,7 +145,8 @@ export const WRAP_COPY = {
   momentumLine: { late: 'That late surge', other: 'That busy month' },
   // Rhythm.
   rhythmKicker: 'Your mentoring rhythm',
-  dayAsk: 'One more guess. Which day did you mentor the most?',
+  // Guess two of three: the topics ask is the last (owner, 15 Dec).
+  dayAsk: 'Another guess. Which day did you mentor the most?',
   tapDay: 'Tap a day',
   dayRight: 'You guessed it. Of course you did.',
   dayWrong: (day: string) => `You guessed ${day}. Close, but…`,

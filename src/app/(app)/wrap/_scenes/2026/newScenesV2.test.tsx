@@ -8,7 +8,7 @@ import { RatingScene } from './rating/RatingScene';
 /** Contract v2's reviews scene, in rating's place (LetterV2/V3 scene 9). */
 
 describe('reviews', () => {
-  it('an active letter: the average first, then up to four notes, newest first, with stars, a date and the mentee’s first name when there is one', () => {
+  it('an active letter: the average first, then up to four notes, newest first, each signed "Recommends N/10" (V2) or with stars and a date, and the mentee’s first name when there is one', () => {
     const view = selectReviews(active());
     expect(view.rating).toEqual({ value: 5, count: 4 });
     render(<RatingScene t={1} reduced view={view} ctl={mockCtl()} />);
@@ -22,9 +22,14 @@ describe('reviews', () => {
     expect(screen.getByText('4 mentees wrote you reviews.')).toBeInTheDocument();
     const cards = screen.getAllByRole('button');
     expect(cards).toHaveLength(4);
-    expect(screen.getAllByRole('img', { name: 'Rated 5 out of 5' })).toHaveLength(3);
-    expect(screen.getByRole('img', { name: 'Rated 4 out of 5' })).toBeInTheDocument();
-    expect(screen.getByText('28 Nov 2026')).toBeInTheDocument();
+    // The first three carry their recommend score, signed as V2 draws it; the fourth has
+    // none, so its stars and date.
+    expect(cards[0]).toHaveTextContent('Recommends 10/10');
+    expect(cards[1]).toHaveTextContent('Recommends 9/10');
+    expect(cards[2]).toHaveTextContent('Recommends 10/10');
+    expect(cards[3]).not.toHaveTextContent(/Recommends/);
+    expect(screen.getAllByRole('img', { name: 'Rated 5 out of 5' })).toHaveLength(1);
+    expect(cards[3]).toHaveTextContent('19 Jun 2026');
     // The private letter names the reviewer; a review with no name shows none.
     expect(cards[0]).toHaveTextContent('Kemi');
     expect(cards[2]).toHaveTextContent('Ifeoma');
@@ -67,7 +72,9 @@ describe('reviews', () => {
 
   it('a review written before stars existed shows its date and no stars, never "0 out of 5"', () => {
     const view = selectReviews(active());
-    view.reviews = view.reviews.map((r, i) => (i === 0 ? { ...r, stars: null } : r));
+    view.reviews = view.reviews.map((r, i) =>
+      i === 0 ? { ...r, stars: null, recommendScore: null } : r,
+    );
     render(<RatingScene t={1} reduced view={view} ctl={mockCtl()} />);
     const [first] = screen.getAllByRole('button');
     expect(first).toHaveTextContent('28 Nov 2026');

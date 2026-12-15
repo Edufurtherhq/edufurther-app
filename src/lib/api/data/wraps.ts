@@ -139,6 +139,8 @@ export type WrapReview = {
   stars: number | null;
   writtenOn: string;
   menteeFirstName: string | null;
+  /** The mentee's 1–10 "would recommend" answer on that review; null when not given. */
+  recommendScore: number | null;
 };
 
 export type WrapFigures = {
@@ -170,7 +172,6 @@ export type WrapFigures = {
   /** v2: the topics quiz's options; null on a v1 letter. */
   topicOptions: WrapTopicOption[] | null;
   /** v2, mapped only: its wording needs the owner before any scene shows it. */
-  noShowSessions: number | null;
 };
 
 export type WrapStamp = {
@@ -381,7 +382,6 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       },
       // Defaulted on the server, so optional in the spec: absent reads as none.
       topicOptions: f.topic_options ? f.topic_options.map(toTopicOption) : null,
-      noShowSessions: f.no_show_sessions,
     },
     content: {
       archetype,
@@ -440,6 +440,7 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       stars: x.stars,
       writtenOn: x.written_on,
       menteeFirstName: x.mentee_first_name,
+      recommendScore: x.recommend_score ?? null,
     })),
   };
 }
@@ -495,7 +496,6 @@ export function toShareableLetter(l: WrapLetter): WrapLetter {
       text: clip(r.text),
       menteeFirstName: PUBLIC_QUOTE_BYLINE,
     })),
-    figures: { ...l.figures, noShowSessions: null },
     content: {
       ...l.content,
       quotes: l.content.quotes.map(unnamed),
