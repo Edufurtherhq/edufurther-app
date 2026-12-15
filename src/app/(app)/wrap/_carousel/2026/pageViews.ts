@@ -9,7 +9,9 @@ import { archetypeLine } from '@/lib/copy/wrapCarousel';
 import { WRAP_COPY } from '@/lib/copy/wrap';
 import { formatCount } from '@/lib/utils/format';
 import {
+  calendarMonths,
   selectConsistency,
+  type CalendarMonth,
   type ConsistencyView,
 } from '../../_scenes/2026/consistency/consistencyFrame';
 import { ticketUnit } from '../../_scenes/2026/minutes/minutesFrame';
@@ -72,8 +74,16 @@ export function selectMinutesPage(l: WrapLetter): MinutesPageView {
 /** Reach as the letter draws it; the carousel always says who came back (it has no returning page). */
 export const selectReachPage = (l: WrapLetter): ReachView => selectReach(l, false);
 
-/** Consistency as the letter draws it: bars, or the calendar (`rules.month_view`). */
-export const selectConsistencyPage = (l: WrapLetter): ConsistencyView => selectConsistency(l);
+/** Consistency as the letter draws it, or the calendar (`rules.month_view`; null: bars). */
+export type ConsistencyPageView = ConsistencyView & { calendar: CalendarMonth[] | null };
+
+export const selectConsistencyPage = (l: WrapLetter): ConsistencyPageView => ({
+  ...selectConsistency(l),
+  calendar:
+    l.rules?.monthView === 'calendar'
+      ? calendarMonths(l.edition.year, l.figures.months, l.figures.sessionDates)
+      : null,
+});
 
 /** Rhythm as the letter tells it: the favourite day, its share and stamp 3. */
 export const selectRhythmPage = (l: WrapLetter): RhythmView => selectRhythm(l);

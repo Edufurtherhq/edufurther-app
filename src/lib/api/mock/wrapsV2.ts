@@ -13,9 +13,10 @@ import { CANONICAL_TOPICS, datesFor, goodnessLetter, muhammadLetter } from './wr
  *
  * Two mentors the handoff's rules split: Adaeze, a busy year (every quiz,
  * bars, icons, all-time figures, round trips, returning, share), and Tolu, a
- * first year (reveal only, a calendar, cards, the first-session date, Lagos to
- * Accra, no share, no returning). Built on the v1 fixtures, so the v1 fields
- * stay valid. `top_pct` is null in v2: the guardrails rule out comparing mentors.
+ * first year on the light tier (reveal only, momentum peaking early in May,
+ * cards, the first-session date, Lagos to Accra, no share, no returning).
+ * Built on the v1 fixtures, so the v1 fields stay valid. `top_pct` is null in
+ * v2: the guardrails rule out comparing mentors.
  *
  * Every export is a factory: a fresh object per call.
  */
@@ -180,7 +181,7 @@ export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLett
   };
 }
 
-/** Tolu (v2, a first year): reveal only, the calendar, cards, the first-session date. */
+/** Tolu (v2, light tier, a first year): reveal only, momentum with an early peak, cards. */
 export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLetter {
   const base = muhammadLetter(state);
   return {
@@ -199,7 +200,7 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       'contents',
       'minutes',
       'reach',
-      'consistency',
+      'momentum',
       'rhythm',
       'topics',
       'reviews',
@@ -226,9 +227,10 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       mentees: 3,
       returning: 1,
       all_time: { months: 8, mentees: 3, sessions: 4 },
-      months: [0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 1, 0],
+      // Busiest early (May), then quiet until one session in November.
+      months: [0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0],
       active_months: 3,
-      busiest_month: 10,
+      busiest_month: 5,
       favourite_day: 4,
       favourite_day_pct: 25,
       weekdays: [1, 1, 0, 1, 0, 1, 0],
@@ -241,7 +243,7 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       ],
       rating: null,
       first_session_date: '2026-05-09',
-      session_dates: ['2026-05-09', '2026-10-05', '2026-10-13', '2026-11-19'],
+      session_dates: ['2026-05-09', '2026-05-23', '2026-06-13', '2026-11-19'],
       top_topic: { key: 'document-preparation', display_name: 'Document preparation', sessions: 3 },
       topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
       no_show_sessions: 0,
@@ -281,9 +283,8 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
           category: 'activity',
           slot: 2,
           name: 'Momentum Maker',
-          sub: 'Aug–Dec',
-          caption_1:
-            'You saved your strongest months for last, carrying students into deadline season.',
+          sub: 'May–Jun',
+          caption_1: 'You started strong and gave your mentees an early lift.',
           icon: 'bolt',
         }),
         stamp({

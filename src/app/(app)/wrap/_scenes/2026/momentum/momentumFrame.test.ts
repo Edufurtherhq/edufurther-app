@@ -1,68 +1,105 @@
-import { muhammad } from '../sceneTestKit';
-import { momentumFrame, momentumNodes, selectMomentum } from './momentumFrame';
+import type { WrapLetter } from '@/lib/api/data/wraps';
+import { light, muhammad } from '../sceneTestKit';
+import { momentumFrame, selectMomentum } from './momentumFrame';
+
+const withMonths = (l: WrapLetter, months: number[], busiestMonth: number): WrapLetter => ({
+  ...l,
+  figures: { ...l.figures, months, busiestMonth },
+});
 
 describe('selectMomentum', () => {
-  it('takes the year, the busiest month, the months on the line and stamp 2', () => {
+  it('a late peak (Muhammad, November): the design drawn, one node per month mentored in', () => {
     const v = selectMomentum(muhammad());
+    expect(v.nodes.map((n) => [n.month, n.count, n.busiest, n.x])).toEqual([
+      [5, 1, false, 30],
+      [9, 1, false, 128],
+      [10, 1, false, 222],
+      [11, 2, true, 296],
+    ]);
     expect(v).toMatchObject({
-      year: 2026,
       busiestMonth: 11,
-      nodes: [5, 9, 10, 11],
-      counts: [1, 1, 1, 2],
+      busiestCount: 2,
+      late: true,
+      finishedStronger: true,
     });
+    // The peak node is the design's: 58 across, at the plot's top, last on the line.
+    expect(v.nodes[3]).toMatchObject({ y: 40, d: 58, at: 1 });
+    expect(v.nodes.every((n) => n.labelled)).toBe(true);
+    expect(v.arrow).toEqual({ dx: 0 });
     expect(v.stamp).toMatchObject({ slot: 2, name: 'Momentum Maker' });
   });
-});
 
-describe('momentum stretch', () => {
-  const at = (busiestMonth: number) => {
-    const l = muhammad();
-    return selectMomentum({ ...l, figures: { ...l.figures, busiestMonth } }).stretch;
-  };
-  it('claims a strong finish only for a late peak', () => {
-    expect(at(11)).toBe('late');
-    expect(at(12)).toBe('late');
-    expect(at(3)).toBe('early');
-    expect(at(7)).toBe('middle');
-  });
-});
-
-describe('momentumNodes', () => {
-  it('ends on the busiest month, leaving out months after it', () => {
-    expect(momentumNodes([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, 3], 11)).toEqual([5, 9, 10, 11]);
+  it('an early peak (Tolu, May): the peak first, the line on to November, no arrow', () => {
+    const v = selectMomentum(light());
+    expect(v.busiestMonth).toBe(5);
+    expect(v.nodes.map((n) => [n.month, n.x])).toEqual([
+      [5, 30],
+      [6, 163],
+      [11, 296],
+    ]);
+    expect(v.nodes[0]).toMatchObject({ busiest: true, y: 40, d: 58 });
+    expect(v.path.endsWith('296.0,103.0')).toBe(true);
+    expect(v.arrow).toBeNull();
+    expect(v.late).toBe(false);
+    expect(v.finishedStronger).toBe(false);
   });
 
-  it('keeps the first month and the last three when there are more', () => {
-    expect(momentumNodes([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], 6)).toEqual([1, 4, 5, 6]);
+  it('one month mentored in: a single node, the peak, at the design’s peak place', () => {
+    const v = selectMomentum(withMonths(muhammad(), [0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+    expect(v.nodes).toHaveLength(1);
+    expect(v.nodes[0]).toMatchObject({ month: 3, busiest: true, labelled: true, x: 296, d: 58 });
+    expect(v.arrow).toEqual({ dx: 0 });
+    expect(v.late).toBe(false);
   });
 
-  it('always has the busiest month', () => {
-    expect(momentumNodes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2], 12)).toEqual([12]);
+  it('a tie: the backend’s busiest month is the peak', () => {
+    const v = selectMomentum(withMonths(muhammad(), [0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0], 9));
+    expect(v.nodes.map((n) => n.busiest)).toEqual([false, true]);
+    expect(v.nodes[0]!.y).toBe(40);
+    expect(v.late).toBe(true);
+    // Halves level: no "finished stronger".
+    expect(v.finishedStronger).toBe(false);
+  });
+
+  it('a crowded year: nodes shrink so none touch, and the busiest keeps its label', () => {
+    // Ten months, the most a light year (10 sessions or fewer) can have.
+    const months = [1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0];
+    const v = selectMomentum(withMonths(muhammad(), months, 3));
+    expect(v.nodes).toHaveLength(10);
+    for (let i = 1; i < v.nodes.length; i++) {
+      const [a, b] = [v.nodes[i - 1]!, v.nodes[i]!];
+      expect(b.x - a.x).toBeGreaterThanOrEqual((a.d + b.d) / 2);
+    }
+    expect(v.nodes[2]).toMatchObject({ busiest: true, labelled: true });
+    expect(v.nodes.filter((n) => n.labelled).length).toBeLessThan(10);
+  });
+
+  it('claims a late surge only for September to December', () => {
+    const at = (b: number) => {
+      const months = Array.from({ length: 12 }, (_, i) => (i + 1 === b ? 2 : 0));
+      return selectMomentum(withMonths(muhammad(), months, b)).late;
+    };
+    expect([1, 8, 9, 12].map(at)).toEqual([false, false, true, true]);
   });
 });
 
 describe('momentumFrame', () => {
   const view = selectMomentum(muhammad());
 
-  it('draws the line in and puts the busiest month last, gold', () => {
+  it('draws the line in, then the busiest gold and glowing', () => {
     expect(momentumFrame(0, view).path).toBe(1);
     const end = momentumFrame(1, view);
     expect(end.path).toBe(0);
     expect(end.nodes).toHaveLength(4);
-    expect(end.nodes[3]).toMatchObject({
-      x: 296,
-      y: 40,
-      d: 58,
-      last: true,
-      starOpacity: 1,
-      pulse: true,
-    });
+    expect(end.nodes[3]).toMatchObject({ starOpacity: 1, pulse: true });
+    expect(end.nodes[0]).toMatchObject({ starOpacity: 0, pulse: false });
     expect(end.nodes.every((n) => n.scale === 1)).toBe(true);
     expect(end.chartY).toBe(16);
   });
 
-  it('places fewer months from the start, the busiest always last', () => {
-    const end = momentumFrame(1, { ...view, nodes: [9, 11], counts: [1, 2] });
-    expect(end.nodes.map((n) => n.x)).toEqual([30, 296]);
+  it('pops each node in as the line reaches it', () => {
+    const mid = momentumFrame(0.3, view);
+    expect(mid.nodes[0]!.scale).toBeGreaterThan(0);
+    expect(mid.nodes[3]!.scale).toBe(0);
   });
 });

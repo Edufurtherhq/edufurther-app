@@ -138,16 +138,20 @@ export const WRAP_COPY = {
   },
   monthsChart: (parts: string) => `Sessions by month: ${parts}.`,
   monthPart: (month: string, n: number) => `${month} ${n}`,
-  // Momentum (V3).
+  // Momentum (V3, the light tier). The design's "Your 2026 built up to
+  // November." reads true only for a late peak (owner, 15 Dec): the heading
+  // names the busiest month wherever it fell.
   momentumKicker: 'Your momentum',
-  builtUpTo: (year: number) => `Your ${year} built up to`,
-  // A strong finish only when the busiest month came late in the year.
+  busiestWas: 'Your busiest month was',
+  // A strong finish only when the second half of the year was the busier one.
   momentumSub: {
-    late: 'Your busiest month, and you finished the year stronger than you started it.',
-    other: 'Your busiest month of the year.',
+    stronger: 'You finished the year stronger than you started it.',
+    other: (n: number) =>
+      `${n} ${n === 1 ? 'session' : 'sessions'} that month, your most all year.`,
   },
   busiestNode: (month: string) => `${month} · busiest`,
-  momentumChart: (parts: string) => `Your year building up: ${parts}.`,
+  // The stamp line: a late surge only when the busiest month is September to December.
+  momentumLine: { late: 'That late surge', other: 'That busy month' },
   // Rhythm.
   rhythmKicker: 'Your mentoring rhythm',
   dayAsk: 'One more guess. Which day did you mentor the most?',

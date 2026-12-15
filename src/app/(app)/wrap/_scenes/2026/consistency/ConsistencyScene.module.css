@@ -151,11 +151,6 @@
   fill: var(--wrap-gold-500);
 }
 
-/* v2's calendar (month_view 'calendar', MonthCalendar) in the bars' place. */
-.calendar {
-  min-height: 168px;
-}
-
 /* ── Wide (wide-screen PR 2, _shell/
    wrapLayout.ts): on the 1200×780 canvas, two columns vertically centred
    (OptionB.dc.html): the words left, the chart over the stamp right. The
@@ -203,21 +198,14 @@
   .chart {
     display: contents;
   }
-  .bars,
-  .calendar {
+  .bars {
     grid-area: 2 / 2;
     align-self: end;
-  }
-  /* The calendar fills the bars' place: one month about the wide well's
-     height (220) plus its name, four across the column. */
-  .calendar {
-    --cal-month-max: 264px;
   }
   .well {
     height: 220px;
   }
-  .scene .month,
-  .scene .calMonth {
+  .scene .month {
     font-size: var(--wrap-text-12);
   }
   .caption {
@@ -230,7 +218,7 @@
     font-size: var(--wrap-text-36);
   }
   /* Stamp 2's block (StampBlock), under the chart. */
-  .chart > :not(.bars, .calendar, .lines) {
+  .chart > :not(.bars, .lines) {
     grid-area: 3 / 2;
     margin-top: var(--space-6);
   }
