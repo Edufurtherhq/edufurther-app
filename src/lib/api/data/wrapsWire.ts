@@ -89,7 +89,6 @@ export type WireWrapBanner = S['WrapBannerRead'];
 export type WireWrapArchetype = S['WrapArchetypeRead'];
 export type WireWrapTier = WireWrapLetter['tier'];
 export type WireWrapRules = S['WrapRulesRead'];
-export type WireWrapTravel = S['WrapTravelRead'];
 export type WireWrapReview = S['WrapReviewRead'];
 export type WireWrapTopTopic = S['WrapTopTopicRead'];
 export type WireWrapTopicOption = S['WrapTopicOptionRead'];

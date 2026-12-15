@@ -14,7 +14,7 @@ import {
   type CalendarMonth,
   type ConsistencyView,
 } from '../../_scenes/2026/consistency/consistencyFrame';
-import { ticketUnit } from '../../_scenes/2026/minutes/minutesFrame';
+import { selectMinutes, ticketUnit } from '../../_scenes/2026/minutes/minutesFrame';
 import { stampKey } from '../../_parts/stampStyle';
 import { selectArchetype, type ArchetypeView } from '../../_scenes/2026/archetype/archetypeFrame';
 import { oneIn } from '../../_scenes/2026/share/shareFrame';
@@ -44,28 +44,37 @@ export function selectLetterPage(l: WrapLetter): LetterPageView {
 export type MinutesPageView = {
   minutes: number;
   /**
-   * The edition's unit (lectures, class periods); null when the minutes fill
-   * none. `heading` is the unit as the letter's ticket names it ("lectures"
-   * for "university lectures", CarouselV2; "class periods" whole, V3).
+   * The letter's ticket unit (lectures, class periods, by the mentor's year);
+   * null when the minutes fill none. `heading` is the unit as the letter's
+   * ticket names it ("lectures" for "university lectures", CarouselV2;
+   * "class periods" whole, V3). `cards`: numbered cards, else blocks.
    */
-  units: { label: string; heading: string; minutes: number; count: number } | null;
+  units: {
+    label: string;
+    heading: string;
+    minutes: number;
+    count: number;
+    cards: boolean;
+  } | null;
 };
 
+/** The minutes scene's own ticket (selectMinutes), so the page and the letter never differ. */
 export function selectMinutesPage(l: WrapLetter): MinutesPageView {
-  const c = l.content.comparison;
+  const t = selectMinutes(l).ticket;
   return {
     minutes: l.figures.minutes,
     units:
-      c.count > 0
+      t && t.count > 0
         ? {
-            label: c.unitLabel,
+            label: t.unitLabel,
             heading: ticketUnit(
               WRAP_COPY.sameTimeIn,
-              c.unitLabel,
+              t.headUnit,
               WRAP_COPY.unitMin(formatCount(l.figures.minutes)),
             ),
-            minutes: c.unitMinutes,
-            count: c.count,
+            minutes: t.unitMinutes,
+            count: t.count,
+            cards: t.cards,
           }
         : null,
   };

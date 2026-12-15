@@ -29,7 +29,6 @@ describe('toWrapLetter, contract v2', () => {
       menteesView: 'icons',
       showAllTimeMentees: true,
       showAllTimeSessions: true,
-      travel: { route: 'round_trip', count: 3, almost: true },
     });
     expect(l.content.archetype).toMatchObject({ key: 'anchor', icon: 'anchor' });
     expect(l.content.stamps.map((s) => [s.key, s.category, s.icon])).toEqual([

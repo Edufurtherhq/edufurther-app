@@ -260,35 +260,18 @@ export const WRAP_COPY = {
   // Plain words. Never "only" or "just", no comparisons with other mentors, and
   // never the words active, light or tier.
 
-  // Minutes: what the time would fly (rules.travel), in the lecture ticket's place.
-  travelHead: 'The same time, in flights',
-  travelRoute: {
-    lagos_accra: 'Lagos to Accra',
-    lagos_london: 'Lagos to London',
-    round_trip: 'Lagos to London, return',
+  // Minutes: the ticket's unit by the mentor's year, as drawn (LetterV2
+  // lectures, LetterV3 class periods), when the server's comparison is not that unit.
+  tierUnit: {
+    active: (n: number) => (n === 1 ? 'university lecture' : 'university lectures'),
+    light: (n: number) => (n === 1 ? 'class period' : 'class periods'),
   },
-  travelEach: {
-    lagos_accra: 'about 1 hour each way',
-    lagos_london: 'about 6½ hours each way',
-    round_trip: 'about 13 hours each',
+  tierClosing: {
+    active: (n: number, count: string) =>
+      `Time you could have spent in ${count} ${n === 1 ? 'lecture' : 'lectures'} of your own, you gave to someone else's future.`,
+    light: (n: number, count: string) =>
+      `Time you could have spent in ${count} ${n === 1 ? 'class' : 'classes'} of your own, you gave to someone else's future.`,
   },
-  travelLine: (
-    route: 'lagos_accra' | 'lagos_london' | 'round_trip',
-    n: number,
-    almost: boolean,
-  ) => {
-    const about = almost ? 'almost ' : '';
-    if (route === 'round_trip')
-      return `That's ${about}${n} ${n === 1 ? 'round trip' : 'round trips'} between Lagos and London.`;
-    const to = route === 'lagos_accra' ? 'Accra' : 'London';
-    return `That's ${about}${n} ${n === 1 ? 'flight' : 'flights'} from Lagos to ${to}.`;
-  },
-  /**
-   * In the ticket's place for a v2 letter under two hours (no flights to
-   * show, owner 13 Dec): the same time in seconds. A bigger number, said
-   * lightly; the line above already says what the time was for.
-   */
-  minutesSeconds: (n: string) => `Or ${n} seconds, if you like a bigger number.`,
   minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
 
   // Member since, when the all-time figures are hidden: the first session's date.
