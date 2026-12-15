@@ -244,8 +244,26 @@
     display: flex;
     flex-direction: column;
   }
+  /* The figure's small parts at Wide's steps (kicker 14 as minutes; stars and
+     label scaled with the value), not the phone's. */
+  .kicker {
+    font-size: var(--wrap-text-14);
+  }
   .scene .value {
     font-size: var(--wrap-text-200);
+  }
+  .stars {
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+  .star.star {
+    width: 46px;
+    height: 46px;
+    font-size: var(--wrap-text-46);
+  }
+  .label {
+    margin-top: var(--space-5);
+    font-size: var(--wrap-text-22);
   }
   .numbers {
     grid-area: 2 / 2;
