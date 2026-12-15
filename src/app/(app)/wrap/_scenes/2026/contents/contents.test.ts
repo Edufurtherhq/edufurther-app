@@ -27,9 +27,20 @@ describe('selectContents', () => {
     });
     const arch = v.tiles.find((t) => t.key === 'archetype');
     expect(arch?.ground).toBe('navy');
-    // The archetype tile carries this letter's archetype for its stamp; no other tile does.
-    expect(arch?.archetype).toMatchObject({ name: 'The Anchor', icon: 'anchor' });
-    expect(v.tiles.filter((t) => t.archetype)).toHaveLength(1);
+    // The archetype tile draws this letter's glyph, as the design draws the Anchor's.
+    expect(arch?.icon).toBe('anchor');
+  });
+
+  it("the archetype tile: the letter's glyph, else the scene's own when the font lacks it", () => {
+    const l = goodness();
+    const odd = {
+      ...l,
+      content: { ...l.content, archetype: { ...l.content.archetype!, icon: 'not_a_glyph' } },
+    };
+    const arch = selectContents(odd, REGISTRY_2026).tiles.find((t) => t.key === 'archetype');
+    expect(arch?.icon).toBe('workspace_premium');
+    const v3 = selectContents(muhammad(), REGISTRY_2026).tiles.find((t) => t.key === 'archetype');
+    expect(v3?.icon).toBe(muhammad().content.archetype!.icon);
   });
 
   it('V3: only the scenes it plays (momentum, no share): eight', () => {

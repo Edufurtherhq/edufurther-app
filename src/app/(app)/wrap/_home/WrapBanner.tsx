@@ -6,7 +6,6 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { WRAP_HOME_COPY as C } from '@/lib/copy/wrapHome';
 import { cx } from '@/lib/utils/cx';
 import { wrap, wrapRootClassName } from '@/styles/wrap';
-import { ArchetypeStamp } from '../_parts/ArchetypeStamp';
 import { WrapSeal } from '../_parts/WrapSeal';
 import styles from './WrapBanner.module.css';
 
@@ -14,9 +13,6 @@ export type WrapBannerProps = {
   year: number;
   /** From the edition (`banner`), never sample text. */
   firstName: string;
-  /** The archetype's key (backend #794); null with no archetype, or from an older server. */
-  archetypeKey: string | null;
-  archetypeIcon: string | null;
   body: string;
   onOpen: () => void;
   onLater: () => void;
@@ -31,15 +27,7 @@ export type WrapBannerProps = {
  * wrap fonts never reach a Home visit without a banner. The drawing is
  * decorative (aria-hidden); the heading names the region.
  */
-export function WrapBanner({
-  year,
-  firstName,
-  archetypeKey,
-  archetypeIcon,
-  body,
-  onOpen,
-  onLater,
-}: WrapBannerProps) {
+export function WrapBanner({ year, firstName, body, onOpen, onLater }: WrapBannerProps) {
   const headId = useId();
   return (
     <section aria-labelledby={headId} className={cx(wrapRootClassName, styles.banner)}>
@@ -73,17 +61,6 @@ export function WrapBanner({
             <path d="M0,160 L92,74 M240,160 L148,74" className={styles.fold} />
           </svg>
           <div className={styles.stripe} />
-          {/* The archetype's stamp at the 48px strip, coloured by its key (by its
-              glyph when the key is absent or unknown). No archetype (null,
-              contract v2), or a glyph the font lacks, shows the letter in the
-              Anchor's colours, never a blank. */}
-          <ArchetypeStamp
-            archetype={{ key: archetypeKey, icon: archetypeIcon ?? 'mail' }}
-            year={year}
-            size="sm"
-            fallbackIcon="mail"
-            className={styles.stamp}
-          />
           <div className={styles.to}>
             <div className={cx(wrap.mono, styles.toLabel)}>{C.to}</div>
             <div className={cx(wrap.ital, styles.toName)}>{firstName}</div>

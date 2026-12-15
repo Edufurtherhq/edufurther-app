@@ -5,7 +5,6 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
-import { ArchetypeStamp } from '../../../_parts/ArchetypeStamp';
 import { WrapSeal } from '../../../_parts/WrapSeal';
 import { Confetti } from '../shared/Confetti';
 import { recapFrame } from './recapFrame';
@@ -65,17 +64,7 @@ export function RecapScene({ t, reduced, view }: SceneProps<RecapView>) {
               }}
             >
               <span className={styles.tileBody}>
-                {tile.archetype ? (
-                  // The tile's text names it; the stamp is the picture.
-                  <ArchetypeStamp
-                    archetype={tile.archetype}
-                    year={view.year}
-                    size="sm"
-                    decorative
-                  />
-                ) : (
-                  <Icon name={tile.icon} size={arch ? 40 : 18} />
-                )}
+                <Icon name={tile.icon} size={arch ? 40 : 18} />
                 <span>
                   <span
                     className={cx(

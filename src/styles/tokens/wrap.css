@@ -21,6 +21,8 @@
   --wrap-gold-500: #dcb42e;
   --wrap-gold-600: #c99f1a;
   --wrap-gold-700: #c49c1d;
+  /* The compass needle's shaded half (the archetype badges, Archetypes.dc.html). */
+  --wrap-gold-800: #b8931c;
 
   /* Bright mint: the wrap's primary button. Not --mint-500 (#52ca8c, the DS's
      softer mint), so it gets its own name. */
@@ -33,6 +35,8 @@
   --wrap-violet-500: #5b3cf5;
   /* The scratch card's light corner (its gradient runs on to --blue-500, --blue-700). */
   --wrap-blue-400: #2a7dff;
+  /* A pale blue: Friday Finisher's lid (the mentor badges, Archetypes.dc.html). */
+  --wrap-blue-75: #c9dcff;
   --wrap-yellow-200: #ffe98a;
   /* The Wordsmith stamp's ink on navy (archetype badges, Main.dc.html). */
   --wrap-yellow-300: #ffd866;

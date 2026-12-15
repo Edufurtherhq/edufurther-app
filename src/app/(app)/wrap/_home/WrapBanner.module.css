@@ -175,13 +175,6 @@
     var(--white) 30px 40px
   );
 }
-/* The shared archetype stamp (48px strip), placed on the envelope. */
-.stamp {
-  position: absolute;
-  right: 12px;
-  top: 18px;
-  transform: rotate(5deg);
-}
 .to {
   position: absolute;
   left: 18px;
