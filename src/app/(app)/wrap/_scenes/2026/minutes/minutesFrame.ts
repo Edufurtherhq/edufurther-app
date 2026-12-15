@@ -1,5 +1,7 @@
 import type { WrapSceneKey } from '@/lib/api/data/wrapsWire';
-import type { WrapContent, WrapLetter, WrapTravel } from '@/lib/api/data/wraps';
+import type { WrapContent, WrapLetter } from '@/lib/api/data/wraps';
+import { WRAP_COPY as C } from '@/lib/copy/wrap';
+import { formatCount } from '@/lib/utils/format';
 import { clamp01, easeOut, segment } from '../../../_engine/timeline';
 
 /**
@@ -12,39 +14,90 @@ import { clamp01, easeOut, segment } from '../../../_engine/timeline';
 export type MinutesView = {
   minutes: number;
   quiz: WrapContent['quizMinutes'];
-  comparison: WrapContent['comparison'];
   /** v2 `rules.minutes_guess`; a v1 letter always asks. False: the answer only. */
   guess: boolean;
-  /**
-   * The ticket under the answer: the edition's comparison (v1), the flights
-   * the server worked out (v2 `rules.travel`), or none (v2, under two hours).
-   */
-  ticket: 'comparison' | WrapTravel | null;
+  /** The ticket under the answer; null when the minutes make no whole unit. */
+  ticket: MinutesTicket | null;
 };
+
+/** The same time, in units: what the ticket under the answer says. */
+export type MinutesTicket = {
+  /** The unit named in the ticket head (plural, as drawn). */
+  headUnit: string;
+  /** The unit beside the count. */
+  unitLabel: string;
+  unitMinutes: number;
+  count: number;
+  closing: string;
+  /** Numbered cards (LetterV3) or a grid of small blocks (LetterV2). */
+  cards: boolean;
+};
+
+/** Up to six units are drawn as numbered cards (LetterV3), more as a grid of small blocks (LetterV2). */
+export const CARD_LIMIT = 6;
+/** The block grid stops at four rows of twelve; the count beside it stays exact. */
+export const BLOCK_LIMIT = 48;
+/** LetterV3 draws its class periods as one row of three cards; a second row runs under the page's buttons. */
+export const CARD_ROW = 3;
+
+type Tier = NonNullable<WrapLetter['tier']>;
+
+/** Each year's unit, as drawn: LetterV2's 90-minute lectures, LetterV3's 50-minute class periods. */
+export const TIER_UNIT_MINUTES: Record<Tier, number> = { active: 90, light: 50 };
 
 export function selectMinutes(l: WrapLetter): MinutesView {
   const r = l.rules;
   return {
     minutes: l.figures.minutes,
     quiz: { ...l.content.quizMinutes },
-    comparison: { ...l.content.comparison },
     guess: r ? r.minutesGuess : true,
-    ticket: r ? r.travel && { ...r.travel } : 'comparison',
+    ticket: r && l.tier ? tierTicket(l, l.tier) : comparisonTicket(l.content.comparison),
   };
 }
 
-/** The question's length before a guess (LetterV2 DUR 4). */
+/** v1: the edition's comparison, as the server wrote it. */
+function comparisonTicket(c: WrapContent['comparison']): MinutesTicket {
+  return {
+    headUnit: c.unitLabel,
+    unitLabel: c.unitLabel,
+    unitMinutes: c.unitMinutes,
+    count: c.count,
+    closing: c.closing,
+    cards: c.count <= CARD_LIMIT,
+  };
+}
+
+/**
+ * v2: the unit the mentor's year draws (lectures for a busy year, class
+ * periods for a lighter one). The server's comparison is used when it is in
+ * that unit; else the count is the minutes over the unit, rounded half up
+ * (as the server rounds), with the design's words. Under half a unit: none.
+ */
+function tierTicket(l: WrapLetter, tier: Tier): MinutesTicket | null {
+  const unitMinutes = TIER_UNIT_MINUTES[tier];
+  const count = Math.round(l.figures.minutes / unitMinutes);
+  if (count < 1) return null;
+  // A light year past one row of cards draws blocks, so the ticket stays on the page.
+  const cards = tier === 'light' && count <= CARD_ROW;
+  const c = l.content.comparison;
+  if (c.unitMinutes === unitMinutes && c.count === count) return { ...comparisonTicket(c), cards };
+  return {
+    headUnit: C.tierUnit[tier](2),
+    unitLabel: C.tierUnit[tier](count),
+    unitMinutes,
+    count,
+    closing: C.tierClosing[tier](count, formatCount(count)),
+    cards,
+  };
+}
+
 /** The scene's key in the letter (its stored answer is read back by it). */
 export const MINUTES_KEY = 'minutes' satisfies WrapSceneKey;
 
+/** The question's length before a guess (LetterV2 DUR 4). */
 export const ASK_MS = 4200;
 /** The answer's length once guessed (anim(11000)). */
 export const ANSWER_MS = 11000;
-
-/** Up to six units are drawn as numbered cards (LetterV3), more as a grid of small blocks (LetterV2). */
-export const CARD_LIMIT = 6;
-/** The block grid stops at four rows of twelve; the count beside it stays exact. */
-export const BLOCK_LIMIT = 48;
 
 export type MinutesFrame = {
   /** 0..1 of the question typed. */

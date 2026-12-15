@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { goodness, mockCtl, muhammad } from '../sceneTestKit';
+import { active, goodness, light, mockCtl, muhammad } from '../sceneTestKit';
 import { ANSWER_MS, selectMinutes } from './minutesFrame';
 import { MinutesScene } from './MinutesScene';
 
@@ -50,22 +50,33 @@ describe('MinutesScene', () => {
     expect(ctl.answer).not.toHaveBeenCalled();
   });
 
-  it('v2 under two hours: no ticket, the same time in seconds in its place', () => {
-    const v = { ...view, minutes: 90, guess: false, ticket: null };
-    render(<MinutesScene t={1} reduced={false} view={v} ctl={mockCtl()} />);
-    expect(screen.getByText('Or 5,400 seconds, if you like a bigger number.')).toBeInTheDocument();
-    expect(screen.queryByText('The same time, in flights')).not.toBeInTheDocument();
-    expect(screen.queryByText(/The same time, in/)).not.toBeInTheDocument();
+  it('a lighter year: the class periods as numbered cards, with no flights or seconds', () => {
+    render(<MinutesScene t={1} reduced view={selectMinutes(light())} ctl={mockCtl()} />);
+    expect(screen.getByText('The same time, in class periods')).toBeInTheDocument();
+    expect(screen.getByText('150 min')).toBeInTheDocument();
+    expect(screen.getByText('50 minutes each')).toBeInTheDocument();
+    expect(screen.getAllByText('50 min')).toHaveLength(3);
+    expect(
+      screen.getByText(
+        "Time you could have spent in 3 classes of your own, you gave to someone else's future.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/flights|seconds/)).not.toBeInTheDocument();
   });
 
-  it('v2 with travel: the flights ticket, no seconds line', () => {
-    const v = {
-      ...view,
-      guess: false,
-      ticket: { route: 'lagos_london' as const, count: 5, almost: false },
-    };
-    render(<MinutesScene t={1} reduced view={v} ctl={mockCtl()} />);
-    expect(screen.getByText('The same time, in flights')).toBeInTheDocument();
-    expect(screen.queryByText(/seconds, if you like/)).not.toBeInTheDocument();
+  it('a busy year: the lectures as blocks, no numbered cards', () => {
+    const v = { ...selectMinutes(active()), guess: false };
+    const { container } = render(<MinutesScene t={1} reduced view={v} ctl={mockCtl()} />);
+    expect(screen.getByText('The same time, in lectures')).toBeInTheDocument();
+    expect(screen.getByText('90 minutes each')).toBeInTheDocument();
+    expect(screen.queryByText('90 min')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('[data-filled]')).toHaveLength(24);
+  });
+
+  it('no whole unit: the minutes alone, no ticket', () => {
+    const v = { ...view, minutes: 20, guess: false, ticket: null };
+    render(<MinutesScene t={1} reduced={false} view={v} ctl={mockCtl()} />);
+    expect(screen.queryByText(/The same time, in/)).not.toBeInTheDocument();
+    expect(screen.getByText('You gave 20 minutes of mentoring this year.')).toBeInTheDocument();
   });
 });

@@ -24,7 +24,7 @@ import { resolveScenes } from '../index';
 /** Contract v2's variants, scene by scene, and the old letter playing as before. */
 
 describe('minutes (v2)', () => {
-  it('minutes_guess false: no question, the answer and the trip at once', () => {
+  it('minutes_guess false: no question, the answer and the ticket at once', () => {
     const ctl = mockCtl();
     render(<MinutesScene t={1} reduced view={selectMinutes(light())} ctl={ctl} />);
     expect(screen.queryByRole('slider')).toBeNull();
@@ -32,8 +32,7 @@ describe('minutes (v2)', () => {
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', ANSWER_MS);
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true });
     expect(ctl.answer).not.toHaveBeenCalled();
-    expect(screen.getByText('The same time, in flights')).toBeInTheDocument();
-    expect(screen.getByText("That's almost 3 flights from Lagos to Accra.")).toBeInTheDocument();
+    expect(screen.getByText('The same time, in class periods')).toBeInTheDocument();
   });
 
   it('minutes_guess true still asks', () => {
@@ -41,26 +40,20 @@ describe('minutes (v2)', () => {
     expect(screen.getByRole('slider')).toBeInTheDocument();
   });
 
-  it('travel null: minutes only, no ticket', () => {
-    const w = activeLetterV2();
-    w.rules!.travel = null;
-    w.rules!.minutes_guess = false;
-    const view = selectMinutes(toWrapLetter(w));
-    expect(view.ticket).toBeNull();
-    render(<MinutesScene t={1} reduced view={view} ctl={mockCtl()} />);
-    expect(screen.queryByText(/The same time/)).toBeNull();
-  });
-
-  it('round trips, said without "almost" when the count is exact', () => {
-    const w = activeLetterV2();
-    w.rules!.travel = { route: 'round_trip', count: 2, almost: false };
-    w.rules!.minutes_guess = false;
-    render(<MinutesScene t={1} reduced view={selectMinutes(toWrapLetter(w))} ctl={mockCtl()} />);
-    expect(screen.getByText("That's 2 round trips between Lagos and London.")).toBeInTheDocument();
+  it('the ticket follows the year, not the trip the server worked out', () => {
+    expect(selectMinutes(active()).ticket).toMatchObject({
+      unitMinutes: 90,
+      count: 24,
+      cards: false,
+    });
+    expect(selectMinutes(light()).ticket).toMatchObject({ unitMinutes: 50, count: 3, cards: true });
   });
 
   it('an old letter keeps its comparison ticket', () => {
-    expect(selectMinutes(goodness())).toMatchObject({ guess: true, ticket: 'comparison' });
+    expect(selectMinutes(goodness())).toMatchObject({
+      guess: true,
+      ticket: { unitLabel: 'university lectures', count: 24 },
+    });
   });
 });
 
