@@ -91,9 +91,14 @@ describe('the ticket by year (LetterV2 lectures, LetterV3 class periods)', () =>
     expect(v2('active', 0).ticket).toBeNull();
   });
 
-  it('a lighter year past one row of three periods draws blocks, the count exact', () => {
-    expect(v2('light', 175).ticket).toMatchObject({ count: 4, cards: false });
-    expect(v2('light', 400).ticket).toMatchObject({ count: 8, cards: false });
+  it('a lighter year keeps one row of cards up to eight periods, blocks past that', () => {
+    expect(v2('light', 150).ticket).toMatchObject({ count: 3, cards: true });
+    expect(v2('light', 175).ticket).toMatchObject({ count: 4, cards: true });
+    expect(v2('light', 350).ticket).toMatchObject({ count: 7, cards: true });
+    expect(v2('light', 400).ticket).toMatchObject({ count: 8, cards: true });
+    expect(v2('light', 450).ticket).toMatchObject({ count: 9, cards: false });
+    // A busy year stays blocks at any count.
+    expect(v2('active', 360).ticket).toMatchObject({ count: 4, cards: false });
   });
 });
 
