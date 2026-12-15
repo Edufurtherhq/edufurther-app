@@ -185,7 +185,7 @@ describe('rhythm (v2)', () => {
 });
 
 describe('topics (v2)', () => {
-  it('asks from topic_options and reveals the top topic with its sessions, no percentages', () => {
+  it('active: asks from topic_options, then ranks every topic by percentage', () => {
     const ctl = mockCtl();
     const view = selectTopics(active());
     const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
@@ -194,8 +194,78 @@ describe('topics (v2)', () => {
     expect(ctl.answer).toHaveBeenCalledWith('test-preparation', { correct: false });
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: true });
     rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
-    expect(screen.getByText('15 sessions')).toBeInTheDocument();
+    const rows = screen.getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/^#1 topic.*Document preparation42%$/),
+      '02Scholarships & funding23%',
+      '03School & program selection17%',
+      '04Interview prep11%',
+      '05Test prepYour guess7%',
+    ]);
+    expect(screen.queryByText(/session/)).toBeNull();
+  });
+
+  it('light: the same ranking; fewer than five topics, fewer rows', () => {
+    const ctl = mockCtl();
+    const view = selectTopics(light());
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    // The canonical key matches the offering slug it gathers.
+    fireEvent.click(screen.getByRole('button', { name: 'School and program selection' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getByText('Not quite. You guessed school and program selection.')).toHaveFocus();
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Document preparation75%');
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent(
+      '02School & program selection',
+    );
+  });
+
+  it('one topic: the #1 card alone, the guess on it', () => {
+    const l = light();
+    l.figures.topics = [
+      { slug: 'document-preparation', displayName: 'Document preparation', pct: 100 },
+    ];
+    const ctl = mockCtl();
+    const view = selectTopics(l);
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Document preparation' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getByText('You knew it.')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent('100%');
+  });
+
+  it('a guess outside the ranking: no row marked', () => {
+    const ctl = mockCtl();
+    const view = selectTopics(light());
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Interview preparation' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getByText('Not quite. You guessed interview preparation.')).toBeInTheDocument();
+    expect(screen.queryByText('Your guess')).toBeNull();
+  });
+
+  it('no shares sent: the top topic alone, no percentage', () => {
+    const l = light();
+    l.figures.topics = [];
+    const ctl = mockCtl();
+    const view = selectTopics(l);
+    const { rerender } = render(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Document preparation' }));
+    rerender(<TopicsScene t={1} reduced view={view} ctl={ctl} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('Your guess').closest('li')).toHaveTextContent('Document preparation');
     expect(screen.queryByText(/%/)).toBeNull();
+  });
+
+  it('no top topic: no reveal, the scene dwells empty', () => {
+    const l = light();
+    l.figures.topTopic = null;
+    const ctl = mockCtl();
+    const { container } = render(<TopicsScene t={1} reduced view={selectTopics(l)} ctl={ctl} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(ctl.setMode).toHaveBeenCalledWith('dwell');
   });
 
   it('the top topic is always an option, even when the server left it out', () => {

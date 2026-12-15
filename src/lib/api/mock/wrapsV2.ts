@@ -234,7 +234,11 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       weekdays: [1, 1, 0, 1, 0, 1, 0],
       share_pct: null,
       top_pct: null,
-      topics: [],
+      // 3 of the 4 sessions on documents: the ranking's 75%, top_topic's 3.
+      topics: [
+        { slug: 'document-preparation', display_name: 'Document preparation', pct: 75 },
+        { slug: 'school-selection', display_name: 'School & program selection', pct: 25 },
+      ],
       rating: null,
       first_session_date: '2026-05-09',
       session_dates: ['2026-05-09', '2026-10-05', '2026-10-13', '2026-11-19'],
