@@ -8,7 +8,14 @@ import { inSentence } from '@/lib/utils/format';
 import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
-import { answerFrame, askFrame, optionOrder, quizOf, type TopicsView } from './topicsFrame';
+import {
+  answerFrame,
+  askFrame,
+  isTopic,
+  optionOrder,
+  quizOf,
+  type TopicsView,
+} from './topicsFrame';
 import { topicIcon } from '../../topicIcons';
 import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import styles from './TopicsScene.module.css';
@@ -19,9 +26,9 @@ export const ANSWER_MS = 4200;
 const rank = (n: number) => String(n).padStart(2, '0');
 
 /**
- * Scene 8, mentoring goal (LetterV2/V3.dc.html): a quiz. "What do you think
- * people needed your help with most?" One pick, then the real ranking, the
- * pick marked "Your guess".
+ * Scene 8, mentoring goal (LetterV2/V3.dc.html, both tiers alike): a quiz.
+ * "What do you think people needed your help with most?" One pick, then the
+ * real ranking by percentage, the pick marked "Your guess".
  */
 export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
   const { topics } = view;
@@ -102,45 +109,12 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
   const verdict = right ? C.topicsRight : C.topicsWrong(inSentence(picked.displayName));
   const f = answerFrame(t, topics);
 
-  // v2: the top topic and its sessions, no ranking and no percentages.
-  if (view.top) {
-    const top = view.top;
-    return (
-      <div className={styles.answer}>
-        <div className={cx(wrap.mono, styles.kicker)}>{C.topicsKicker}</div>
-        <div
-          ref={answerRef}
-          tabIndex={-1}
-          className={cx(wrap.ital, styles.verdict)}
-          style={{ opacity: f.pickOpacity }}
-        >
-          {verdict}
-        </div>
-        <h2 className={cx(wrap.head, styles.lead)}>{C.topicsLead}</h2>
-        <p className="sr-only">{C.topicsSaid(inSentence(top.displayName), top.sessions)}</p>
-        <div
-          className={styles.top}
-          style={{ opacity: f.topOpacity, transform: `translateY(${f.topY.toFixed(1)}px)` }}
-          aria-hidden
-        >
-          <div className={styles.topHead}>
-            <span className={wrap.mono}>{C.topicsTop}</span>
-            {right && <span className={cx(wrap.mono, styles.topChip)}>{C.yourGuess}</span>}
-          </div>
-          <div className={styles.topBody}>
-            <div>
-              <Icon name={topicIcon(top.key)} size={28} className={styles.topIcon} />
-              <div className={cx(wrap.head, styles.topName)}>{top.displayName}</div>
-            </div>
-          </div>
-          <div className={cx(wrap.disp, styles.topSessions)}>{C.topicSessions(top.sessions)}</div>
-        </div>
-      </div>
-    );
-  }
-
-  const [top, ...rest] = topics;
-  const rank0 = pick === null ? -1 : topics.findIndex((x) => x.slug === picked.key);
+  // The top topic: the ranking's first, else (a v2 letter whose server sent
+  // no shares) the answer alone, with no percentage to show.
+  const [first, ...rest] = topics;
+  const top = first ?? (view.top && { slug: view.top.key, displayName: view.top.displayName });
+  const rank0 = topics.findIndex((x) => isTopic(x.slug, picked.key));
+  const mineTop = first ? rank0 === 0 : right;
   const guess = <span className={cx(wrap.mono, styles.chip)}>{C.yourGuess}</span>;
   return (
     <div className={styles.answer}>
@@ -161,14 +135,14 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
         >
           <div className={styles.topHead}>
             <span className={wrap.mono}>{C.topicsTop}</span>
-            {rank0 === 0 && <span className={cx(wrap.mono, styles.topChip)}>{C.yourGuess}</span>}
+            {mineTop && <span className={cx(wrap.mono, styles.topChip)}>{C.yourGuess}</span>}
           </div>
           <div className={styles.topBody}>
             <div>
               <Icon name={topicIcon(top!.slug)} size={28} className={styles.topIcon} />
               <div className={cx(wrap.head, styles.topName)}>{top!.displayName}</div>
             </div>
-            <div className={cx(wrap.disp, styles.topPct)}>{f.topPct}%</div>
+            {first && <div className={cx(wrap.disp, styles.topPct)}>{f.topPct}%</div>}
           </div>
         </li>
         {rest.map((x, j) => (

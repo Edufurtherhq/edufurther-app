@@ -317,10 +317,7 @@ export const WRAP_COPY = {
   dayLead: 'The day you mentored most:',
   rhythmSaid: (day: string) => `You mentored most on ${day}.`,
 
-  // Topics (v2): the top topic and its sessions.
-  topicSessions: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`,
-  topicsSaid: (topic: string, n: number) =>
-    `People needed your help most with ${topic}: ${n} ${n === 1 ? 'session' : 'sessions'}.`,
+  // Recap tile (v2): the top topic and its sessions.
   tileTopTopic: (topic: string) => `sessions on ${topic.toLowerCase()}`,
 
   // Archetype.

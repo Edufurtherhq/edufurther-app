@@ -3,9 +3,10 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { easeOut, segment, typed } from '../../../_engine/timeline';
 
 /**
- * v1: the topics, most asked first (the backend's order, at most 5), ranked
- * by percentage. v2 (`top` set, even to null): the top topic and its session
- * count, never a percentage; the quiz offers `options` (`topic_options`).
+ * The ranking (LetterV2/V3 v8a): `figures.topics`, most asked first (the
+ * backend's order, at most 5), each with its share of sessions. v1 asks from
+ * the ranking itself. v2 (`top` set, even to null) asks from `options`
+ * (`topic_options`) and the answer is `top` (`top_topic`); null: no reveal.
  */
 export type TopicsView = {
   topics: WrapTopic[];
@@ -14,9 +15,25 @@ export type TopicsView = {
   options: WrapTopicOption[];
 };
 
+/** The most the ranking lists: the #1 card and rows 02 to 05 (the design's topRest). */
+const SHOWN = 5;
+
+/**
+ * An offering slug's canonical topic, the quiz's key (backend wrap_topics:
+ * school and program selection are one topic); any other slug is its own.
+ */
+const CANONICAL: Readonly<Record<string, string>> = {
+  'school-selection': 'school-program-selection',
+  'program-selection': 'school-program-selection',
+};
+
+/** Whether a ranked topic is the quiz choice `key`, v1 (a slug) or v2 (a canonical key). */
+export const isTopic = (slug: string, key: string) => slug === key || CANONICAL[slug] === key;
+
 export const selectTopics = (l: WrapLetter): TopicsView => {
   const f = l.figures;
-  if (f.topTopic === undefined) return { topics: f.topics, options: [] };
+  const ranked = f.topics.slice(0, SHOWN).map((x) => ({ ...x }));
+  if (f.topTopic === undefined) return { topics: ranked, options: [] };
   const top = f.topTopic;
   // The answer is always an option: the top topic is added when the server
   // left it out (or sent no options), else every guess would read as wrong.
@@ -25,8 +42,23 @@ export const selectTopics = (l: WrapLetter): TopicsView => {
     top && !sent.some((o) => o.key === top.key)
       ? [...sent, { key: top.key, displayName: top.displayName }]
       : sent;
-  return { topics: [], top: top && { ...top }, options: options.map((o) => ({ ...o })) };
+  return {
+    topics: top ? leadWith(ranked, top.key) : [],
+    top: top && { ...top },
+    options: options.map((o) => ({ ...o })),
+  };
 };
+
+/**
+ * The answer heads the ranking on a tie: the server breaks a tie in shares
+ * by the platform's order, the top topic's by bookings, and the #1 card must
+ * be the topic the verdict calls right.
+ */
+function leadWith(ranked: WrapTopic[], key: string): WrapTopic[] {
+  const k = ranked.findIndex((x) => isTopic(x.slug, key));
+  if (k <= 0 || ranked[k]!.pct !== ranked[0]!.pct) return ranked;
+  return [ranked[k]!, ...ranked.slice(0, k), ...ranked.slice(k + 1)];
+}
 
 /** A quiz choice, v1 or v2: its key (slug) and name. */
 export type TopicChoice = { key: string; displayName: string };
@@ -64,7 +96,7 @@ export function askFrame(t: number) {
   };
 }
 
-/** After the pick (the timeline restarts, 4.2 s): the ranking fills in (v8a). */
+/** After the pick (the timeline restarts, 4.2 s): the ranking fills in (v8a), whole percentages. */
 export function answerFrame(t: number, topics: readonly WrapTopic[]) {
   const sg = (a: number, b: number) => segment(t, a, b);
   const top = topics[0]?.pct ?? 0;
