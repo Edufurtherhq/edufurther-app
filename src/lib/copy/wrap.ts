@@ -88,6 +88,8 @@ export const WRAP_COPY = {
   recommends: (score: number) => `Recommends ${score}/10`,
   // Year-neutral: a quote can come from a review written before this edition (owner, 12 Dec).
   menteeReview: 'Mentee review',
+  // A single written review (V3): its own year, from the date it was written.
+  menteeReviewIn: (year: string) => `Mentee review · ${year}`,
   // Archetype (scene 10).
   tileArchetype: 'Your archetype',
   callLead: 'We call mentors ',
