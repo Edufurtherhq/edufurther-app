@@ -1,4 +1,4 @@
-import type { WrapLetter, WrapSceneKey } from '@/lib/api/data/wraps';
+import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { formatLetterDate } from '@/lib/utils/format';
 import { defineScene, type SceneRegistry } from '../../_engine/types';
@@ -25,10 +25,6 @@ import { RatingScene } from './rating/RatingScene';
 import { selectReach } from './reach/reachFrame';
 import { ReachScene } from './reach/ReachScene';
 import { RecapScene } from './recap/RecapScene';
-import { selectReturning } from './returning/returningFrame';
-import { ReturningScene } from './returning/ReturningScene';
-import { selectStamps } from './stamps/stampsFrame';
-import { StampsScene } from './stamps/StampsScene';
 import { recapView } from './recap/recapView';
 import { ASK_MS, selectRhythm } from './rhythm/rhythmFrame';
 import { RhythmScene } from './rhythm/RhythmScene';
@@ -139,17 +135,6 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     select: selectReviews,
     Component: RatingScene,
   }),
-  // Contract v2: the stamps collect on the envelope before the archetype. No
-  // tile (the contents grid holds nine) and no design yet.
-  stamps: defineScene({
-    key: 'stamps',
-    durationMs: 7000,
-    initialMode: 'dwell',
-    minDwellSeconds: 8,
-    ground: () => 'blue',
-    select: selectStamps,
-    Component: StampsScene,
-  }),
   archetype: defineScene({
     key: 'archetype',
     durationMs: 8000,
@@ -168,19 +153,8 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     minDwellSeconds: 10,
     ground: () => 'mint',
     tile: { label: C.reachKicker, icon: 'groups' },
-    select: (l: WrapLetter) => selectReach(l, playsScene(l, 'returning')),
+    select: selectReach,
     Component: ReachScene,
-  }),
-  // Contract v2, after reach: repeat mentees (sent from three). Reach's page,
-  // no tile and no design yet.
-  returning: defineScene({
-    key: 'returning',
-    durationMs: 6000,
-    initialMode: 'dwell',
-    minDwellSeconds: 8,
-    ground: () => 'mint',
-    select: selectReturning,
-    Component: ReturningScene,
   }),
   consistency: defineScene({
     key: 'consistency',
@@ -241,11 +215,6 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     Component: LetterScene,
   }),
 };
-
-/** The letter plays `key`: this design has the scene and the server listed it. */
-export function playsScene(l: WrapLetter, key: WrapSceneKey): boolean {
-  return Object.hasOwn(REGISTRY_2026, key) && l.scenes.includes(key);
-}
 
 /** The scene the Download / Share bar starts on (the design: from Minutes). */
 export const BAR_FROM_2026 = 'minutes';

@@ -38,14 +38,18 @@ export const KEY_SCALE = 1.36;
 /** The tile's box (the grid steps are 117 × 129). */
 export const TILE_W = 108;
 export const TILE_H = 120;
+/** How far the resting grid sits below its 150 row (the design's 390 - 339): the gap under the heading. */
+const GRID_DROP = 51;
 
 export function recapFrame(t: number, keys: readonly number[], count = 9): RecapFrame {
   const sg = (a: number, b: number) => segment(t, a, b);
   const z = easeInOut(sg(0.04, 0.38));
   const S = Math.exp(Math.log(3.6) * (1 - z));
   const Tx = 195 - 195 * S;
-  // The zoom is about the grid's centre (195, 339): at rest (S = 1) the grid sits in place.
-  const Ty = 339 - 339 * S;
+  // As drawn (LetterV2 scene 14: Ty = 390 - 339·S, a zoom about the grid's
+  // centre 339): at rest (S = 1) the grid sits GRID_DROP below its 150 row,
+  // clear of the heading (top 92) above it.
+  const Ty = 339 + GRID_DROP - 339 * S;
   const out = sg(0.5, 0.58);
 
   const tiles = Array.from({ length: count }, (_, i): RecapTileFrame => {
