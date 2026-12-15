@@ -1,0 +1,49 @@
+/* The badge drawings' paints (Archetypes.dc.html "Mentor badges"): one class
+   per colour the board uses, so the SVG carries tokens, never a literal. */
+
+.fInk {
+  fill: var(--navy-900);
+}
+.fWhite {
+  fill: var(--white);
+}
+.fGold {
+  fill: var(--wrap-gold-500);
+}
+.fBlue {
+  fill: var(--blue-500);
+}
+.fNavyBlue {
+  fill: var(--blue-700);
+}
+/* Friday Finisher's lid. */
+.fPale {
+  fill: var(--wrap-blue-75);
+}
+/* Weekend Hero's two side houses. */
+.fSlate {
+  fill: var(--wrap-navy-700);
+}
+
+.sInk {
+  stroke: var(--navy-900);
+}
+.sWhite {
+  stroke: var(--white);
+}
+.sGold {
+  stroke: var(--wrap-gold-500);
+}
+.sMint {
+  stroke: var(--wrap-mint-bright);
+}
+
+/* The board sets its SVG text by family and weight only: no tracking, no caps. */
+.mono {
+  font-family: var(--font-wrap-mono);
+  font-weight: 500;
+}
+.disp {
+  font-family: var(--font-wrap-display);
+  font-weight: 800;
+}

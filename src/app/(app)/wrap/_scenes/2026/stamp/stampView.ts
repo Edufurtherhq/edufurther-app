@@ -5,6 +5,8 @@ import type { WrapSceneKey } from '@/lib/api/data/wrapsWire';
 /** A stamp as a scene shows it: its words from the content file, and "Stamp n of N". */
 export type StampView = {
   slot: number;
+  /** v2: the server's stamp key, which picks the designer's badge (badgeArt); null on a v1 letter. */
+  key: string | null;
   /** Its place among the stamps the letter reveals one by one (1-based; 0: not revealed by a scene). */
   n: number;
   /** How many the letter reveals one by one. */
@@ -49,6 +51,7 @@ export function selectStamp(l: WrapLetter, slot: number): StampView | null {
   const revealed = revealedSlots(l);
   return {
     slot,
+    key: s.key,
     n: revealed.indexOf(slot) + 1,
     of: revealed.length,
     name: s.name,

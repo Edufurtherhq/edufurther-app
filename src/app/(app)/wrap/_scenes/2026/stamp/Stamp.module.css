@@ -118,3 +118,50 @@
 .name[data-size='kicker'] ~ .sub {
   bottom: 12px;
 }
+
+/* The designer's badges (Archetypes.dc.html "Mentor badges"): each its own
+   face and ink, keyed by the server's stamp key. The board draws them at
+   240×288 (12px edge); here they keep the letter's 200×240 (10px), so the
+   name's 11px at 20px down is 9px at 17px. */
+.face[data-badge] {
+  color: var(--navy-900);
+}
+.face[data-badge='founding_mentor'] {
+  background: var(--wrap-gold-500);
+}
+.face[data-badge='early_believer'],
+.face[data-badge='midweek_mvp'] {
+  background: var(--wrap-mint-bright);
+}
+.face[data-badge='week_opener'] {
+  background: var(--mint-400);
+}
+.face[data-badge='class_of'] {
+  background: var(--blue-700);
+  color: var(--white);
+}
+.face[data-badge='friday_finisher'],
+.face[data-badge='first_light'],
+.face[data-badge='momentum_maker'] {
+  background: var(--blue-500);
+  color: var(--white);
+}
+.face[data-badge='weekend_hero'] {
+  background: var(--navy-900);
+  color: var(--white);
+}
+.face[data-badge='mid_year_mover'] {
+  background: var(--wrap-violet-500);
+  color: var(--white);
+}
+.face .badgeName {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17px;
+  margin: 0;
+  text-align: center;
+  font-size: var(--wrap-text-9);
+  /* The board's mono is regular weight (two classes: over wrap.mono's 500). */
+  font-weight: 400;
+}

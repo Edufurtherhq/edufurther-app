@@ -57,6 +57,7 @@ export function RhythmPage({ view, m, ctx }: PageProps<RhythmView>) {
               size="card"
               art={<WeekArt weekdays={view.weekdays} favourite={view.favouriteDay} />}
               icon={stamp.icon}
+              badge={stamp.key}
             />
           </div>
           <p className={cx(wrap.head, styles.makes)} style={riseStyle(m.e3)}>
