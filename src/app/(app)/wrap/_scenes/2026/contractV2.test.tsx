@@ -18,7 +18,7 @@ import { selectStamp, stampGlyph } from './stamp/stampView';
 import { selectTopics } from './topics/topicsFrame';
 import { TopicsScene } from './topics/TopicsScene';
 import { recapView } from './recap/recapView';
-import { playsScene, REGISTRY_2026 } from './registry';
+import { REGISTRY_2026 } from './registry';
 import { resolveScenes } from '../index';
 
 /** Contract v2's variants, scene by scene, and the old letter playing as before. */
@@ -58,13 +58,13 @@ describe('minutes (v2)', () => {
 });
 
 describe('member since (v2)', () => {
-  it('both all-time figures hidden: the first-session date alone, no months', () => {
+  it('both all-time figures hidden: the one member-since layout, without the figures', () => {
     const v = selectMemberSince(light());
     expect(v.stats).toEqual([]);
-    expect(v.firstSession).toEqual({ weekday: 'Saturday', date: '9 May 2026' });
     render(<MemberSinceScene t={1} reduced view={v} ctl={mockCtl()} />);
-    expect(screen.getByText('Your first session')).toBeInTheDocument();
-    expect(screen.getByText('Saturday, 9 May 2026.')).toBeInTheDocument();
+    expect(screen.getByText('Member since')).toBeInTheDocument();
+    expect(screen.getByText(/Our story started on a/)).toBeInTheDocument();
+    expect(screen.queryByText(/Your first session/)).toBeNull();
     expect(screen.queryByText('months on EduFurther')).toBeNull();
     expect(screen.queryByText('…and still counting.')).toBeNull();
   });
@@ -77,7 +77,6 @@ describe('member since (v2)', () => {
       'months on EduFurther',
       'mentees mentored so far',
     ]);
-    expect(v.firstSession).toBeNull();
   });
 
   it('an old letter shows all three', () => {
@@ -86,46 +85,61 @@ describe('member since (v2)', () => {
 });
 
 describe('reach (v2)', () => {
-  it('follows mentees_view', () => {
-    expect(selectReach(light())).toMatchObject({ layout: 'cards', mentees: 3 });
-    expect(selectReach(active())).toMatchObject({ layout: 'dots' });
+  const reachText = (l: ReturnType<typeof active>) =>
+    render(<>{REGISTRY_2026.reach!.render({ t: 1, reduced: true, letter: l, ctl: mockCtl() })}</>)
+      .container.textContent;
+
+  it('follows the tier: light gets the cards (V3), active the grid (V2)', () => {
+    expect(selectReach(light())).toMatchObject({ layout: 'cards', mentees: 3, returning: 0 });
+    expect(selectReach(active())).toMatchObject({ layout: 'dots', returning: 6 });
   });
 
-  it('leaves "came back" to the returning scene only when that scene plays', () => {
-    expect(selectReach(active(), true).returning).toBe(0);
-    expect(selectReach(active(), false).returning).toBe(6);
-  });
-
-  it('leaves "came back" to the returning scene when the letter plays it', () => {
+  it('ignores mentees_view: the tier decides', () => {
     const l = active();
-    expect(playsScene(l, 'returning')).toBe(true);
-    const { container } = render(
-      <>{REGISTRY_2026.reach!.render({ t: 1, reduced: true, letter: l, ctl: mockCtl() })}</>,
-    );
-    expect(container.textContent).not.toContain('came back');
+    l.rules = { ...l.rules!, menteesView: 'cards' };
+    expect(selectReach(l).layout).toBe('dots');
   });
 
-  it('keeps "came back" when the letter does not list the returning scene', () => {
-    const l = active();
-    l.scenes = l.scenes.filter((k) => k !== 'returning');
-    expect(playsScene(l, 'returning')).toBe(false);
-    const { container } = render(
-      <>{REGISTRY_2026.reach!.render({ t: 1, reduced: true, letter: l, ctl: mockCtl() })}</>,
-    );
-    expect(container.textContent).toContain('came back');
+  it('active: "came back" sits inside the page from three returners', () => {
+    expect(reachText(active())).toContain('came back');
+    for (const [returning, says] of [
+      [0, false],
+      [1, false],
+      [2, false],
+      [3, true],
+    ] as const) {
+      const l = active();
+      l.figures = { ...l.figures, returning };
+      expect(selectReach(l).returning).toBe(says ? returning : 0);
+      expect(reachText(l)?.includes('came back')).toBe(says);
+    }
   });
 
-  it('six mentees as cards draws six', () => {
-    const w = activeLetterV2();
-    w.figures.mentees = 6;
-    w.rules!.mentees_view = 'cards';
-    const { container } = render(
-      <ReachScene t={1} reduced view={selectReach(toWrapLetter(w))} ctl={mockCtl()} />,
-    );
-    expect(container.querySelectorAll('[data-tone]')).toHaveLength(6);
+  it('light: no "came back", even with returners', () => {
+    const l = light();
+    l.figures = { ...l.figures, returning: 4 };
+    expect(reachText(l)).not.toContain('came back');
   });
 
-  it('an old letter picks by count and keeps its returning', () => {
+  it('the fan draws at most five cards', () => {
+    for (const [mentees, drawn] of [
+      [1, 1],
+      [5, 5],
+      [6, 5],
+      [40, 5],
+    ] as const) {
+      const w = activeLetterV2();
+      w.tier = 'light';
+      w.figures.mentees = mentees;
+      const { container, unmount } = render(
+        <ReachScene t={1} reduced view={selectReach(toWrapLetter(w))} ctl={mockCtl()} />,
+      );
+      expect(container.querySelectorAll('[data-tone]')).toHaveLength(drawn);
+      unmount();
+    }
+  });
+
+  it('an old letter (no tier) picks by count and keeps its returning', () => {
     expect(selectReach(goodness())).toMatchObject({ layout: 'dots', returning: 6 });
     expect(selectReach(muhammad()).layout).toBe('cards');
   });
@@ -316,8 +330,15 @@ describe('archetype and stamps (v2)', () => {
 
 describe('scene list', () => {
   it('plays every v2 scene the server sends, in its order', () => {
-    expect(resolveScenes(REGISTRY_2026, active().scenes).map((s) => s.key)).toEqual(
-      active().scenes,
-    );
+    const designed = active().scenes.filter((k) => k !== 'returning' && k !== 'stamps');
+    expect(resolveScenes(REGISTRY_2026, active().scenes).map((s) => s.key)).toEqual(designed);
+  });
+
+  it('skips returning and stamps, which neither design draws, if the server still sends them', () => {
+    expect(active().scenes).toEqual(expect.arrayContaining(['returning', 'stamps']));
+    expect(REGISTRY_2026).not.toHaveProperty('returning');
+    expect(REGISTRY_2026).not.toHaveProperty('stamps');
+    const keys = resolveScenes(REGISTRY_2026, ['envelope', 'returning', 'stamps', 'letter']);
+    expect(keys.map((s) => s.key)).toEqual(['envelope', 'letter']);
   });
 });

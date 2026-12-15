@@ -80,8 +80,14 @@ export function selectMinutesPage(l: WrapLetter): MinutesPageView {
   };
 }
 
-/** Reach as the letter draws it; the carousel always says who came back (it has no returning page). */
-export const selectReachPage = (l: WrapLetter): ReachView => selectReach(l, false);
+/**
+ * Reach as the letter draws it (the tier picks cards or the grid), but the
+ * grid always says who came back: the letter's from-three rule is its own.
+ */
+export const selectReachPage = (l: WrapLetter): ReachView => {
+  const v = selectReach(l);
+  return v.layout === 'dots' ? { ...v, returning: l.figures.returning } : v;
+};
 
 /** Consistency as the letter draws it, or the calendar (`rules.month_view`; null: bars). */
 export type ConsistencyPageView = ConsistencyView & { calendar: CalendarMonth[] | null };

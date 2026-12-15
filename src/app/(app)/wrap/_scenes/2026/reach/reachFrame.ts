@@ -3,37 +3,35 @@ import { easeOut, segment } from '../../../_engine/timeline';
 import { countUp } from '../frame';
 
 /**
- * Reach, "Mentees mentored" (scene 5). Two drawings, picked by the numbers:
- * a year with up to five mentees gets one card each, fanned out (LetterV3);
- * a bigger year gets a grid of people, the ones who came back in gold
- * (LetterV2). The grid holds 21 (three rows of seven); past that each figure
- * stands for more than one mentee and the gold share keeps the proportion.
+ * Reach, "Mentees mentored" (scene 5). Two drawings, one per tier: a light
+ * year gets a card per mentee, fanned out, up to five (LetterV3); an active
+ * year gets a grid of people (LetterV2), and from three returners the
+ * "N came back" line, with those who came back in gold. The grid holds 21
+ * (three rows of seven); past that each figure stands for more than one
+ * mentee and the gold share keeps the proportion.
  */
 export type ReachView = {
   mentees: number;
+  /** Who came back, as the page shows them: 0 when the beat doesn't play. */
   returning: number;
   layout: 'cards' | 'dots';
 };
 
-/** A v1 letter: cards up to five mentees (LetterV3), else the grid. */
+/** A v1 letter (no tier): cards up to five mentees, else the grid. */
 export const CARD_LIMIT = 5;
-/** The most cards the fan draws: v2's `mentees_view` 'cards' goes up to six. */
-export const CARD_MAX = 6;
+/** The most cards the fan draws: LetterV3's five. */
+export const CARD_MAX = 5;
 export const DOT_LIMIT = 21;
+/** The "came back" beat plays from this many returners (as the backend sends it). */
+const RETURNING_MIN = 3;
 
-/**
- * v2: the server picks the drawing (`rules.mentees_view`). `returningPlays`:
- * the returning scene is registered and in this letter's list, so it says
- * "came back" and reach leaves it out, not saying it twice. When it doesn't
- * play, reach keeps the figure: no other page would show it.
- */
-export function selectReach(l: WrapLetter, returningPlays = false): ReachView {
+/** The tier picks the drawing; a v1 letter has none and picks by count. */
+export function selectReach(l: WrapLetter): ReachView {
   const { mentees, returning } = l.figures;
-  const r = l.rules;
-  const cards = r ? r.menteesView === 'cards' : mentees <= CARD_LIMIT;
+  const cards = l.tier ? l.tier === 'light' : mentees <= CARD_LIMIT;
   return {
     mentees,
-    returning: returningPlays ? 0 : returning,
+    returning: !cards && returning >= RETURNING_MIN ? returning : 0,
     layout: cards ? 'cards' : 'dots',
   };
 }
@@ -83,8 +81,8 @@ export function dotCounts(mentees: number, returning: number) {
   return { count, gold };
 }
 
-/** The cards' colourings, left to right (LetterV3 CB); v2's sixth card is mint. */
-export const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue', 'mint'] as const;
+/** The cards' colourings, left to right (LetterV3 CB). */
+export const CARD_TONES = ['deep', 'white', 'navy', 'gold', 'blue'] as const;
 
 // The fan as drawn for five cards, by place from left (-1) to right (1).
 const FAN_X = [-118, -60, 0, 60, 118];

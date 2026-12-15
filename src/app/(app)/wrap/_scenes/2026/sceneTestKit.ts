@@ -30,12 +30,3 @@ export const muhammad = (): WrapLetter => asV1Letter(toWrapLetter(muhammadLetter
 /** Contract v2's two mentors: a busy year (Adaeze) and a first year (Tolu). */
 export const active = (): WrapLetter => toWrapLetter(activeLetterV2());
 export const light = (): WrapLetter => toWrapLetter(lightLetterV2());
-
-/**
- * Backend's day tie (two days that earn the same stamp, as 9 Saturdays and 9
- * Sundays): the day stamp is kept, the rhythm scene dropped.
- */
-export function dayTie(): WrapLetter {
-  const l = active();
-  return { ...l, scenes: l.scenes.filter((k) => k !== 'rhythm') };
-}

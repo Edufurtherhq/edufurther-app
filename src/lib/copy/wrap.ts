@@ -126,8 +126,9 @@ export const WRAP_COPY = {
       ? `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}, ${returning} of whom came back`
       : `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}`,
   reachCards: (n: number) =>
-    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Future 01 to Future ${String(n).padStart(2, '0')}`,
-  future: 'Future',
+    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Mentee 01 to Mentee ${String(n).padStart(2, '0')}`,
+  // The design says "Future"; the owner chose plain "Mentee" (15 Dec).
+  cardLabel: 'Mentee',
   // Consistency.
   consistencyKicker: 'Monthly consistency',
   showedUp: (n: number) => `you showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year.`,
@@ -276,24 +277,12 @@ export const WRAP_COPY = {
   },
   minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
 
-  // Member since, when the all-time figures are hidden: the first session's date.
-  firstSession: 'Your first session',
-  firstSessionOn: (weekday: string, date: string) => `${weekday}, ${date}.`,
-  firstSessionSub: 'The day your story on EduFurther started.',
+  // Member since, said whole for a screen reader.
   memberSinceSaid: (monthYear: string) => `You have been on EduFurther since ${monthYear}.`,
-  firstSessionSaid: (date: string) => `Your first session on EduFurther was on ${date}.`,
 
   // Reach.
   reachSaid: (n: number) =>
     `${n} ${n === 1 ? 'mentee' : 'mentees'} trusted you with their academic goals.`,
-
-  returningKicker: 'Came back for more',
-  returningSub: (n: number) =>
-    n === 1
-      ? 'mentee came back for more sessions with you.'
-      : 'mentees came back for more sessions with you.',
-  returningSaid: (n: number) =>
-    `${n} ${n === 1 ? 'mentee' : 'mentees'} came back for more sessions with you.`,
 
   // Consistency as a calendar (rules.month_view 'calendar').
   calendarMonth: (month: string, days: string) =>
@@ -318,11 +307,4 @@ export const WRAP_COPY = {
   reviewStars: (n: number) => `Rated ${n} out of 5`,
   reviewsSaid: (n: number) =>
     n === 1 ? 'A mentee wrote you a review.' : `${n} mentees wrote you reviews.`,
-
-  // Stamps on the envelope, before the archetype.
-  stampsKicker: 'Your stamps',
-  stampsLead: 'Your year, ',
-  stampsEm: 'stamped.',
-  stampsSub: 'Every stamp you earned, on one envelope.',
-  stampsSaid: (names: string) => `Your stamps: ${names}.`,
 } as const;

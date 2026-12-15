@@ -11,10 +11,11 @@ describe('recapFrame', () => {
     expect(f.confetti).toEqual([]);
   });
 
-  it('mid-way the grid sits at its 3×3 places, and the gold bursts', () => {
+  it('mid-way the grid sits at its 3×3 places, below the heading, and the gold bursts', () => {
     const f = recapFrame(0.45, [1, 6, 2, 4]);
-    expect(f.tiles[0]).toMatchObject({ x: 24, y: 150, scale: 1, opacity: 1 });
-    expect(f.tiles[8]).toMatchObject({ x: 258, y: 408 });
+    // The design's resting grid: rows at 201, 330, 459 (150 + 51), a clear gap under the heading.
+    expect(f.tiles[0]).toMatchObject({ x: 24, y: 201, scale: 1, opacity: 1 });
+    expect(f.tiles[8]).toMatchObject({ x: 258, y: 459 });
     expect(f.confetti.length).toBeGreaterThan(0);
   });
 
