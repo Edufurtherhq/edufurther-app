@@ -52,11 +52,9 @@ describe('scene registry', () => {
         'minutes',
         'reach',
         'recap',
-        'returning',
         'reviews',
         'rhythm',
         'share',
-        'stamps',
         'topics',
       ];
       expect(wideKeys('v2')).toEqual(expected);

@@ -1,6 +1,6 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { formatLetterDate, formatMonthYear, weekdayName } from '@/lib/utils/format';
+import { formatMonthYear, weekdayName } from '@/lib/utils/format';
 import { easeInOut, easeOut, segment } from '../../../_engine/timeline';
 import { stampDrop, type StampDrop } from '../frame';
 import { selectStamp, type StampView } from '../stamp/stampView';
@@ -16,21 +16,9 @@ export type MemberSinceView = {
    * the ones `rules` allows (months with either, and never a zero month).
    */
   stats: MemberSinceStat[];
-  /**
-   * v2, both all-time figures hidden: the first session's date alone, in the
-   * figures' place (and no "months" that could read 0). Null otherwise.
-   */
-  firstSession: { weekday: string; date: string } | null;
   /** Stamp 1, or null when the content file has none in slot 1. */
   stamp: StampView | null;
 };
-
-/** A calendar date's weekday (ISO, read in UTC so it never moves a day), or null. */
-function weekdayOf(iso: string): string | null {
-  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
-  // getUTCDay is 0 for Sunday; ISO counts it 7.
-  return Number.isNaN(d.getTime()) ? null : weekdayName(d.getUTCDay() || 7);
-}
 
 function statsOf(l: WrapLetter): MemberSinceStat[] {
   const a = l.figures.allTime;
@@ -49,15 +37,8 @@ function statsOf(l: WrapLetter): MemberSinceStat[] {
 
 export function selectMemberSince(l: WrapLetter): MemberSinceView {
   const d = new Date(`${l.mentor.memberSince.slice(0, 10)}T12:00:00Z`);
-  const stats = statsOf(l);
-  const first = l.figures.firstSessionDate;
-  const firstDay = first ? weekdayOf(first) : null;
   return {
-    stats,
-    firstSession:
-      l.rules && stats.length === 0 && first && firstDay
-        ? { weekday: firstDay, date: formatLetterDate(first) }
-        : null,
+    stats: statsOf(l),
     since: Number.isNaN(d.getTime())
       ? null
       : {

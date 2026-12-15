@@ -160,14 +160,16 @@
   gap: 2px;
 }
 
-/* The design's .ibtn on the app's IconButton: 44px, the scene's ink, a grey wash. */
-.ibtn,
-.ibtn:hover {
+/* The design's .ibtn on the app's IconButton: 44px, the scene's ink, a grey wash.
+   Scoped under .letter: the atom's own .button colour (--ink-500) ties a bare
+   .ibtn, and whichever sheet loads last won, greying the controls. */
+.letter .ibtn,
+.letter .ibtn:hover {
   width: var(--touch-target-min);
   height: var(--touch-target-min);
   color: inherit;
 }
-.ibtn:hover {
+.letter .ibtn:hover {
   background: var(--wrap-hover-wash);
 }
 /* ── The Platform wrap's chrome (PlatformWrap.dc.html), on its 540×960 canvas:
@@ -206,8 +208,8 @@
   display: flex;
   gap: var(--space-2);
 }
-.ctl,
-.ctl:hover {
+.letter .ctl,
+.letter .ctl:hover {
   border-radius: 22px;
   background: rgba(9, 22, 35, 0.1);
 }

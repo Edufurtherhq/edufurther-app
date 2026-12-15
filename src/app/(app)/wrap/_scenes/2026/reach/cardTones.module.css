@@ -25,9 +25,3 @@
   color: var(--white);
   fill: var(--mint-200);
 }
-/* v2's sixth card (up to six mentees as cards): no design yet, a ramp colour. */
-.tone[data-tone='mint'] {
-  background: var(--mint-400);
-  color: var(--navy-900);
-  fill: var(--white);
-}

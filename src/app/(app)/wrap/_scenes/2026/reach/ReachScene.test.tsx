@@ -39,7 +39,7 @@ describe('ReachScene', () => {
     );
     expect(screen.getByText('4')).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: '4 mentee cards, Future 01 to Future 04' }),
+      screen.getByRole('img', { name: '4 mentee cards, Mentee 01 to Mentee 04' }),
     ).toBeInTheDocument();
   });
 });
