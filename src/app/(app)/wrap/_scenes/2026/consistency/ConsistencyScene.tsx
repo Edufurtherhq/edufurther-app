@@ -7,7 +7,6 @@ import { typed } from '../../../_engine/timeline';
 import type { SceneProps } from '../../../_engine/types';
 import { StampBlock } from '../stamp/StampBlock';
 import { consistencyFrame, type ConsistencyView } from './consistencyFrame';
-import { MonthCalendar } from './MonthCalendar';
 import styles from './ConsistencyScene.module.css';
 
 /** The first stamp's sunrise (LetterV2 "First Light"): rays, a half sun, its horizon. */
@@ -75,38 +74,28 @@ export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyVie
       </div>
 
       <div className={styles.chart} style={{ transform: `translateY(${f.chartY.toFixed(1)}px)` }}>
-        {view.calendar ? (
-          <MonthCalendar
-            months={view.calendar}
-            busiest={view.busiestMonth}
-            ink={reduced ? 1 : f.ink}
-            className={styles.calendar}
-            monthClassName={styles.calMonth}
-          />
-        ) : (
-          <div className={styles.bars} role="img" aria-label={chartLabel}>
-            {f.bars.map((b, i) => (
-              <div key={i} className={styles.col}>
-                <div className={styles.well}>
-                  <div
-                    className={cx(styles.bar, b.pulse && wrap.pulse)}
-                    data-empty={b.empty || undefined}
-                    data-busiest={b.busiest || undefined}
-                    style={{
-                      height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
-                      transform: b.empty ? undefined : `scaleY(${b.grow.toFixed(3)})`,
-                    }}
-                  >
-                    {b.glow > 0 && <span className={styles.glow} style={{ opacity: b.glow }} />}
-                  </div>
+        <div className={styles.bars} role="img" aria-label={chartLabel}>
+          {f.bars.map((b, i) => (
+            <div key={i} className={styles.col}>
+              <div className={styles.well}>
+                <div
+                  className={cx(styles.bar, b.pulse && wrap.pulse)}
+                  data-empty={b.empty || undefined}
+                  data-busiest={b.busiest || undefined}
+                  style={{
+                    height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
+                    transform: b.empty ? undefined : `scaleY(${b.grow.toFixed(3)})`,
+                  }}
+                >
+                  {b.glow > 0 && <span className={styles.glow} style={{ opacity: b.glow }} />}
                 </div>
-                <span className={cx(wrap.mono, styles.month)} aria-hidden>
-                  {monthName(i + 1, 'narrow')}
-                </span>
               </div>
-            ))}
-          </div>
-        )}
+              <span className={cx(wrap.mono, styles.month)} aria-hidden>
+                {monthName(i + 1, 'narrow')}
+              </span>
+            </div>
+          ))}
+        </div>
 
         <div className={styles.lines}>
           <div

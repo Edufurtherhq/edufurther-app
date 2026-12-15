@@ -3,12 +3,10 @@ import { WRAP_CAROUSEL_COPY as C } from '@/lib/copy/wrapCarousel';
 import { cx } from '@/lib/utils/cx';
 import { formatCount, monthName } from '@/lib/utils/format';
 import { wrap } from '@/styles/wrap';
-import {
-  consistencyFrame,
-  type ConsistencyView,
-} from '../../../_scenes/2026/consistency/consistencyFrame';
+import { consistencyFrame } from '../../../_scenes/2026/consistency/consistencyFrame';
 import { MonthCalendar } from '../../../_scenes/2026/consistency/MonthCalendar';
 import type { PageProps } from '../../types';
+import type { ConsistencyPageView } from '../pageViews';
 import { riseStyle } from '../pageMotion';
 import styles from './ConsistencyPage.module.css';
 
@@ -18,7 +16,7 @@ import styles from './ConsistencyPage.module.css';
  * or, in a year of four active months or fewer (`rules.month_view`), the
  * calendar with each session's date inked. V3's momentum line is not drawn.
  */
-export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyView>) {
+export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyPageView>) {
   const bars = consistencyFrame(1, view).bars;
   const chart = C.monthsChart(
     ctx.first,

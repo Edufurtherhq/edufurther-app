@@ -7,7 +7,7 @@ import { typed } from '../../../_engine/timeline';
 import type { SceneProps } from '../../../_engine/types';
 import cs from '../consistency/ConsistencyScene.module.css';
 import { StampBlock } from '../stamp/StampBlock';
-import { momentumFrame, type MomentumView } from './momentumFrame';
+import { labelTop, momentumFrame, type MomentumView } from './momentumFrame';
 import styles from './MomentumScene.module.css';
 
 /** Stamp 2 for a rising year (LetterV3 "Momentum Maker"): three bars climbing, an arrow up. */
@@ -27,15 +27,18 @@ function RisingArt() {
 }
 
 /**
- * Scene 6 in a lighter year, your momentum (LetterV3.dc.html): "Your 2026
- * built up to November.", a line rising through the months mentored in to
- * the busiest, then stamp 2. Replaces consistency; the backend picks which.
+ * Scene 6 for the light tier, your momentum (LetterV3.dc.html): "Your busiest
+ * month was {Month}.", a line through the months mentored in with the busiest
+ * gold, then stamp 2. Active letters get consistency instead (the backend
+ * sends one or the other).
  */
 export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
   const f = momentumFrame(reduced ? 1 : t, view);
-  const caption = view.nodes.map((m) => `${monthName(m)}.`).join(' ');
-  const chartLabel = C.momentumChart(
-    view.nodes.map((m, i) => C.monthPart(monthName(m), view.counts[i] ?? 0)).join(', '),
+  // The design types each month in full; past four, short names keep it to two lines.
+  const style = view.nodes.length > 4 ? 'short' : 'long';
+  const caption = view.nodes.map((n) => `${monthName(n.month, style)}.`).join(' ');
+  const chartLabel = C.monthsChart(
+    view.nodes.map((n) => C.monthPart(monthName(n.month), n.count)).join(', '),
   );
 
   return (
@@ -46,7 +49,7 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
         style={{ opacity: f.topOpacity, transform: `translateY(${f.topY.toFixed(1)}px)` }}
       >
         <div className={cx(wrap.head, styles.lead)} style={{ opacity: f.lead }}>
-          {C.builtUpTo(view.year)}
+          {C.busiestWas}
         </div>
         <div
           className={cx(wrap.disp, styles.month)}
@@ -63,7 +66,9 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
           />
         </svg>
         <div className={styles.sub} style={{ opacity: f.sub }}>
-          {view.stretch === 'late' ? C.momentumSub.late : C.momentumSub.other}
+          {view.late && view.finishedStronger
+            ? C.momentumSub.stronger
+            : view.busiestCount > 0 && C.momentumSub.other(view.busiestCount)}
         </div>
       </div>
 
@@ -77,24 +82,29 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
             aria-hidden
           >
             <path
-              d="M6,166 L30,150 C70,138 95,126 128,114 C162,102 190,92 222,78 C252,64 272,52 296,40"
+              d={view.path}
               className={styles.rise}
               pathLength={1}
               strokeDasharray="1"
               strokeDashoffset={f.path.toFixed(3)}
             />
-            <g style={{ opacity: f.arrow }}>
-              <path d="M296,40 L330,14" className={styles.onward} />
-              <path d="M318,10 L332,12 L328,26" className={styles.head} />
-            </g>
+            {view.arrow && (
+              <g
+                style={{ opacity: f.arrow }}
+                transform={`translate(${view.arrow.dx.toFixed(1)} 0)`}
+              >
+                <path d="M296,40 L330,14" className={styles.onward} />
+                <path d="M318,10 L332,12 L328,26" className={styles.head} />
+              </g>
+            )}
           </svg>
-          {f.nodes.map((n, i) => {
-            const m = view.nodes[i] ?? view.busiestMonth;
+          {view.nodes.map((n, i) => {
+            const nf = f.nodes[i]!;
             return (
-              <div key={m} aria-hidden>
+              <div key={n.month} aria-hidden>
                 <div
-                  className={cx(styles.node, n.pulse && wrap.pulse)}
-                  data-last={n.last || undefined}
+                  className={cx(styles.node, nf.pulse && wrap.pulse)}
+                  data-last={n.busiest || undefined}
                   style={{
                     left: n.x,
                     top: n.y,
@@ -102,23 +112,27 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
                     height: n.d,
                     marginLeft: -n.d / 2,
                     marginTop: -n.d / 2,
-                    transform: `scale(${n.scale.toFixed(3)})`,
+                    transform: `scale(${nf.scale.toFixed(3)})`,
                   }}
                 >
-                  {n.glow > 0 && <span className={styles.glow} style={{ opacity: n.glow }} />}
-                  {n.last && (
-                    <span className={styles.star} style={{ opacity: n.starOpacity }}>
+                  {nf.glow > 0 && <span className={styles.glow} style={{ opacity: nf.glow }} />}
+                  {n.busiest && (
+                    <span className={styles.star} style={{ opacity: nf.starOpacity }}>
                       <Icon name="star" size={26} filled />
                     </span>
                   )}
                 </div>
-                <div
-                  className={cx(wrap.mono, styles.nodeLabel)}
-                  data-last={n.last || undefined}
-                  style={{ left: n.x, top: n.y + n.d / 2 + 8, opacity: n.labelOpacity }}
-                >
-                  {n.last ? C.busiestNode(monthName(m, 'short')) : monthName(m, 'short')}
-                </div>
+                {n.labelled && (
+                  <div
+                    className={cx(wrap.mono, styles.nodeLabel)}
+                    data-last={n.busiest || undefined}
+                    style={{ left: n.x, top: labelTop(n), opacity: nf.labelOpacity }}
+                  >
+                    {n.busiest
+                      ? C.busiestNode(monthName(n.month, 'short'))
+                      : monthName(n.month, 'short')}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -133,7 +147,7 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
             className={cx(wrap.head, cs.line)}
             style={{ opacity: f.lineOpacity, transform: `translateY(${f.lineY.toFixed(1)}px)` }}
           >
-            {C.stretch[view.stretch]}
+            {view.late ? C.momentumLine.late : C.momentumLine.other}
             {C.earned}
             <span className={cx(wrap.ital, cs.something)}>{C.something}</span>
           </div>

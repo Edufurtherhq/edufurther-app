@@ -138,25 +138,26 @@ describe('reach (v2)', () => {
   });
 });
 
-describe('consistency (v2)', () => {
-  it('month_view calendar: the active months, inked from session_dates', () => {
-    const v = selectConsistency(light());
-    expect(v.calendar?.map((m) => [m.month, m.inked])).toEqual([
-      [5, [9]],
-      [10, [5, 13]],
-      [11, [19]],
-    ]);
-    render(<ConsistencyScene t={1} reduced view={v} ctl={mockCtl()} />);
-    expect(
-      screen.getByRole('img', { name: /May: sessions on 9\. October: sessions on 5, 13/ }),
-    ).toBeInTheDocument();
-    // The letter keeps its shared baseline; only the carousel top-aligns.
-    expect(screen.getByRole('img', { name: /sessions on 9/ })).not.toHaveAttribute('data-align');
-    // Stamp 2 stays.
+describe('the monthly page by tier (owner, 15 Dec)', () => {
+  it('an active letter: consistency draws its twelve bars, even with month_view calendar', () => {
+    const w = activeLetterV2();
+    w.rules!.month_view = 'calendar';
+    render(
+      <ConsistencyScene t={1} reduced view={selectConsistency(toWrapLetter(w))} ctl={mockCtl()} />,
+    );
+    expect(screen.getByRole('img', { name: /^Sessions by month: January/ })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /sessions on/ })).toBeNull();
     expect(screen.getAllByText('Stamp 2 of 3').length).toBeGreaterThan(0);
   });
 
-  it('lays each month out Monday first', () => {
+  it('a light letter plays momentum in consistency’s place', () => {
+    const l = light();
+    expect(l.tier).toBe('light');
+    expect(l.scenes).toContain('momentum');
+    expect(l.scenes).not.toContain('consistency');
+  });
+
+  it('the carousel’s calendar lays each month out Monday first', () => {
     // 1 May 2026 is a Friday: four blanks before it.
     expect(calendarMonths(2026, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], [])[0]).toMatchObject({
       month: 5,
@@ -164,11 +165,6 @@ describe('consistency (v2)', () => {
       days: 31,
       inked: [],
     });
-  });
-
-  it('bars stay for bars, and for an old letter', () => {
-    expect(selectConsistency(active()).calendar).toBeNull();
-    expect(selectConsistency(goodness()).calendar).toBeNull();
   });
 });
 
