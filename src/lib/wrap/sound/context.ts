@@ -5,8 +5,16 @@
  *   cue  -> sfx ------------------------------------\
  *   file music -> musBus -> duck -> master -> compressor -> speakers
  *   synth music -> synthIn -> tone (lowpass) -> musBus, tone -> reverb -> musBus
+ *   celebration cue -> sfx, and -> fx (0.3) -> room -> wet (0.28) -> master
+ *
+ * The design (fxSend) feeds the cue send into the music's reverb with its wet
+ * on master. Here the music reverb sits before the music fade so a fading or
+ * ducked bed fades its tail too, and a file bed stays dry; so the cues get
+ * their own room, built the same way, wet straight to master as designed.
  */
 export const LEVEL = { master: 0.9, sfx: 0.85, music: 0.11 } as const;
+/** The room: wet level (both reverbs) and the cue send into it, from the design. */
+const ROOM = { wet: 0.28, send: 0.3 } as const;
 
 export interface Engine {
   ctx: AudioContext;
@@ -16,6 +24,8 @@ export interface Engine {
   duck: GainNode;
   /** Input for the synth music, filtered and reverbed like the prototype. */
   synthIn: GainNode;
+  /** Reverb send for the celebration cues (bells, brass): the design's fxSend. */
+  fx: GainNode;
   noiseBuf: AudioBuffer;
 }
 
@@ -45,6 +55,7 @@ export const HAPTICS = {
   sealPress: 30,
   stampThump: 25,
   waxPress: [30, 40, 60],
+  fanfareHit: [30, 40, 60],
 } as const satisfies Record<string, number | readonly number[]>;
 
 /** Haptics ride on the heavy cues; never under reduced motion. */
@@ -109,13 +120,10 @@ export function buildEngine(shouldResume: () => boolean): Engine | null {
   tone.frequency.value = 3200;
   synthIn.connect(tone);
   tone.connect(musBus);
-  const verb = ctx.createConvolver();
-  verb.buffer = impulse(ctx);
-  const wet = ctx.createGain();
-  wet.gain.value = 0.28;
-  tone.connect(verb);
-  verb.connect(wet);
-  wet.connect(musBus);
+  tone.connect(room(ctx, musBus));
+  const fx = ctx.createGain();
+  fx.gain.value = ROOM.send;
+  fx.connect(room(ctx, master));
 
   const n = ctx.sampleRate * 2;
   const noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
@@ -128,8 +136,19 @@ export function buildEngine(shouldResume: () => boolean): Engine | null {
     else if (shouldResume()) void ctx.resume().catch(() => {});
   });
 
-  engine = { ctx, master, sfx, musBus, duck, synthIn, noiseBuf };
+  engine = { ctx, master, sfx, musBus, duck, synthIn, fx, noiseBuf };
   return engine;
+}
+
+/** A small warm room (convolver + wet gain) into `out`; returns its input. */
+function room(ctx: AudioContext, out: AudioNode): AudioNode {
+  const verb = ctx.createConvolver();
+  verb.buffer = impulse(ctx);
+  const wet = ctx.createGain();
+  wet.gain.value = ROOM.wet;
+  verb.connect(wet);
+  wet.connect(out);
+  return verb;
 }
 
 function impulse(ctx: AudioContext): AudioBuffer {

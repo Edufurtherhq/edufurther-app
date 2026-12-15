@@ -1,6 +1,6 @@
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { goodness, muhammad } from '../sceneTestKit';
-import { answerFrame, askFrame, optionOrder, selectTopics } from './topicsFrame';
+import { active, goodness, light, muhammad } from '../sceneTestKit';
+import { answerFrame, askFrame, isTopic, optionOrder, selectTopics } from './topicsFrame';
 
 describe('topics scene maths', () => {
   it('selects the topics in the backend order', () => {
@@ -34,5 +34,42 @@ describe('topics scene maths', () => {
     expect(end.topPct).toBe(42);
     expect(end.rest[0]).toEqual({ pct: 23, width: (23 / 42) * 100 });
     expect(answerFrame(0, topics).rest[0]!.width).toBe(0);
+  });
+
+  it('v2 ranks figures.topics for both tiers, at most five', () => {
+    expect(selectTopics(active()).topics.map((x) => x.pct)).toEqual([42, 23, 17, 11, 7]);
+    expect(selectTopics(light()).topics.map((x) => x.pct)).toEqual([75, 25]);
+    const l = active();
+    l.figures.topics = [...l.figures.topics, { slug: 'x', displayName: 'X', pct: 1 }];
+    expect(selectTopics(l).topics).toHaveLength(5);
+  });
+
+  it('on a tie, the top topic heads the ranking', () => {
+    const l = light();
+    l.figures.topTopic = { key: 'school-program-selection', displayName: 'S', sessions: 2 };
+    l.figures.topics = [
+      { slug: 'document-preparation', displayName: 'Document preparation', pct: 50 },
+      { slug: 'school-selection', displayName: 'School & program selection', pct: 50 },
+    ];
+    expect(selectTopics(l).topics.map((x) => x.slug)).toEqual([
+      'school-selection',
+      'document-preparation',
+    ]);
+    // No tie: the server's order stands.
+    l.figures.topics[1]!.pct = 40;
+    expect(selectTopics(l).topics[0]!.slug).toBe('document-preparation');
+  });
+
+  it('matches an offering slug to its canonical topic', () => {
+    expect(isTopic('school-selection', 'school-program-selection')).toBe(true);
+    expect(isTopic('program-selection', 'school-program-selection')).toBe(true);
+    expect(isTopic('school-selection', 'school-selection')).toBe(true);
+    expect(isTopic('test-preparation', 'document-preparation')).toBe(false);
+  });
+
+  it('no top topic: nothing ranked', () => {
+    const l = light();
+    l.figures.topTopic = null;
+    expect(selectTopics(l)).toMatchObject({ top: null, topics: [] });
   });
 });

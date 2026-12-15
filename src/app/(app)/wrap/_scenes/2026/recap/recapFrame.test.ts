@@ -11,10 +11,11 @@ describe('recapFrame', () => {
     expect(f.confetti).toEqual([]);
   });
 
-  it('mid-way the grid sits at its 3×3 places, and the gold bursts', () => {
+  it('mid-way the grid sits at its 3×3 places, below the heading, and the gold bursts', () => {
     const f = recapFrame(0.45, [1, 6, 2, 4]);
-    expect(f.tiles[0]).toMatchObject({ x: 24, y: 150, scale: 1, opacity: 1 });
-    expect(f.tiles[8]).toMatchObject({ x: 258, y: 408 });
+    // The design's resting grid: rows at 201, 330, 459 (150 + 51), a clear gap under the heading.
+    expect(f.tiles[0]).toMatchObject({ x: 24, y: 201, scale: 1, opacity: 1 });
+    expect(f.tiles[8]).toMatchObject({ x: 258, y: 459 });
     expect(f.confetti.length).toBeGreaterThan(0);
   });
 
@@ -49,6 +50,8 @@ describe('recapView', () => {
       '5.0',
     ]);
     expect(v.tiles[5]?.label).toBe('busiest day · 33%');
+    // The middle tile draws the archetype's glyph, as the design does (no stamp).
+    expect(v.tiles[4]?.icon).toBe('anchor');
     expect(v.keys).toEqual([1, 6, 2, 4]);
   });
 
@@ -57,6 +60,17 @@ describe('recapView', () => {
     expect(v.tiles[3]?.icon).toBe('trending_up');
     expect(v.tiles[6]?.label).toBe('stamps earned');
     expect(v.keys).toEqual([1, 5, 2, 4]);
+  });
+
+  it("the archetype tile's glyph: the letter's own, the Anchor's when the font lacks it", () => {
+    const l = goodness();
+    const odd = {
+      ...l,
+      content: { ...l.content, archetype: { ...l.content.archetype!, icon: 'nope' } },
+    };
+    expect(recapView(odd).tiles[4]?.icon).toBe('anchor');
+    const v3 = muhammad();
+    expect(recapView(v3).tiles[4]?.icon).toBe(v3.content.archetype!.icon);
   });
 
   it('counts the stamps the letter has: two when backend drops the day stamp', () => {

@@ -49,6 +49,10 @@ describe('reachFrame', () => {
     );
   });
 
+  it('caps the fan at five cards', () => {
+    expect(reachFrame(1, { mentees: 9, returning: 0, layout: 'cards' }).cards).toHaveLength(5);
+  });
+
   it('centres a smaller fan', () => {
     const end = reachFrame(1, { mentees: 1, returning: 0, layout: 'cards' });
     expect(end.cards).toHaveLength(1);

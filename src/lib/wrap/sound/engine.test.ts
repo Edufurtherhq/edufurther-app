@@ -162,7 +162,47 @@ describe('wrap sound engine', () => {
     Object.defineProperty(document, 'hidden', { value: false, configurable: true });
   });
 
-  it('synthesizes every cue and both music styles without a pack', async () => {
+  it('the celebration cues build their voices without throwing, and only they feed the room', async () => {
+    const { sound } = await load();
+    sound.firstTap();
+    const { getEngine } = await import('./context');
+    const fx = getEngine()!.fx;
+    const gains: Array<{ connect: ReturnType<typeof vi.fn> }> = [];
+    const make = ctx().createGain;
+    ctx().createGain = () => {
+      const g = make();
+      gains.push(g as never);
+      return g;
+    };
+    const feedsRoom = () => gains.some((g) => g.connect.mock.calls.some(([to]) => to === fx));
+    sound.play('stampThump');
+    expect(feedsRoom()).toBe(false);
+    for (const cue of ['trophyShimmer', 'fanfareHit', 'crowdCheer'] as const) {
+      const before = ctx().oscillators + ctx().sources.length;
+      expect(() => sound.play(cue)).not.toThrow();
+      expect(ctx().oscillators + ctx().sources.length).toBeGreaterThan(before);
+    }
+    expect(feedsRoom()).toBe(true);
+  });
+
+  it('plays the afro bed by default; its sparse bar is guitar and shaker only', async () => {
+    vi.useFakeTimers();
+    const { sound } = await load();
+    sound.firstTap();
+    sound.setIntensity(0);
+    sound.setMusic(true);
+    const sparse = ctx().oscillators;
+    // One sparse bar: 10 guitar plucks (the shaker is noise, not an oscillator).
+    expect(sparse).toBe(10);
+    sound.setIntensity(1);
+    ctx().currentTime = 2.4;
+    vi.advanceTimersByTime(200);
+    // A full bar adds kick, bass and (on odd bars) the talking drum.
+    expect(ctx().oscillators - sparse).toBeGreaterThan(10);
+    vi.useRealTimers();
+  });
+
+  it('synthesizes every cue and every music style without a pack', async () => {
     vi.useFakeTimers();
     const { sound } = await load();
     const { CUE_NAMES } = await import('./cueNames');
@@ -170,6 +210,7 @@ describe('wrap sound engine', () => {
     for (const cue of CUE_NAMES) sound.play(cue, { n: 2, dur: 0.2 });
     sound.setMusic(true);
     sound.setIntensity(0);
+    sound.setStyle('groove');
     sound.setStyle('ambient');
     expect(sound.musicKind()).toBe('synth');
     ctx().currentTime = 4;

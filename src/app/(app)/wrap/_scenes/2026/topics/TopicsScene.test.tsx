@@ -43,7 +43,7 @@ describe('TopicsScene', () => {
   it('reads the whole question while it is still being typed', () => {
     render(<TopicsScene t={0.1} reduced={false} view={view} ctl={mockCtl()} />);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      'What do you think people needed your help with most this year?',
+      'Last guess. What do you think people needed your help with most this year?',
     );
   });
 

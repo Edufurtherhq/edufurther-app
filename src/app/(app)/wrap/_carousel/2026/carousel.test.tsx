@@ -6,6 +6,7 @@ import { resolvePages } from '../types';
 import type { CarouselGround } from './CarouselPage';
 import { ALL_KEYS, renderPages } from './carouselTestKit';
 import { AT_REST, pageMotion } from './pageMotion';
+import { selectMinutes } from '../../_scenes/2026/minutes/minutesFrame';
 import { selectLetterPage, selectMinutesPage } from './pageViews';
 import { CAROUSEL_2026 } from './registry';
 
@@ -84,6 +85,50 @@ describe('page 2, minutes', () => {
     renderPages(many, ['minutes']);
     expect(cells()).toBe(48);
     expect(screen.getByText('500')).toBeInTheDocument();
+  });
+
+  it("says the same unit and count as the letter, by the mentor's year", () => {
+    const at = (l: WrapLetter, minutes: number) => ({
+      ...l,
+      figures: { ...l.figures, minutes },
+    });
+    // A busy year at 900 minutes: the server's 45-minute periods give way to the letter's lectures.
+    const busy = at(active(), 900);
+    const ticket = selectMinutes(busy).ticket!;
+    expect(selectMinutesPage(busy).units).toMatchObject({
+      label: ticket.unitLabel,
+      minutes: ticket.unitMinutes,
+      count: ticket.count,
+      cards: ticket.cards,
+    });
+    expect(selectMinutesPage(busy).units).toMatchObject({
+      label: 'university lectures',
+      count: 10,
+      cards: false,
+    });
+    // A lighter year at 24 minutes: no whole class period, so neither shows a unit.
+    const short = at(light(), 24);
+    expect(selectMinutes(short).ticket).toBeNull();
+    expect(selectMinutesPage(short).units).toBeNull();
+    // And at 150 minutes, the letter's three numbered cards.
+    expect(selectMinutesPage(at(light(), 150)).units).toMatchObject({ count: 3, cards: true });
+    // And at 4 and 8, the letter's one row of cards, on both.
+    for (const minutes of [200, 400]) {
+      const l = at(light(), minutes);
+      expect(selectMinutesPage(l).units).toMatchObject({
+        count: selectMinutes(l).ticket!.count,
+        cards: true,
+      });
+      expect(selectMinutes(l).ticket!.cards).toBe(true);
+    }
+  });
+
+  it('draws a lighter year of 8 periods as one row of eight numbered cards', () => {
+    const l = light();
+    renderPages({ ...l, figures: { ...l.figures, minutes: 400 } }, ['minutes']);
+    const row = screen.getByRole('img', { name: 'The same time as 8 class periods' });
+    expect(row.children).toHaveLength(8);
+    expect(row.style.gridTemplateColumns).toBe('repeat(8, 1fr)');
   });
 
   it("names the unit as the letter's ticket does: lectures (V2), class periods whole (V3)", () => {

@@ -29,7 +29,6 @@ describe('toWrapLetter, contract v2', () => {
       menteesView: 'icons',
       showAllTimeMentees: true,
       showAllTimeSessions: true,
-      travel: { route: 'round_trip', count: 3, almost: true },
     });
     expect(l.content.archetype).toMatchObject({ key: 'anchor', icon: 'anchor' });
     expect(l.content.stamps.map((s) => [s.key, s.category, s.icon])).toEqual([
@@ -47,7 +46,6 @@ describe('toWrapLetter, contract v2', () => {
       key: 'school-program-selection',
       displayName: 'School and program selection',
     });
-    expect(l.figures.noShowSessions).toBe(2);
     expect(l.figures.sessionDates).toHaveLength(l.figures.sessions);
     expect(l.figures.topPct).toBeNull();
     expect(l.scenes).toEqual(expect.arrayContaining(['returning', 'reviews', 'stamps']));
@@ -57,6 +55,7 @@ describe('toWrapLetter, contract v2', () => {
       stars: 5,
       writtenOn: '2026-11-28',
       menteeFirstName: 'Kemi',
+      recommendScore: 10,
     });
     // A deleted account, or one with no first name: no name.
     expect(l.reviews[1]!.menteeFirstName).toBeNull();
@@ -74,7 +73,14 @@ describe('toWrapLetter, contract v2', () => {
     const w = activeLetterV2();
     w.reviews = [{ ...w.reviews[0]!, mentee_first_name: null, first_name: 'Blessing' } as never];
     const r = toWrapLetter(w).reviews[0]!;
-    expect(Object.keys(r)).toEqual(['id', 'text', 'stars', 'writtenOn', 'menteeFirstName']);
+    expect(Object.keys(r)).toEqual([
+      'id',
+      'text',
+      'stars',
+      'writtenOn',
+      'menteeFirstName',
+      'recommendScore',
+    ]);
     // Null (an account gone or with no first name): no name.
     expect(r.menteeFirstName).toBeNull();
   });
@@ -86,10 +92,10 @@ describe('toWrapLetter, contract v2', () => {
     expect(toWrapLetter(activeLetterV2()).scenes).toContain('share');
   });
 
-  it('keeps at most three reviews', () => {
+  it('keeps at most four reviews', () => {
     const w = activeLetterV2();
     w.reviews = [...w.reviews, ...w.reviews];
-    expect(toWrapLetter(w).reviews).toHaveLength(3);
+    expect(toWrapLetter(w).reviews).toHaveLength(4);
   });
 
   it('a review written before stars existed keeps null stars, never 0', () => {

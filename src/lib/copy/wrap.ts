@@ -68,7 +68,7 @@ export const WRAP_COPY = {
   // Mentoring goal (scene 8, the topics quiz).
   tileTopics: 'Mentoring goal',
   topicsKicker: 'Mentoring goal',
-  topicsAsk: 'What do you think people needed your help with most this year?',
+  topicsAsk: 'Last guess. What do you think people needed your help with most this year?',
   topicsRight: 'You knew it.',
   topicsWrong: (topic: string) => `Not quite. You guessed ${topic}.`,
   topicsLead: "Here's what people needed your help with most.",
@@ -88,20 +88,10 @@ export const WRAP_COPY = {
   recommends: (score: number) => `Recommends ${score}/10`,
   // Year-neutral: a quote can come from a review written before this edition (owner, 12 Dec).
   menteeReview: 'Mentee review',
+  // A single written review (V3): its own year, from the date it was written.
+  menteeReviewIn: (year: string) => `Mentee review · ${year}`,
   // Archetype (scene 10).
   tileArchetype: 'Your archetype',
-  // The archetype stamp (Main.dc.html option A): its mono top line, and the
-  // short italic word at its foot, by archetype key. A key not here shows the
-  // name without "The".
-  stampLine: (year: number) => `EduFurther ${year}`,
-  stampWord: {
-    anchor: 'Anchor',
-    trusted_guide: 'Guide',
-    steady_hand: 'Steady',
-    all_rounder: 'All-Rounder',
-    wordsmith: 'Wordsmith',
-    pathfinder: 'Pathfinder',
-  } as Record<string, string | undefined>,
   callLead: 'We call mentors ',
   callLikeYou: 'like you…',
   drumroll: 'Drumroll, please…',
@@ -124,8 +114,9 @@ export const WRAP_COPY = {
       ? `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}, ${returning} of whom came back`
       : `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}`,
   reachCards: (n: number) =>
-    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Future 01 to Future ${String(n).padStart(2, '0')}`,
-  future: 'Future',
+    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Mentee 01 to Mentee ${String(n).padStart(2, '0')}`,
+  // The design says "Future"; the owner chose plain "Mentee" (15 Dec).
+  cardLabel: 'Mentee',
   // Consistency.
   consistencyKicker: 'Monthly consistency',
   showedUp: (n: number) => `you showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year.`,
@@ -138,19 +129,24 @@ export const WRAP_COPY = {
   },
   monthsChart: (parts: string) => `Sessions by month: ${parts}.`,
   monthPart: (month: string, n: number) => `${month} ${n}`,
-  // Momentum (V3).
+  // Momentum (V3, the light tier). The design's "Your 2026 built up to
+  // November." reads true only for a late peak (owner, 15 Dec): the heading
+  // names the busiest month wherever it fell.
   momentumKicker: 'Your momentum',
-  builtUpTo: (year: number) => `Your ${year} built up to`,
-  // A strong finish only when the busiest month came late in the year.
+  busiestWas: 'Your busiest month was',
+  // A strong finish only when the second half of the year was the busier one.
   momentumSub: {
-    late: 'Your busiest month, and you finished the year stronger than you started it.',
-    other: 'Your busiest month of the year.',
+    stronger: 'You finished the year stronger than you started it.',
+    other: (n: number) =>
+      `${n} ${n === 1 ? 'session' : 'sessions'} that month, your most all year.`,
   },
   busiestNode: (month: string) => `${month} · busiest`,
-  momentumChart: (parts: string) => `Your year building up: ${parts}.`,
+  // The stamp line: a late surge only when the busiest month is September to December.
+  momentumLine: { late: 'That late surge', other: 'That busy month' },
   // Rhythm.
   rhythmKicker: 'Your mentoring rhythm',
-  dayAsk: 'One more guess. Which day did you mentor the most?',
+  // Guess two of three: the topics ask is the last (owner, 15 Dec).
+  dayAsk: 'Another guess. Which day did you mentor the most?',
   tapDay: 'Tap a day',
   dayRight: 'You guessed it. Of course you did.',
   dayWrong: (day: string) => `You guessed ${day}. Close, but…`,
@@ -256,55 +252,26 @@ export const WRAP_COPY = {
   // Plain words. Never "only" or "just", no comparisons with other mentors, and
   // never the words active, light or tier.
 
-  // Minutes: what the time would fly (rules.travel), in the lecture ticket's place.
-  travelHead: 'The same time, in flights',
-  travelRoute: {
-    lagos_accra: 'Lagos to Accra',
-    lagos_london: 'Lagos to London',
-    round_trip: 'Lagos to London, return',
+  // Minutes: the ticket's unit by the mentor's year, as drawn (LetterV2
+  // lectures, LetterV3 class periods), when the server's comparison is not that unit.
+  tierUnit: {
+    active: (n: number) => (n === 1 ? 'university lecture' : 'university lectures'),
+    light: (n: number) => (n === 1 ? 'class period' : 'class periods'),
   },
-  travelEach: {
-    lagos_accra: 'about 1 hour each way',
-    lagos_london: 'about 6½ hours each way',
-    round_trip: 'about 13 hours each',
+  tierClosing: {
+    active: (n: number, count: string) =>
+      `Time you could have spent in ${count} ${n === 1 ? 'lecture' : 'lectures'} of your own, you gave to someone else's future.`,
+    light: (n: number, count: string) =>
+      `Time you could have spent in ${count} ${n === 1 ? 'class' : 'classes'} of your own, you gave to someone else's future.`,
   },
-  travelLine: (
-    route: 'lagos_accra' | 'lagos_london' | 'round_trip',
-    n: number,
-    almost: boolean,
-  ) => {
-    const about = almost ? 'almost ' : '';
-    if (route === 'round_trip')
-      return `That's ${about}${n} ${n === 1 ? 'round trip' : 'round trips'} between Lagos and London.`;
-    const to = route === 'lagos_accra' ? 'Accra' : 'London';
-    return `That's ${about}${n} ${n === 1 ? 'flight' : 'flights'} from Lagos to ${to}.`;
-  },
-  /**
-   * In the ticket's place for a v2 letter under two hours (no flights to
-   * show, owner 13 Dec): the same time in seconds. A bigger number, said
-   * lightly; the line above already says what the time was for.
-   */
-  minutesSeconds: (n: string) => `Or ${n} seconds, if you like a bigger number.`,
   minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
 
-  // Member since, when the all-time figures are hidden: the first session's date.
-  firstSession: 'Your first session',
-  firstSessionOn: (weekday: string, date: string) => `${weekday}, ${date}.`,
-  firstSessionSub: 'The day your story on EduFurther started.',
+  // Member since, said whole for a screen reader.
   memberSinceSaid: (monthYear: string) => `You have been on EduFurther since ${monthYear}.`,
-  firstSessionSaid: (date: string) => `Your first session on EduFurther was on ${date}.`,
 
   // Reach.
   reachSaid: (n: number) =>
     `${n} ${n === 1 ? 'mentee' : 'mentees'} trusted you with their academic goals.`,
-
-  returningKicker: 'Came back for more',
-  returningSub: (n: number) =>
-    n === 1
-      ? 'mentee came back for more sessions with you.'
-      : 'mentees came back for more sessions with you.',
-  returningSaid: (n: number) =>
-    `${n} ${n === 1 ? 'mentee' : 'mentees'} came back for more sessions with you.`,
 
   // Consistency as a calendar (rules.month_view 'calendar').
   calendarMonth: (month: string, days: string) =>
@@ -317,10 +284,7 @@ export const WRAP_COPY = {
   dayLead: 'The day you mentored most:',
   rhythmSaid: (day: string) => `You mentored most on ${day}.`,
 
-  // Topics (v2): the top topic and its sessions.
-  topicSessions: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'}`,
-  topicsSaid: (topic: string, n: number) =>
-    `People needed your help most with ${topic}: ${n} ${n === 1 ? 'session' : 'sessions'}.`,
+  // Recap tile (v2): the top topic and its sessions.
   tileTopTopic: (topic: string) => `sessions on ${topic.toLowerCase()}`,
 
   // Archetype.
@@ -332,11 +296,4 @@ export const WRAP_COPY = {
   reviewStars: (n: number) => `Rated ${n} out of 5`,
   reviewsSaid: (n: number) =>
     n === 1 ? 'A mentee wrote you a review.' : `${n} mentees wrote you reviews.`,
-
-  // Stamps on the envelope, before the archetype.
-  stampsKicker: 'Your stamps',
-  stampsLead: 'Your year, ',
-  stampsEm: 'stamped.',
-  stampsSub: 'Every stamp you earned, on one envelope.',
-  stampsSaid: (names: string) => `Your stamps: ${names}.`,
 } as const;

@@ -168,7 +168,7 @@ export function play(cue: CueName, opts?: CueOpts): void {
   }
   // A file still loading also lands here, so the first cue is never silent.
   try {
-    SYNTH_CUES[cue]({ ctx: e.ctx, sfx: e.sfx, noiseBuf: e.noiseBuf }, t, opts);
+    SYNTH_CUES[cue]({ ctx: e.ctx, sfx: e.sfx, fx: e.fx, noiseBuf: e.noiseBuf }, t, opts);
   } catch {
     // A cue is decoration; never let it break the letter.
   }

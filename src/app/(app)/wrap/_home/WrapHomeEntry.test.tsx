@@ -105,28 +105,7 @@ describe('WrapHomeEntry (PRD 32, Mentor Home)', () => {
     );
   });
 
-  it('an archetype icon the font lacks falls back to the letter', async () => {
-    const odd = { ...letter, banner: { ...letter.banner!, archetypeIcon: 'not_an_icon' } };
-    render(<WrapHomeEntry editions={[odd]} now={now} />);
-    await screen.findByRole('region');
-    await act(async () => {});
-    expect(screen.queryByText('not_an_icon')).toBeNull();
-  });
-
-  it("no archetype (a null key and icon, contract v2): the stamp shows the letter in the Anchor's colours, never a blank", async () => {
-    const none = {
-      ...letter,
-      banner: { ...letter.banner!, archetypeKey: null, archetypeIcon: null },
-    };
-    const { container } = render(<WrapHomeEntry editions={[none]} now={now} />);
-    await screen.findByRole('region');
-    await act(async () => {});
-    expect(screen.getByText('mail')).toBeInTheDocument();
-    expect(screen.queryByText('null')).toBeNull();
-    expect(container.querySelector('[data-archetype]')).toHaveAttribute('data-archetype', 'anchor');
-  });
-
-  it('the stamp takes its colours from the archetype key (backend #794)', async () => {
+  it('the envelope carries the wax seal, no archetype stamp (Main.dc.html bannerOn)', async () => {
     const guide = {
       ...letter,
       banner: { ...letter.banner!, archetypeKey: 'trusted_guide', archetypeIcon: 'handshake' },
@@ -134,28 +113,8 @@ describe('WrapHomeEntry (PRD 32, Mentor Home)', () => {
     const { container } = render(<WrapHomeEntry editions={[guide]} now={now} />);
     await screen.findByRole('region');
     await act(async () => {});
-    expect(container.querySelector('[data-archetype]')).toHaveAttribute(
-      'data-archetype',
-      'trusted_guide',
-    );
-    expect(screen.getByText('handshake')).toBeInTheDocument();
-  });
-
-  it('with no key (an older server) or an unknown one, the stamp goes by the icon', async () => {
-    for (const archetypeKey of [null, 'bridge_builder']) {
-      const v = {
-        ...letter,
-        banner: { ...letter.banner!, archetypeKey, archetypeIcon: 'edit_note' },
-      };
-      const { container, unmount } = render(<WrapHomeEntry editions={[v]} now={now} />);
-      await screen.findByRole('region');
-      await act(async () => {});
-      expect(container.querySelector('[data-archetype]')).toHaveAttribute(
-        'data-archetype',
-        'wordsmith',
-      );
-      unmount();
-    }
+    expect(container.querySelector('[data-archetype]')).toBeNull();
+    expect(screen.queryByText('handshake')).toBeNull();
   });
 });
 

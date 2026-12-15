@@ -17,6 +17,10 @@
   flex-direction: column;
 }
 
+.figure {
+  /* On the phone its parts sit in the scene's column (the line under them at the foot). */
+  display: contents;
+}
 .kicker {
   font-size: var(--wrap-text-11);
   color: var(--blue-700);
@@ -141,19 +145,26 @@
   line-height: 1.5;
   color: var(--wrap-slate-900);
 }
-.textOpen {
-  -webkit-line-clamp: unset;
-  line-clamp: none;
-}
-/* One note, whole and larger (V3). */
+/* One note, whole and larger (V3). A long one stops at nine lines, which
+   still clears the heading, and opens on tap. */
 .textWhole {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  line-clamp: 9;
+  overflow: hidden;
   margin-top: var(--space-2);
   font-family: var(--font-wrap-display);
   font-size: var(--wrap-text-21);
   font-weight: var(--weight-semibold);
   letter-spacing: -0.015em;
   line-height: 1.3;
+}
+/* An opened note, stacked or single: whole. After .text and .textWhole, so it wins. */
+.textOpen {
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
 }
 .byline {
   display: flex;
@@ -202,15 +213,17 @@
 :global([data-wrap-still]) .stack > li:nth-child(n + 4) {
   display: none;
 }
-:global([data-wrap-still]) .text {
+:global([data-wrap-still]) .text,
+:global([data-wrap-still]) .textWhole {
   -webkit-line-clamp: unset;
   line-clamp: none;
 }
 
 /* ── Wide (wide-screen PR 2, _shell/
-   wrapLayout.ts): the reviews scene (contract v2: notes, no rating) on the
-   1200×780 canvas, two columns vertically centred (OptionB.dc.html): the
-   words left, the notes' stack right. Rating itself is not wide. ── */
+   wrapLayout.ts): the reviews scene on the 1200×780 canvas, two columns
+   vertically centred (OptionB.dc.html). Beat 1: the average left, "But
+   numbers alone…" right; beat 2: the words left, the notes' stack right. No
+   Wide drawing of the rating: it follows the notes' columns. ── */
 @container wrap-scene (min-width: 800px) {
   .scene {
     --notes-display: flex;
@@ -227,6 +240,39 @@
     grid-template-columns: var(--wrap-wide-col) var(--wrap-wide-col);
     grid-template-rows: 1fr auto auto 1fr;
     column-gap: var(--wrap-wide-gutter);
+  }
+  .figure {
+    grid-area: 2 / 1;
+    display: flex;
+    flex-direction: column;
+  }
+  /* The figure's small parts at Wide's steps (kicker 14 as minutes; stars and
+     label scaled with the value), not the phone's. */
+  .kicker {
+    font-size: var(--wrap-text-14);
+  }
+  .scene .value {
+    font-size: var(--wrap-text-200);
+  }
+  .stars {
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+  .star.star {
+    width: 46px;
+    height: 46px;
+    font-size: var(--wrap-text-46);
+  }
+  .label {
+    margin-top: var(--space-5);
+    font-size: var(--wrap-text-22);
+  }
+  .numbers {
+    grid-area: 2 / 2;
+    align-self: center;
+    margin: 0;
+    min-height: 0;
+    font-size: var(--wrap-text-48);
   }
   .kind {
     grid-area: 2 / 1;

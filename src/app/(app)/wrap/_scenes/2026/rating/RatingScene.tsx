@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { PUBLIC_QUOTE_BYLINE } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
@@ -17,7 +17,8 @@ type Note = {
   id: string;
   text: string;
   by:
-    | { kind: 'quote'; firstName: string | null; score: number }
+    // `named`: a v1 quote with no name falls back to the public byline; a review shows none.
+    | { kind: 'quote'; firstName: string | null; score: number; named?: boolean }
     | { kind: 'review'; firstName: string | null; stars: number | null; writtenOn: string };
 };
 
@@ -27,14 +28,21 @@ const fromQuote = (q: WrapQuote): Note => ({
   by: { kind: 'quote', firstName: q.firstName, score: q.recommendScore },
 });
 // Keyed by its id; a letter sent before review ids land keys by place and date.
-const fromReview = (r: WrapReview, i: number): Note => ({
+// On the stack (V2) a review with its recommend score signs off as V2 draws it,
+// "Recommends 10/10"; without one, its stars and date. The single note (V3) keeps its year.
+const fromReview = (r: WrapReview, i: number, single: boolean): Note => ({
   id: r.id ?? `${i}-${r.writtenOn}`,
   text: r.text,
-  by: { kind: 'review', firstName: r.menteeFirstName, stars: r.stars, writtenOn: r.writtenOn },
+  by:
+    !single && r.recommendScore !== null
+      ? { kind: 'quote', firstName: r.menteeFirstName, score: r.recommendScore, named: true }
+      : { kind: 'review', firstName: r.menteeFirstName, stars: r.stars, writtenOn: r.writtenOn },
 });
 
 const notesOf = (v: RatingView): Note[] =>
-  v.quotes.length ? v.quotes.map(fromQuote) : v.reviews.map(fromReview);
+  v.quotes.length
+    ? v.quotes.map(fromQuote)
+    : v.reviews.map((r, i) => fromReview(r, i, v.reviews.length === 1));
 import styles from './RatingScene.module.css';
 
 /** The quote mark's disc, card by card (LetterV2 QDOT). */
@@ -52,6 +60,30 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   const quotes = notesOf(view);
   const f = ratingFrame(reduced ? 1 : t, rating?.value ?? null, quotes.length);
   const single = quotes.length === 1;
+  // One note shows whole (V3) unless it runs past its lines: then it opens on tap like V2's.
+  const wholeRef = useRef<HTMLSpanElement>(null);
+  // The note found running long; a different note starts unclipped (no reset needed).
+  const [clippedText, setClippedText] = useState<string | null>(null);
+  const firstText = quotes[0]?.text;
+  const clipped = single && firstText !== undefined && clippedText === firstText;
+  useLayoutEffect(() => {
+    const el = wholeRef.current;
+    if (!el || firstText === undefined) return;
+    // Measured again as the layout settles (the display font loading, a turn, the
+    // Wide switch): once a note runs past its lines it stays a tap-to-open note.
+    let live = true;
+    const measure = () => {
+      if (live && el.scrollHeight > el.clientHeight + 1) setClippedText(firstText);
+    };
+    measure();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      live = false;
+      ro?.disconnect();
+    };
+  }, [firstText, single]);
 
   // Each note plays its flutter as it lands (EVENT_CUES.quoteCard); not when
   // reduced motion puts them all down at once.
@@ -75,21 +107,24 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
           // Faded once the notes come in, but still read out: it is the scene's figure.
           style={{ opacity: f.ratingOpacity, transform: `translateY(${f.ratingY.toFixed(1)}px)` }}
         >
-          <div className={cx(wrap.mono, styles.kicker)}>{C.ratingKicker}</div>
-          <div className={cx(wrap.disp, styles.value)} aria-hidden>
-            {formatTenths(reduced ? rating.value : f.shown)}
+          {/* The figure as one block: in Wide it holds the left column, the line the right. */}
+          <div className={styles.figure}>
+            <div className={cx(wrap.mono, styles.kicker)}>{C.ratingKicker}</div>
+            <div className={cx(wrap.disp, styles.value)} aria-hidden>
+              {formatTenths(reduced ? rating.value : f.shown)}
+            </div>
+            <div
+              className={styles.stars}
+              role="img"
+              aria-label={C.ratingStars(formatTenths(rating.value), rating.count)}
+              style={{ opacity: f.starsOpacity }}
+            >
+              {Array.from({ length: 5 }, (_, i) => (
+                <Icon key={i} name="star" size={36} filled={i < stars} className={styles.star} />
+              ))}
+            </div>
+            <div className={styles.label}>{C.ratingLabel}</div>
           </div>
-          <div
-            className={styles.stars}
-            role="img"
-            aria-label={C.ratingStars(formatTenths(rating.value), rating.count)}
-            style={{ opacity: f.starsOpacity }}
-          >
-            {Array.from({ length: 5 }, (_, i) => (
-              <Icon key={i} name="star" size={36} filled={i < stars} className={styles.star} />
-            ))}
-          </div>
-          <div className={styles.label}>{C.ratingLabel}</div>
           {quotes.length > 0 && (
             <p className={cx(wrap.head, styles.numbers)}>
               <span className="sr-only">{C.ratingNumbers}</span>
@@ -135,6 +170,7 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                     <span className={wrap.ital}>“</span>
                   </span>
                   <span
+                    ref={single ? wholeRef : undefined}
                     className={cx(
                       single ? styles.textWhole : styles.text,
                       isOpen && styles.textOpen,
@@ -145,21 +181,22 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                   {q.by.kind === 'quote' ? (
                     <span className={styles.byline}>
                       <span className={cx(wrap.ital, styles.name)}>
-                        {q.by.firstName ?? PUBLIC_QUOTE_BYLINE}
+                        {q.by.firstName ?? (q.by.named ? null : PUBLIC_QUOTE_BYLINE)}
                       </span>
                       <span className={cx(wrap.mono, styles.score)}>
                         {single ? C.menteeReview : C.recommends(q.by.score)}
                       </span>
                     </span>
                   ) : (
-                    // A written review: its stars and date, and the mentee's first name when there is one.
-                    <ReviewByline {...q.by} />
+                    // A written review: its stars and date, and the mentee's first name when there is
+                    // one; the single note is labelled by its year instead, as V3 draws it.
+                    <ReviewByline {...q.by} single={single} />
                   )}
                 </>
               );
               return (
                 <li key={q.id}>
-                  {single ? (
+                  {single && !clipped ? (
                     <div className={styles.card} style={style}>
                       {body}
                     </div>
@@ -197,12 +234,17 @@ function ReviewByline({
   firstName,
   stars,
   writtenOn,
+  single,
 }: {
   firstName: string | null;
   stars: number | null;
   writtenOn: string;
+  single: boolean;
 }) {
-  const meta = (
+  // One note (V3): the name and "Mentee review · year", no stars, as drawn.
+  const meta = single ? (
+    <span className={cx(wrap.mono, styles.score)}>{C.menteeReviewIn(writtenOn.slice(0, 4))}</span>
+  ) : (
     <>
       {/* A review from before stars existed: the date alone, never "0 out of 5". */}
       {stars !== null && (

@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import type { StampArchetype } from '../../../_parts/stampStyle';
+import { stampGlyph } from '../../../_parts/stampStyle';
 import {
   formatCount,
   formatDecimal,
@@ -20,8 +20,6 @@ export type RecapTile = {
   stat: string;
   label: string;
   tone: TileTone;
-  /** The archetype tile draws the archetype's stamp in place of the icon. */
-  archetype?: StampArchetype;
 };
 
 export type RecapView = {
@@ -81,9 +79,9 @@ export function recapView(l: WrapLetter): RecapView {
     momentum ? busiestTile : monthsTile,
     // No archetype (v2): the stamps take the middle, so the green tile can't repeat them.
     arch
-      ? {
-          icon: 'workspace_premium',
-          archetype: arch,
+      ? // The design draws the archetype's glyph here, not its stamp.
+        {
+          icon: stampGlyph(arch.icon, 'anchor'),
           stat: arch.name,
           label: C.tileSignature,
           tone: 'gold',

@@ -35,13 +35,9 @@ const FOUNDING_ART = (
  */
 export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceView>) {
   const f = memberSinceFrame(reduced ? 1 : t);
-  const { stats, firstSession: first } = view;
+  const { stats } = view;
   const s = view.stamp;
-  const said = first
-    ? C.firstSessionSaid(`${first.weekday}, ${first.date}`)
-    : view.since
-      ? C.memberSinceSaid(view.since.monthYear)
-      : null;
+  const said = view.since ? C.memberSinceSaid(view.since.monthYear) : null;
   const of = s ? C.stampOf(s.n, s.of) : '';
 
   return (
@@ -54,30 +50,18 @@ export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceVie
         aria-hidden={f.introOpacity === 0}
       >
         <div className={cx(wrap.mono, styles.kicker)} style={fade(f.kicker)}>
-          {first ? C.firstSession : C.memberSince}
+          {C.memberSince}
         </div>
-        {first ? (
-          <h2
-            className={cx(wrap.head, styles.headline)}
-            style={fade(f.headline, f.headlineY)}
-            aria-hidden
-          >
+        {view.since && (
+          <h2 className={cx(wrap.head, styles.headline)} style={fade(f.headline, f.headlineY)}>
+            {C.storyStarted(view.since.weekday)}
             <span className={cx(wrap.ital, styles.month)}>
-              {C.firstSessionOn(first.weekday, first.date)}
+              {C.storyMonth(view.since.monthYear)}
             </span>
           </h2>
-        ) : (
-          view.since && (
-            <h2 className={cx(wrap.head, styles.headline)} style={fade(f.headline, f.headlineY)}>
-              {C.storyStarted(view.since.weekday)}
-              <span className={cx(wrap.ital, styles.month)}>
-                {C.storyMonth(view.since.monthYear)}
-              </span>
-            </h2>
-          )
         )}
         <p className={styles.sub} style={fade(f.sub)}>
-          {first ? C.firstSessionSub : C.knowYou}
+          {C.knowYou}
         </p>
         {stats.length > 0 && (
           <div className={styles.stats}>
@@ -127,6 +111,7 @@ export function MemberSinceScene({ t, reduced, view }: SceneProps<MemberSinceVie
               drop={f.stamp}
               art={FOUNDING_ART}
               icon={s.icon}
+              badge={s.key}
             />
             <p className={cx(wrap.ital, styles.caption1)} style={fade(f.caption1)}>
               {s.caption1}

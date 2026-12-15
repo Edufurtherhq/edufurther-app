@@ -2,8 +2,10 @@ import type { CueName, CueOpts, MusicIntensity } from './cueNames';
 
 /**
  * When each scene plays which cue, transcribed from the design's cue table
- * (LetterV2.dc.html, cues(a, b)). A cue fires when the scene's progress t
- * crosses its threshold. Keys are the PRD 32 scene_key names.
+ * (LetterV2.dc.html, cues(a, b); momentum from LetterV3's). A cue fires when
+ * the scene's progress t crosses its threshold. Keys are the PRD 32 scene_key
+ * names. The designer's sound update (shimmer, fanfare, cheer) plays for every
+ * tier (owner, 15 Dec), though only LetterV2 draws it.
  */
 export const SCENE_KEYS = [
   'envelope',
@@ -51,14 +53,6 @@ interface TimedCue {
   wrongOnly?: true;
 }
 
-const CONSISTENCY: readonly TimedCue[] = [
-  { at: 0.3, cue: 'penStrike' },
-  { at: 0.5, cue: 'paperGlide' },
-  { at: 0.68, cue: 'keyClack', opts: { n: 2 } },
-  { at: 0.788, cue: 'stampThump' },
-  { at: 0.84, cue: 'penScratch' },
-];
-
 export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
   envelope: [
     { at: 0.04, cue: 'envelopeArrive', phase: 'before' },
@@ -77,6 +71,7 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
     { at: 0.47, cue: 'whoosh' },
     { at: 0.585, cue: 'keyClack', opts: { n: 2 } },
     { at: 0.671, cue: 'stampThump' },
+    { at: 0.68, cue: 'trophyShimmer' },
     { at: 0.73, cue: 'penScratch' },
   ],
   // Thresholds are on the warped clock: see warpContentsTime.
@@ -101,16 +96,30 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
     { at: 0.3, cue: 'paperFlutter' },
     { at: 0.6, cue: 'softTap' },
   ],
-  consistency: CONSISTENCY,
-  // PROVISIONAL: the V3 momentum scene has no cue table yet (its design lands
-  // in PR 5), so it borrows consistency's, which it replaces in a lighter year.
-  momentum: CONSISTENCY,
+  consistency: [
+    { at: 0.3, cue: 'penStrike' },
+    { at: 0.5, cue: 'paperGlide' },
+    { at: 0.68, cue: 'keyClack', opts: { n: 2 } },
+    { at: 0.788, cue: 'stampThump' },
+    { at: 0.796, cue: 'trophyShimmer' },
+    { at: 0.84, cue: 'penScratch' },
+  ],
+  // LetterV3 slide 6, plus the shimmer on its stamp like every stamp above.
+  momentum: [
+    { at: 0.42, cue: 'pencilCircle' },
+    { at: 0.5, cue: 'paperGlide' },
+    { at: 0.68, cue: 'keyClack', opts: { n: 2 } },
+    { at: 0.788, cue: 'stampThump' },
+    { at: 0.796, cue: 'trophyShimmer' },
+    { at: 0.84, cue: 'penScratch' },
+  ],
   rhythm: [
     { at: 0.01, cue: 'penStrike', phase: 'after', wrongOnly: true },
     { at: 0.12, cue: 'pencilCircle', phase: 'after' },
     { at: 0.46, cue: 'typing', opts: { n: 10, dur: 0.45 }, phase: 'after' },
     { at: 0.54, cue: 'keyClack', opts: { n: 2 }, phase: 'after' },
     { at: 0.63, cue: 'stampThump', phase: 'after' },
+    { at: 0.638, cue: 'trophyShimmer', phase: 'after' },
     { at: 0.74, cue: 'penScratch', phase: 'after' },
   ],
   share: [{ at: 0.42, cue: 'paperFlutter', phase: 'after' }],
@@ -127,11 +136,12 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
   ],
   archetype: [
     { at: 0.23, cue: 'drumroll' },
-    { at: 0.465, cue: 'cymbal' },
+    { at: 0.465, cue: 'fanfareHit' },
     { at: 0.5, cue: 'stampThump' },
   ],
   recap: [
     { at: 0.04, cue: 'whoosh' },
+    { at: 0.37, cue: 'crowdCheer' },
     { at: 0.52, cue: 'paperGlide' },
   ],
   goals: [
@@ -197,6 +207,14 @@ const NO_PAGE_FLIP = new Set<SceneKey>(['envelope', 'member_since', 'contents'])
 /** Sounds to play when the letter turns to this scene. */
 export function cuesOnEnter(scene: SceneKey): SoundAction[] {
   return NO_PAGE_FLIP.has(scene) ? [] : [{ kind: 'cue', cue: 'pageFlip' }];
+}
+
+/**
+ * Sounds to play when the speaker turns on mid-scene: the envelope still
+ * closed replays its arrival (design toggleSound), so it is never silent.
+ */
+export function cuesOnSoundOn(scene: SceneKey, state: SceneCueState = {}): SoundAction[] {
+  return scene === 'envelope' && !state.done ? [{ kind: 'cue', cue: 'envelopeArrive' }] : [];
 }
 
 const SPARSE = new Set<SceneKey>(['rating', 'reviews', 'goals', 'letter']);

@@ -14,22 +14,26 @@ export type RatingView = {
   year: number;
 };
 
+/** The most notes a stack holds (LetterV2 QBOT draws four). */
+export const MAX_NOTES = 4;
+
 export const selectRating = (l: WrapLetter): RatingView => ({
   rating: l.figures.rating,
-  quotes: l.content.quotes.slice(0, 4),
+  quotes: l.content.quotes.slice(0, MAX_NOTES),
   reviews: [],
   year: l.edition.year,
 });
 
 /**
- * The reviews scene (contract v2, in rating's place): the same stacked notes
- * with no rating before them. Up to three, newest first (the server's order);
- * one is shown whole. No design of its own: check with the designer.
+ * The reviews scene (contract v2, in rating's place), drawn as LetterV2/V3
+ * scene 9: the average rating first (both tiers, owner 15 Dec), then the
+ * notes. An active letter stacks up to four, newest first (V2); a light letter
+ * shows its newest one, whole and larger (V3). No rating: the notes alone.
  */
 export const selectReviews = (l: WrapLetter): RatingView => ({
-  rating: null,
+  rating: l.figures.rating,
   quotes: [],
-  reviews: l.reviews.slice(0, 3),
+  reviews: l.reviews.slice(0, l.tier === 'light' ? 1 : MAX_NOTES),
   year: l.edition.year,
 });
 

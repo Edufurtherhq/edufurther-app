@@ -19,14 +19,13 @@ export type ConsistencyView = {
   /** Where that stretch sits in the year: the line before the stamp. */
   stretch: YearPart;
   stamp: StampView | null;
-  /**
-   * v2 `rules.month_view` 'calendar': the months shown up in, each a small
-   * calendar with the session dates inked, in the bars' place. Null: bars.
-   */
-  calendar: CalendarMonth[] | null;
 };
 
-/** One month of the calendar: Monday-first grid, its inked days. */
+/**
+ * One month of the carousel's page 4 calendar (`rules.month_view` 'calendar',
+ * MonthCalendar): Monday-first grid, its inked days. The letter always draws
+ * bars (owner, 15 Dec); its light tier plays momentum instead.
+ */
 export type CalendarMonth = {
   /** 1–12. */
   month: number;
@@ -105,10 +104,6 @@ export function selectConsistency(l: WrapLetter): ConsistencyView {
     stretchStart,
     stretch: yearPart(stretchStart),
     stamp: selectStamp(l, 2),
-    calendar:
-      l.rules?.monthView === 'calendar'
-        ? calendarMonths(l.edition.year, f.months, f.sessionDates)
-        : null,
   };
 }
 
@@ -133,8 +128,6 @@ export type ConsistencyFrame = {
   /** px from the kicker's top: the chart rises from 300 to 24. */
   chartY: number;
   bars: MonthBar[];
-  /** The calendar's inking, 0..1 across every inked date (bars' grow time). */
-  ink: number;
   captionOpacity: number;
   caption: number;
   caret: boolean;
@@ -167,7 +160,6 @@ export function consistencyFrame(t: number, view: ConsistencyView): ConsistencyF
         pulse: glow >= 1,
       };
     }),
-    ink: sg(0.04, 0.28),
     captionOpacity: sg(0.3, 0.31) * (1 - sg(0.48, 0.53)),
     caption: sg(0.3, 0.42),
     caret: t > 0.29 && t < 0.44,

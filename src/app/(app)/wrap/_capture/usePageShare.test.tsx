@@ -209,8 +209,8 @@ describe('shared page images name no mentee', () => {
         stars: 5,
         writtenOn: '2026-11-0' + (i + 1),
         menteeFirstName: NAMES[5 + i]!,
+        recommendScore: 10,
       })),
-      figures: { ...l.figures, noShowSessions: 4 },
       content: { ...l.content, quotes: [0, 1, 2, 3].map(quote), carouselQuote: quote(4) },
     };
   };

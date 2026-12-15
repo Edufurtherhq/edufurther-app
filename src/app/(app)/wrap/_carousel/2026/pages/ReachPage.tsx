@@ -29,10 +29,10 @@ const CARD_CLASSES = {
 };
 
 /**
- * Page 3, mentees (CarouselV2 grid / V3 fanned cards, as `rules.mentees_view`
+ * Page 3, mentees (CarouselV2 grid / V3 fanned cards, as the tier
  * picks): the count, "mentees trusted {First}…", then a card per mentee or a
  * grid of people with the ones who came back in gold. No mentee is named:
- * the cards say "Future 01", the grid is figures.
+ * the cards say "Mentee 01", the grid is figures.
  */
 export function ReachPage({ view, m, ctx }: PageProps<ReachView>) {
   const cards = view.layout === 'cards';

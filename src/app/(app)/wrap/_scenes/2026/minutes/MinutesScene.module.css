@@ -135,13 +135,6 @@
   line-height: 1.4;
 }
 
-/* v2 under two hours: the seconds, where the ticket would sit. */
-.seconds {
-  margin: var(--space-10) 0 0;
-  font-size: var(--wrap-text-24);
-  line-height: 1.3;
-}
-
 .ticket {
   margin-top: var(--space-10);
   border-radius: 18px;
@@ -238,6 +231,39 @@
   font-size: var(--wrap-text-9);
   letter-spacing: 0.06em;
 }
+/* A lighter year of 4–8 periods (owner, 15 Dec; exploration option B): the
+   same row and height, one column a period, the number top-centred and the
+   minutes bottom-centred. */
+.cards[data-across] {
+  gap: var(--space-2);
+}
+.cards[data-across] .card {
+  padding: 10px var(--space-2);
+  align-items: center;
+}
+.cards[data-across] .cardN {
+  font-size: var(--wrap-text-30);
+}
+.cards[data-across] .cardMin {
+  line-height: 1.15;
+  text-align: center;
+}
+.cards[data-across='many'] {
+  gap: 6px;
+}
+.cards[data-across='many'] .card {
+  padding: 9px 0;
+  border-radius: var(--radius-xl);
+}
+.cards[data-across='many'] .cardN {
+  font-size: var(--wrap-text-24);
+}
+/* "50 min" on two short lines: the column is narrower than both words. */
+.cards[data-across='many'] .cardMin {
+  width: min-content;
+  font-size: var(--wrap-text-8);
+  letter-spacing: 0.04em;
+}
 .closing {
   margin: 0;
   padding: 10px 18px var(--space-4);
@@ -318,15 +344,6 @@
     line-height: 1.3;
   }
 
-  /* The seconds line in the ticket's column, centred as the ticket is. */
-  .seconds {
-    grid-area: 1 / 2 / -1 / 3;
-    align-self: center;
-    margin: 0;
-    font-size: var(--wrap-text-40);
-    line-height: 1.15;
-  }
-
   /* The ticket, as the design's white card, held level (rotate undoes the
      inline tilt). */
   .ticket {
@@ -385,6 +402,28 @@
   }
   .cards .cardMin {
     font-size: var(--wrap-text-12);
+  }
+  /* 4–8 periods: the same 120px row across the ticket, one column each. */
+  .cards[data-across] {
+    gap: var(--space-3);
+  }
+  .cards[data-across] .card {
+    padding: 14px var(--space-1);
+  }
+  .cards[data-across] .cardN {
+    font-size: var(--wrap-text-38);
+  }
+  .cards[data-across='many'] {
+    gap: 10px;
+  }
+  .cards[data-across='many'] .card {
+    padding: 14px 0;
+  }
+  .cards[data-across='many'] .cardN {
+    font-size: var(--wrap-text-32);
+  }
+  .cards[data-across] .cardMin {
+    font-size: var(--wrap-text-11);
   }
   .block {
     height: 28px;

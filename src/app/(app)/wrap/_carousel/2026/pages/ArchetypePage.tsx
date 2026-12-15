@@ -61,15 +61,12 @@ export function ArchetypePage({ view, m, ctx }: PageProps<ArchetypePageView>) {
         ))}
       </div>
       <div className={cx(wrap.mono, styles.signature)}>{C.signature(ctx.first, ctx.year)}</div>
-      <div className={styles.badge} style={{ transform: `scale(${m.seal.toFixed(3)})` }}>
+      <div
+        className={styles.badge}
+        style={{ transform: `scale(${m.seal.toFixed(3)}) rotate(-3deg)` }}
+      >
         {/* Named below, so the stamp is decorative here. */}
-        <ArchetypeStamp
-          archetype={view.stamp}
-          year={view.year}
-          size="lg"
-          decorative
-          className={styles.stamp}
-        />
+        <ArchetypeStamp archetype={view.stamp} decorative className={styles.stamp} />
       </div>
       <div className={styles.reveal} style={riseStyle(m.e2)}>
         <p className={cx(wrap.disp, styles.name)} data-long={long || undefined}>

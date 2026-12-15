@@ -1,11 +1,12 @@
 import { buzz, HAPTICS, type Engine } from './context';
 import type { CueName, CueOpts } from './cueNames';
+import { mtof, R } from './synthMath';
 
 /**
  * The design prototype's synthesized cues, ported from LetterV2.dc.html. Kept
  * only as the fallback for a cue the sound pack has no file for.
  */
-type Kit = Pick<Engine, 'ctx' | 'sfx' | 'noiseBuf'>;
+type Kit = Pick<Engine, 'ctx' | 'sfx' | 'fx' | 'noiseBuf'>;
 type SynthCue = (k: Kit, t: number, o?: CueOpts) => void;
 
 /** The seal's three cracks: delay (s) and level. */
@@ -14,8 +15,6 @@ const CRACKS: readonly (readonly [number, number])[] = [
   [0.022, 0.22],
   [0.055, 0.14],
 ];
-
-const R = (a: number, b: number) => a + Math.random() * (b - a);
 
 function noise(
   k: Kit,
@@ -114,6 +113,76 @@ function strokes(n: number): number[] {
   c[n - 1] = 0;
   return c;
 }
+
+/*
+ * Celebration helpers (design: oscN, bellN, brassN): sustained voices that
+ * also feed the room, so bells and brass ring where the paper sounds stay dry.
+ */
+function voice(
+  k: Kit,
+  t: number,
+  o: OscillatorNode,
+  out: AudioNode,
+  dur: number,
+  v: number,
+  attack = 0.005,
+  hold?: number,
+): void {
+  const g = k.ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t + attack);
+  if (hold !== undefined) g.gain.setValueAtTime(v, t + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  out.connect(g);
+  g.connect(k.sfx);
+  g.connect(k.fx);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+function osc(k: Kit, f: number, type: OscillatorType = 'sine'): OscillatorNode {
+  const o = k.ctx.createOscillator();
+  o.type = type;
+  o.frequency.value = f;
+  return o;
+}
+
+/** A struck bell: the fundamental and two inharmonic partials (ratio, length, level). */
+const BELL: readonly (readonly [number, number, number])[] = [
+  [1, 1.6, 1],
+  [2.76, 0.6, 0.35],
+  [5.4, 0.25, 0.15],
+];
+
+function bell(k: Kit, t: number, f: number, v: number) {
+  for (const [mult, dur, lvl] of BELL) {
+    const o = osc(k, f * mult);
+    voice(k, t, o, o, dur, v * lvl);
+  }
+}
+
+/** A brass note: three detuned saws through a lowpass that opens on the attack. */
+function brass(k: Kit, t: number, f: number, dur: number, v: number) {
+  for (const dt of [-9, 0, 9]) {
+    const o = osc(k, f, 'sawtooth');
+    o.detune.value = dt;
+    const lp = k.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(450, t);
+    lp.frequency.exponentialRampToValueAtTime(2600, t + 0.14);
+    o.connect(lp);
+    // Brass holds before it fades: 0.05s attack, held to three quarters.
+    voice(k, t, o, lp, dur, v, 0.05, Math.max(0.05, dur * 0.75));
+  }
+}
+
+/** Ta-ta-taaa: G4, G4, C5, then the C major chord an octave down. */
+const FANFARE: readonly (readonly [number, number, number])[] = [
+  [0, 67, 0.14],
+  [0.16, 67, 0.14],
+  [0.32, 72, 1.2],
+];
+const SHIMMER = [72, 74, 76, 79, 81, 84, 86, 88];
 
 const sealPress: SynthCue = (k, t) => {
   tone(k, t, 95, 42, 0.4, 0.36);
@@ -258,6 +327,27 @@ export const SYNTH_CUES: Record<CueName, SynthCue> = {
       0.07,
     );
     noise(k, t + 0.15, 0.8, [bp(k, 500, 1.2, 2600, t + 0.15, 0.8)], env(16, 0.5, 1.8), 0.03);
+  },
+  fanfareHit: (k, t) => {
+    for (const [d, n, l] of FANFARE) brass(k, t + d, mtof(n), l, 0.05);
+    for (const n of [60, 64, 67]) brass(k, t + 0.32, mtof(n - 12), 1.2, 0.025);
+    tone(k, t + 0.32, mtof(48), mtof(48) * 0.92, 0.9, 0.4);
+    noise(k, t + 0.32, 1.8, [filt(k, 'highpass', 5000)], env(32, 0.02, 2.4), 0.07);
+    buzz(HAPTICS.fanfareHit);
+  },
+  trophyShimmer: (k, t) => {
+    SHIMMER.forEach((n, i) => bell(k, t + i * 0.07, mtof(n), 0.05));
+    noise(k, t + 0.3, 1.4, [filt(k, 'highpass', 8000)], env(24, 0.1, 2), 0.02);
+  },
+  crowdCheer: (k, t) => {
+    for (let i = 0; i < 6; i++)
+      noise(k, t + R(0, 0.2), 2.8, [bp(k, R(450, 1200), 1.3)], env(24, 0.12, 1.6), 0.05);
+    for (let i = 0; i < 150; i++) {
+      const u = R(0, 2.6);
+      noise(k, t + u, 0.03, [bp(k, R(1200, 2700), 0.8)], [0, 1, 0.3, 0], 0.045 * (1 - u / 4));
+    }
+    tone(k, t + 0.35, 2200, 2900, 0.5, 0.02);
+    tone(k, t + 1.1, 2400, 2000, 0.4, 0.015);
   },
   paperFold: (k, t) => {
     noise(k, t, 0.22, [bp(k, 600, 0.9, 1700, t, 0.22)], env(12, 0.35, 1.8), 0.06);

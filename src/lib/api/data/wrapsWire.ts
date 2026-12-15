@@ -16,8 +16,9 @@ export const WRAP_SCENE_KEYS = [
   'reach',
   // v2: repeat mentees, after reach.
   'returning',
+  // The monthly page by tier (owner, 15 Dec): consistency for an active
+  // letter, momentum for a light one; the backend sends one or the other.
   'consistency',
-  // v1 only: new letters don't send it, old ones still play it.
   'momentum',
   'rhythm',
   'share',
@@ -88,7 +89,6 @@ export type WireWrapBanner = S['WrapBannerRead'];
 export type WireWrapArchetype = S['WrapArchetypeRead'];
 export type WireWrapTier = WireWrapLetter['tier'];
 export type WireWrapRules = S['WrapRulesRead'];
-export type WireWrapTravel = S['WrapTravelRead'];
 export type WireWrapReview = S['WrapReviewRead'];
 export type WireWrapTopTopic = S['WrapTopTopicRead'];
 export type WireWrapTopicOption = S['WrapTopicOptionRead'];

@@ -14,8 +14,8 @@ const DRUM = [styles.drumBlue, styles.drumMint, styles.drumGold, styles.drumMint
 /**
  * Scene 10, the archetype (LetterV2/V3.dc.html): "We call mentors like you…",
  * a drumroll, then the ground turns gold and the archetype's stamp lands with
- * its name and line. The stamp is the shared one (_parts/ArchetypeStamp), at
- * lg drawn up to the scene's size; this scene only moves it.
+ * its name and line. The stamp is the shared one (_parts/ArchetypeStamp, the
+ * designer's drawn badge) at its own 260×312; this scene places and moves it.
  */
 export function ArchetypeScene({ t, reduced, view }: SceneProps<ArchetypeView | null>) {
   // Reduced motion: the badge at rest, named (the final frame).
@@ -83,13 +83,7 @@ export function ArchetypeScene({ t, reduced, view }: SceneProps<ArchetypeView | 
         }}
       >
         {/* The name is said below (the sr-only sentence), so the stamp is decorative here. */}
-        <ArchetypeStamp
-          archetype={view.stamp}
-          year={view.year}
-          size="lg"
-          decorative
-          className={styles.stamp}
-        />
+        <ArchetypeStamp archetype={view.stamp} decorative />
       </div>
 
       <div className={styles.reveal}>

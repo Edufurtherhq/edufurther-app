@@ -41,7 +41,7 @@ describe('archetype scene maths', () => {
       goldOpacity: 1,
       badgeOpacity: 1,
       badgeScale: 1,
-      badgeRotate: 0,
+      badgeRotate: -3,
       nameOpacity: 1,
       nameY: 0,
       lineOpacity: 1,

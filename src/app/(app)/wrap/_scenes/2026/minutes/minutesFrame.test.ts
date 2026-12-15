@@ -1,14 +1,104 @@
-import { goodness, muhammad } from '../sceneTestKit';
+import type { WrapContent } from '@/lib/api/data/wraps';
+import { active, goodness, light, muhammad } from '../sceneTestKit';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { isClose, minutesFrame, selectMinutes, sliderTicks, ticketUnit, unitCell } from './minutesFrame';
+import {
+  isClose,
+  minutesFrame,
+  selectMinutes,
+  sliderTicks,
+  ticketUnit,
+  unitCell,
+} from './minutesFrame';
 
 describe('selectMinutes', () => {
-  it('takes the minutes, the quiz range and the comparison from the letter', () => {
+  it('takes the minutes, the quiz range and, in an old letter, the comparison as written', () => {
     const v = selectMinutes(goodness());
     expect(v.minutes).toBe(2160);
     expect(v.quiz).toEqual({ min: 0, max: 2880, step: 30, start: 1200, tolerance: 120 });
-    expect(v.comparison).toMatchObject({ unitLabel: 'university lectures', unitMinutes: 90, count: 24 });
-    expect(selectMinutes(muhammad()).comparison.unitLabel).toBe('class periods');
+    expect(v.ticket).toMatchObject({
+      unitLabel: 'university lectures',
+      unitMinutes: 90,
+      count: 24,
+      cards: false,
+    });
+    expect(selectMinutes(muhammad()).ticket).toMatchObject({
+      unitLabel: 'class periods',
+      cards: true,
+    });
+  });
+});
+
+/** A v2 letter of either year, with the minutes and the server's comparison set. */
+function v2(
+  tier: 'active' | 'light',
+  minutes: number,
+  comparison?: Partial<WrapContent['comparison']>,
+) {
+  const l = tier === 'active' ? active() : light();
+  return selectMinutes({
+    ...l,
+    figures: { ...l.figures, minutes },
+    content: { ...l.content, comparison: { ...l.content.comparison, ...comparison } },
+  });
+}
+
+describe('the ticket by year (LetterV2 lectures, LetterV3 class periods)', () => {
+  it('a busy year: 90-minute lectures as blocks, the server comparison kept when it is that unit', () => {
+    const t = v2('active', 2160)!.ticket;
+    expect(t).toEqual({
+      headUnit: 'university lectures',
+      unitLabel: 'university lectures',
+      unitMinutes: 90,
+      count: 24,
+      closing:
+        'Time you could have spent in 24 lectures of your own, you gave to someone else’s future.',
+      cards: false,
+    });
+  });
+
+  it('a busy year whose server comparison is another unit: the design’s, counted here', () => {
+    const t = v2('active', 900, { unitLabel: 'class periods', unitMinutes: 45, count: 20 }).ticket;
+    expect(t).toMatchObject({
+      unitLabel: 'university lectures',
+      unitMinutes: 90,
+      count: 10,
+      cards: false,
+    });
+    expect(t?.closing).toBe(
+      "Time you could have spent in 10 lectures of your own, you gave to someone else's future.",
+    );
+  });
+
+  it('a lighter year: 50-minute class periods as numbered cards (150 min: 3, as drawn)', () => {
+    const t = v2('light', 150).ticket;
+    expect(t).toEqual({
+      headUnit: 'class periods',
+      unitLabel: 'class periods',
+      unitMinutes: 50,
+      count: 3,
+      closing:
+        "Time you could have spent in 3 classes of your own, you gave to someone else's future.",
+      cards: true,
+    });
+  });
+
+  it('one unit is said in the singular; half a unit rounds up, less is no ticket', () => {
+    expect(v2('light', 50).ticket).toMatchObject({ unitLabel: 'class period', count: 1 });
+    expect(v2('light', 50).ticket?.closing).toMatch(/in 1 class of your own/);
+    expect(v2('light', 25).ticket?.count).toBe(1);
+    expect(v2('light', 24).ticket).toBeNull();
+    expect(v2('light', 0).ticket).toBeNull();
+    expect(v2('active', 0).ticket).toBeNull();
+  });
+
+  it('a lighter year keeps one row of cards up to eight periods, blocks past that', () => {
+    expect(v2('light', 150).ticket).toMatchObject({ count: 3, cards: true });
+    expect(v2('light', 175).ticket).toMatchObject({ count: 4, cards: true });
+    expect(v2('light', 350).ticket).toMatchObject({ count: 7, cards: true });
+    expect(v2('light', 400).ticket).toMatchObject({ count: 8, cards: true });
+    expect(v2('light', 450).ticket).toMatchObject({ count: 9, cards: false });
+    // A busy year stays blocks at any count.
+    expect(v2('active', 360).ticket).toMatchObject({ count: 4, cards: false });
   });
 });
 
@@ -23,7 +113,13 @@ describe('minutesFrame', () => {
   it('after the guess: counts in, underlines, fills the units, then the closing line', () => {
     expect(minutesFrame(0.15, true).count).toBe(1);
     expect(minutesFrame(0.43, true).units).toBeCloseTo(0.5, 5);
-    expect(minutesFrame(1, true)).toMatchObject({ underline: 1, ticket: 1, ticketY: 0, units: 1, caption: 1 });
+    expect(minutesFrame(1, true)).toMatchObject({
+      underline: 1,
+      ticket: 1,
+      ticketY: 0,
+      units: 1,
+      caption: 1,
+    });
   });
 });
 

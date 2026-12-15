@@ -114,13 +114,6 @@ export type WrapTopic = { slug: string; displayName: string; pct: number };
 export type WrapTopTopic = { key: string; displayName: string; sessions: number };
 export type WrapTopicOption = { key: string; displayName: string };
 
-/** v2: what the mentor's minutes would fly. */
-export type WrapTravel = {
-  route: 'lagos_accra' | 'lagos_london' | 'round_trip';
-  count: number;
-  almost: boolean;
-};
-
 /**
  * v2 slide rules: the server decides each variant, the scenes follow. A v1
  * letter has none (`WrapLetter.rules` null) and every scene plays as before.
@@ -132,7 +125,6 @@ export type WrapRules = {
   menteesView: 'icons' | 'cards';
   showAllTimeMentees: boolean;
   showAllTimeSessions: boolean;
-  travel: WrapTravel | null;
 };
 
 /**
@@ -147,6 +139,8 @@ export type WrapReview = {
   stars: number | null;
   writtenOn: string;
   menteeFirstName: string | null;
+  /** The mentee's 1–10 "would recommend" answer on that review; null when not given. */
+  recommendScore: number | null;
 };
 
 export type WrapFigures = {
@@ -178,7 +172,6 @@ export type WrapFigures = {
   /** v2: the topics quiz's options; null on a v1 letter. */
   topicOptions: WrapTopicOption[] | null;
   /** v2, mapped only: its wording needs the owner before any scene shows it. */
-  noShowSessions: number | null;
 };
 
 export type WrapStamp = {
@@ -238,7 +231,7 @@ export type WrapLetter = {
   tier: 'active' | 'light' | null;
   /** v2 slide rules; null on a v1 letter (every scene plays its v1 way). */
   rules: WrapRules | null;
-  /** v2: up to three written reviews, newest first; [] on a v1 letter. */
+  /** v2: up to four written reviews, newest first (the stack's four, LetterV2); [] on a v1 letter. */
   reviews: WrapReview[];
 };
 
@@ -389,7 +382,6 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       },
       // Defaulted on the server, so optional in the spec: absent reads as none.
       topicOptions: f.topic_options ? f.topic_options.map(toTopicOption) : null,
-      noShowSessions: f.no_show_sessions,
     },
     content: {
       archetype,
@@ -441,14 +433,14 @@ export function toWrapLetter(w: WireWrapLetter): WrapLetter {
       menteesView: r.mentees_view,
       showAllTimeMentees: r.show_all_time_mentees,
       showAllTimeSessions: r.show_all_time_sessions,
-      travel: r.travel && { ...r.travel },
     },
-    reviews: w.reviews.slice(0, 3).map((x) => ({
+    reviews: w.reviews.slice(0, 4).map((x) => ({
       id: x.id,
       text: x.text,
       stars: x.stars,
       writtenOn: x.written_on,
       menteeFirstName: x.mentee_first_name,
+      recommendScore: x.recommend_score ?? null,
     })),
   };
 }
@@ -504,7 +496,6 @@ export function toShareableLetter(l: WrapLetter): WrapLetter {
       text: clip(r.text),
       menteeFirstName: PUBLIC_QUOTE_BYLINE,
     })),
-    figures: { ...l.figures, noShowSessions: null },
     content: {
       ...l.content,
       quotes: l.content.quotes.map(unnamed),

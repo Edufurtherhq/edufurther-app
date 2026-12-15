@@ -7,19 +7,20 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
  * for LetterV2's body and no more: 19 lines at 12px. Past that, the body is
  * cut at the end of a whole sentence, never mid-sentence, so it never runs
  * into the footer. Heights from the drawn page: a 12px × 1.45 line, 5px
- * between paragraphs; the card's 600px less its 245px of stripe,
- * letterhead, footer and P.S. (measured at 390) leaves 355px of body. One
+ * between paragraphs; the card's 601px less its 245px of stripe,
+ * letterhead, footer and P.S. (measured at 390) leaves 356px of body, the
+ * Goodness letter's 19 lines and 5 gaps (355.6px) whole (owner, 15 Dec). One
  * budget with or without the P.S., so setting goals never takes words away.
  */
 const LINE_PX = 12 * 1.45;
 const GAP_PX = 5;
-export const BODY_PX = 355;
+export const BODY_PX = 356;
 /**
  * The body's word limit when the server sends none (`content.body_max_words`):
- * 19 lines of about 8.4 words. The line budget still decides, as long words
- * wrap sooner.
+ * the Goodness letter's 139 words fill the 19 lines (owner, 15 Dec: 140, as the
+ * server sends). The line budget still decides, as long words wrap sooner.
  */
-export const LETTER_MAX_WORDS = 160;
+export const LETTER_MAX_WORDS = 140;
 /** Characters on a line of the 314px column, counted short so a guess runs long. */
 const LINE_CHARS = 50;
 
