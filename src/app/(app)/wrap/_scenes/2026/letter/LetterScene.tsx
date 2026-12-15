@@ -28,6 +28,49 @@ const WIDE_MAX = 1.5;
 export const wideFit = (cardH: number) =>
   cardH > 0 ? Math.max(1, Math.min(WIDE_MAX, WIDE_ROOM / cardH)) : WIDE_MAX;
 
+/**
+ * A short letter fills its page (owner, 15 Dec): the type stays the design's
+ * 12px; the line spacing opens from 1.45 up to 1.95, then the space between
+ * paragraphs from 5px up to 18px, until the words reach the sign-off. A full
+ * letter (the Goodness page) stays at 1.45 and 5px. Never past the room.
+ */
+export const FILL_BASE_LH = 1.45;
+export const FILL_MAX_LH = 1.95;
+const FILL_BASE_GAP = 5;
+export const FILL_MAX_GAP = 18;
+
+/** The most line spacing, then gap, that keeps the text inside `room` px. */
+export function fitLetter(text: HTMLElement, room: number, paragraphs: number) {
+  const fits = (lh: number, gap: number) => {
+    text.style.lineHeight = String(lh);
+    text.style.gap = `${gap}px`;
+    return text.offsetHeight <= room;
+  };
+  let lh = FILL_BASE_LH;
+  let gap = FILL_BASE_GAP;
+  if (fits(FILL_MAX_LH, gap)) {
+    lh = FILL_MAX_LH;
+    if (paragraphs > 1) {
+      const spare = room - text.offsetHeight;
+      gap = Math.floor(Math.min(FILL_MAX_GAP, gap + spare / (paragraphs - 1)));
+    }
+  } else if (fits(FILL_BASE_LH, gap)) {
+    // Between: the most spacing that fits, in steps of 0.05.
+    let lo = FILL_BASE_LH;
+    let hi = FILL_MAX_LH;
+    while (hi - lo > 0.01) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid, gap)) lo = mid;
+      else hi = mid;
+    }
+    lh = Math.floor(lo * 20) / 20;
+  }
+  const fit = { lh, gap };
+  // Leave the element as it will render, so an unchanged fit needs no re-render.
+  fits(fit.lh, fit.gap);
+  return fit;
+}
+
 /** After sealing, a short timeline so the paper-fold cue plays (LetterV2 anim(500)). */
 export const SEALED_MS = 500;
 
@@ -52,6 +95,34 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
   const cardRef = useRef<HTMLElement>(null);
   const [cardH, setCardH] = useState(0);
   useLayoutEffect(() => setCardH(cardRef.current?.offsetHeight ?? 0), [view.ps]);
+
+  // A short letter's type and spacing, measured to the room above the sign-off.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const [fill, setFill] = useState<{ lh: number; gap: number } | null>(null);
+  const count = view.paragraphs.length;
+  const words = view.paragraphs.join('\n');
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    const text = textRef.current;
+    if (!frame || !text) return;
+    let live = true;
+    const measure = () => {
+      const room = frame.clientHeight;
+      // Not laid out (a test, a hidden tab): keep the design's size.
+      if (!live || room <= 0) return;
+      const next = fitLetter(text, room, count);
+      setFill((cur) => (cur && cur.lh === next.lh && cur.gap === next.gap ? cur : next));
+    };
+    measure();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    ro?.observe(frame);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      live = false;
+      ro?.disconnect();
+    };
+  }, [words, count, view.ps]);
   const fitVars = {
     '--card-h': `${cardH}px`,
     '--wide-fit': wideFit(cardH).toFixed(3),
@@ -112,10 +183,16 @@ export function LetterScene({ t, reduced, view, ctl }: SceneProps<LetterView>) {
             <span className={cx(wrap.mono, styles.date)}>{view.dated}</span>
           </div>
           <h1 className={cx(wrap.mono, styles.label)}>{C.letterLabel}</h1>
-          <div className={styles.paragraphs}>
-            {view.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+          <div ref={frameRef} className={styles.paragraphs}>
+            <div
+              ref={textRef}
+              className={styles.text}
+              style={fill ? { lineHeight: fill.lh, gap: `${fill.gap}px` } : undefined}
+            >
+              {view.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
           </div>
           {/* The footer, pinned to the card's foot: short letters leave room above it. */}
           <div className={styles.footer}>

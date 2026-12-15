@@ -60,19 +60,24 @@
   color: var(--blue-700);
 }
 .paragraphs {
-  /* letterLayout cuts the body to fit at a whole sentence; should a face
-     ever set wider than its estimate, the body gives way, never the footer. */
+  /* The room between the label and the sign-off. letterLayout cuts the body
+     to fit at a whole sentence; should a face ever set wider than its
+     estimate, the body gives way, never the footer. */
+  flex: 1;
   min-height: 0;
   overflow: hidden;
+  margin-top: 10px;
+}
+/* The words: the design's 12px, 1.45 and 5px; LetterScene opens the spacing to fill a short letter. */
+.text {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  margin-top: 10px;
   font-size: var(--wrap-text-12);
   line-height: 1.45;
   color: var(--wrap-slate-900);
 }
-.paragraphs p {
+.text p {
   margin: 0;
 }
 
