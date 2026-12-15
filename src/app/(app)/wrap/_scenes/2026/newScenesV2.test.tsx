@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { active, light, mockCtl } from './sceneTestKit';
 import { selectReviews } from './rating/ratingFrame';
 import { RatingScene } from './rating/RatingScene';
@@ -116,6 +116,38 @@ describe('reviews', () => {
       expect(css.indexOf('.textOpen {')).toBeGreaterThan(css.indexOf('.textWhole {'));
       expect(css.indexOf('.textOpen {')).toBeGreaterThan(css.indexOf('.text {'));
     } finally {
+      tall.mockRestore();
+    }
+  });
+
+  it('a single note that grows past its lines after mount (font, turn, Wide) still opens', () => {
+    let grown = false;
+    let resized: (() => void) | undefined;
+    const tall = vi
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return grown && this.textContent?.startsWith('Tolu helped') ? 400 : 0;
+      });
+    const RO = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(cb: () => void) {
+        resized = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      render(<RatingScene t={1} reduced view={selectReviews(light())} ctl={mockCtl()} />);
+      expect(screen.queryByRole('button', { name: /rewrite my personal statement/ })).toBeNull();
+      grown = true;
+      act(() => resized?.());
+      expect(screen.getByRole('button', { name: /rewrite my personal statement/ })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    } finally {
+      globalThis.ResizeObserver = RO;
       tall.mockRestore();
     }
   });

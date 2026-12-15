@@ -54,11 +54,27 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
   const single = quotes.length === 1;
   // One note shows whole (V3) unless it runs past its lines: then it opens on tap like V2's.
   const wholeRef = useRef<HTMLSpanElement>(null);
-  const [clipped, setClipped] = useState(false);
+  // The note found running long; a different note starts unclipped (no reset needed).
+  const [clippedText, setClippedText] = useState<string | null>(null);
   const firstText = quotes[0]?.text;
+  const clipped = single && firstText !== undefined && clippedText === firstText;
   useLayoutEffect(() => {
     const el = wholeRef.current;
-    setClipped(!!el && el.scrollHeight > el.clientHeight + 1);
+    if (!el || firstText === undefined) return;
+    // Measured again as the layout settles (the display font loading, a turn, the
+    // Wide switch): once a note runs past its lines it stays a tap-to-open note.
+    let live = true;
+    const measure = () => {
+      if (live && el.scrollHeight > el.clientHeight + 1) setClippedText(firstText);
+    };
+    measure();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      live = false;
+      ro?.disconnect();
+    };
   }, [firstText, single]);
 
   // Each note plays its flutter as it lands (EVENT_CUES.quoteCard); not when
