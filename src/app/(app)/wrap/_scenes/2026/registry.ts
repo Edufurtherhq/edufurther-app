@@ -141,7 +141,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     initialMode: 'dwell',
     minDwellSeconds: 13,
     ground: (t) => (t >= GOLD_AT ? 'gold' : 'navy'),
-    // The contents tile draws this letter's stamp (selectContents); the icon is its fallback.
+    // The contents tile draws this letter's glyph (selectContents); this is its fallback.
     tile: { label: C.tileArchetype, icon: 'workspace_premium' },
     select: selectArchetype,
     Component: ArchetypeScene,

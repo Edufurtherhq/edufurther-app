@@ -71,8 +71,8 @@ export function archetypeFrame(t: number) {
     sparklesOpacity: sg(0.48, 0.62),
     badgeOpacity: sg(0.47, 0.53),
     badgeScale: 0.55 + 0.45 * easeBack(b),
-    // Lands upright: the stamp carries its archetype's own tilt.
-    badgeRotate: 12 * (easeOut(b) - 1),
+    // Swings in from -15° and rests at the design's -3°.
+    badgeRotate: -3 - 12 * (1 - easeOut(b)),
     nameOpacity: sg(0.62, 0.7),
     nameY: (1 - sg(0.62, 0.7)) * 14,
     lineOpacity: sg(0.7, 0.78),

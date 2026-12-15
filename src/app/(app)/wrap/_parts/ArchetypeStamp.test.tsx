@@ -3,43 +3,53 @@ import { ArchetypeStamp } from './ArchetypeStamp';
 import { STAMP_KEYS, stampKey } from './stampStyle';
 
 const SIX = [
-  { key: 'anchor', name: 'The Anchor', icon: 'anchor', word: 'Anchor' },
-  { key: 'trusted_guide', name: 'The Trusted Guide', icon: 'handshake', word: 'Guide' },
-  { key: 'steady_hand', name: 'The Steady Hand', icon: 'event_repeat', word: 'Steady' },
-  { key: 'all_rounder', name: 'The All-Rounder', icon: 'hub', word: 'All-Rounder' },
-  { key: 'wordsmith', name: 'The Wordsmith', icon: 'edit_note', word: 'Wordsmith' },
-  { key: 'pathfinder', name: 'The Pathfinder', icon: 'explore', word: 'Pathfinder' },
+  { key: 'anchor', name: 'The Anchor', icon: 'anchor' },
+  { key: 'trusted_guide', name: 'The Trusted Guide', icon: 'handshake' },
+  { key: 'steady_hand', name: 'The Steady Hand', icon: 'event_repeat' },
+  { key: 'all_rounder', name: 'The All-Rounder', icon: 'hub' },
+  { key: 'wordsmith', name: 'The Wordsmith', icon: 'edit_note' },
+  { key: 'pathfinder', name: 'The Pathfinder', icon: 'explore' },
 ];
 
+/** The drawing inside the face (the double border is shared). */
+const drawing = (el: HTMLElement) => el.querySelector('svg')!.innerHTML;
+
 describe('ArchetypeStamp', () => {
-  it.each(SIX)('$key: its colours, glyph, year line and word, named by the archetype', (a) => {
-    render(<ArchetypeStamp archetype={a} year={2026} size="lg" />);
+  it.each(SIX)('$key: its own drawing, named by the archetype, nothing printed', (a) => {
+    render(<ArchetypeStamp archetype={a} />);
     const stamp = screen.getByRole('img', { name: a.name });
     expect(stamp).toHaveAttribute('data-archetype', a.key);
-    expect(stamp).toHaveTextContent('EduFurther 2026');
-    expect(stamp).toHaveTextContent(a.word);
-    // The glyph is decorative: the stamp's name says what it is.
-    expect(screen.getByText(a.icon)).toHaveAttribute('aria-hidden', 'true');
+    // The design prints no words on the stamp (the compass's N is part of the drawing).
+    expect(stamp.textContent).toBe(a.key === 'pathfinder' ? 'N' : '');
+    expect(stamp.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(stamp.querySelector('svg')).toHaveAttribute('viewBox', '0 0 200 240');
+  });
+
+  it('six different drawings on the one face', () => {
+    const drawn = SIX.map((a) => {
+      const { container, unmount } = render(<ArchetypeStamp archetype={a} />);
+      const html = drawing(container.firstChild as HTMLElement);
+      unmount();
+      return html;
+    });
+    expect(new Set(drawn).size).toBe(6);
   });
 
   it('covers every archetype the backend sends', () => {
     expect([...STAMP_KEYS]).toEqual(SIX.map((a) => a.key));
   });
 
-  it('an unknown key with an unknown glyph is drawn as the Anchor, its word from the name', () => {
+  it('an unknown key with an unknown glyph is drawn as the Anchor, still named', () => {
     render(
       <ArchetypeStamp
         archetype={{ key: 'bridge_builder', name: 'The Bridge Builder', icon: 'diversity_3' }}
-        year={2026}
-        size="lg"
       />,
     );
     const stamp = screen.getByRole('img', { name: 'The Bridge Builder' });
     expect(stamp).toHaveAttribute('data-archetype', 'anchor');
-    expect(stamp).toHaveTextContent('Bridge Builder');
   });
 
-  it('with no key, or an unknown one, the colours follow the glyph', () => {
+  it('with no key, or an unknown one, the drawing follows the glyph', () => {
     expect(stampKey({ key: null, icon: 'edit_note' })).toBe('wordsmith');
     expect(stampKey({ key: 'bridge_builder', icon: 'hub' })).toBe('all_rounder');
     expect(stampKey({ key: null, icon: 'mail' })).toBe('anchor');
@@ -49,39 +59,16 @@ describe('ArchetypeStamp', () => {
     expect(stampKey({ key: 'pathfinder', icon: 'anchor' })).toBe('pathfinder');
   });
 
-  it('a glyph the icon font lacks falls back, never drawn as its name', () => {
-    render(
-      <ArchetypeStamp
-        archetype={{ key: 'anchor', name: 'The Anchor', icon: 'not_a_glyph' }}
-        year={2026}
-        size="sm"
-        fallbackIcon="mail"
-      />,
-    );
-    expect(screen.queryByText('not_a_glyph')).toBeNull();
-    expect(screen.getByText('mail')).toBeInTheDocument();
-  });
-
   it('no archetype: no stamp', () => {
-    const { container } = render(<ArchetypeStamp archetype={null} year={2026} size="lg" />);
+    const { container } = render(<ArchetypeStamp archetype={null} />);
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('small: the face and glyph only, no words', () => {
-    render(<ArchetypeStamp archetype={SIX[4]!} year={2026} size="sm" />);
-    const stamp = screen.getByRole('img', { name: 'The Wordsmith' });
-    expect(stamp).not.toHaveTextContent('EduFurther');
-    expect(stamp).not.toHaveTextContent('Wordsmith');
-    expect(stamp).toHaveTextContent('edit_note');
-  });
-
   it('decorative, or with no name: hidden from assistive tech', () => {
-    const { container, rerender } = render(
-      <ArchetypeStamp archetype={SIX[0]!} year={2026} size="lg" decorative />,
-    );
+    const { container, rerender } = render(<ArchetypeStamp archetype={SIX[0]!} decorative />);
     expect(screen.queryByRole('img')).toBeNull();
     expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
-    rerender(<ArchetypeStamp archetype={{ key: null, icon: 'anchor' }} year={2026} size="sm" />);
+    rerender(<ArchetypeStamp archetype={{ key: null, icon: 'anchor' }} />);
     expect(screen.queryByRole('img')).toBeNull();
   });
 });

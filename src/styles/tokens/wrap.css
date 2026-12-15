@@ -21,6 +21,8 @@
   --wrap-gold-500: #dcb42e;
   --wrap-gold-600: #c99f1a;
   --wrap-gold-700: #c49c1d;
+  /* The compass needle's shaded half (the archetype badges, Archetypes.dc.html). */
+  --wrap-gold-800: #b8931c;
 
   /* Bright mint: the wrap's primary button. Not --mint-500 (#52ca8c, the DS's
      softer mint), so it gets its own name. */
