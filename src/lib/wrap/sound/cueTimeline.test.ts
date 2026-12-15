@@ -1,6 +1,7 @@
 import {
   cuesForCrossing,
   cuesOnEnter,
+  cuesOnSoundOn,
   sceneMusic,
   SCENE_KEYS,
   warpContentsTime,
@@ -13,7 +14,7 @@ describe('cue timeline', () => {
   it('fires the cues whose threshold the progress crosses', () => {
     expect(names(cuesForCrossing('member_since', 0.1, 0.25))).toEqual(['softTap', 'softTap']);
     expect(cuesForCrossing('archetype', 0.46, 0.5)).toEqual([
-      { kind: 'cue', cue: 'cymbal' },
+      { kind: 'cue', cue: 'fanfareHit' },
       { kind: 'cue', cue: 'stampThump' },
     ]);
   });
@@ -73,8 +74,46 @@ describe('cue timeline', () => {
     );
   });
 
-  it('gives momentum consistency’s cues until its own land', () => {
-    expect(cuesForCrossing('momentum', 0, 1)).toEqual(cuesForCrossing('consistency', 0, 1));
+  it('plays momentum’s own cues (LetterV3 slide 6), with the shimmer on its stamp', () => {
+    expect(names(cuesForCrossing('momentum', 0, 1))).toEqual([
+      'pencilCircle',
+      'paperGlide',
+      'keyClack',
+      'stampThump',
+      'trophyShimmer',
+      'penScratch',
+    ]);
+  });
+
+  it('rings the trophy shimmer right after each stat stamp, for every tier', () => {
+    expect(names(cuesForCrossing('member_since', 0.67, 0.681))).toEqual([
+      'stampThump',
+      'trophyShimmer',
+    ]);
+    expect(names(cuesForCrossing('consistency', 0.78, 0.8))).toEqual([
+      'stampThump',
+      'trophyShimmer',
+    ]);
+    expect(names(cuesForCrossing('rhythm', 0.62, 0.64, { done: true }))).toEqual([
+      'stampThump',
+      'trophyShimmer',
+    ]);
+    expect(names(cuesForCrossing('rhythm', 0.62, 0.64))).toEqual([]);
+  });
+
+  it('crowns the archetype with the fanfare and cheers the recap', () => {
+    expect(names(cuesForCrossing('archetype', 0, 1))).toEqual([
+      'drumroll',
+      'fanfareHit',
+      'stampThump',
+    ]);
+    expect(names(cuesForCrossing('recap', 0.3, 0.4))).toEqual(['crowdCheer']);
+  });
+
+  it('turning sound on replays the arrival only while the envelope is closed', () => {
+    expect(cuesOnSoundOn('envelope')).toEqual([{ kind: 'cue', cue: 'envelopeArrive' }]);
+    expect(cuesOnSoundOn('envelope', { done: true })).toEqual([]);
+    expect(cuesOnSoundOn('member_since')).toEqual([]);
   });
 
   it('flips the page from the minutes quiz on', () => {

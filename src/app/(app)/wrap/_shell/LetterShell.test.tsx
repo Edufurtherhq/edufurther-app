@@ -70,6 +70,51 @@ describe('LetterShell', () => {
     expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('turning sound on while the envelope is closed replays its arrival a beat later', () => {
+    vi.useFakeTimers();
+    try {
+      const play = vi.fn();
+      const toggle = vi.fn();
+      open(1280, 768, { sound: { ...SILENT, play, toggle } });
+      // Opening already played the envelope's own timeline.
+      play.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Sound' }));
+      expect(toggle).toHaveBeenCalledTimes(1);
+      expect(play).not.toHaveBeenCalledWith('envelopeArrive', undefined);
+      act(() => {
+        vi.advanceTimersByTime(80);
+      });
+      expect(play).toHaveBeenCalledWith('envelopeArrive', undefined);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('turning sound off, or on past the envelope, replays nothing', () => {
+    vi.useFakeTimers();
+    try {
+      const play = vi.fn();
+      open(1280, 768, { sound: { ...SILENT, on: true, play } });
+      play.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Sound' }));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(play).not.toHaveBeenCalled();
+      cleanup();
+      open(1280, 768, { sound: { ...SILENT, play } });
+      fireEvent.click(screen.getByRole('button', { name: 'go from envelope' }));
+      play.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Sound' }));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(play).not.toHaveBeenCalledWith('envelopeArrive', undefined);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a scene control that removes itself keeps focus in the letter, not on <body>', async () => {
     const Vanishing = () => {
       const [gone, setGone] = useState(false);

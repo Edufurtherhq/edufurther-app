@@ -38,8 +38,14 @@ export const AIRMAIL_PACK: SoundPackManifest = {
 Name each file after its cue: `envelopeArrive`, `sealCrack`, `flapLift`,
 `paperGlide`, `paperRustle`, `pageFlip`, `penScratch`, `penStrike`, `keyClack`,
 `stampThump`, `pencilCircle`, `revealTear`, `paperFlutter`, `softTap`, `typing`,
-`whoosh`, `drumroll`, `cymbal`, `confettiPop`, `paperFold`, `sealPress`,
-`waxPress`, `twineSlip`. The music bed is `music`.
+`whoosh`, `drumroll`, `cymbal`, `fanfareHit`, `trophyShimmer`, `crowdCheer`,
+`confettiPop`, `paperFold`, `sealPress`, `waxPress`, `twineSlip`. The music
+bed is `music`.
+
+The celebration cues: `trophyShimmer` (bells after each stat stamp),
+`fanfareHit` (brass and timpani at the archetype reveal) and `crowdCheer` (the
+recap, about 2.6 seconds). Their synth versions ring in a small room; a file
+should carry its own reverb.
 
 `typing` and `keyClack` play as one file: record the whole burst (about half a
 second of typing; two key clacks) rather than a single keystroke.
@@ -61,7 +67,8 @@ Deliver every sound twice:
   the start so the sound lands on the frame it is cued for.
 - Music: about **-20 LUFS**; the player mixes it low under the cues.
 - Music bed: **about 60 seconds, a seamless loop** (no fade in or out; the
-  player fades). Without a music file the synth groove or ambient plays. The
+  player fades). Without a music file the synth plays: the designer's afro groove (104 bpm)
+  by default, or the groove or ambient styles. A music file always wins. The
   quiet scenes (rating, goals, letter) play the bed at a lower level.
 
 Keep cues small (under 50 KB each); the whole pack loads when the envelope

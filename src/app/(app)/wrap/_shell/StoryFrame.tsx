@@ -49,6 +49,9 @@ export type StoryFrameCopy = {
   close: string;
 };
 
+/** The design's beat between turning sound on and replaying the scene's sound. */
+const SOUND_ON_REPLAY_MS = 80;
+
 /**
  * A story's sound script: the music and the cues each scene plays (the
  * letter's from its design's cue table). Absent: no scene sounds, only the
@@ -58,6 +61,8 @@ export type StorySound = {
   music: (key: string) => { on: boolean; intensity: 0 | 1 } | null;
   onEnter: (key: string) => SoundAction[];
   crossing: (key: string, from: number, to: number, cue: SceneCueState) => SoundAction[];
+  /** Sounds when the speaker turns on mid-scene (the closed envelope's arrival). */
+  onSoundOn?: (key: string, cue: SceneCueState) => SoundAction[];
 };
 
 /**
@@ -236,6 +241,20 @@ export function StoryFrame<L>({
   // Closing fades the music and lets the audio context sleep (once, on unmount).
   const release = useLatest(sound.release);
   useEffect(() => () => release.current(), [release]);
+
+  // The speaker turned on while a scene still waits (the closed envelope):
+  // replay its sound a beat later, once the context is up (design toggleSound).
+  const soundOnTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(soundOnTimer.current), []);
+  const toggleSound = () => {
+    const turningOn = !sound.on;
+    sound.toggle();
+    if (!turningOn || !scene || !script?.onSoundOn) return;
+    const actions = script.onSoundOn(scene.key, player.getCue());
+    if (!actions.length) return;
+    clearTimeout(soundOnTimer.current);
+    soundOnTimer.current = setTimeout(() => run(actions), SOUND_ON_REPLAY_MS);
+  };
 
   // The answer goes with the scene on screen when it is given, and is kept
   // for this playback so going back to the quiz shows it again.
@@ -485,7 +504,7 @@ export function StoryFrame<L>({
               icon={sound.on ? 'volume_up' : 'volume_off'}
               aria-label={copy.sound}
               aria-pressed={sound.on}
-              onClick={sound.toggle}
+              onClick={toggleSound}
             />
             {pause}
             <IconButton

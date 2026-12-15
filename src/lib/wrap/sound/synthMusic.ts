@@ -1,12 +1,12 @@
 import type { MusicIntensity, MusicStyle } from './cueNames';
+import { mtof, R } from './synthMath';
 
 /**
- * The prototype's live-generated music, ported from LetterV2.dc.html: 'groove'
- * is a soft amapiano-flavoured groove at 108 bpm, 'ambient' a pad and kalimba
- * at 72. Only plays when the sound pack has no music file.
+ * The prototype's live-generated music, ported from LetterV2.dc.html: 'afro'
+ * (the default) is a highlife-style guitar, shaker, rim and talking drum at
+ * 104 bpm, 'groove' a soft amapiano-flavoured groove at 108, 'ambient' a pad
+ * and kalimba at 72. Only plays when the sound pack has no music file.
  */
-const R = (a: number, b: number) => a + Math.random() * (b - a);
-const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 
 const CURVE = (() => {
   const n = 256;
@@ -82,6 +82,16 @@ const MAR: readonly (readonly Step[])[] = [
     [14, 3],
   ],
 ];
+
+// afro: C | F | G | C, one bar each; the guitar plucks on these 16ths.
+const AFCH: readonly (readonly [number, number, number])[] = [
+  [60, 64, 67],
+  [65, 69, 72],
+  [67, 71, 74],
+  [60, 64, 67],
+];
+const AFG = new Set([0, 2, 3, 5, 6, 8, 10, 11, 13, 14]);
+const BPM: Record<MusicStyle, number> = { afro: 104, groove: 108, ambient: 72 };
 
 class Voices {
   private nbuf: AudioBuffer | null = null;
@@ -216,6 +226,60 @@ class Voices {
     o.start(t);
     o.stop(t + 0.42);
   }
+
+  /** A guitar pluck: a triangle whose lowpass closes as it rings. */
+  pluck(t: number, m: number, vel: number) {
+    const o = this.ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = mtof(m);
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3200, t);
+    lp.frequency.exponentialRampToValueAtTime(800, t + 0.2);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vel, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    o.connect(lp);
+    lp.connect(g);
+    g.connect(this.out);
+    o.start(t);
+    o.stop(t + 0.4);
+  }
+
+  /** The talking drum: a sine bending up from G3 to D4. */
+  talkingDrum(t: number, vel: number) {
+    const o = this.ctx.createOscillator();
+    o.frequency.setValueAtTime(mtof(55), t);
+    o.frequency.exponentialRampToValueAtTime(mtof(62), t + 0.08);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vel, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g);
+    g.connect(this.out);
+    o.start(t);
+    o.stop(t + 0.3);
+  }
+
+  /** A held bass note (the afro's; the ambient's swells in, see bass). */
+  bassNote(t: number, m: number, dur: number, vel: number) {
+    const o = this.ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = mtof(m);
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 700;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vel, t + 0.01);
+    g.gain.setValueAtTime(vel, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp);
+    lp.connect(g);
+    g.connect(this.out);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
 }
 
 function barAmbient(v: Voices, t: number, bi: number, spb: number) {
@@ -258,6 +322,27 @@ function barGroove(v: Voices, t: number, bi: number, spb: number, full: boolean)
   for (const st of [4, 12]) v.noise(t + st * s16, 'bandpass', 1900, 1.1, 0.06, 0.09);
 }
 
+/** Sparse (intensity 0) keeps only the guitar and the shaker. */
+function barAfro(v: Voices, t: number, bi: number, spb: number, full: boolean) {
+  const s16 = spb / 4;
+  const ch = at(AFCH, bi);
+  const r = ch[0] - 24;
+  let k = 0;
+  for (let i = 0; i < 16; i++) {
+    const u = t + i * s16;
+    if (AFG.has(i))
+      v.pluck(u + R(-0.003, 0.003), at(ch, k++) + 12, (full ? 0.07 : 0.05) * R(0.85, 1.05));
+    v.noise(u, 'highpass', 5500, 0.7, (i % 2 ? 0.03 : 0.018) * R(0.8, 1.1), 0.06);
+    if (!full) continue;
+    if (i === 0 || i === 6 || i === 8) v.kick(u, 0.38);
+    if (i === 3 || i === 6 || i === 10 || i === 12) v.noise(u, 'bandpass', 2600, 3, 0.07, 0.05);
+    if (bi % 2 && i >= 14) v.talkingDrum(u, 0.18);
+    if (i === 0) v.bassNote(u, r, s16 * 5, 0.22);
+    if (i === 6) v.bassNote(u, r, s16 * 3, 0.18);
+    if (i === 10) v.bassNote(u, r + 7, s16 * 4, 0.18);
+  }
+}
+
 /**
  * Schedules bars ~0.9s ahead on a 150ms timer (a lookahead scheduler: timers
  * jitter, the audio clock does not). Returns a stop that halts scheduling;
@@ -270,13 +355,15 @@ export function startSynthMusic(
   intensity: () => MusicIntensity,
 ): () => void {
   const v = new Voices(ctx, out);
-  const spb = 60 / (style === 'groove' ? 108 : 72);
+  const spb = 60 / BPM[style];
   const bar = spb * 4;
   let next = ctx.currentTime + 0.2;
   let bi = 0;
   const tick = () => {
     while (next < ctx.currentTime + 0.9) {
-      if (style === 'groove') barGroove(v, next, bi, spb, intensity() >= 1);
+      const full = intensity() >= 1;
+      if (style === 'afro') barAfro(v, next, bi, spb, full);
+      else if (style === 'groove') barGroove(v, next, bi, spb, full);
       else barAmbient(v, next, bi, spb);
       next += bar;
       bi++;
