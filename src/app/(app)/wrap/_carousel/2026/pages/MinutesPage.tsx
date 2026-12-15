@@ -3,7 +3,7 @@ import { WRAP_CAROUSEL_COPY as C } from '@/lib/copy/wrapCarousel';
 import { cx } from '@/lib/utils/cx';
 import { formatCount } from '@/lib/utils/format';
 import { wrap } from '@/styles/wrap';
-import { BLOCK_LIMIT, CARD_LIMIT } from '../../../_scenes/2026/minutes/minutesFrame';
+import { BLOCK_LIMIT, CARD_ROW } from '../../../_scenes/2026/minutes/minutesFrame';
 import type { PageProps } from '../../types';
 import { riseStyle } from '../pageMotion';
 import type { MinutesPageView } from '../pageViews';
@@ -25,7 +25,7 @@ export function MinutesPage({ view, m, ctx }: PageProps<MinutesPageView>) {
   const total = formatCount(view.minutes);
   const u = view.units;
   const cards = u !== null && u.cards;
-  const cells = u ? Math.min(u.count, cards ? CARD_LIMIT : BLOCK_LIMIT) : 0;
+  const cells = u ? Math.min(u.count, cards ? CARD_ROW : BLOCK_LIMIT) : 0;
   return (
     <>
       <div className={cx(wrap.mono, styles.kicker)}>{WRAP_COPY.minutesKicker}</div>

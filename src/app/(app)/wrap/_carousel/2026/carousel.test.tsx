@@ -112,6 +112,23 @@ describe('page 2, minutes', () => {
     expect(selectMinutesPage(short).units).toBeNull();
     // And at 150 minutes, the letter's three numbered cards.
     expect(selectMinutesPage(at(light(), 150)).units).toMatchObject({ count: 3, cards: true });
+    // And at 4 and 8, the letter's one row of cards, on both.
+    for (const minutes of [200, 400]) {
+      const l = at(light(), minutes);
+      expect(selectMinutesPage(l).units).toMatchObject({
+        count: selectMinutes(l).ticket!.count,
+        cards: true,
+      });
+      expect(selectMinutes(l).ticket!.cards).toBe(true);
+    }
+  });
+
+  it('draws a lighter year of 8 periods as one row of eight numbered cards', () => {
+    const l = light();
+    renderPages({ ...l, figures: { ...l.figures, minutes: 400 } }, ['minutes']);
+    const row = screen.getByRole('img', { name: 'The same time as 8 class periods' });
+    expect(row.children).toHaveLength(8);
+    expect(row.style.gridTemplateColumns).toBe('repeat(8, 1fr)');
   });
 
   it("names the unit as the letter's ticket does: lectures (V2), class periods whole (V3)", () => {

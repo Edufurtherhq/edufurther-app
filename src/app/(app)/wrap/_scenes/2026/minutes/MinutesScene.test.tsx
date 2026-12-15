@@ -73,6 +73,26 @@ describe('MinutesScene', () => {
     expect(container.querySelectorAll('[data-filled]')).toHaveLength(24);
   });
 
+  it.each([
+    [3, undefined],
+    [4, 'few'],
+    [8, 'many'],
+  ])('a lighter year of %i periods: one row of numbered cards, one column each', (n, across) => {
+    const l = light();
+    const v = {
+      ...selectMinutes({ ...l, figures: { ...l.figures, minutes: n * 50 } }),
+      guess: false,
+    };
+    const { container } = render(<MinutesScene t={1} reduced view={v} ctl={mockCtl()} />);
+    // Reduced motion: every card filled at once, each with its minutes.
+    expect(container.querySelectorAll('[data-filled]')).toHaveLength(n);
+    expect(screen.getAllByText('50 min')).toHaveLength(n);
+    const row = container.querySelector('[data-filled]')!.parentElement!;
+    expect(row.getAttribute('data-across') ?? undefined).toBe(across);
+    expect(row.style.gridTemplateColumns).toBe(across ? `repeat(${n}, minmax(0, 1fr))` : '');
+    expect(screen.queryByText(/One week|P1/)).not.toBeInTheDocument();
+  });
+
   it('no whole unit: the minutes alone, no ticket', () => {
     const v = { ...view, minutes: 20, guess: false, ticket: null };
     render(<MinutesScene t={1} reduced={false} view={v} ctl={mockCtl()} />);
