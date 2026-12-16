@@ -120,7 +120,14 @@ export const WRAP_COPY = {
   // Consistency.
   consistencyKicker: 'Monthly consistency',
   showedUp: (n: number) => `you showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year.`,
-  busiestMonth: (month: string) => `And ${month} was your busiest month.`,
+  // Ties (owner, 15 Dec): every tied month is named; all months equal, a steady pace.
+  busiestMonth: (months: string) => `And ${months} was your busiest month.`,
+  busiestMonths: (months: string) => `And ${months} were your busiest months.`,
+  steadyPace: (n: number) =>
+    `You kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} every month you showed up.`,
+  // Four or more months tied at the top, others lower: true without "every".
+  steadyMonths: (n: number, months: number) =>
+    `You kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} different months.`,
   // Which stretch of the year was busiest: the line before the stamp.
   stretch: {
     early: 'That early rush in the year',
@@ -171,6 +178,13 @@ export const WRAP_COPY = {
   tileMentees: (n: number) => (n === 1 ? 'mentee mentored' : 'mentees mentored'),
   tileMonths: (n: number) => (n === 1 ? 'month you showed up' : 'months you showed up'),
   tileBusiestMonth: 'your busiest month',
+  tileBusiestMonths: 'your busiest months',
+  tileTiedMonths: 'tied as your busiest',
+  tileMonthsCount: (n: number) => `${n} months`,
+  tileSteadyStat: 'Steady',
+  tileSteady: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'} every month you showed up`,
+  tileSteadyMonths: (n: number, months: number) =>
+    `${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} months`,
   tileSignature: 'your mentor signature',
   tileDay: (pct: number) => `busiest day · ${pct}%`,
   recapShare: 'of all mentoring time',
@@ -238,7 +252,7 @@ export const WRAP_COPY = {
   rhythmTile: 'Mentoring rhythm',
   // Minutes (scene 4): the guess, then the answer.
   minutesKicker: 'Mentoring minutes',
-  minutesAsk: 'Before I continue: how many minutes do you think you gave this year?',
+  minutesAsk: 'Before we continue: how many minutes do you think you gave this year?',
   iGave: 'I gave about',
   minutesWord: 'minutes.',
   minutesValue: (n: string) => `${n} minutes`,
@@ -278,8 +292,8 @@ export const WRAP_COPY = {
   calendarMonth: (month: string, days: string) =>
     days ? `${month}: sessions on ${days}` : `${month}: no dates`,
   calendarChart: (parts: string) => `Your sessions by date. ${parts}.`,
-  consistencySaid: (n: number, busiest: string) =>
-    `You showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year, and ${busiest} was your busiest.`,
+  consistencySaid: (n: number, rest: string) =>
+    `You showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year. ${rest}`,
 
   // Rhythm with no guess (rules.day_guess false).
   dayLead: 'The day you mentored most:',

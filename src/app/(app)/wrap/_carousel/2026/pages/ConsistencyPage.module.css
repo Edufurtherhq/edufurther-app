@@ -63,6 +63,10 @@
   background: var(--wrap-gold-500);
   border: 2px solid var(--navy-900);
 }
+.bar[data-steady] {
+  background: var(--green-400);
+  border: 2px solid var(--navy-900);
+}
 .col .month {
   font-size: var(--wrap-text-9);
   letter-spacing: 0;

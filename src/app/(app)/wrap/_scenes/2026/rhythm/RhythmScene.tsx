@@ -9,7 +9,14 @@ import { typed } from '../../../_engine/timeline';
 import type { SceneProps } from '../../../_engine/types';
 import { Stamp } from '../stamp/Stamp';
 import { splitLastWord } from '../stamp/stampView';
-import { ANSWER_MS, fractionOf, rhythmFrame, weekdayBars, type RhythmView } from './rhythmFrame';
+import {
+  ANSWER_MS,
+  fractionOf,
+  isRightDay,
+  rhythmFrame,
+  weekdayBars,
+  type RhythmView,
+} from './rhythmFrame';
 import { useEarlierAnswer } from '../shared/useEarlierAnswer';
 import { useRevealOnly } from '../shared/useRevealOnly';
 import styles from './RhythmScene.module.css';
@@ -55,7 +62,7 @@ export function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite
 export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   // Back on the quiz after a pick in this playback: the pick, as left.
   const earlier = useEarlierAnswer(ctl, 'rhythm', (iso) => {
-    ctl.cueState({ done: true, wrong: iso !== view.favouriteDay });
+    ctl.cueState({ done: true, wrong: typeof iso !== 'number' || !isRightDay(view, iso) });
     ctl.setMode('timeline', ANSWER_MS);
   });
   const [picked, setPicked] = useState<number | null>(typeof earlier === 'number' ? earlier : null);
@@ -64,11 +71,13 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   useRevealOnly(ctl, direct, ANSWER_MS);
   const answered = picked !== null || direct;
   const f = rhythmFrame(reduced ? 1 : t, answered);
-  const day = weekdayName(view.favouriteDay);
+  // A right pick tied with the favourite day is the day named (same share).
+  const shown = picked !== null && isRightDay(view, picked) ? picked : view.favouriteDay;
+  const day = weekdayName(shown);
 
   const pick = (iso: number) => {
     if (answered) return;
-    const wrong = iso !== view.favouriteDay;
+    const wrong = !isRightDay(view, iso);
     ctl.cue('softTap');
     ctl.cueState({ done: true, wrong });
     setPicked(iso);
@@ -113,7 +122,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   const react =
     picked === null
       ? C.dayLead
-      : picked === view.favouriteDay
+      : isRightDay(view, picked)
         ? C.dayRight
         : C.dayWrong(weekdayName(picked));
   const share = C.dayShare(fractionOf(view.favouriteDayPct), view.favouriteDayPct, day);
@@ -173,7 +182,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
               nameSize={24}
               tilt={-3}
               drop={f.drop}
-              art={<WeekArt weekdays={view.weekdays} favourite={view.favouriteDay} />}
+              art={<WeekArt weekdays={view.weekdays} favourite={shown} />}
               icon={stamp.icon}
               badge={stamp.key}
             />

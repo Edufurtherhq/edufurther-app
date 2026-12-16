@@ -82,6 +82,11 @@
   background: var(--wrap-gold-500);
   border: 2px solid var(--navy-900);
 }
+/* A steady year (every active month the same): no gold, one steady green. */
+.bar[data-steady] {
+  background: var(--green-400);
+  border: 2px solid var(--navy-900);
+}
 /* The stretch's glow, faded in by opacity rather than a growing shadow. */
 .glow {
   position: absolute;

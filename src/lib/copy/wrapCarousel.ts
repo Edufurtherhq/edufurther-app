@@ -62,6 +62,12 @@ export const WRAP_CAROUSEL_COPY = {
   calendarChart: (first: string, parts: string) =>
     `${possessive(first)} sessions by date. ${parts}.`,
   busiest: (month: string, first: string) => `${month} was ${possessive(first)} busiest month.`,
+  busiestMonths: (months: string, first: string) =>
+    `${months} were ${possessive(first)} busiest months.`,
+  steadyPace: (n: number, first: string) =>
+    `${first} kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} every active month.`,
+  steadyMonths: (n: number, months: number, first: string) =>
+    `${first} kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} different months.`,
 
   // Page 5, rhythm.
   rhythmKicker: 'Mentoring rhythm',

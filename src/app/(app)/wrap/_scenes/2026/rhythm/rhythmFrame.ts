@@ -32,6 +32,16 @@ export function selectRhythm(l: WrapLetter): RhythmView {
 }
 
 /** The question's length before an answer (LetterV2 DUR 13). */
+/**
+ * Whether a picked day is right: the favourite day, or one with as many
+ * sessions (owner, 15 Dec: a tie counts; the server breaks it by the latest session).
+ */
+export function isRightDay(view: Pick<RhythmView, 'favouriteDay' | 'weekdays'>, iso: number) {
+  if (iso === view.favouriteDay) return true;
+  const n = view.weekdays[iso - 1] ?? 0;
+  return n > 0 && n === view.weekdays[view.favouriteDay - 1];
+}
+
 export const ASK_MS = 3600;
 /** The answer's length once a day is picked (anim(12000)). */
 export const ANSWER_MS = 12000;

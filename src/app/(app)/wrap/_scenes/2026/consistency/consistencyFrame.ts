@@ -2,6 +2,7 @@ import type { WrapLetter } from '@/lib/api/data/wraps';
 import { easeInOut, easeOut, segment } from '../../../_engine/timeline';
 import { countUp, stampDrop, type StampDrop } from '../frame';
 import { selectStamp, type StampView } from '../stamp/stampView';
+import { busiestOf, isBusiest, type Busiest } from './busiest';
 
 /**
  * Monthly consistency (scene 6, LetterV2): the months shown up in, a bar per
@@ -12,8 +13,10 @@ export type ConsistencyView = {
   /** Sessions per month, January first (12). */
   months: number[];
   activeMonths: number;
-  /** 1–12. */
+  /** 1–12: the backend's pick, earliest on a tie. */
   busiestMonth: number;
+  /** Every tied top month, or a steady year (no peak). */
+  busiest: Busiest;
   /** The busiest four months in a row, first month 0-based (the glow). */
   stretchStart: number;
   /** Where that stretch sits in the year: the line before the stamp. */
@@ -101,6 +104,7 @@ export function selectConsistency(l: WrapLetter): ConsistencyView {
     months: [...f.months],
     activeMonths: f.activeMonths,
     busiestMonth: f.busiestMonth,
+    busiest: busiestOf(f.months, f.busiestMonth),
     stretchStart,
     stretch: yearPart(stretchStart),
     stamp: selectStamp(l, 2),
@@ -114,6 +118,8 @@ export type MonthBar = {
   grow: number;
   empty: boolean;
   busiest: boolean;
+  /** A steady year: every active month the same, none gold. */
+  steady: boolean;
   /** 0..1, the stretch's glow. */
   glow: number;
   pulse: boolean;
@@ -155,7 +161,8 @@ export function consistencyFrame(t: number, view: ConsistencyView): ConsistencyF
         height: n / max,
         grow: easeOut(sg(0.02 + i * 0.011, 0.08 + i * 0.011)),
         empty: n === 0,
-        busiest: i === view.busiestMonth - 1 && t >= 0.33,
+        busiest: isBusiest(view.busiest, i + 1) && t >= 0.33,
+        steady: view.busiest.kind === 'steady' && n === view.busiest.each && t >= 0.33,
         glow,
         pulse: glow >= 1,
       };

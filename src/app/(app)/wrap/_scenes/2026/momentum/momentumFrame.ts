@@ -1,6 +1,7 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { easeBack, easeInOut, easeOut, segment } from '../../../_engine/timeline';
 import { stampDrop, type StampDrop } from '../frame';
+import { latestBusiest } from '../consistency/busiest';
 import { selectStamp, type StampView } from '../stamp/stampView';
 
 /**
@@ -105,8 +106,9 @@ function labelled(
 export function selectMomentum(l: WrapLetter): MomentumView {
   const f = l.figures;
   const months = Array.from({ length: 12 }, (_, i) => f.months[i] ?? 0);
-  const busiest = Math.min(12, Math.max(1, f.busiestMonth));
-  // The backend's busiest month is the peak, even on a tie.
+  // On a tie the latest tied month is the peak (owner, 15 Dec): the curve
+  // builds up to it, and a late surge stays true.
+  const busiest = latestBusiest(months, f.busiestMonth);
   const max = Math.max(1, ...months);
   const active = months
     .map((count, i) => ({ month: i + 1, count }))
