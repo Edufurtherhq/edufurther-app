@@ -57,7 +57,13 @@ export function selectMinutes(l: WrapLetter): MinutesView {
     minutes: l.figures.minutes,
     quiz: { ...l.content.quizMinutes },
     guess: r ? r.minutesGuess : true,
-    ticket: r && l.tier ? tierTicket(l, l.tier) : comparisonTicket(l.content.comparison),
+    ticket:
+      r && l.tier
+        ? tierTicket(l, l.tier)
+        : // v1 too: under one whole unit, the minutes alone (no ticket, no closing).
+          l.figures.minutes < l.content.comparison.unitMinutes
+          ? null
+          : comparisonTicket(l.content.comparison),
   };
 }
 

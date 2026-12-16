@@ -26,6 +26,12 @@ describe('selectMinutes', () => {
       cards: true,
     });
   });
+
+  it('an old letter under one whole unit shows the minutes alone, no closing', () => {
+    const l = muhammad();
+    const short = { ...l, figures: { ...l.figures, minutes: 30 } };
+    expect(selectMinutes(short).ticket).toBeNull();
+  });
 });
 
 /** A v2 letter of either year, with the minutes and the server's comparison set. */
