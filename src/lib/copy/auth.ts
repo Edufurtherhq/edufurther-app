@@ -13,3 +13,11 @@ export const INVITE_COPY = {
   saved: (first: string | null) =>
     first ? `${first}’s invite is saved.` : 'Your invite is saved.',
 };
+
+/**
+ * After the legal line wherever an account is created: signing up opts the
+ * member in to marketing emails (owner, 2026-12-16; no checkbox). Booking
+ * emails are not marketing and never stop.
+ */
+export const MARKETING_EMAILS_LINE =
+  'We may also send you marketing emails, like tips to get started. Unsubscribe anytime.';

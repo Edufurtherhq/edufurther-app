@@ -19,10 +19,10 @@ describe('LegalLine', () => {
     }
   });
 
-  it('reads as one sentence', () => {
+  it('reads as the legal sentence, then the marketing emails opt-in', () => {
     const { container } = render(<LegalLine />);
     expect(container.textContent).toMatch(
-      /^By continuing, you agree to EduFurther’s Terms of use.*, Privacy policy.* and Community guide.*\.$/,
+      /^By continuing, you agree to EduFurther’s Terms of use.*, Privacy policy.* and Community guide.*\. We may also send you marketing emails, like tips to get started\. Unsubscribe anytime\.$/,
     );
   });
 });
