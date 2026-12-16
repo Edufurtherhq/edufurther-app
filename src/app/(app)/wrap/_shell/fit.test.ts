@@ -1,8 +1,18 @@
-import { LETTER, MIN_SCALE, PLATFORM_CANVAS, WIDE_SCENE, fitLetter, fitWide } from './fit';
+import {
+  LETTER,
+  MAX_SCALE,
+  MIN_SCALE,
+  PLATFORM_CANVAS,
+  WIDE_SCENE,
+  fitLetter,
+  fitWide,
+} from './fit';
 
 describe('fitLetter', () => {
-  it('shows the whole stage at full size when it fits', () => {
-    expect(fitLetter(1440, 900)).toEqual({ arrows: true, w: 560, h: 820, scale: 1 });
+  it('grows the whole stage with a large window, to its height, up to 1.5×', () => {
+    expect(fitLetter(1440, 900)).toEqual({ arrows: true, w: 560, h: 820, scale: 900 / 820 });
+    expect(fitLetter(1920, 1080).scale).toBeCloseTo(1080 / 820);
+    expect(fitLetter(3840, 2160).scale).toBe(MAX_SCALE);
   });
 
   it('scales a short window down to fit its height', () => {
@@ -43,9 +53,10 @@ describe('fitWide', () => {
     expect(f.scale).toBeCloseTo((834 - 96 - 104) / 780);
   });
 
-  it('centres a phone drawing by its height, and never draws above full size', () => {
+  it('centres a phone drawing by its height, and grows on a large screen up to 1.5×', () => {
     expect(fitWide(1440, 900, LETTER).scale).toBeCloseTo((900 - 96 - 120) / 780);
-    expect(fitWide(2560, 1600, WIDE_SCENE).scale).toBe(1);
+    expect(fitWide(1920, 1080, WIDE_SCENE).scale).toBeCloseTo((1080 - 96 - 120) / 780);
+    expect(fitWide(2560, 1600, WIDE_SCENE).scale).toBe(MAX_SCALE);
     expect(fitWide(1100, 300, WIDE_SCENE).scale).toBe(MIN_SCALE);
   });
 });

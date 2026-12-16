@@ -131,6 +131,12 @@ export type SceneDef<L, V = unknown> = {
   /** The bottom bar (Download / Share) is hidden on this scene while it waits for an answer. */
   asks?: boolean;
   /**
+   * A gate (the envelope): until it is first opened, its own button is the only
+   * way in. The side arrows are hidden, and taps and arrow keys don't turn the
+   * page (owner, 15 Dec). Once the story has gone past it, it's a page like any other.
+   */
+  gate?: boolean;
+  /**
    * It has a two-column arrangement for the wide page (its CSS, by container
    * query): drawn on the wide canvas. Else its phone drawing, centred.
    */

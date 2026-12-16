@@ -282,8 +282,14 @@ export function StoryFrame<L>({
     [player, sound, say, writes, answerTo, answers],
   );
 
+  // The furthest page reached: a gate counts as opened once the story has passed it.
+  const [reached, setReached] = useState(index);
+  if (index > reached) setReached(index);
+  const gated = !!scene?.gate && mode === 'wait' && reached <= index;
+
   // A tap anywhere also wakes sound (LetterV2 wake()).
   const turn = (dir: -1 | 1) => {
+    if (gated) return;
     if (!sound.on) sound.firstTap();
     if (dir < 0) player.prev();
     else player.next();
@@ -413,9 +419,11 @@ export function StoryFrame<L>({
         wide && wrap.focus,
         edge && styles.edgeNav,
         edge && styles.edgePrev,
+        gated && styles.gated,
       )}
       onClick={() => turn(-1)}
-      disabled={index === 0}
+      disabled={index === 0 || gated}
+      aria-hidden={gated || undefined}
     />
   );
   const nextButton = (
@@ -429,9 +437,11 @@ export function StoryFrame<L>({
         wide && wrap.focus,
         edge && styles.edgeNav,
         edge && styles.edgeNext,
+        gated && styles.gated,
       )}
       onClick={() => turn(1)}
-      disabled={isLast}
+      disabled={isLast || gated}
+      aria-hidden={gated || undefined}
     />
   );
 

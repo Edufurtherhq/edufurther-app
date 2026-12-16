@@ -168,11 +168,12 @@
   position: absolute;
   left: var(--space-6);
   right: var(--space-6);
-  /* Below the one-height card (the design's P.S. position). */
-  top: 684px;
+  /* Centred in the room between the one-height card (ends 677) and the
+     letter page's lowered bar (starts 714): about 11px above, 10px below. */
+  top: 688px;
   margin: 0;
   font-size: var(--wrap-text-13);
-  line-height: 1.4;
+  line-height: 1.2;
   font-weight: 600;
   text-align: center;
   color: var(--navy-900);
@@ -201,7 +202,7 @@
     right: auto;
     width: 520px;
     margin-left: -260px;
-    top: calc((780px + var(--card-h) * var(--wide-fit) - 56px) / 2 + 20px);
+    top: calc((780px + var(--card-h) * var(--wide-fit) - 56px) / 2 + 28px);
     font-size: var(--wrap-text-17);
   }
 }

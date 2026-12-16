@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { clearedFraction, scratchDots, shouldReveal } from './shareFrame';
+import { clearedFraction, clearedIn, scratchDots, shouldReveal, type Box } from './shareFrame';
 import styles from './ShareScene.module.css';
 
 /** The canvas's own pixels (LetterV2: 536×280, drawn down to the card). */
@@ -15,6 +15,8 @@ type Props = {
   year: number;
   onCleared: (fraction: number) => void;
   onReveal: () => void;
+  /** "1 in X" under the card: once it's uncovered, the card comes off. */
+  target?: RefObject<HTMLElement | null>;
 };
 
 /** A token's value as the canvas needs it (canvas can't take var()). */
@@ -67,12 +69,23 @@ function paint(c: HTMLCanvasElement, year: number) {
   x.fillText(C.shareCard(year).toUpperCase().split('').join(' '), W / 2, H / 2 + 46);
 }
 
+/** Where an element under the card sits on the canvas, in its own pixels. */
+function targetBox(c: HTMLCanvasElement, el: HTMLElement | null | undefined): Box | null {
+  if (!el) return null;
+  const b = c.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (!b.width || !b.height || !r.width) return null;
+  const sx = W / b.width;
+  const sy = H / b.height;
+  return { x: (r.left - b.left) * sx, y: (r.top - b.top) * sy, w: r.width * sx, h: r.height * sy };
+}
+
 /**
  * The scratch card's cover. Scratching is the pointer's enhancement: the
  * "tap to reveal" button next to it does the same for keyboard and screen
  * readers, so the canvas itself is hidden from them.
  */
-export function ScratchCard({ year, onCleared, onReveal }: Props) {
+export function ScratchCard({ year, onCleared, onReveal, target }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const last = useRef<[number, number] | null>(null);
@@ -87,9 +100,11 @@ export function ScratchCard({ year, onCleared, onReveal }: Props) {
     const c = ref.current;
     const x = c?.getContext('2d');
     if (!c || !x) return;
-    const f = clearedFraction(x.getImageData(0, 0, W, H).data);
+    const data = x.getImageData(0, 0, W, H).data;
+    const f = clearedFraction(data);
     onCleared(f);
-    if (shouldReveal(f, held)) onReveal();
+    const box = targetBox(c, target?.current);
+    if (shouldReveal(f, held, box ? clearedIn(data, W, box) : 0)) onReveal();
   };
 
   const scratch = (e: PointerEvent<HTMLCanvasElement>) => {

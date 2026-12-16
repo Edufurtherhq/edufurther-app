@@ -254,7 +254,12 @@ export function LetterShell<L>({
                   )}
                 </>
               );
-              if (at !== 'wide') return <div className={styles.bottom}>{buttons}</div>;
+              if (at !== 'wide')
+                return (
+                  <div className={cx(styles.bottom, key === 'letter' && styles.bottomLetter)}>
+                    {buttons}
+                  </div>
+                );
               return (
                 <WideBar
                   className={styles.bottomWide}

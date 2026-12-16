@@ -151,7 +151,6 @@ export function goodnessLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         { slug: 'test-preparation', display_name: 'Test prep', pct: 7 },
       ],
       rating: { value: 5.0, count: 4 },
-      no_show_sessions: 0,
       first_session_date: '2024-09-20',
       session_dates: datesFor([3, 11, 3, 2, 0, 2, 2, 3, 3, 3, 2, 2]),
       top_topic: {
@@ -316,7 +315,6 @@ export function muhammadLetter(state: Partial<WireWrapState> = {}): WireWrapLett
         { slug: 'document-preparation', display_name: 'Document preparation', pct: 40 },
       ],
       rating: { value: 4.8, count: 2 },
-      no_show_sessions: 0,
       first_session_date: '2025-03-15',
       session_dates: datesFor([0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, 0]),
       top_topic: {

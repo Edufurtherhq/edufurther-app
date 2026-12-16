@@ -66,18 +66,18 @@ export const WRAP_CAROUSEL_COPY = {
   // Page 5, rhythm.
   rhythmKicker: 'Mentoring rhythm',
   favouriteAsk: (first: string) => `${possessive(first)} favourite day to mentor?`,
-  /** "A third of Goodness's sessions (33%) happened on a Wednesday." */
+  /** "A third of Goodness's sessions (33%) happened on Wednesdays." */
   dayShare: (fraction: string | null, pct: number, day: string, first: string) =>
     fraction
       ? {
           lead: `${fraction} of ${possessive(first)} sessions `,
           pct: `(${pct}%)`,
-          rest: ` happened on a ${day}.`,
+          rest: ` happened on ${day}s.`,
         }
       : {
           lead: '',
           pct: `${pct}%`,
-          rest: ` of ${possessive(first)} sessions happened on a ${day}.`,
+          rest: ` of ${possessive(first)} sessions happened on ${day}s.`,
         },
   /** "That makes Goodness a " + the stamp's name in italic. */
   makes: (first: string, stamp: string) => `That makes ${first} ${articleFor(stamp)} `,
