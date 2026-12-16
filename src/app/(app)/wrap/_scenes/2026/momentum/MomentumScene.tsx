@@ -49,13 +49,13 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
         style={{ opacity: f.topOpacity, transform: `translateY(${f.topY.toFixed(1)}px)` }}
       >
         <div className={cx(wrap.head, styles.lead)} style={{ opacity: f.lead }}>
-          {C.busiestWas}
+          {view.steady ? C.steadyLead : C.busiestWas}
         </div>
         <div
           className={cx(wrap.disp, styles.month)}
           style={{ opacity: f.month, transform: `translateY(${f.monthY.toFixed(1)}px)` }}
         >
-          {monthName(view.busiestMonth)}.
+          {view.steady ? C.steadyEach(view.steady.each) : `${monthName(view.busiestMonth)}.`}
         </div>
         <svg width="250" height="14" viewBox="0 0 250 14" className={styles.underline} aria-hidden>
           <path
@@ -66,9 +66,13 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
           />
         </svg>
         <div className={styles.sub} style={{ opacity: f.sub }}>
-          {view.late && view.finishedStronger
-            ? C.momentumSub.stronger
-            : view.busiestCount > 0 && C.momentumSub.other(view.busiestCount)}
+          {view.steady
+            ? view.steady.all
+              ? C.momentumSub.steady
+              : C.momentumSub.steadyMonths(view.steady.months)
+            : view.late && view.finishedStronger
+              ? C.momentumSub.stronger
+              : view.busiestCount > 0 && C.momentumSub.other(view.busiestCount)}
         </div>
       </div>
 
@@ -147,7 +151,11 @@ export function MomentumScene({ t, reduced, view }: SceneProps<MomentumView>) {
             className={cx(wrap.head, cs.line)}
             style={{ opacity: f.lineOpacity, transform: `translateY(${f.lineY.toFixed(1)}px)` }}
           >
-            {view.late ? C.momentumLine.late : C.momentumLine.other}
+            {view.steady
+              ? C.momentumLine.steady
+              : view.late
+                ? C.momentumLine.late
+                : C.momentumLine.other}
             {C.earned}
             <span className={cx(wrap.ital, cs.something)}>{C.something}</span>
           </div>

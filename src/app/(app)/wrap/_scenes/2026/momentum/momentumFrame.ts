@@ -1,7 +1,7 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { easeBack, easeInOut, easeOut, segment } from '../../../_engine/timeline';
 import { stampDrop, type StampDrop } from '../frame';
-import { latestBusiest } from '../consistency/busiest';
+import { busiestOf, latestBusiest } from '../consistency/busiest';
 import { selectStamp, type StampView } from '../stamp/stampView';
 
 /**
@@ -30,6 +30,11 @@ export type MomentumNodeView = {
 export type MomentumView = {
   /** 1–12. */
   busiestMonth: number;
+  /**
+   * A steady year (every active month equal, or four or more tied): no peak
+   * is named or starred; the heading says the pace (owner, 15 Dec).
+   */
+  steady: { each: number; months: number; all: boolean } | null;
   /** Sessions in the busiest month. */
   busiestCount: number;
   /** The line: the design's lead-in, then through each month mentored in. */
@@ -109,6 +114,8 @@ export function selectMomentum(l: WrapLetter): MomentumView {
   // On a tie the latest tied month is the peak (owner, 15 Dec): the curve
   // builds up to it, and a late surge stays true.
   const busiest = latestBusiest(months, f.busiestMonth);
+  const b = busiestOf(months, f.busiestMonth);
+  const steady = b.kind === 'steady' ? { each: b.each, months: b.months.length, all: b.all } : null;
   const max = Math.max(1, ...months);
   const active = months
     .map((count, i) => ({ month: i + 1, count }))
@@ -120,13 +127,14 @@ export function selectMomentum(l: WrapLetter): MomentumView {
   const dPeak = Math.min(D_PEAK, 2 * (step - dMonth(max) / 2 - NODE_GAP));
 
   const raw = active.map((m, i) => {
-    const isBusiest = m.month === busiest;
+    const isPeak = m.month === busiest;
+    const isBusiest = isPeak && !steady;
     const x = xs[i]!;
     return {
       month: m.month,
       count: m.count,
       x,
-      y: Y_BASE - ((Y_BASE - Y_PEAK) * (isBusiest ? max : m.count)) / max,
+      y: Y_BASE - ((Y_BASE - Y_PEAK) * (isPeak ? max : m.count)) / max,
       d: isBusiest ? dPeak : dMonth(m.count),
       busiest: isBusiest,
       at: (x - LEAD_X) / (X_LAST - LEAD_X),
@@ -149,10 +157,11 @@ export function selectMomentum(l: WrapLetter): MomentumView {
 
   const shown = labelled(raw);
   const half = (from: number) => months.slice(from, from + 6).reduce((a, b) => a + b, 0);
-  const peak = raw.find((n) => n.busiest)!;
+  const peak = raw.find((n) => n.month === busiest)!;
 
   return {
     busiestMonth: busiest,
+    steady,
     busiestCount: months[busiest - 1]!,
     path,
     nodes: raw.map((n, i) => ({ ...n, labelled: shown[i]! })),

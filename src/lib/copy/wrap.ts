@@ -142,14 +142,19 @@ export const WRAP_COPY = {
   momentumKicker: 'Your momentum',
   busiestWas: 'Your busiest month was',
   // A strong finish only when the second half of the year was the busier one.
+  // A steady year (owner, 15 Dec): no month crowned.
+  steadyLead: 'You kept a steady pace,',
+  steadyEach: (n: number) => `${n} a month.`,
   momentumSub: {
+    steady: 'The same every month you showed up.',
+    steadyMonths: (n: number) => `The same in ${n} different months.`,
     stronger: 'You finished the year stronger than you started it.',
     other: (n: number) =>
       `${n} ${n === 1 ? 'session' : 'sessions'} that month, your most all year.`,
   },
   busiestNode: (month: string) => `${month} · busiest`,
   // The stamp line: a late surge only when the busiest month is September to December.
-  momentumLine: { late: 'That late surge', other: 'That busy month' },
+  momentumLine: { late: 'That late surge', other: 'That busy month', steady: 'That steady pace' },
   // Rhythm.
   rhythmKicker: 'Your mentoring rhythm',
   // Guess two of three: the topics ask is the last (owner, 15 Dec).
