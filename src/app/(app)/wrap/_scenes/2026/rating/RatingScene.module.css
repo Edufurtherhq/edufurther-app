@@ -85,6 +85,7 @@
   position: var(--notes-card-position, absolute);
   left: 0;
   right: 0;
+  top: var(--notes-card-top, var(--card-top, auto));
   bottom: var(--notes-card-bottom, var(--card-bottom));
   display: block;
   box-sizing: border-box;
@@ -203,6 +204,7 @@
   --notes-display: flex;
   --notes-gap: var(--space-6);
   --notes-card-position: relative;
+  --notes-card-top: auto;
   --notes-card-bottom: auto;
 }
 :global([data-wrap-still]) .stack {
@@ -229,6 +231,7 @@
     --notes-display: flex;
     --notes-gap: var(--space-5);
     --notes-card-position: relative;
+    --notes-card-top: auto;
     --notes-card-bottom: auto;
     left: 0;
     right: 0;
