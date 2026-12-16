@@ -281,6 +281,22 @@ at a time.
 - Strategy write-ups go in **"EduFurther strategy"**: https://claude.ai/artifact/AszwA1t4wzGY6X2J5a2N3d.
 - Never create a separate artifact per build or PR. Design explorations still live on
   their own canvas (one exploration canvas, a tab per exploration).
+- A separate artifact is allowed only when the work needs one (an interactive tool, a
+  dashboard, or a page with its own data) AND the owner has agreed. Its link goes in the
+  build's tab in the builds doc (owner, 2026-12-16; backend repo PR 825).
+- **Announce flag:** every build tab says `Announce: mentees | mentors | everyone | no`,
+  plus one line on what changed for members, decided during the build. The twice-monthly
+  announcement emails (drafted by the Product Lead, reviewed by the owner) use only builds
+  marked for announcement that have reached production. Frontend builds that change what
+  members see are the main source, so always set it (owner, 2026-12-16).
+
+**Marketing vs transactional email (owner, 2026-12-16; verified by the backend).**
+Marketing goes only through Emailit automations or campaigns, from a person or team@, with a
+one-click unsubscribe. Transactional email (booking, credits, messages) goes only through the
+backend API (Loops, or Emailit's API from hello@), carries no unsubscribe, and can never be
+blocked by an unsubscribe. Never mix them. The sign-up legal line's "Unsubscribe anytime"
+(`MARKETING_EMAILS_LINE`) relies on this. The app has no Settings toggle for marketing
+email (owner, 2026-12-16).
 
 ## Guardrails
 
