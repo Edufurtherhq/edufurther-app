@@ -1,13 +1,9 @@
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, render, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toWrapEdition, type WrapEdition } from '@/lib/api/data/wraps';
 import { goodnessLetter, wrapEditionFixture } from '@/lib/api/mock/wraps';
 
-const h = vi.hoisted(() => ({ mutate: vi.fn(), track: vi.fn(), push: vi.fn() }));
-vi.mock('@/lib/api/data/wraps', async (orig) => ({
-  ...(await orig<typeof import('@/lib/api/data/wraps')>()),
-  usePatchWrapState: () => ({ mutate: h.mutate }),
-}));
+const h = vi.hoisted(() => ({ track: vi.fn(), push: vi.fn() }));
 vi.mock('@/lib/analytics/track', () => ({ track: h.track }));
 vi.mock('@/lib/utils/replaceQuery', () => ({ pushQuery: h.push, replaceQuery: vi.fn() }));
 
@@ -25,7 +21,6 @@ const platform: WrapEdition = {
 };
 
 beforeEach(() => {
-  h.mutate.mockClear();
   h.track.mockClear();
   h.push.mockClear();
   window.history.replaceState(null, '', '/dashboard?tab=2');
@@ -64,18 +59,14 @@ describe('WrapHomeEntry (PRD 32, Mentor Home)', () => {
     });
   });
 
-  it('Remind me later saves the dismissal and shows the slim bar at once, focused', async () => {
+  it('the banner offers only "Open your letter", as the design has it (no Remind me later)', async () => {
     render(<WrapHomeEntry editions={[letter]} now={now} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Remind me later' }));
-    expect(h.mutate).toHaveBeenCalledWith({ bannerDismissed: true }, expect.anything());
-    expect(h.track).toHaveBeenCalledWith('wrap_banner_clicked', {
-      edition: letter.key,
-      surface: 'banner',
-      action: 'remind_later',
-    });
-    expect(screen.queryByRole('region')).toBeNull();
-    expect(screen.getByText('Your 2026 letter is waiting.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open your letter' })).toHaveFocus();
+    const region = await screen.findByRole('region');
+    expect(
+      within(region)
+        .getAllByRole('button')
+        .map((b) => b.textContent?.replace('drafts', '')),
+    ).toEqual(['Open your letter']);
   });
 
   it('the slim bar opens the letter from the Home link', async () => {

@@ -181,7 +181,7 @@ describe('rhythm (v2)', () => {
     render(<RhythmScene t={1} reduced view={selectRhythm(light())} ctl={ctl} />);
     expect(screen.queryByRole('button')).toBeNull();
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', 12000);
-    expect(screen.getByText('You mentored most on Thursday.')).toBeInTheDocument();
+    expect(screen.getByText('You mentored most on Thursdays.')).toBeInTheDocument();
     expect(screen.queryByText(/You guessed/)).toBeNull();
     expect(screen.getAllByText('Stamp 3 of 3').length).toBeGreaterThan(0);
   });

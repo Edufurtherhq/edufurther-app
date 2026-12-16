@@ -150,11 +150,12 @@ export const WRAP_COPY = {
   tapDay: 'Tap a day',
   dayRight: 'You guessed it. Of course you did.',
   dayWrong: (day: string) => `You guessed ${day}. Close, but…`,
-  // "A third of your sessions (33%) happened on a Wednesday."
+  // "A third of your sessions (33%) happened on Wednesdays." A habit across the
+  // year reads as the plural day (owner, 15 Dec), never "on a Wednesday".
   dayShare: (fraction: string | null, pct: number, day: string) =>
     fraction
-      ? { lead: `${fraction} of your sessions `, pct: `(${pct}%)`, rest: ` happened on a ${day}.` }
-      : { lead: '', pct: `${pct}%`, rest: ` of your sessions happened on a ${day}.` },
+      ? { lead: `${fraction} of your sessions `, pct: `(${pct}%)`, rest: ` happened on ${day}s.` }
+      : { lead: '', pct: `${pct}%`, rest: ` of your sessions happened on ${day}s.` },
   makesYou: 'That makes you a…',
 
   // Recap (the year at a glance).
@@ -166,15 +167,15 @@ export const WRAP_COPY = {
   mentorSince: (monthYear: string) => `Mentor since ${monthYear}`,
   recapCaption: ['This was ', 'your', ' '] as const,
   tileMemberSince: 'member since',
-  tileMinutes: 'minutes given',
-  tileMentees: 'mentees mentored',
-  tileMonths: 'months you showed up',
+  tileMinutes: (n: number) => (n === 1 ? 'minute given' : 'minutes given'),
+  tileMentees: (n: number) => (n === 1 ? 'mentee mentored' : 'mentees mentored'),
+  tileMonths: (n: number) => (n === 1 ? 'month you showed up' : 'months you showed up'),
   tileBusiestMonth: 'your busiest month',
   tileSignature: 'your mentor signature',
   tileDay: (pct: number) => `busiest day · ${pct}%`,
   recapShare: 'of all mentoring time',
-  tileStamps: 'stamps earned',
-  tileSessions: 'sessions this year',
+  tileStamps: (n: number) => (n === 1 ? 'stamp earned' : 'stamps earned'),
+  tileSessions: (n: number) => (n === 1 ? 'session this year' : 'sessions this year'),
   tileReturning: 'came back for more',
 
   // Goals (next year's three goals).
@@ -282,10 +283,11 @@ export const WRAP_COPY = {
 
   // Rhythm with no guess (rules.day_guess false).
   dayLead: 'The day you mentored most:',
-  rhythmSaid: (day: string) => `You mentored most on ${day}.`,
+  rhythmSaid: (day: string) => `You mentored most on ${day}s.`,
 
   // Recap tile (v2): the top topic and its sessions.
-  tileTopTopic: (topic: string) => `sessions on ${topic.toLowerCase()}`,
+  tileTopTopic: (n: number, topic: string) =>
+    `${n === 1 ? 'session' : 'sessions'} on ${topic.toLowerCase()}`,
 
   // Archetype.
   archetypeSaid: (article: string, word: string, line: string) =>

@@ -47,6 +47,7 @@ export const REGISTRY_2026: SceneRegistry<WrapLetter> = {
     key: 'envelope',
     durationMs: 1100,
     initialMode: 'wait',
+    gate: true,
     ground: () => 'blue',
     select: (l: WrapLetter) => ({
       firstName: l.mentor.firstName,

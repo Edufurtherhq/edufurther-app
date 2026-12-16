@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
-import { usePatchWrapState, type WrapEdition } from '@/lib/api/data/wraps';
+import type { WrapEdition } from '@/lib/api/data/wraps';
 import type { WrapEntry } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
 import { WRAP_HOME_COPY as C } from '@/lib/copy/wrapHome';
@@ -59,7 +59,9 @@ export type WrapHomeEntryProps = {
 
 /**
  * Mentor Home's way into the year-end letter (PRD 32): the banner, the slim
- * bar after "Remind me later" or the seal, and the plain Platform wrap link.
+ * bar once the letter is sealed, and the plain Platform wrap link. The design
+ * dropped "Remind me later" (owner, 15 Dec); a dismissal saved before that
+ * still shows the slim bar.
  * An extra, not a section: loading, an error and the switch off ([]) all
  * render nothing, so Home is as it was. Opening puts ?wrap=<year> on the URL
  * (a new history entry, so Back closes the letter); WrapLetterFromUrl opens it.
@@ -72,14 +74,7 @@ export function WrapHomeEntry({
 }: WrapHomeEntryProps) {
   const edition = homeLetterEdition(editions);
   const platform = platformEdition(editions);
-  const { mutate } = usePatchWrapState(edition?.key ?? '');
-  // Put off here: the slim bar at once, without waiting for the save. A failed
-  // save just brings the banner back on a later visit.
-  const [putOff, setPutOff] = useState(false);
-  const state = wrapEntryState(
-    edition && putOff ? { ...edition, bannerDismissed: true } : edition,
-    now,
-  );
+  const state = wrapEntryState(edition, now);
 
   // Seen: once per mount per edition, when the banner is what's shown.
   const seen = useRef<string | null>(null);
@@ -101,17 +96,6 @@ export function WrapHomeEntry({
     pushQuery(withWrapQuery(pathname, new URLSearchParams(search), edition.year, from));
   };
 
-  const later = () => {
-    if (!edition) return;
-    track('wrap_banner_clicked', {
-      edition: edition.key,
-      surface: 'banner',
-      action: 'remind_later',
-    });
-    setPutOff(true);
-    mutate({ bannerDismissed: true }, { onError: () => {} });
-  };
-
   const showPlatform = !!platform && platformPageLive;
   if (state === 'none' && !showPlatform) return null;
   return (
@@ -122,11 +106,10 @@ export function WrapHomeEntry({
           firstName={edition.banner.firstName}
           body={edition.banner.body}
           onOpen={() => open('banner')}
-          onLater={later}
         />
       )}
       {edition && state === 'slim' && (
-        <WrapSlimBar year={edition.year} onOpen={() => open('home_link')} focusOnMount={putOff} />
+        <WrapSlimBar year={edition.year} onOpen={() => open('home_link')} />
       )}
       {showPlatform && (
         <p className={styles.platform}>

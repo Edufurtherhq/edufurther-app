@@ -65,6 +65,28 @@ describe('LetterShell', () => {
     expect(screen.getByRole('button', { name: 'go from member_since' })).toBeInTheDocument();
   });
 
+  it('an unopened envelope (a gate): its button is the only way in; once past it, the arrows are back', () => {
+    const gate = { ...scene('envelope'), gate: true };
+    open(1280, 768, { scenes: [gate, scene('member_since')] });
+    // The arrows are out of sight and out of reach; taps and arrow keys don't turn the page.
+    expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Previous page' })).toBeNull();
+    act(() => {
+      fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    });
+    expect(screen.getByRole('button', { name: 'go from envelope' })).toBeInTheDocument();
+    // Opened: on to page 2, and back to the envelope the arrows stay.
+    fireEvent.click(screen.getByRole('button', { name: 'go from envelope' }));
+    expect(screen.getByRole('button', { name: 'go from member_since' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+    expect(screen.getByRole('button', { name: 'go from envelope' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
+    act(() => {
+      fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    });
+    expect(screen.getByRole('button', { name: 'go from member_since' })).toBeInTheDocument();
+  });
+
   it('the sound toggle keeps one name; its state is pressed or not', () => {
     open();
     expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');

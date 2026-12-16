@@ -5,12 +5,15 @@
  * Wide enough for the arrows: the whole 560×820 stage (arrows either side of
  * the 390×780 letter). Narrower (a phone): the letter alone, 390×780, since
  * the arrows would only shrink it; the tap zones do their job there. Either
- * way it scales down to fit, never up, and never below the floor: below that
- * the dialog scrolls rather than shrink the text past reading.
+ * way it scales to fit, never below the floor (below that the dialog scrolls
+ * rather than shrink the text past reading) and, on a large screen, up to
+ * MAX_SCALE, so text and pictures grow with the window (owner, 15 Dec).
  */
 export const STAGE = { w: 560, h: 820 } as const;
 export const LETTER = { w: 390, h: 780 } as const;
 export const MIN_SCALE = 0.45;
+/** How far a large screen may grow the letter: everything is drawn in vectors, so it stays sharp. */
+export const MAX_SCALE = 1.5;
 
 /** The Platform wrap's canvas (PlatformWrap.dc.html): taller, and never arrows beside it. */
 export const PLATFORM_CANVAS = { w: 540, h: 960 } as const;
@@ -31,7 +34,7 @@ export function fitLetter(
 ): Fit {
   const arrows = !!stage && viewW >= stage.w;
   const box = arrows && stage ? stage : canvas;
-  const raw = Math.min(1, viewW / box.w, viewH / box.h);
+  const raw = Math.min(MAX_SCALE, viewW / box.w, viewH / box.h);
   return { arrows, w: box.w, h: box.h, scale: Math.max(MIN_SCALE, raw) };
 }
 
@@ -59,6 +62,6 @@ export function fitWide(viewW: number, viewH: number, scene: Canvas): WideFrame 
   const padX = viewW >= 1366 ? 80 : 48;
   const top = 96;
   const bottom = viewH >= 880 ? 120 : 104;
-  const raw = Math.min(1, (viewW - 2 * padX) / scene.w, (viewH - top - bottom) / scene.h);
+  const raw = Math.min(MAX_SCALE, (viewW - 2 * padX) / scene.w, (viewH - top - bottom) / scene.h);
   return { padX, top, bottom, scale: Math.max(MIN_SCALE, raw) };
 }

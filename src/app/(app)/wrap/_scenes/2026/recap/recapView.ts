@@ -51,7 +51,7 @@ export function recapView(l: WrapLetter): RecapView {
   const monthsTile: RecapTile = {
     icon: 'calendar_month',
     stat: formatCount(f.activeMonths),
-    label: C.tileMonths,
+    label: C.tileMonths(f.activeMonths),
     tone: 'blueTint',
   };
   const busiestTile: RecapTile = {
@@ -63,7 +63,7 @@ export function recapView(l: WrapLetter): RecapView {
   const stampsTile = (tone: TileTone): RecapTile => ({
     icon: 'workspace_premium',
     stat: formatCount(l.content.stamps.length),
-    label: C.tileStamps,
+    label: C.tileStamps(l.content.stamps.length),
     tone,
   });
 
@@ -74,8 +74,13 @@ export function recapView(l: WrapLetter): RecapView {
       label: C.tileMemberSince,
       tone: 'blueDeep',
     },
-    { icon: 'schedule', stat: formatCount(f.minutes), label: C.tileMinutes, tone: 'blue' },
-    { icon: 'groups', stat: formatCount(f.mentees), label: C.tileMentees, tone: 'mint' },
+    {
+      icon: 'schedule',
+      stat: formatCount(f.minutes),
+      label: C.tileMinutes(f.minutes),
+      tone: 'blue',
+    },
+    { icon: 'groups', stat: formatCount(f.mentees), label: C.tileMentees(f.mentees), tone: 'mint' },
     momentum ? busiestTile : monthsTile,
     // No archetype (v2): the stamps take the middle, so the green tile can't repeat them.
     arch
@@ -107,7 +112,7 @@ export function recapView(l: WrapLetter): RecapView {
       ? {
           icon: 'lightbulb',
           stat: formatCount(topTopic.sessions),
-          label: C.tileTopTopic(topTopic.displayName),
+          label: C.tileTopTopic(topTopic.sessions, topTopic.displayName),
           tone: 'mintTint',
         }
       : top && topTopic === undefined
@@ -128,7 +133,7 @@ export function recapView(l: WrapLetter): RecapView {
       : {
           icon: 'event_available',
           stat: formatCount(f.sessions),
-          label: C.tileSessions,
+          label: C.tileSessions(f.sessions),
           tone: 'white',
         },
   ];

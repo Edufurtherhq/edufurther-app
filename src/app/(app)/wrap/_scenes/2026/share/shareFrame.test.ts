@@ -1,6 +1,7 @@
 import { goodness, muhammad } from '../sceneTestKit';
 import {
   clearedFraction,
+  clearedIn,
   oneIn,
   pie,
   selectShare,
@@ -34,6 +35,23 @@ describe('share scene maths', () => {
     expect(shouldReveal(0.96, true)).toBe(true);
     expect(shouldReveal(0.43, false)).toBe(true);
     expect(shouldReveal(0.3, false)).toBe(false);
+  });
+
+  it('reveals as soon as "1 in X" is uncovered, finger down or not (owner, 15 Dec)', () => {
+    expect(shouldReveal(0.3, true, 0.7)).toBe(true);
+    expect(shouldReveal(0.3, true, 0.5)).toBe(false);
+    expect(shouldReveal(0.2, false, 0.75)).toBe(true);
+  });
+
+  it('measures one box of the card: only the pixels inside it count', () => {
+    // 8×2 RGBA, the left half cleared.
+    const alpha = Array.from({ length: 8 * 2 * 4 }, (_, i) =>
+      i % 4 === 3 ? ((i >> 2) % 8 < 4 ? 0 : 255) : 0,
+    );
+    expect(clearedIn(alpha, 8, { x: 0, y: 0, w: 4, h: 2 }, 1)).toBe(1);
+    expect(clearedIn(alpha, 8, { x: 4, y: 0, w: 4, h: 2 }, 1)).toBe(0);
+    expect(clearedIn(alpha, 8, { x: 2, y: 0, w: 4, h: 2 }, 1)).toBe(0.5);
+    expect(clearedIn(alpha, 8, { x: -5, y: -5, w: 2, h: 2 }, 1)).toBe(0);
   });
 
   it('draws the wedge as large as the share, past half with the long arc', () => {

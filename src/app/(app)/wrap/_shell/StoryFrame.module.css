@@ -317,3 +317,8 @@
     transition: none;
   }
 }
+
+/* A gate's arrows (the unopened envelope): gone from sight and from the tab order, their space kept. */
+.gated {
+  visibility: hidden;
+}

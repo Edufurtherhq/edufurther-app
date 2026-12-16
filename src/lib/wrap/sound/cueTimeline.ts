@@ -80,6 +80,8 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
       at: Math.round((0.03 + i * 0.03) * 1000) / 1000,
       cue: 'softTap',
     })),
+    // Every confetti burst pops as it starts (owner, 15 Dec): here at contentsFrame's tau 0, warped.
+    { at: 0.188, cue: 'confettiPop' },
     { at: 0.5, cue: 'paperFlutter' },
     { at: 0.86, cue: 'paperGlide' },
   ],
@@ -141,13 +143,18 @@ export const CUE_TIMELINE: Record<SceneKey, readonly TimedCue[]> = {
   ],
   recap: [
     { at: 0.04, cue: 'whoosh' },
+    // recapFrame's two bursts.
+    { at: 0.36, cue: 'confettiPop' },
     { at: 0.37, cue: 'crowdCheer' },
     { at: 0.52, cue: 'paperGlide' },
+    { at: 0.66, cue: 'confettiPop' },
   ],
   goals: [
     { at: 0.04, cue: 'typing', opts: { n: 8, dur: 0.4 }, phase: 'before' },
     { at: 0.4, cue: 'paperGlide', phase: 'before' },
     { at: 0.107, cue: 'stampThump', phase: 'after' },
+    // goalsFrame's burst once goals are set.
+    { at: 0.16, cue: 'confettiPop', phase: 'after' },
     { at: 0.3, cue: 'penScratch', phase: 'after' },
   ],
   letter: [{ at: 0.02, cue: 'paperFold', phase: 'after' }],
