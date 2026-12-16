@@ -172,6 +172,9 @@
   align-items: baseline;
   justify-content: space-between;
   margin-top: 10px;
+  /* Stacked, the next card's quote dot (34px, 14px above its edge, 16px in)
+     rests over this corner: the score ends left of it. */
+  padding-right: var(--notes-byline-clear, 42px);
 }
 .name {
   font-size: var(--wrap-text-22);
@@ -206,6 +209,7 @@
   --notes-card-position: relative;
   --notes-card-top: auto;
   --notes-card-bottom: auto;
+  --notes-byline-clear: 0;
 }
 :global([data-wrap-still]) .stack {
   flex: none;
@@ -233,6 +237,7 @@
     --notes-card-position: relative;
     --notes-card-top: auto;
     --notes-card-bottom: auto;
+    --notes-byline-clear: 0;
     left: 0;
     right: 0;
     top: 0;

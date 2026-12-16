@@ -166,6 +166,8 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
                       ['--card-bottom' as string]: 'auto',
                     }
                   : { ['--card-bottom' as string]: `${c.bottom}px` }),
+                // A single note has no card above its byline to keep clear of.
+                ...(single ? { ['--notes-byline-clear' as string]: '0' } : {}),
                 zIndex: isOpen ? 10 : i + 1,
                 opacity: c.shown ? 1 : 0,
                 transform: `translateY(${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scaleY(${c.squash.toFixed(3)})`,
