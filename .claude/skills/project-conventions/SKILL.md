@@ -301,6 +301,8 @@ at a time.
   email, split by role, with links into the app. It never says anything the changelog doesn't.
 - One drafter: when a frontend feature marked for announcement ships, tell the backend
   session, so the post is drafted once.
+- Sender: Product Lead announcements go out from ibrahim@edufurther.org. The address can
+  change later (owner, 2026-12-16).
 
 **Marketing vs transactional email (owner, 2026-12-16; verified by the backend).**
 Marketing goes only through Emailit automations or campaigns, from a person or team@, with a
