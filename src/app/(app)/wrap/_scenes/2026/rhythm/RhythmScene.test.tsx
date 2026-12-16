@@ -70,4 +70,15 @@ describe('RhythmScene', () => {
     expect(ctl.setMode).toHaveBeenCalledWith('timeline', 12000);
     expect(ctl.answer).not.toHaveBeenCalled();
   });
+
+  it('a day tied with the favourite is right, and the answer names it', async () => {
+    const ctl = mockCtl();
+    const tied = { ...view, weekdays: [6, 5, 12, 5, 4, 12, 2] };
+    render(<RhythmScene t={1} reduced={false} view={tied} ctl={ctl} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Saturday' }));
+    expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: false });
+    expect(ctl.answer).toHaveBeenCalledWith(6, { correct: true });
+    expect(screen.getAllByText('You guessed it. Of course you did.').length).toBeGreaterThan(0);
+    expect(screen.getByText('Saturday.')).toBeInTheDocument();
+  });
 });

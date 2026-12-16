@@ -57,7 +57,13 @@ export function selectMinutes(l: WrapLetter): MinutesView {
     minutes: l.figures.minutes,
     quiz: { ...l.content.quizMinutes },
     guess: r ? r.minutesGuess : true,
-    ticket: r && l.tier ? tierTicket(l, l.tier) : comparisonTicket(l.content.comparison),
+    ticket:
+      r && l.tier
+        ? tierTicket(l, l.tier)
+        : // v1 too: under one whole unit, the minutes alone (no ticket, no closing).
+          l.figures.minutes < l.content.comparison.unitMinutes
+          ? null
+          : comparisonTicket(l.content.comparison),
   };
 }
 
@@ -77,12 +83,13 @@ function comparisonTicket(c: WrapContent['comparison']): MinutesTicket {
  * v2: the unit the mentor's year draws (lectures for a busy year, class
  * periods for a lighter one). The server's comparison is used when it is in
  * that unit; else the count is the minutes over the unit, rounded half up
- * (as the server rounds), with the design's words. Under half a unit: none.
+ * (as the server rounds), with the design's words. Under one whole unit:
+ * none, the minutes alone (owner, 15 Dec: 30 minutes is never a 50-minute period).
  */
 function tierTicket(l: WrapLetter, tier: Tier): MinutesTicket | null {
   const unitMinutes = TIER_UNIT_MINUTES[tier];
+  if (l.figures.minutes < unitMinutes) return null;
   const count = Math.round(l.figures.minutes / unitMinutes);
-  if (count < 1) return null;
   // A light year past one row of cards (eight) draws blocks, so the ticket stays on the page.
   const cards = tier === 'light' && count <= CARD_ROW;
   const c = l.content.comparison;

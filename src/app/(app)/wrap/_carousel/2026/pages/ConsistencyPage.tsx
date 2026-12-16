@@ -4,6 +4,7 @@ import { cx } from '@/lib/utils/cx';
 import { formatCount, monthName } from '@/lib/utils/format';
 import { wrap } from '@/styles/wrap';
 import { consistencyFrame } from '../../../_scenes/2026/consistency/consistencyFrame';
+import { listMonths, type Busiest } from '../../../_scenes/2026/consistency/busiest';
 import { MonthCalendar } from '../../../_scenes/2026/consistency/MonthCalendar';
 import type { PageProps } from '../../types';
 import type { ConsistencyPageView } from '../pageViews';
@@ -16,6 +17,14 @@ import styles from './ConsistencyPage.module.css';
  * or, in a year of four active months or fewer (`rules.month_view`), the
  * calendar with each session's date inked. V3's momentum line is not drawn.
  */
+/** The post's line: the busiest month, every tied one, or a steady pace. */
+function busiestPost(b: Busiest, first: string): string {
+  if (b.kind === 'steady')
+    return b.all ? C.steadyPace(b.each, first) : C.steadyMonths(b.each, b.months.length, first);
+  const names = listMonths(b.months.map((m) => monthName(m)));
+  return b.months.length === 1 ? C.busiest(names, first) : C.busiestMonths(names, first);
+}
+
 export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyPageView>) {
   const bars = consistencyFrame(1, view).bars;
   const chart = C.monthsChart(
@@ -32,7 +41,7 @@ export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyPageView>
       {view.calendar ? (
         <MonthCalendar
           months={view.calendar}
-          busiest={view.busiestMonth}
+          busiest={view.busiest.kind === 'peak' ? view.busiest.months : []}
           ink={m.e2.opacity}
           className={styles.calendar}
           alignTop
@@ -47,6 +56,7 @@ export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyPageView>
                   className={styles.bar}
                   data-empty={b.empty || undefined}
                   data-busiest={b.busiest || undefined}
+                  data-steady={b.steady || undefined}
                   style={{
                     height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
                     transform: `scaleY(${m.e2.opacity.toFixed(3)})`,
@@ -61,7 +71,7 @@ export function ConsistencyPage({ view, m, ctx }: PageProps<ConsistencyPageView>
         </div>
       )}
       <p className={cx(wrap.ital, styles.busiest)} style={riseStyle(m.e3)}>
-        {C.busiest(monthName(view.busiestMonth), ctx.first)}
+        {busiestPost(view.busiest, ctx.first)}
       </p>
     </>
   );

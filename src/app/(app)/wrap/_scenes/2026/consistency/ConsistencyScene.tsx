@@ -6,7 +6,16 @@ import { wrap } from '@/styles/wrap';
 import { typed } from '../../../_engine/timeline';
 import type { SceneProps } from '../../../_engine/types';
 import { StampBlock } from '../stamp/StampBlock';
+import { listMonths, type Busiest } from './busiest';
 import { consistencyFrame, type ConsistencyView } from './consistencyFrame';
+
+/** The caption: the busiest month, every tied one, or a steady pace. */
+export function busiestLine(b: Busiest): string {
+  if (b.kind === 'steady')
+    return b.all ? C.steadyPace(b.each) : C.steadyMonths(b.each, b.months.length);
+  const names = listMonths(b.months.map((m) => monthName(m)));
+  return b.months.length === 1 ? C.busiestMonth(names) : C.busiestMonths(names);
+}
 import styles from './ConsistencyScene.module.css';
 
 /** The first stamp's sunrise (LetterV2 "First Light"): rays, a half sun, its horizon. */
@@ -42,12 +51,11 @@ export function SunriseArt() {
  */
 export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyView>) {
   const f = consistencyFrame(reduced ? 1 : t, view);
-  const busiest = monthName(view.busiestMonth);
-  const caption = C.busiestMonth(busiest);
+  const caption = busiestLine(view.busiest);
   const chartLabel = C.monthsChart(
     view.months.map((n, i) => C.monthPart(monthName(i + 1), n)).join(', '),
   );
-  const said = C.consistencySaid(view.activeMonths, busiest);
+  const said = C.consistencySaid(view.activeMonths, caption);
 
   return (
     <div className={styles.scene}>
@@ -82,6 +90,7 @@ export function ConsistencyScene({ t, reduced, view }: SceneProps<ConsistencyVie
                   className={cx(styles.bar, b.pulse && wrap.pulse)}
                   data-empty={b.empty || undefined}
                   data-busiest={b.busiest || undefined}
+                  data-steady={b.steady || undefined}
                   style={{
                     height: b.empty ? undefined : `${(b.height * 100).toFixed(1)}%`,
                     transform: b.empty ? undefined : `scaleY(${b.grow.toFixed(3)})`,

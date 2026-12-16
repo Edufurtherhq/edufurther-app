@@ -8,6 +8,20 @@ const withMonths = (l: WrapLetter, months: number[], busiestMonth: number): Wrap
 });
 
 describe('selectMomentum', () => {
+  it('a steady year names and stars no month (every active month equal)', () => {
+    const v = selectMomentum(withMonths(light(), [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0], 3));
+    expect(v.steady).toEqual({ each: 1, months: 3, all: true });
+    expect(v.nodes.some((n) => n.busiest)).toBe(false);
+    expect(v.arrow).toBeNull();
+  });
+
+  it('a tie peaks on the latest tied month', () => {
+    const v = selectMomentum(withMonths(light(), [0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 2, 0], 5));
+    expect(v.steady).toBeNull();
+    expect(v.busiestMonth).toBe(11);
+    expect(v.nodes.filter((n) => n.busiest).map((n) => n.month)).toEqual([11]);
+  });
+
   it('a late peak (Muhammad, November): the design drawn, one node per month mentored in', () => {
     const v = selectMomentum(muhammad());
     expect(v.nodes.map((n) => [n.month, n.count, n.busiest, n.x])).toEqual([
@@ -52,9 +66,10 @@ describe('selectMomentum', () => {
     expect(v.late).toBe(false);
   });
 
-  it('a tie: the backend’s busiest month is the peak', () => {
+  it('two active months, equal: steady, both at the top, no month crowned', () => {
     const v = selectMomentum(withMonths(muhammad(), [0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0], 9));
-    expect(v.nodes.map((n) => n.busiest)).toEqual([false, true]);
+    expect(v.steady).toEqual({ each: 2, months: 2, all: true });
+    expect(v.nodes.map((n) => n.busiest)).toEqual([false, false]);
     expect(v.nodes[0]!.y).toBe(40);
     expect(v.late).toBe(true);
     // Halves level: no "finished stronger".
