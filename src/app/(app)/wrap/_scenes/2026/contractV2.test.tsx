@@ -94,6 +94,14 @@ describe('reach (v2)', () => {
     expect(selectReach(active())).toMatchObject({ layout: 'dots', returning: 6 });
   });
 
+  it('gives a light year past five mentees the grid, so the drawing matches the number', () => {
+    const l = light();
+    l.figures = { ...l.figures, mentees: 7 };
+    expect(selectReach(l).layout).toBe('dots');
+    l.figures = { ...l.figures, mentees: 5 };
+    expect(selectReach(l).layout).toBe('cards');
+  });
+
   it('ignores mentees_view: the tier decides', () => {
     const l = active();
     l.rules = { ...l.rules!, menteesView: 'cards' };
@@ -121,12 +129,12 @@ describe('reach (v2)', () => {
     expect(reachText(l)).not.toContain('came back');
   });
 
-  it('the fan draws at most five cards', () => {
+  it('a light year draws one card a mentee up to five; past five, the grid', () => {
     for (const [mentees, drawn] of [
       [1, 1],
       [5, 5],
-      [6, 5],
-      [40, 5],
+      [6, 0],
+      [40, 0],
     ] as const) {
       const w = activeLetterV2();
       w.tier = 'light';

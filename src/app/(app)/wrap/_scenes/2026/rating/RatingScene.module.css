@@ -85,6 +85,7 @@
   position: var(--notes-card-position, absolute);
   left: 0;
   right: 0;
+  top: var(--notes-card-top, var(--card-top, auto));
   bottom: var(--notes-card-bottom, var(--card-bottom));
   display: block;
   box-sizing: border-box;
@@ -171,6 +172,9 @@
   align-items: baseline;
   justify-content: space-between;
   margin-top: 10px;
+  /* Stacked, the next card's quote dot (34px, 14px above its edge, 16px in)
+     rests over this corner: the score ends left of it. */
+  padding-right: var(--notes-byline-clear, 42px);
 }
 .name {
   font-size: var(--wrap-text-22);
@@ -203,7 +207,9 @@
   --notes-display: flex;
   --notes-gap: var(--space-6);
   --notes-card-position: relative;
+  --notes-card-top: auto;
   --notes-card-bottom: auto;
+  --notes-byline-clear: 0;
 }
 :global([data-wrap-still]) .stack {
   flex: none;
@@ -229,7 +235,9 @@
     --notes-display: flex;
     --notes-gap: var(--space-5);
     --notes-card-position: relative;
+    --notes-card-top: auto;
     --notes-card-bottom: auto;
+    --notes-byline-clear: 0;
     left: 0;
     right: 0;
     top: 0;
