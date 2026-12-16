@@ -290,6 +290,18 @@ at a time.
   marked for announcement that have reached production. Frontend builds that change what
   members see are the main source, so always set it (owner, 2026-12-16).
 
+**Changelog first; the announcement email is built from it (owner, 2026-12-16; backend repo PR 827).**
+"Either way consistency is key."
+- A feature marked for announcement and live on both sides gets a draft ProductLift
+  changelog post through the connector. It goes on board 17740, unpublished, with a role
+  tag (mentee, mentor or both: What's new hides a post without one) and a status that maps
+  to a tag (`changelogTag` in `src/lib/vendor/productlift/config.ts`). Its roadmap card on
+  17706 moves to shipped. The owner publishes the post.
+- The twice-monthly email is built only from changelog posts published since the last
+  email, split by role, with links into the app. It never says anything the changelog doesn't.
+- One drafter: when a frontend feature marked for announcement ships, tell the backend
+  session, so the post is drafted once.
+
 **Marketing vs transactional email (owner, 2026-12-16; verified by the backend).**
 Marketing goes only through Emailit automations or campaigns, from a person or team@, with a
 one-click unsubscribe. Transactional email (booking, credits, messages) goes only through the
