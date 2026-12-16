@@ -15,13 +15,41 @@ export const REVEAL_AT = 0.42;
 /** So much of the card gone there is nothing left to scratch: it reveals even mid-stroke. */
 export const CLEARED_ALL = 0.95;
 
+/** This much of "1 in X" uncovered and it can be read: the card comes off, finger down or not. */
+export const NUMBER_SHOWN = 0.7;
+
 /**
- * Whether the card comes off now. Never while the mentor is still scratching
- * (owner, 13 Dec: "let user finish the scratching"): only once they lift
- * their finger past REVEAL_AT, or when the card is nearly all gone.
+ * Whether the card comes off now: as soon as "1 in X" is uncovered, even
+ * mid-stroke (owner, 15 Dec: waiting for the finger felt slow once the
+ * number showed). Otherwise once the finger lifts past REVEAL_AT, or when
+ * the card is nearly all gone.
  */
-export const shouldReveal = (cleared: number, held: boolean) =>
-  held ? cleared >= CLEARED_ALL : cleared > REVEAL_AT;
+export const shouldReveal = (cleared: number, held: boolean, number = 0) =>
+  number >= NUMBER_SHOWN || (held ? cleared >= CLEARED_ALL : cleared > REVEAL_AT);
+
+/** A box on the canvas, in its own pixels. */
+export type Box = { x: number; y: number; w: number; h: number };
+
+/**
+ * How much of one box of the card is scratched away: the share of its pixels,
+ * every `step`th in each direction, with alpha under 40. `alpha` is RGBA
+ * image data `width` pixels wide; the box is clipped to it.
+ */
+export function clearedIn(alpha: ArrayLike<number>, width: number, box: Box, step = 4): number {
+  const height = Math.floor(alpha.length / 4 / width);
+  const x0 = Math.max(0, Math.floor(box.x));
+  const y0 = Math.max(0, Math.floor(box.y));
+  const x1 = Math.min(width, Math.ceil(box.x + box.w));
+  const y1 = Math.min(height, Math.ceil(box.y + box.h));
+  let clear = 0;
+  let n = 0;
+  for (let y = y0; y < y1; y += step)
+    for (let x = x0; x < x1; x += step) {
+      n++;
+      if ((alpha[(y * width + x) * 4 + 3] ?? 255) < 40) clear++;
+    }
+  return n ? clear / n : 0;
+}
 
 /** "1 in 3": the share as one minute in every N (at least 1). */
 export const oneIn = (pct: number) => Math.max(1, Math.round(100 / pct));

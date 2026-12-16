@@ -206,7 +206,7 @@ export type AnalyticsEvents = {
   wrap_banner_clicked: {
     edition: string;
     surface: 'banner' | 'slim';
-    action: 'open' | 'remind_later';
+    action: 'open';
   };
   wrap_letter_opened: { edition: string };
   /** `position` counts from 1 in this mentor's own scene list. */

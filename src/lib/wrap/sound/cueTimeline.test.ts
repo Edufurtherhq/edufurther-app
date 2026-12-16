@@ -11,6 +11,19 @@ const names = (actions: ReturnType<typeof cuesForCrossing>) =>
   actions.map((a) => (a.kind === 'cue' ? a.cue : 'music'));
 
 describe('cue timeline', () => {
+  it('every confetti burst pops as it starts (contents, both recap bursts, goals once set)', () => {
+    // contentsFrame's burst starts at tau 0: t = 0.27 * 15 / 18 on the raw clock.
+    const contentsBurst = (0.27 * 15) / 18;
+    expect(warpContentsTime(contentsBurst)).toBeCloseTo(0.1875, 3);
+    expect(
+      names(cuesForCrossing('contents', contentsBurst - 0.01, contentsBurst + 0.01)),
+    ).toContain('confettiPop');
+    expect(names(cuesForCrossing('recap', 0.35, 0.365))).toEqual(['confettiPop']);
+    expect(names(cuesForCrossing('recap', 0.65, 0.67))).toEqual(['confettiPop']);
+    expect(names(cuesForCrossing('goals', 0.15, 0.17, { done: true }))).toEqual(['confettiPop']);
+    expect(names(cuesForCrossing('goals', 0.15, 0.17))).toEqual([]);
+  });
+
   it('fires the cues whose threshold the progress crosses', () => {
     expect(names(cuesForCrossing('member_since', 0.1, 0.25))).toEqual(['softTap', 'softTap']);
     expect(cuesForCrossing('archetype', 0.46, 0.5)).toEqual([
@@ -58,6 +71,7 @@ describe('cue timeline', () => {
     expect(names(cuesForCrossing('goals', 0, 1))).toEqual(['typing', 'paperGlide']);
     expect(names(cuesForCrossing('goals', 0, 1, { done: true }))).toEqual([
       'stampThump',
+      'confettiPop',
       'penScratch',
     ]);
   });
@@ -107,7 +121,7 @@ describe('cue timeline', () => {
       'fanfareHit',
       'stampThump',
     ]);
-    expect(names(cuesForCrossing('recap', 0.3, 0.4))).toEqual(['crowdCheer']);
+    expect(names(cuesForCrossing('recap', 0.3, 0.4))).toEqual(['confettiPop', 'crowdCheer']);
   });
 
   it('turning sound on replays the arrival only while the envelope is closed', () => {

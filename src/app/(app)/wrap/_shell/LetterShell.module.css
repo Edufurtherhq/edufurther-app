@@ -42,6 +42,10 @@
   display: flex;
   gap: 10px;
 }
+/* The final letter: the bar sits lower, so the seal hint has room above and below it (owner, 15 Dec). */
+.bottomLetter {
+  bottom: 10px;
+}
 .download,
 .share {
   display: flex;

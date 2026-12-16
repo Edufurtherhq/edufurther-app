@@ -30,6 +30,7 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
   const [revealed, setRevealed] = useState(earlier !== null);
   const [cleared, setCleared] = useState(0);
   const answerRef = useRef<HTMLDivElement>(null);
+  const numberRef = useRef<HTMLDivElement>(null);
   const pct = view.sharePct;
 
   // The card goes when revealed: the answer takes the focus, and is read out.
@@ -76,10 +77,17 @@ export function ShareScene({ t, reduced, view, ctl }: SceneProps<ShareView>) {
               style={{ transform: `scale(${underZoom(cleared).toFixed(3)})` }}
               aria-hidden
             >
-              <div className={cx(wrap.disp, styles.oneIn)}>{C.oneIn(n)}</div>
+              <div ref={numberRef} className={cx(wrap.disp, styles.oneIn)}>
+                {C.oneIn(n)}
+              </div>
               <div className={styles.oneInSub}>{C.oneInSub}</div>
             </div>
-            <ScratchCard year={view.year} onCleared={setCleared} onReveal={reveal} />
+            <ScratchCard
+              year={view.year}
+              onCleared={setCleared}
+              onReveal={reveal}
+              target={numberRef}
+            />
           </div>
         </div>
         <p className={styles.or}>

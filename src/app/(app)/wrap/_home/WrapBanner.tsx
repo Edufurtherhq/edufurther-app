@@ -15,19 +15,18 @@ export type WrapBannerProps = {
   firstName: string;
   body: string;
   onOpen: () => void;
-  onLater: () => void;
 };
 
 /**
  * Mentor Home's wrap banner (PRD 32, Main.dc.html `bannerOn`): "{First},
- * you've got mail." with the edition's body, "Open your letter" and "Remind
- * me later", beside an envelope addressed to them and the wax seal.
+ * you've got mail." with the edition's body and "Open your letter", beside
+ * an envelope addressed to them and the wax seal.
  *
  * Wrap faces (ADR 0015): this module is loaded only through lazyPart, so the
  * wrap fonts never reach a Home visit without a banner. The drawing is
  * decorative (aria-hidden); the heading names the region.
  */
-export function WrapBanner({ year, firstName, body, onOpen, onLater }: WrapBannerProps) {
+export function WrapBanner({ year, firstName, body, onOpen }: WrapBannerProps) {
   const headId = useId();
   return (
     <section aria-labelledby={headId} className={cx(wrapRootClassName, styles.banner)}>
@@ -48,9 +47,6 @@ export function WrapBanner({ year, firstName, body, onOpen, onLater }: WrapBanne
           <Button variant="primary" size="large" className={styles.open} onClick={onOpen}>
             <Icon name="drafts" size={20} />
             {C.open}
-          </Button>
-          <Button variant="ghost" size="large" className={styles.later} onClick={onLater}>
-            {C.later}
           </Button>
         </div>
       </div>

@@ -124,7 +124,6 @@ export function activeLetterV2(state: Partial<WireWrapState> = {}): WireWrapLett
         sessions: 15,
       },
       topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
-      no_show_sessions: 2,
     },
     tier: 'active',
     content: {
@@ -257,7 +256,6 @@ export function lightLetterV2(state: Partial<WireWrapState> = {}): WireWrapLette
       session_dates: ['2026-05-09', '2026-05-23', '2026-06-13', '2026-11-19'],
       top_topic: { key: 'document-preparation', display_name: 'Document preparation', sessions: 3 },
       topic_options: CANONICAL_TOPICS.map((o) => ({ ...o })),
-      no_show_sessions: 0,
     },
     tier: 'light',
     content: {

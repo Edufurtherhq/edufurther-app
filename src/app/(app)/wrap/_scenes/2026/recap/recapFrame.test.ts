@@ -80,7 +80,7 @@ describe('recapView', () => {
         ...l,
         content: { ...l.content, stamps: l.content.stamps.slice(0, n) },
       });
-      const tile = v.tiles.find((t) => t.label === 'stamps earned');
+      const tile = v.tiles.find((t) => t.label === (n === 1 ? 'stamp earned' : 'stamps earned'));
       expect(tile?.stat).toBe(String(n));
     }
   });
