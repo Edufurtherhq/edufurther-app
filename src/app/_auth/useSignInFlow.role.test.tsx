@@ -155,9 +155,8 @@ describe('useSignInFlow: the mentor role, saved at sign-up', () => {
     account.mockResolvedValueOnce(fresh());
     await byCode();
     const v = cachedViewer(qc, 'u1')!;
-    expect(onboardingDestination(v, new URLSearchParams('role=mentor'))).toBe(
-      '/onboarding/mentor?role=mentor',
-    );
+    // The role is already mentor, so the link has nothing to switch; role= is dropped.
+    expect(onboardingDestination(v, new URLSearchParams('role=mentor'))).toBe('/onboarding/mentor');
   });
 
   it('a failed save stops on the finish step with a retry, and never routes as a mentee', async () => {

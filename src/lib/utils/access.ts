@@ -248,8 +248,9 @@ export function roleSwitchFor(viewer: Viewer, from: RouteRole): RouteRole | null
  * while unfinished; a mentor to /dashboard, or their onboarding or application
  * while not approved. Null while /me loads and for anyone who isn't a member:
  * their pages keep their own gates. The role is set at sign-up only, so a
- * fresh mentee on /onboarding/mentor goes to /home too: a URL never makes
- * anyone a mentor (owner, 2026-10-20).
+ * fresh mentee on /onboarding/mentor goes to /home too: a page URL never makes
+ * anyone a mentor (owner, 2026-10-20). The one exception is the /onboarding
+ * entry's role link (linkSwitch, owner 2026-12-16).
  */
 export function wrongRoleHome(viewer: Viewer, pathname: string | null): string | null {
   if (viewer.kind !== 'member' || !pathname) return null;
