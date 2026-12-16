@@ -273,6 +273,15 @@ at a time.
 - No long verification crawls: diff review, targeted checks, then CI. Driving the page (`review-page.mjs`, non-negotiable 9) and the page-review gate still apply.
 - The merge gates don't change: two reviews, CI green on the exact head commit, Definition of Done. Speed comes from parallelism, never from skipping a gate or a best practice (owner, 2026-10-12).
 
+**Build write-ups live in one doc (owner, 2026-12-16; backend repo PR 824).**
+- Plans, handoffs and per-PR write-ups for every build, frontend or backend, go in the
+  one Claude Doc **"EduFurther builds"**: https://claude.ai/artifact/6NUzF6mPKHJGfCpTRgSw1Q.
+  Each build has a top-level tab, with a sub-tab per PR, plan or handoff. Read its
+  Overview tab first and add to the build's existing tab; never start a second one.
+- Strategy write-ups go in **"EduFurther strategy"**: https://claude.ai/artifact/AszwA1t4wzGY6X2J5a2N3d.
+- Never create a separate artifact per build or PR. Design explorations still live on
+  their own canvas (one exploration canvas, a tab per exploration).
+
 ## Guardrails
 
 | Never | Because |
