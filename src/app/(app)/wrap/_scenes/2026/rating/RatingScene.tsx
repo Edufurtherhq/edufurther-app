@@ -9,7 +9,7 @@ import { formatLetterDate, formatTenths } from '@/lib/utils/format';
 import { EVENT_CUES } from '@/lib/wrap/sound';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
-import { ratingFrame, type RatingView } from './ratingFrame';
+import { NOTE_H, STACK_ROOM, ratingFrame, type RatingView } from './ratingFrame';
 import type { WrapQuote, WrapReview } from '@/lib/api/data/wraps';
 
 /** One note on the stack: a v1 quote (name and score) or a v2 review (stars and date). */
@@ -158,7 +158,16 @@ export function RatingScene({ t, reduced, view, ctl }: SceneProps<RatingView>) {
               const isOpen = open === i;
               const style: CSSProperties = {
                 // Where the card rests on the phone's stack (Wide lays them out in a column).
-                ['--card-bottom' as string]: `${c.bottom}px`,
+                // Opened, a card in the top half keeps its top edge and grows down, so its
+                // whole review never runs up into the heading.
+                ...(isOpen && !single && i < quotes.length / 2
+                  ? {
+                      ['--card-top' as string]: `${STACK_ROOM - c.bottom - NOTE_H}px`,
+                      ['--card-bottom' as string]: 'auto',
+                    }
+                  : { ['--card-bottom' as string]: `${c.bottom}px` }),
+                // A single note has no card above its byline to keep clear of.
+                ...(single ? { ['--notes-byline-clear' as string]: '0' } : {}),
                 zIndex: isOpen ? 10 : i + 1,
                 opacity: c.shown ? 1 : 0,
                 transform: `translateY(${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scaleY(${c.squash.toFixed(3)})`,

@@ -1,5 +1,5 @@
 import { goodness, muhammad } from '../sceneTestKit';
-import { ratingFrame, selectRating, slotsFor } from './ratingFrame';
+import { NOTE_H, STACK_ROOM, ratingFrame, selectRating, slotsFor } from './ratingFrame';
 
 describe('rating scene maths', () => {
   it('selects the rating, at most four notes in order, and the year', () => {
@@ -9,11 +9,24 @@ describe('rating scene maths', () => {
     expect(selectRating(muhammad()).quotes).toHaveLength(1);
   });
 
-  it('puts fewer notes in the first slots, as drawn, and one note in V3 place', () => {
-    expect(slotsFor(4)[0]).toEqual([246, -3]);
+  it('spreads the notes over the room so each name and score shows, one note in V3 place', () => {
+    // Four fill the room, 112px apart; the top card's top edge stays inside it.
+    expect(slotsFor(4)).toEqual([
+      [336, -3],
+      [224, 2.5],
+      [112, -1.5],
+      [0, 1],
+    ]);
+    expect(336 + NOTE_H).toBeLessThanOrEqual(STACK_ROOM);
+    // Fewer step at most 120px (an overlap of the blank padding only), centred.
+    expect(slotsFor(3)).toEqual([
+      [288, -3],
+      [168, 2.5],
+      [48, -1.5],
+    ]);
     expect(slotsFor(2)).toEqual([
-      [246, -3],
-      [164, 2.5],
+      [228, -3],
+      [108, 2.5],
     ]);
     expect(slotsFor(1)).toEqual([[40, -1.5]]);
   });

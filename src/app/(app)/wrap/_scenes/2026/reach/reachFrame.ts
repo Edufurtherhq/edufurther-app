@@ -17,7 +17,7 @@ export type ReachView = {
   layout: 'cards' | 'dots';
 };
 
-/** A v1 letter (no tier): cards up to five mentees, else the grid. */
+/** Cards up to five mentees (light letters and v1), else the grid of heads. */
 export const CARD_LIMIT = 5;
 /** The most cards the fan draws: LetterV3's five. */
 export const CARD_MAX = 5;
@@ -25,10 +25,15 @@ export const DOT_LIMIT = 21;
 /** The "came back" beat plays from this many returners (as the backend sends it). */
 const RETURNING_MIN = 3;
 
-/** The tier picks the drawing; a v1 letter has none and picks by count. */
+/**
+ * The tier picks the drawing: the grid for an active year, the cards for a
+ * light one. The cards' fan holds five, so a light year past that takes the
+ * grid too, one head per mentee, and the drawing always matches the number
+ * (owner, 15 Dec: "7 mentees" over 5 cards). A v1 letter picks by count alone.
+ */
 export function selectReach(l: WrapLetter): ReachView {
   const { mentees, returning } = l.figures;
-  const cards = l.tier ? l.tier === 'light' : mentees <= CARD_LIMIT;
+  const cards = (!l.tier || l.tier === 'light') && mentees <= CARD_LIMIT;
   return {
     mentees,
     returning: !cards && returning >= RETURNING_MIN ? returning : 0,

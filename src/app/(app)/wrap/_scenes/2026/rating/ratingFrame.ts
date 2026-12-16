@@ -37,21 +37,26 @@ export const selectReviews = (l: WrapLetter): RatingView => ({
   year: l.edition.year,
 });
 
-/**
- * Where each card rests: bottom offset (px) and tilt (LetterV2 QBOT, four
- * cards, the first highest). Fewer cards take the first slots, as drawn; one
- * card is V3's single note.
- */
-const SLOTS: readonly (readonly [number, number])[] = [
-  [246, -3],
-  [164, 2.5],
-  [82, -1.5],
-  [0, 1],
-];
+/** Each card's tilt, the first highest (LetterV2 QBOT). */
+const TILTS = [-3, 2.5, -1.5, 1] as const;
 const SINGLE: readonly [number, number] = [40, -1.5];
+/** The stack's room under "Tap a note" (Card layout) and a stacked card's height. */
+export const STACK_ROOM = 472;
+export const NOTE_H = 136;
+/** The most a card steps down from the one above: they overlap by the card's blank bottom padding only. */
+const STEP_MAX = 120;
 
-export function slotsFor(n: number) {
-  return n === 1 ? [SINGLE] : SLOTS.slice(0, n);
+/**
+ * Where each card rests: bottom offset (px) and tilt. The design's 82px steps
+ * hid each card's name and score under the next, with room to spare above
+ * (owner, 15 Dec): the cards spread over the whole room, at most STEP_MAX
+ * apart, the group centred. One card is V3's single note.
+ */
+export function slotsFor(n: number): (readonly [number, number])[] {
+  if (n === 1) return [SINGLE];
+  const step = Math.min(STEP_MAX, Math.floor((STACK_ROOM - NOTE_H) / Math.max(1, n - 1)));
+  const base = Math.round((STACK_ROOM - ((n - 1) * step + NOTE_H)) / 2);
+  return Array.from({ length: n }, (_, i) => [base + (n - 1 - i) * step, TILTS[i] ?? 0] as const);
 }
 
 /**
