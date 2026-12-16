@@ -26,6 +26,12 @@ describe('selectMinutes', () => {
       cards: true,
     });
   });
+
+  it('an old letter under one whole unit shows the minutes alone, no closing', () => {
+    const l = muhammad();
+    const short = { ...l, figures: { ...l.figures, minutes: 30 } };
+    expect(selectMinutes(short).ticket).toBeNull();
+  });
 });
 
 /** A v2 letter of either year, with the minutes and the server's comparison set. */
@@ -82,11 +88,13 @@ describe('the ticket by year (LetterV2 lectures, LetterV3 class periods)', () =>
     });
   });
 
-  it('one unit is said in the singular; half a unit rounds up, less is no ticket', () => {
+  it('one unit is said in the singular; under one whole unit is no ticket', () => {
     expect(v2('light', 50).ticket).toMatchObject({ unitLabel: 'class period', count: 1 });
     expect(v2('light', 50).ticket?.closing).toMatch(/in 1 class of your own/);
-    expect(v2('light', 25).ticket?.count).toBe(1);
-    expect(v2('light', 24).ticket).toBeNull();
+    expect(v2('light', 30).ticket).toBeNull();
+    expect(v2('light', 49).ticket).toBeNull();
+    expect(v2('active', 89).ticket).toBeNull();
+    expect(v2('light', 75).ticket?.count).toBe(2);
     expect(v2('light', 0).ticket).toBeNull();
     expect(v2('active', 0).ticket).toBeNull();
   });

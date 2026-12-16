@@ -2,6 +2,7 @@ import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { stampGlyph } from '../../../_parts/stampStyle';
+import { busiestOf } from '../consistency/busiest';
 import {
   formatCount,
   formatDecimal,
@@ -54,10 +55,26 @@ export function recapView(l: WrapLetter): RecapView {
     label: C.tileMonths(f.activeMonths),
     tone: 'blueTint',
   };
+  // Ties (owner, 15 Dec): two months as "Mar · Oct", three or more as a count;
+  // a steady year says so.
+  const busiest = busiestOf(f.months, f.busiestMonth);
   const busiestTile: RecapTile = {
     icon: 'trending_up',
-    stat: monthName(f.busiestMonth, 'short'),
-    label: C.tileBusiestMonth,
+    ...(busiest.kind === 'steady'
+      ? {
+          stat: C.tileSteadyStat,
+          label: busiest.all
+            ? C.tileSteady(busiest.each)
+            : C.tileSteadyMonths(busiest.each, busiest.months.length),
+        }
+      : busiest.months.length === 1
+        ? { stat: monthName(busiest.months[0]!, 'short'), label: C.tileBusiestMonth }
+        : busiest.months.length === 2
+          ? {
+              stat: busiest.months.map((x) => monthName(x, 'short')).join(' · '),
+              label: C.tileBusiestMonths,
+            }
+          : { stat: C.tileMonthsCount(busiest.months.length), label: C.tileTiedMonths }),
     tone: 'blueTint',
   };
   const stampsTile = (tone: TileTone): RecapTile => ({

@@ -54,10 +54,21 @@ export const selectTopics = (l: WrapLetter): TopicsView => {
  * by the platform's order, the top topic's by bookings, and the #1 card must
  * be the topic the verdict calls right.
  */
-function leadWith(ranked: WrapTopic[], key: string): WrapTopic[] {
+export function leadWith(ranked: WrapTopic[], key: string): WrapTopic[] {
   const k = ranked.findIndex((x) => isTopic(x.slug, key));
   if (k <= 0 || ranked[k]!.pct !== ranked[0]!.pct) return ranked;
   return [ranked[k]!, ...ranked.slice(0, k), ...ranked.slice(k + 1)];
+}
+
+/**
+ * Whether a pick is right: the answer, or a topic tied with it at the top
+ * share (owner, 15 Dec: Shakirat's document preparation tied scholarships).
+ */
+export function isRightPick(topics: readonly WrapTopic[], answer: string, key: string): boolean {
+  if (key === answer) return true;
+  const top = topics.find((x) => isTopic(x.slug, answer));
+  const mine = topics.find((x) => isTopic(x.slug, key));
+  return !!top && !!mine && mine.pct === top.pct;
 }
 
 /** A quiz choice, v1 or v2: its key (slug) and name. */

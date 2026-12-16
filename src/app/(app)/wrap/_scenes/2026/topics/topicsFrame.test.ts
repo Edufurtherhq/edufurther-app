@@ -1,6 +1,14 @@
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { active, goodness, light, muhammad } from '../sceneTestKit';
-import { answerFrame, askFrame, isTopic, optionOrder, selectTopics } from './topicsFrame';
+import {
+  answerFrame,
+  askFrame,
+  isRightPick,
+  isTopic,
+  leadWith,
+  optionOrder,
+  selectTopics,
+} from './topicsFrame';
 
 describe('topics scene maths', () => {
   it('selects the topics in the backend order', () => {
@@ -71,5 +79,22 @@ describe('topics scene maths', () => {
     const l = light();
     l.figures.topTopic = null;
     expect(selectTopics(l)).toMatchObject({ top: null, topics: [] });
+  });
+});
+
+describe('isRightPick', () => {
+  const topics = [
+    { slug: 'scholarships', displayName: 'Scholarships', pct: 30 },
+    { slug: 'document_preparation', displayName: 'Document preparation', pct: 30 },
+    { slug: 'interviews', displayName: 'Interviews', pct: 20 },
+  ];
+  it('the answer, or a topic tied with it at the top, is right', () => {
+    expect(isRightPick(topics, 'scholarships', 'scholarships')).toBe(true);
+    expect(isRightPick(topics, 'scholarships', 'document_preparation')).toBe(true);
+    expect(isRightPick(topics, 'scholarships', 'interviews')).toBe(false);
+  });
+  it('a tied pick can head the ranking', () => {
+    expect(leadWith(topics, 'document_preparation')[0]!.slug).toBe('document_preparation');
+    expect(leadWith(topics, 'interviews')[0]!.slug).toBe('scholarships');
   });
 });

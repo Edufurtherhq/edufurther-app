@@ -22,8 +22,8 @@ export function MonthCalendar({
   alignTop = false,
 }: {
   months: CalendarMonth[];
-  /** 1–12. */
-  busiest: number;
+  /** The busiest months, 1–12 (every tied one; none on a steady year). */
+  busiest: readonly number[];
   /** 0..1 across every inked date; 1 draws them all. */
   ink: number;
   className?: string;
@@ -52,7 +52,7 @@ export function MonthCalendar({
         <div key={m.month} className={styles.cal}>
           <span
             className={cx(wrap.mono, styles.calMonth, monthClassName)}
-            data-busiest={m.month === busiest || undefined}
+            data-busiest={busiest.includes(m.month) || undefined}
           >
             {monthName(m.month, 'short')}
           </span>

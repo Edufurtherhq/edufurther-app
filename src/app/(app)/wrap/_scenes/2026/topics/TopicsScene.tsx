@@ -11,7 +11,9 @@ import type { SceneProps } from '../../../_engine/types';
 import {
   answerFrame,
   askFrame,
+  isRightPick,
   isTopic,
+  leadWith,
   optionOrder,
   quizOf,
   type TopicsView,
@@ -36,7 +38,10 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
   const options = quiz?.options ?? [];
   // Back on the quiz after a pick in this playback: the pick (kept as its key), as left.
   const earlier = useEarlierAnswer(ctl, 'topics', (key) => {
-    ctl.cueState({ done: true, wrong: key !== quiz?.answer });
+    ctl.cueState({
+      done: true,
+      wrong: !quiz || typeof key !== 'string' || !isRightPick(topics, quiz.answer, key),
+    });
     ctl.setMode('dwell', ANSWER_MS);
   });
   // The pick, as an index into `options`.
@@ -60,7 +65,7 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
     if (pick !== null) return;
     ctl.firstTap();
     ctl.cue(EVENT_CUES.tap);
-    const correct = options[k]!.key === quiz.answer;
+    const correct = isRightPick(topics, quiz.answer, options[k]!.key);
     ctl.cueState({ done: true, wrong: !correct });
     ctl.answer(options[k]!.key, { correct });
     setPick(k);
@@ -105,15 +110,17 @@ export function TopicsScene({ t, reduced, view, ctl }: SceneProps<TopicsView>) {
   }
 
   const picked = options[pick]!;
-  const right = picked.key === quiz.answer;
+  const right = isRightPick(topics, quiz.answer, picked.key);
   const verdict = right ? C.topicsRight : C.topicsWrong(inSentence(picked.displayName));
-  const f = answerFrame(t, topics);
+  // A right pick tied with the answer heads the ranking: the #1 card is the guess.
+  const ranked = right ? leadWith(topics, picked.key) : topics;
+  const f = answerFrame(t, ranked);
 
   // The top topic: the ranking's first, else (a v2 letter whose server sent
   // no shares) the answer alone, with no percentage to show.
-  const [first, ...rest] = topics;
+  const [first, ...rest] = ranked;
   const top = first ?? (view.top && { slug: view.top.key, displayName: view.top.displayName });
-  const rank0 = topics.findIndex((x) => isTopic(x.slug, picked.key));
+  const rank0 = ranked.findIndex((x) => isTopic(x.slug, picked.key));
   const mineTop = first ? rank0 === 0 : right;
   const guess = <span className={cx(wrap.mono, styles.chip)}>{C.yourGuess}</span>;
   return (
