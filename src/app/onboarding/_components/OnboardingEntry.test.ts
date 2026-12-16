@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { onboardingDestination } from './OnboardingEntry';
+import { linkSwitch, onboardingDestination } from './OnboardingEntry';
 
 type Viewer = Parameters<typeof onboardingDestination>[0];
 const member = (isMentor: boolean, isApprovedMentor = false, mentorApprovedSeen?: boolean) =>
@@ -18,13 +18,16 @@ describe('onboardingDestination', () => {
     expect(onboardingDestination(member(true), q())).toBe('/home');
   });
 
-  it('a member’s path is the account’s: role=mentor never makes a mentee a mentor', () => {
-    expect(onboardingDestination(member(false), q('role=mentor'))).toBe(
-      '/onboarding/mentee?role=mentor',
+  it('a member’s path is the account’s, and role= is dropped from the address', () => {
+    expect(onboardingDestination(member(false), q('role=mentor'))).toBe('/onboarding/mentee');
+    expect(onboardingDestination(member(false), q('role=admin&for=ada'))).toBe(
+      '/onboarding/mentee?for=ada',
     );
-    expect(onboardingDestination(member(false), q('role=admin'))).toBe(
-      '/onboarding/mentee?role=admin',
-    );
+  });
+
+  it('no link switch while mentor onboarding is off', () => {
+    const fresh = { ...member(false), isMentee: false, onboardingStarted: false } as Viewer;
+    expect(linkSwitch(fresh, q('role=mentor'))).toBeNull();
   });
 
   it('asks a guest to sign up first, coming back here', () => {
@@ -52,6 +55,7 @@ describe('onboardingDestination — mentor onboarding on (PRD F4)', () => {
   async function load() {
     vi.resetModules();
     vi.stubEnv('NEXT_PUBLIC_MENTOR_ONBOARDING_ENABLED', 'true');
+    vi.stubEnv('NEXT_PUBLIC_ONBOARDING_ENABLED', 'true');
     return (await import('./OnboardingEntry')).onboardingDestination;
   }
 
@@ -68,10 +72,41 @@ describe('onboardingDestination — mentor onboarding on (PRD F4)', () => {
     expect(dest(signedUp, q('utm=email'))).toBe('/onboarding/mentor?utm=email');
   });
 
-  it('a fresh mentee with role=mentor goes to mentee onboarding, never the mentor steps', async () => {
+  it('a fresh mentee with role=mentor is switched first, then routed without the param', async () => {
     const dest = await load();
+    const { linkSwitch: sw } = await import('./OnboardingEntry');
     const fresh = { ...member(false), isMentee: false, onboardingStarted: false } as Viewer;
-    expect(dest(fresh, q('role=mentor'))).toBe('/onboarding/mentee?role=mentor');
+    expect(sw(fresh, q('role=mentor'))).toBe('mentor');
+    // After the switch the account is mentor-side: no second switch, the mentor steps.
+    const switched = { ...fresh, signedUpAsMentor: true } as Viewer;
+    expect(sw(switched, q('role=mentor'))).toBeNull();
+    expect(dest(switched, q('role=mentor'))).toBe('/onboarding/mentor');
+  });
+
+  it('a fresh mentor sign-up with role=mentee is switched to mentee', async () => {
+    await load();
+    const { linkSwitch: sw } = await import('./OnboardingEntry');
+    const signedUp = {
+      ...member(false),
+      signedUpAsMentor: true,
+      isMentee: false,
+      onboardingStarted: false,
+    } as Viewer;
+    expect(sw(signedUp, q('role=mentee'))).toBe('mentee');
+  });
+
+  it('never switches a started, settled or wrong-valued account', async () => {
+    await load();
+    const { linkSwitch: sw } = await import('./OnboardingEntry');
+    const base = { ...member(false), isMentee: false, onboardingStarted: false } as Viewer;
+    expect(sw({ ...base, onboardingStarted: true } as Viewer, q('role=mentor'))).toBeNull();
+    expect(sw({ ...base, isMentee: true } as Viewer, q('role=mentor'))).toBeNull();
+    expect(sw(member(true), q('role=mentee'))).toBeNull();
+    expect(sw(base, q('role=admin'))).toBeNull();
+    expect(sw(base, q('role=Mentor'))).toBeNull();
+    // The account's own role: nothing to switch.
+    expect(sw(base, q('role=mentee'))).toBeNull();
+    expect(sw({ kind: 'guest' }, q('role=mentor'))).toBeNull();
   });
 
   it('sends an approved mentor to the dashboard, after the approved screen once', async () => {
