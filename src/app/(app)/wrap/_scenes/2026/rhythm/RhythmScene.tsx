@@ -14,6 +14,8 @@ import {
   fractionOf,
   isRightDay,
   rhythmFrame,
+  sessionsIn,
+  topDays,
   weekdayBars,
   type RhythmView,
 } from './rhythmFrame';
@@ -55,6 +57,44 @@ export function WeekArt({ weekdays, favourite }: { weekdays: number[]; favourite
 }
 
 /**
+ * The week on its own, when no stamp carries it (no stamp 3 this year): the
+ * stamp's seven bars in the page's ink, the top days full, each day's initial
+ * under its bar.
+ */
+function WeekChart({ weekdays, top }: { weekdays: number[]; top: number[] }) {
+  const bars = weekdayBars(weekdays);
+  const said = DAYS.map((iso, i) => `${weekdayName(iso)} ${weekdays[i] ?? 0}`).join(', ');
+  return (
+    <svg
+      className={styles.week}
+      width="252"
+      height="150"
+      viewBox="0 0 168 100"
+      role="img"
+      aria-label={C.weekChart(said)}
+    >
+      {bars.map((h, i) => (
+        <rect
+          key={i}
+          x={6 + i * 23}
+          y={84 - (h * 76) / 96}
+          width="14"
+          height={(h * 76) / 96}
+          rx="3"
+          className={styles.weekBar}
+          data-top={top.includes(i + 1) || undefined}
+        />
+      ))}
+      {DAYS.map((iso, i) => (
+        <text key={iso} x={13 + i * 23} y="98" textAnchor="middle" className={styles.weekDay}>
+          {weekdayName(iso, 'narrow')}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+/**
  * Scene 13, your mentoring rhythm (LetterV2/V3.dc.html). It asks which day
  * they mentored most; a pick restarts the timeline on the answer (12 s),
  * reacts, names the real day with its share, and drops stamp 3.
@@ -71,9 +111,12 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   useRevealOnly(ctl, direct, ANSWER_MS);
   const answered = picked !== null || direct;
   const f = rhythmFrame(reduced ? 1 : t, answered);
-  // A right pick tied with the favourite day is the day named (same share).
-  const shown = picked !== null && isRightDay(view, picked) ? picked : view.favouriteDay;
+  // The day named is always the server's: on a tie, the tied day with the most
+  // recent session, which takes the stamp; a pick tied with it is still right
+  // (owner, 17 Dec).
+  const shown = view.favouriteDay;
   const day = weekdayName(shown);
+  const top = topDays(view.weekdays);
 
   const pick = (iso: number) => {
     if (answered) return;
@@ -127,6 +170,10 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
         : C.dayWrong(weekdayName(picked));
   const share = C.dayShare(fractionOf(view.favouriteDayPct), view.favouriteDayPct, day);
   const stamp = view.stamp;
+  const single = sessionsIn(view.weekdays) === 1;
+  const tie = !single && top.length > 1 && top.includes(shown);
+  // No stamp to carry the week: the first half stays, with the week under it.
+  const first = stamp ? { opacity: f.firstOpacity, y: f.firstY } : { opacity: 1, y: 0 };
   const [nameLead, nameLast] = stamp ? splitLastWord(stamp.name) : ['', ''];
   const of = stamp ? C.stampOf(stamp.n, stamp.of) : '';
 
@@ -137,7 +184,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
       <div className={styles.answer}>
         <div
           className={styles.first}
-          style={{ opacity: f.firstOpacity, transform: `translateY(${f.firstY.toFixed(1)}px)` }}
+          style={{ opacity: first.opacity, transform: `translateY(${first.y.toFixed(1)}px)` }}
         >
           <div className={cx(wrap.ital, styles.react)} aria-hidden>
             {typed(react, f.react)}
@@ -157,10 +204,26 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
             aria-hidden
           />
           <p className={styles.share} style={{ opacity: f.share }}>
-            {share.lead}
-            <span className={styles.pct}>{share.pct}</span>
-            {share.rest}
+            {single ? (
+              C.daySingle(day)
+            ) : tie ? (
+              `${C.dayTie(
+                top.map((iso) => weekdayName(iso)),
+                view.weekdays[shown - 1] ?? 0,
+              )} ${C.dayRecent(day, Boolean(stamp))}`
+            ) : (
+              <>
+                {share.lead}
+                <span className={styles.pct}>{share.pct}</span>
+                {share.rest}
+              </>
+            )}
           </p>
+          {!stamp && (
+            <div style={{ opacity: f.share }}>
+              <WeekChart weekdays={view.weekdays} top={top} />
+            </div>
+          )}
         </div>
 
         {stamp && (

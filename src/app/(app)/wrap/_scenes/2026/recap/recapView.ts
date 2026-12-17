@@ -1,7 +1,9 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_COPY as C } from '@/lib/copy/wrap';
-import { stampGlyph } from '../../../_parts/stampStyle';
+import { stampGlyph, type StampArchetype } from '../../../_parts/stampStyle';
+import { dayIcon } from '../../../_parts/dayIcon';
+import { topicIcon } from '../../topicIcons';
 import { busiestOf } from '../consistency/busiest';
 import {
   formatCount,
@@ -21,6 +23,8 @@ export type RecapTile = {
   stat: string;
   label: string;
   tone: TileTone;
+  /** The archetype's tile draws its own drawing, in the tile's ink (owner, 17 Dec). */
+  mark?: StampArchetype;
 };
 
 export type RecapView = {
@@ -107,10 +111,11 @@ export function recapView(l: WrapLetter): RecapView {
           stat: arch.name,
           label: C.tileSignature,
           tone: 'gold',
+          mark: arch,
         }
       : stampsTile('gold'),
     {
-      icon: 'event_repeat',
+      icon: dayIcon(f.favouriteDay),
       stat: weekdayName(f.favouriteDay, 'short'),
       label: C.tileDay(Math.round(f.favouriteDayPct)),
       tone: 'violet',
@@ -127,14 +132,14 @@ export function recapView(l: WrapLetter): RecapView {
         : { ...(momentum ? monthsTile : busiestTile), tone: 'green' },
     topTopic
       ? {
-          icon: 'lightbulb',
+          icon: topicIcon(topTopic.key),
           stat: formatCount(topTopic.sessions),
           label: C.tileTopTopic(topTopic.sessions, topTopic.displayName),
           tone: 'mintTint',
         }
       : top && topTopic === undefined
         ? {
-            icon: 'lightbulb',
+            icon: topicIcon(top.slug),
             stat: `${Math.round(top.pct)}%`,
             label: `${C.topicsTop} · ${top.displayName.toLowerCase()}`,
             tone: 'mintTint',

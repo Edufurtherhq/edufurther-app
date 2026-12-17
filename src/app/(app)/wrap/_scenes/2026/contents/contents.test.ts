@@ -27,8 +27,10 @@ describe('selectContents', () => {
     });
     const arch = v.tiles.find((t) => t.key === 'archetype');
     expect(arch?.ground).toBe('navy');
-    // The archetype tile draws this letter's glyph, as the design draws the Anchor's.
+    // The archetype tile draws this letter's glyph, as the design draws the Anchor's,
+    // and its own drawing over it (owner, 17 Dec).
     expect(arch?.icon).toBe('anchor');
+    expect(arch?.mark).toEqual(goodness().content.archetype);
   });
 
   it("the archetype tile: the letter's glyph, else the scene's own when the font lacks it", () => {
