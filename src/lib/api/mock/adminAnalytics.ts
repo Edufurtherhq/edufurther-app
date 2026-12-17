@@ -293,6 +293,35 @@ function sessions(c: Ctx): WireSessions {
       request_expiry_rate: metric(c, 9.2, 9.6),
       credit_expiry_rate: metric(c, 31, 28),
     },
+    delivery: delivery(c),
+  };
+}
+
+/** Delivery (decision 384): 248 due, 86.3% went ahead; Q1 2027's target is 35% missed at most. */
+function delivery(c: Ctx): NonNullable<WireSessions['delivery']> {
+  const year = Number(c.window.to.slice(0, 4));
+  const quarter = Math.floor((Number(c.window.to.slice(5, 7)) - 1) / 3);
+  const target = year === 2027 ? ([35, 30, 27, 25][quarter] ?? null) : null;
+  const due = count(c, 248, 231);
+  const delivered = count(c, 214, 194);
+  const rate = (m: { value: number | null }, d: { value: number | null }) =>
+    d.value ? Math.round(((m.value ?? 0) / d.value) * 1000) / 10 : null;
+  const rateNow = rate(delivered, due);
+  return {
+    due,
+    delivered,
+    rate: { value: rateNow, previous: c.compare ? 84.1 : null },
+    missed_target: target,
+    off_target: target === null || rateNow === null ? null : 100 - rateNow > target,
+    missed: {
+      mentee_absent: count(c, 11, 8),
+      mentor_absent: count(c, 7, 7),
+      late_cancel_mentee: count(c, 5, 5),
+      late_cancel_mentor: count(c, 4, 3),
+      expired: count(c, 3, 4),
+      unrecorded: count(c, 2, 2),
+      both_absent: count(c, 2, 1),
+    },
   };
 }
 

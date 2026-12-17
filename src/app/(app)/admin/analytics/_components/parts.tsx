@@ -188,9 +188,9 @@ export type BarRow = {
 };
 
 /**
- * Rows of label, bar and value. The design draws five sets, differing only in
+ * Rows of label, bar and value. The design draws six sets, differing only in
  * column widths, bar height and track; each is a variant here (parts.module.css):
- * outcomes (How requests end), cohort (From application to bookable), invites
+ * outcomes (How requests end), missed (Why sessions were missed), cohort (From application to bookable), invites
  * (Members from invites), mix (Completed sessions by topic or stage), funnel.
  */
 export function BarRows({
@@ -199,7 +199,7 @@ export function BarRows({
   label,
 }: {
   rows: BarRow[];
-  variant: 'outcomes' | 'cohort' | 'invites' | 'mix' | 'funnel';
+  variant: 'outcomes' | 'missed' | 'cohort' | 'invites' | 'mix' | 'funnel';
   /** With a label the rows are one image, read by this text (a funnel). */
   label?: string;
 }) {

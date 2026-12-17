@@ -118,6 +118,12 @@
   line-height: var(--lh-p);
   color: var(--ink-600);
 }
+/* A note with an icon: the icon sits on the first line of a wrapping note. */
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
 .lg .note {
   text-wrap: pretty;
 }
