@@ -69,10 +69,19 @@ describe('Supply tab', () => {
           unlisted: 0,
           byCountry: [],
           bySchool: [],
-          mentors: { ...supply().mentors!, active: { value: 0, previous: null } },
+          byHelpArea: [],
+          mentors: { ...supply().mentors!, active: { value: 0, previous: null }, bookable: 0 },
         }),
       ),
     ).toBe(true);
+  });
+
+  it('mentors bookable now, or help areas with mentees, are not empty', () => {
+    const none = { applied: 0, approved: 0, listed: 0, bookable: 0 };
+    const quiet = supply({ cohort: none, unlisted: 0, byCountry: [], bySchool: [] });
+    const idle = { ...quiet.mentors!, active: { value: 0, previous: null } };
+    expect(isSupplyEmpty({ ...quiet, byHelpArea: [], mentors: idle })).toBe(false);
+    expect(isSupplyEmpty({ ...quiet, mentors: { ...idle, bookable: 0 } })).toBe(false);
   });
 
   it('a mentor who delivered in the window is not empty', () => {

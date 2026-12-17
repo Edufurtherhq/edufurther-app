@@ -19,8 +19,11 @@ export const isSupplyEmpty = (d: Supply) =>
   d.unlisted === 0 &&
   d.byCountry.length === 0 &&
   d.bySchool.length === 0 &&
-  // Bookable mentors and help areas are "now", whatever the window: not counted.
-  !d.mentors?.active.value;
+  // "Now" figures count too, as places always have: an empty state must never
+  // hide mentors who can be booked.
+  !d.byHelpArea?.length &&
+  !d.mentors?.active.value &&
+  !d.mentors?.bookable;
 
 /** Active mentors against the quarter's target (owner, 17 Dec 2026: one line). */
 function activeStatus(m: SupplyMentors, windowEnd: string): KpiTrend {
