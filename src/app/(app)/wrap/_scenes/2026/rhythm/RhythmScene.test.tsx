@@ -92,7 +92,8 @@ describe('RhythmScene', () => {
     const one = { ...view, favouriteDay: 7, favouriteDayPct: 100, weekdays: [0, 0, 0, 0, 0, 0, 1] };
     render(<RhythmScene t={1} reduced={false} view={one} ctl={mockCtl()} />);
     await userEvent.click(screen.getByRole('button', { name: 'Sunday' }));
-    expect(screen.getByText('Your session this year was on a Sunday.')).toBeInTheDocument();
+    expect(screen.getAllByText('Your session this year was on a Sunday.')).toHaveLength(2);
+    expect(screen.queryByText(/100%/)).not.toBeInTheDocument();
   });
 
   it('no stamp: the answer stays, with the week drawn under it', async () => {

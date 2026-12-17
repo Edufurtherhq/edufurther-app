@@ -85,6 +85,9 @@ export const WRAP_CAROUSEL_COPY = {
           pct: `${pct}%`,
           rest: ` of ${possessive(first)} sessions happened on ${day}s.`,
         },
+  /** One session in the year: the day, with no count or share (owner, 17 Dec). */
+  daySingle: (day: string, first: string) =>
+    `${possessive(first)} session this year was on a ${day}.`,
   /** "That makes Goodness a " + the stamp's name in italic. */
   makes: (first: string, stamp: string) => `That makes ${first} ${articleFor(stamp)} `,
 
