@@ -228,6 +228,30 @@ export type Sessions = AnalyticsHead & {
   };
   topNoShowReason: { reason: WireNoShowReason; share: number } | null;
   guardrails: { noShowRate: Metric; requestExpiryRate: Metric; creditExpiryRate: Metric };
+  /** Of the sessions due, how many happened (decision 384); null when not sent. */
+  delivery: Delivery | null;
+};
+
+/** Why due sessions didn't happen, each under one reason. */
+export type MissedReason =
+  | 'mentorAbsent'
+  | 'menteeAbsent'
+  | 'bothAbsent'
+  | 'unrecorded'
+  | 'lateCancelMentor'
+  | 'lateCancelMentee'
+  | 'expired';
+
+export type Delivery = {
+  due: Metric;
+  delivered: Metric;
+  /** Delivered over due, a percentage. */
+  rate: Metric;
+  /** The quarter's highest missed share, a percentage; null without a target. */
+  missedTarget: number | null;
+  /** Missed above the target; null without a target or with none due. */
+  offTarget: boolean | null;
+  missed: Record<MissedReason, Metric>;
 };
 
 export const toSessions = (w: WireSessions): Sessions => ({
@@ -255,6 +279,24 @@ export const toSessions = (w: WireSessions): Sessions => ({
     noShowRate: w.guardrails.no_show_rate,
     requestExpiryRate: w.guardrails.request_expiry_rate,
     creditExpiryRate: w.guardrails.credit_expiry_rate,
+  },
+  delivery: w.delivery ? toDelivery(w.delivery) : null,
+});
+
+const toDelivery = (d: NonNullable<WireSessions['delivery']>): Delivery => ({
+  due: d.due,
+  delivered: d.delivered,
+  rate: d.rate,
+  missedTarget: d.missed_target,
+  offTarget: d.off_target,
+  missed: {
+    mentorAbsent: d.missed.mentor_absent,
+    menteeAbsent: d.missed.mentee_absent,
+    bothAbsent: d.missed.both_absent,
+    unrecorded: d.missed.unrecorded,
+    lateCancelMentor: d.missed.late_cancel_mentor,
+    lateCancelMentee: d.missed.late_cancel_mentee,
+    expired: d.missed.expired,
   },
 });
 

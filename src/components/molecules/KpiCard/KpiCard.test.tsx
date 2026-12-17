@@ -100,6 +100,26 @@ describe('KpiCard sm (Admin Analytics tile) and a note', () => {
     expect(note).toHaveClass('note');
     expect(note).not.toHaveClass('trend');
   });
+
+  it('a note with an icon and a tone reads as a status, alongside the trend', () => {
+    render(
+      <KpiCard
+        size="sm"
+        label="Delivery rate"
+        value="61.8%"
+        trend={{ text: '−22.3 pts', tone: 'negative' }}
+        note={{
+          text: 'Off target: more than 35% missed (Q1 2027)',
+          icon: 'warning',
+          tone: 'negative',
+        }}
+      />,
+    );
+    const note = screen.getByText('Off target: more than 35% missed (Q1 2027)');
+    expect(note).toHaveClass('note', 'status', 'negative');
+    expect(note.querySelector('[aria-hidden]')).toHaveTextContent('warning');
+    expect(screen.getByText('−22.3 pts')).toHaveClass('trend');
+  });
 });
 
 describe('KpiCard as a button (admin summary)', () => {
