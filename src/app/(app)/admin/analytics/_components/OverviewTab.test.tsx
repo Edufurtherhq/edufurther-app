@@ -172,6 +172,17 @@ describe('OverviewTab', () => {
     );
   });
 
+  it('a target with no expected-by-now yet: the figures, no bar, never "No target"', () => {
+    const m = q1(1200);
+    show(withMinutes({ ...m, quarter: { ...m.quarter, expectedByNow: null, onPace: null } }));
+    const ns = screen.getByRole('region', { name: 'Platform North Star' });
+    expect(within(ns).getAllByText(/of 8,000 minutes/)).toHaveLength(1);
+    expect(within(ns).queryByRole('img', { name: /of 8,000 minutes/ })).toBeNull();
+    expect(within(ns).queryByText(/No target/)).toBeNull();
+    // The year still draws its bar, so the note names the line.
+    expect(within(ns).getByText(/The line on each bar/)).toBeInTheDocument();
+  });
+
   it('Active members view: no minutes targets', () => {
     show(data(), true, vi.fn(), 'active');
     expect(screen.queryByText('This quarter')).toBeNull();

@@ -88,6 +88,12 @@ const perSession = (minutes: Metric, sessions: Metric): Metric => {
 
 const M = OVERVIEW.minutes;
 
+/** A bar needs the target, where we should be by now and the pace; else the figures alone. */
+const hasBar = (
+  t: MinutesTarget,
+): t is MinutesTarget & { target: number; expectedByNow: number; onPace: boolean } =>
+  !!t.target && t.expectedByNow !== null && t.onPace !== null;
+
 /** One target: the bar with the line where we should be by now, the figures and the pace. */
 function TargetRow({
   title,
@@ -107,10 +113,10 @@ function TargetRow({
         <h3 className={styles.targetTitle}>{title}</h3>
         <span className={styles.muted}>{range}</span>
       </div>
-      {!t.target || t.expectedByNow === null || t.onPace === null ? (
+      {!hasBar(t) ? (
         <span className={styles.ofTarget}>
           <strong>{delivered}</strong>
-          {M.noTarget(year)}
+          {t.target ? M.of(formatCount(t.target)) : M.noTarget(year)}
         </span>
       ) : (
         <>
@@ -173,7 +179,7 @@ function MinutesTargets({ minutes }: { minutes: Minutes }) {
       </div>
       <p className={styles.note}>
         <Icon name="info" size={16} className={styles.noteIcon} />
-        {M.note(q.target !== null || minutes.year.target !== null)}
+        {M.note(hasBar(q) || hasBar(minutes.year))}
       </p>
     </>
   );

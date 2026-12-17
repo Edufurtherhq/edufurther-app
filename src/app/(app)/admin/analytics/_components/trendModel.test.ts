@@ -114,3 +114,13 @@ describe('compactTick', () => {
     expect(trendModel(s, false).yLabels).toEqual(['4500', '3000', '1500']);
   });
 });
+
+describe('compact axis labels', () => {
+  it('fall back to full numbers when two would round alike', () => {
+    const s = [
+      { value: 2000, previous: null },
+      { value: 2100, previous: null },
+    ];
+    expect(trendModel(s, false, compactTick).yLabels).toEqual(['2,125', '2,050', '1,975']);
+  });
+});

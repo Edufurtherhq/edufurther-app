@@ -23,6 +23,12 @@ const fix = (n: number) => Math.round(n * 10) / 10;
 /** Thousands as "11.2k" (minutes); smaller numbers as they are. */
 export const compactTick = (n: number) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
 
+/** Compact labels only when all three stay distinct (a narrow band can round two alike). */
+const labels = (ticks: number[], tick: (n: number) => string) => {
+  const out = ticks.map(tick);
+  return new Set(out).size === out.length ? out : ticks.map((n) => n.toLocaleString('en-US'));
+};
+
 export function trendModel(
   series: readonly TrendPoint[],
   compare: boolean,
@@ -62,7 +68,7 @@ export function trendModel(
     cur: path(series.map((p) => p.value)),
     prev: showPrev ? path(series.map((p) => (p.value === null ? null : p.previous))) : null,
     grid: [y0, (y0 + y1) / 2, y1].map(Y),
-    yLabels: [y1, Math.round((y0 + y1) / 2), y0].map(tick),
+    yLabels: labels([y1, Math.round((y0 + y1) / 2), y0], tick),
     pts: series.flatMap((p, i) =>
       p.value === null ? [] : [{ i, x: X(i), y: Y(p.value), value: p.value, previous: p.previous }],
     ),
