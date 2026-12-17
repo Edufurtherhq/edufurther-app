@@ -193,3 +193,47 @@ describe('SessionsTab by question', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('SessionsTab least reliable mentors', () => {
+  const panel = () => screen.getByRole('table', { name: 'Least reliable mentors' });
+
+  it('lowest first; each name opens that mentor on the Mentors page', () => {
+    render(<SessionsTab data={sessions()} compare />);
+    const rows = within(panel()).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(5);
+    expect(within(rows[0]!).getByRole('link', { name: 'Joshua Lorell' })).toHaveAttribute(
+      'href',
+      '/admin/mentors?mentor=m-jl',
+    );
+    expect(rows[0]).toHaveTextContent('58.3%');
+    expect(rows[0]).toHaveTextContent('7 kept · 5 missed');
+  });
+
+  it('none with 5 or more sessions yet: says so', () => {
+    render(<SessionsTab data={{ ...sessions(), leastReliable: [] }} compare />);
+    expect(
+      screen.getByText('No mentor has 5 or more sessions counted in this period yet.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Least reliable mentors' })).not.toBeInTheDocument();
+  });
+
+  it('shows in the older layout too, when delivery isn’t sent', () => {
+    render(<SessionsTab data={data()} compare />);
+    expect(panel()).toBeInTheDocument();
+  });
+
+  it('not sent: no panel', () => {
+    render(<SessionsTab data={{ ...sessions(), leastReliable: null }} compare />);
+    expect(screen.queryByText('Least reliable mentors')).not.toBeInTheDocument();
+  });
+
+  it('no name on file reads "Unnamed mentor", never "Deleted user"', () => {
+    const s = toSessions({
+      ...(mockSection('sessions', mockWindow({ compare: 'true' })!, false) as object),
+      least_reliable: [
+        { mentor_id: 'x', first_name: null, last_name: ' ', score: 50, kept: 3, missed: 3 },
+      ],
+    } as never);
+    expect(s.leastReliable?.[0]?.name).toBe('Unnamed mentor');
+  });
+});

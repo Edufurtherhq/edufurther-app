@@ -309,6 +309,12 @@ export const SESSIONS = {
     missedTip: (label: string, n: string, total: string) => `${label}: ${n} of ${total} missed`,
     missedNote: (total: string) =>
       `Missed sessions due in this period, by reason. ${total} in all.`,
+    // Decision 385 (owner, 17 Dec 2026: Mentor, Reliability, Kept and missed).
+    leastHeading: 'Least reliable mentors',
+    leastHint: 'Admins only. Mentors with 5 or more sessions counted in this period, lowest first.',
+    leastColumns: ['Mentor', 'Reliability', 'Kept and missed'],
+    keptMissed: (kept: number, missed: number) => `${kept} kept · ${missed} missed`,
+    leastNone: 'No mentor has 5 or more sessions counted in this period yet.',
   },
   answered: {
     heading: 'Do requests get answered?',
@@ -575,3 +581,6 @@ export const EVENT_CARDS = {
   },
   errors: { title: 'Errors by screen', q: 'Where does the app fail?' },
 } as const;
+
+/** A mentor on an Analytics list with no name on file (not a deleted account). */
+export const UNNAMED_MENTOR = 'Unnamed mentor';

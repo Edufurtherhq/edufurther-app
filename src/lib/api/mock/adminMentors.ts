@@ -310,6 +310,21 @@ function bookings(r: WireMentorRow, missed: number): WireMentorDetail['recent_bo
 const isApplicant = (tab: WireMentorTab) => tab === 'applications' || tab === 'not_approved';
 
 /** GET /admin/mentors/{id}: built from the row and the sample profile. */
+/** Decision 385 from the mock's counts: the missed split into its three reasons. */
+function reliability(kept: number, missed: number) {
+  const late = Math.floor(missed / 3);
+  const expired = missed > 3 ? 1 : 0;
+  const n = kept + missed;
+  return {
+    score: n >= 5 ? Math.round((kept * 1000) / n) / 10 : null,
+    kept,
+    missed,
+    mentor_absent: missed - late - expired,
+    late_cancel: late,
+    expired,
+  };
+}
+
 export function mockMentorDetail(id: string): WireMentorDetail | null {
   const m = ADMIN_MENTORS.find((x) => x.user_id === id);
   if (!m) return null;
@@ -351,6 +366,7 @@ export function mockMentorDetail(id: string): WireMentorDetail | null {
       missed_by_mentor: missed,
       show_up_rate: r.show_up_rate,
       show_up_tier: r.show_up_tier,
+      reliability: isApplicant(tab) ? null : reliability(r.completed_sessions, missed),
     },
     recent_bookings: isApplicant(tab) ? [] : bookings(r, missed),
     paused:

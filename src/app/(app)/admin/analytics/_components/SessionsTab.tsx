@@ -1,6 +1,12 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { KpiCard, type KpiTrend } from '@/components/molecules/KpiCard/KpiCard';
-import type { Delivery, MissedReason, Sessions } from '@/lib/api/data/adminAnalytics';
+import type {
+  Delivery,
+  LeastReliable,
+  MissedReason,
+  Sessions,
+} from '@/lib/api/data/adminAnalytics';
 import { SESSIONS } from '@/lib/copy/adminAnalytics';
 import { MISSED_REASON_COPY } from '@/lib/copy/session';
 import {
@@ -12,7 +18,17 @@ import {
   type Metric,
 } from '@/lib/utils/analytics';
 import { formatCount, formatRating } from '@/lib/utils/format';
-import { BarRows, ChangeText, kpiTrend, orNoData, Panel, Section, TwoCol } from './parts';
+import {
+  BarRows,
+  cellStrong,
+  ChangeText,
+  DataTable,
+  kpiTrend,
+  orNoData,
+  Panel,
+  Section,
+  TwoCol,
+} from './parts';
 import styles from './SessionsTab.module.css';
 
 /**
@@ -120,7 +136,56 @@ const MISSED: MissedReason[] = [
   'bothAbsent',
 ];
 
-function Delivered({ d, to, compare }: { d: Delivery; to: string; compare: boolean }) {
+/** The five lowest scores in the window; each name opens that mentor's drawer. */
+function LeastReliablePanel({ list }: { list: LeastReliable[] }) {
+  const c = SESSIONS.delivery;
+  return (
+    <Panel title={c.leastHeading} hint={c.leastHint}>
+      {list.length ? (
+        <DataTable
+          label={c.leastHeading}
+          columns={[...c.leastColumns]}
+          template="1.6fr 1fr 1fr"
+          rows={list.map((r) => ({
+            key: r.mentorId,
+            cells: [
+              <Link
+                key="name"
+                href={`/admin/mentors?mentor=${encodeURIComponent(r.mentorId)}`}
+                prefetch={false}
+                className={styles.mentorLink}
+              >
+                {r.name}
+              </Link>,
+              <span key="score" className={cellStrong}>
+                {formatRate(r.score)}
+              </span>,
+              c.keptMissed(r.kept, r.missed),
+            ],
+          }))}
+        />
+      ) : (
+        <p className={styles.none}>{c.leastNone}</p>
+      )}
+    </Panel>
+  );
+}
+
+/** Beside the reliability table when the backend sends one, else the full width. */
+const MaybeTwoCol = ({ two, children }: { two: boolean; children: ReactNode }) =>
+  two ? <TwoCol>{children}</TwoCol> : <>{children}</>;
+
+function Delivered({
+  d,
+  least,
+  to,
+  compare,
+}: {
+  d: Delivery;
+  least: LeastReliable[] | null;
+  to: string;
+  compare: boolean;
+}) {
   const c = SESSIONS.delivery;
   // A count not sent reads "No data", never 0; it adds nothing to the bars or the total.
   const rows = MISSED.map((key) => ({ key, n: d.missed[key].value ?? 0 })).sort(
@@ -141,29 +206,32 @@ function Delivered({ d, to, compare }: { d: Delivery; to: string; compare: boole
         <Tile label={c.due} m={d.due} reading={COUNT} compare={compare} />
         <Tile label={c.delivered} m={d.delivered} reading={COUNT} compare={compare} />
       </div>
-      <Panel title={c.missedHeading} note={c.missedNote(formatCount(total))}>
-        <BarRows
-          variant="missed"
-          rows={rows.map(({ key, n }) => {
-            const label = c.missed[key];
-            // More missed is worse: a rise reads red.
-            const change = changeWhen(compare, d.missed[key], 'abs', false);
-            return {
-              key,
-              label,
-              width: (n / most) * 100,
-              muted: true,
-              tip: c.missedTip(label, formatCount(n), formatCount(total)),
-              value: (
-                <span className={styles.missedValue}>
-                  {orNoData(d.missed[key].value, formatCount)}
-                  {change && <ChangeText change={change} />}
-                </span>
-              ),
-            };
-          })}
-        />
-      </Panel>
+      <MaybeTwoCol two={least !== null}>
+        <Panel title={c.missedHeading} note={c.missedNote(formatCount(total))}>
+          <BarRows
+            variant="missed"
+            rows={rows.map(({ key, n }) => {
+              const label = c.missed[key];
+              // More missed is worse: a rise reads red.
+              const change = changeWhen(compare, d.missed[key], 'abs', false);
+              return {
+                key,
+                label,
+                width: (n / most) * 100,
+                muted: true,
+                tip: c.missedTip(label, formatCount(n), formatCount(total)),
+                value: (
+                  <span className={styles.missedValue}>
+                    {orNoData(d.missed[key].value, formatCount)}
+                    {change && <ChangeText change={change} />}
+                  </span>
+                ),
+              };
+            })}
+          />
+        </Panel>
+        {least && <LeastReliablePanel list={least} />}
+      </MaybeTwoCol>
     </Question>
   );
 }
@@ -175,7 +243,7 @@ function ByQuestion({ data, d, compare }: { data: Sessions; d: Delivery; compare
   );
   return (
     <>
-      <Delivered d={d} to={data.to} compare={compare} />
+      <Delivered d={d} least={data.leastReliable} to={data.to} compare={compare} />
       <Question title={SESSIONS.answered.heading} hint={SESSIONS.answered.hint}>
         <div className={styles.tiles}>
           {kpi('requests')}
@@ -268,6 +336,7 @@ function ByKpi({ data, compare }: { data: Sessions; compare: boolean }) {
           })}
         </Panel>
       </TwoCol>
+      {data.leastReliable && <LeastReliablePanel list={data.leastReliable} />}
     </>
   );
 }

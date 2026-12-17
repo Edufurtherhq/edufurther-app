@@ -3,8 +3,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   toAdminMentorDetail,
+  reliabilityTier,
   toAdminMentorRow,
   type AdminMentorRow,
+  type Reliability,
 } from '@/lib/api/data/adminMentors';
 import { mockMentorDetail, mockMentorRows } from '@/lib/api/mock/adminMentors';
 import { MentorDialogs } from './MentorDialogs';
@@ -67,12 +69,15 @@ function drawer(
   row: AdminMentorRow,
   tab: Parameters<typeof MentorDrawer>[0]['tab'],
   canDecide: boolean,
+  reliability?: Reliability | null,
 ) {
+  const d = toAdminMentorDetail(mockMentorDetail(row.id)!);
+  if (reliability !== undefined) d.stats.reliability = reliability;
   return render(
     <MentorDrawer
       row={row}
       tab={tab}
-      detail={toAdminMentorDetail(mockMentorDetail(row.id)!)}
+      detail={d}
       detailStatus="ready"
       onRetry={vi.fn()}
       notes={[]}
@@ -233,5 +238,92 @@ describe('MentorFilterBar', () => {
       ),
     );
     expect(document.activeElement).not.toBe(document.body);
+  });
+});
+
+describe('MentorDrawer reliability', () => {
+  const rel = (kept: number, missed: number, split = [missed, 0, 0]): Reliability => {
+    const n = kept + missed;
+    const score = n >= 5 ? Math.round((kept * 1000) / n) / 10 : null;
+    const [mentorAbsent = 0, lateCancel = 0, expired = 0] = split;
+    return { score, kept, missed, mentorAbsent, lateCancel, expired, tier: reliabilityTier(score) };
+  };
+  const section = () => screen.getByRole('region', { name: 'Reliability' });
+  const row = (label: string) => within(section()).getByText(label).nextElementSibling;
+
+  it('a score: the pill in the show-up bands, the counts, the bar and each reason', () => {
+    drawer(byId('m-jl'), 'approved', true, rel(7, 3, [1, 1, 1]));
+    const s = section();
+    expect(within(s).getByText('70%')).toBeInTheDocument();
+    expect(within(s).getByText('Needs attention')).toBeInTheDocument();
+    expect(within(s).getByText('7 of 10 sessions kept · all time')).toBeInTheDocument();
+    expect(within(s).getByRole('progressbar', { name: '7 of 10 sessions kept' })).toHaveAttribute(
+      'aria-valuenow',
+      '70',
+    );
+    expect(row('Sessions counted')).toHaveTextContent('10');
+    expect(row('Kept')).toHaveTextContent('7');
+    expect(row('Missed')).toHaveTextContent('3');
+    expect(row('Didn’t join')).toHaveTextContent('1');
+    expect(row('Cancelled late')).toHaveTextContent('1');
+    expect(row('Never answered the request')).toHaveTextContent('1');
+  });
+
+  it('what counts is behind the heading’s info icon', () => {
+    drawer(byId('m-jl'), 'approved', true, rel(7, 3));
+    expect(
+      within(section()).getByRole('button', { name: /Kept: the session happened/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('nothing missed: no reasons, no bar but the score’s', () => {
+    drawer(byId('m-ia'), 'approved', true, rel(14, 0));
+    expect(within(section()).getByText('On track')).toBeInTheDocument();
+    expect(within(section()).queryByText('Didn’t join')).not.toBeInTheDocument();
+  });
+
+  it('under 5 sessions: no score, no pill, no bar; how many more it needs', () => {
+    drawer(byId('m-jl'), 'approved', true, rel(2, 1));
+    const s = section();
+    expect(
+      within(s).getByText('Not enough sessions yet: 3 of the 5 a score needs.'),
+    ).toBeInTheDocument();
+    expect(within(s).queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(within(s).queryByText(/On track|Needs attention|At risk/)).not.toBeInTheDocument();
+  });
+
+  it('no sessions counted: says when a score shows, no rows', () => {
+    drawer(byId('m-oa'), 'approved', true, rel(0, 0));
+    const s = section();
+    expect(within(s).getByText('A score shows after 5 sessions.')).toBeInTheDocument();
+    expect(within(s).queryByText('Sessions counted')).not.toBeInTheDocument();
+  });
+
+  it('a reason the backend didn’t send reads "–", never 0', () => {
+    drawer(byId('m-jl'), 'approved', true, {
+      ...rel(6, 3),
+      mentorAbsent: null,
+      lateCancel: null,
+      expired: null,
+    });
+    expect(row('Missed')).toHaveTextContent('3');
+    for (const label of ['Didn’t join', 'Cancelled late', 'Never answered the request'])
+      expect(row(label)).toHaveTextContent('–');
+  });
+
+  it('not sent: no section', () => {
+    drawer(byId('m-jl'), 'approved', true, null);
+    expect(screen.queryByRole('region', { name: 'Reliability' })).not.toBeInTheDocument();
+  });
+
+  it('every stat card says what it counts', () => {
+    drawer(byId('m-jl'), 'approved', true, null);
+    for (const name of [
+      /Sessions this mentor held/,
+      /Booked sessions that haven’t started/,
+      /Sessions marked as missed by the mentor/,
+      /Of the sessions due, the share the mentor joined/,
+    ])
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
   });
 });

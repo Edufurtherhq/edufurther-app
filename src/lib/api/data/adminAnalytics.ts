@@ -2,6 +2,7 @@
 
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { windowKey, windowParams, type AnalyticsWindow, type Metric } from '@/lib/utils/analytics';
+import { UNNAMED_MENTOR } from '@/lib/copy/adminAnalytics';
 import { ApiError, apiError, retryOnce } from './errors';
 import { keys } from './keys';
 import { api } from './http';
@@ -230,6 +231,16 @@ export type Sessions = AnalyticsHead & {
   guardrails: { noShowRate: Metric; requestExpiryRate: Metric; creditExpiryRate: Metric };
   /** Of the sessions due, how many happened (decision 384); null when not sent. */
   delivery: Delivery | null;
+  /** At most 5, lowest score first (decision 385); null when not sent. */
+  leastReliable: LeastReliable[] | null;
+};
+
+export type LeastReliable = {
+  mentorId: string;
+  name: string;
+  score: number;
+  kept: number;
+  missed: number;
 };
 
 /** Why due sessions didn't happen, each under one reason. */
@@ -281,6 +292,15 @@ export const toSessions = (w: WireSessions): Sessions => ({
     creditExpiryRate: w.guardrails.credit_expiry_rate,
   },
   delivery: w.delivery ? toDelivery(w.delivery) : null,
+  leastReliable:
+    w.least_reliable?.map((r) => ({
+      mentorId: r.mentor_id,
+      // No name on file isn't a deleted account: the drawer says which it is.
+      name: [r.first_name?.trim(), r.last_name?.trim()].filter(Boolean).join(' ') || UNNAMED_MENTOR,
+      score: r.score,
+      kept: r.kept,
+      missed: r.missed,
+    })) ?? null,
 });
 
 const toDelivery = (d: NonNullable<WireSessions['delivery']>): Delivery => ({
