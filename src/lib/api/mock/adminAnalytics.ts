@@ -374,6 +374,42 @@ function supply(c: Ctx): WireSupply {
       place('tum', 'TU Munich', 9, 1),
       place('ucd', 'University College Dublin', 7, 0),
     ],
+    by_help_area: [
+      place('application-documents', 'Application documents', 88, 7),
+      place('school-selection', 'School selection', 71, 9),
+      place('scholarships-funding', 'Scholarships & funding', 64, 4),
+      place('program-selection', 'Program selection', 52, 8),
+      place('visa-interview', 'Visa and interview', 23, 5),
+      place('career-guidance', 'Career guidance', 19, 3),
+    ],
+    mentors: {
+      active: scale(c, 41),
+      approved: 72,
+      bookable: 64,
+      sessions_per_mentor: 5.2,
+      top_share: 46,
+      active_previous: c.compare ? scale(c, 38) : null,
+      top_share_previous: c.compare ? 49 : null,
+      quarter: activeQuarter(c.window.to, scale(c, 41)),
+    },
+  };
+}
+
+/** 2027's active-mentor targets by quarter (strategy doc, 17 Dec 2026); 2026 has none. */
+const ACTIVE_TARGETS: Record<number, readonly number[]> = { 2027: [25, 40, 60, 80] };
+
+/** The quarter holding the window's last day, as backend #844 reports it. */
+function activeQuarter(to: string, active: number) {
+  const [y, m] = to.split('-').map(Number) as [number, number];
+  const q = Math.floor((m - 1) / 3);
+  const target = ACTIVE_TARGETS[y]?.[q] ?? null;
+  return {
+    label: `${y}-Q${q + 1}`,
+    first: `${y}-${String(q * 3 + 1).padStart(2, '0')}-01`,
+    last: iso(Date.UTC(y, q * 3 + 3, 0)),
+    active,
+    target,
+    reached: target === null ? null : active >= target,
   };
 }
 

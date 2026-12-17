@@ -20,6 +20,7 @@ import {
 import { formatCount, formatRating } from '@/lib/utils/format';
 import {
   BarRows,
+  cardGrid,
   cellStrong,
   ChangeText,
   DataTable,
@@ -29,6 +30,7 @@ import {
   Section,
   TwoCol,
 } from './parts';
+import { quarterOf } from './tabModels';
 import styles from './SessionsTab.module.css';
 
 /**
@@ -75,13 +77,13 @@ function Tile({
   m,
   reading,
   compare,
-  note,
+  status,
 }: {
   label: string;
   m: Metric;
   reading: Reading;
   compare: boolean;
-  note?: KpiTrend;
+  status?: KpiTrend;
 }) {
   const { kind, upIsGood, format } = reading;
   return (
@@ -90,7 +92,7 @@ function Tile({
       label={label}
       value={m.value === null ? null : format(m.value)}
       trend={kpiTrend(changeWhen(compare, m, kind, upIsGood))}
-      note={note}
+      status={status}
     />
   );
 }
@@ -107,10 +109,6 @@ function Question({ title, hint, children }: { title: string; hint: string; chil
     </div>
   );
 }
-
-/** "Q1 2027": the quarter holding the window's last day, whose target applies. */
-export const quarterOf = (iso: string) =>
-  `Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1} ${iso.slice(0, 4)}`;
 
 /** The Delivery rate's status: on or off the quarter's target, or no target. */
 function targetNote(d: Delivery, to: string): KpiTrend {
@@ -195,13 +193,13 @@ function Delivered({
   const most = Math.max(1, ...rows.map((r) => r.n));
   return (
     <Question title={c.heading} hint={c.hint}>
-      <div className={styles.tiles}>
+      <div className={cardGrid}>
         <Tile
           label={c.rate}
           m={d.rate}
           reading={{ kind: 'rate', upIsGood: true, format: formatRate }}
           compare={compare}
-          note={targetNote(d, to)}
+          status={targetNote(d, to)}
         />
         <Tile label={c.due} m={d.due} reading={COUNT} compare={compare} />
         <Tile label={c.delivered} m={d.delivered} reading={COUNT} compare={compare} />
@@ -245,7 +243,7 @@ function ByQuestion({ data, d, compare }: { data: Sessions; d: Delivery; compare
     <>
       <Delivered d={d} least={data.leastReliable} to={data.to} compare={compare} />
       <Question title={SESSIONS.answered.heading} hint={SESSIONS.answered.hint}>
-        <div className={styles.tiles}>
+        <div className={cardGrid}>
           {kpi('requests')}
           {kpi('acceptanceRate')}
           {kpi('medianReplyHours')}
@@ -258,7 +256,7 @@ function ByQuestion({ data, d, compare }: { data: Sessions; d: Delivery; compare
         </div>
       </Question>
       <Question title={SESSIONS.quality.heading} hint={SESSIONS.quality.hint}>
-        <div className={styles.tiles}>
+        <div className={cardGrid}>
           {kpi('averageRating')}
           {kpi('reviewRate')}
           {kpi('repeatBookingRate', SESSIONS.quality.bookedAgain)}

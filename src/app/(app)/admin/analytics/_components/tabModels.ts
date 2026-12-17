@@ -72,3 +72,13 @@ export function mixRows<T extends { key: string; count: number }>(
     width: shareOf(r.count, top),
   }));
 }
+
+/** "2027-Q1" (the backend's quarter label) as people read it: "Q1 2027". */
+export const quarterName = (label: string) => {
+  const [year, n] = label.split('-Q');
+  return `Q${n} ${year}`;
+};
+
+/** The quarter holding a day (`YYYY-MM-DD`), as `quarterName` writes it. */
+export const quarterOf = (iso: string) =>
+  quarterName(`${iso.slice(0, 4)}-Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}`);

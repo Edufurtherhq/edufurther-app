@@ -16,6 +16,7 @@ import { formatCount, formatDay } from '@/lib/utils/format';
 import { addDays } from '@/lib/utils/slots';
 import { cx } from '@/lib/utils/cx';
 import { Bar, ChangeText, orNoData, SourceBadge } from './parts';
+import { quarterName } from './tabModels';
 import { TrendChart } from './TrendChart';
 import { sparkPath } from './trendModel';
 import styles from './OverviewTab.module.css';
@@ -172,12 +173,12 @@ const localToday = () => new Date().toLocaleDateString('en-CA');
 function MinutesTargets({ minutes, windowEnd }: { minutes: Minutes; windowEnd: string }) {
   const q = minutes.quarter;
   const y = minutes.year;
-  const [year, n] = q.label.split('-Q');
+  const year = q.label.slice(0, 4);
   const today = localToday();
   const by = windowEnd < today ? dayMonth(windowEnd) : null;
   const qNow = q.first <= today && today <= q.last;
   const yNow = today.startsWith(`${y.year}-`);
-  const name = `Q${n} ${year}`;
+  const name = quarterName(q.label);
   return (
     <>
       <div className={styles.targets}>

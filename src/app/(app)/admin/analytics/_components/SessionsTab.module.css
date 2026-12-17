@@ -55,11 +55,6 @@
   color: var(--ink-600);
 }
 /* The design's auto-fit row: as many 170px tiles as fit. */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: var(--space-3);
-}
 .missedValue {
   display: flex;
   justify-content: flex-end;

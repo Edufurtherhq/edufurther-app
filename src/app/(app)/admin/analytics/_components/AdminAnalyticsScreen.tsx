@@ -222,7 +222,8 @@ export function AdminAnalyticsScreen() {
           ))}
         {tab === 'sessions' &&
           section(sessions, isSessionsEmpty, (d) => <SessionsTab data={d} compare={compare} />)}
-        {tab === 'supply' && section(supply, isSupplyEmpty, (d) => <SupplyTab data={d} />)}
+        {tab === 'supply' &&
+          section(supply, isSupplyEmpty, (d) => <SupplyTab data={d} compare={compare} />)}
         {tab === 'credits' && section(credits, isCreditsEmpty, (d) => <CreditsTab data={d} />)}
         {tab === 'growth' &&
           section(growth, isGrowthEmpty, (d) => <GrowthTab data={d} compare={compare} />)}
