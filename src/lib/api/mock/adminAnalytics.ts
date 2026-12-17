@@ -113,7 +113,7 @@ const head = (c: Ctx) => ({ window: c.window, alerts: c.alerts ? ALERTS : [] });
 const QUARTER_TARGETS: Record<number, readonly number[]> = { 2027: [8000, 17000, 30000, 45000] };
 
 /**
- * Minutes against target as backend #838 computes them: the quarter and year
+ * Minutes against target as backend #838 computes them (expected rounded down): the quarter and year
  * that hold the window's last day, expected by now = earlier quarters in full +
  * this quarter pro rata by days. Delivered is sample data.
  */
@@ -133,7 +133,7 @@ function minutesTargets(to: string, perDay: number): Pick<WireMinutes, 'quarter'
       year: { year: y, delivered: yDelivered, ...none },
     };
   }
-  const qExpected = Math.round((targets[q]! * dayOf(first, to)) / dayOf(first, last));
+  const qExpected = Math.floor((targets[q]! * dayOf(first, to)) / dayOf(first, last));
   const yExpected = targets.slice(0, q).reduce((a, b) => a + b, 0) + qExpected;
   return {
     quarter: {

@@ -19,35 +19,11 @@ export type WireAlertKey = WireAnalyticsAlert['key'];
 
 type Section = { window: WireAnalyticsWindow; alerts: WireAnalyticsAlert[] };
 
-/**
- * PENDING BACKEND (decision 383, backend #838 on development): minutes delivered
- * and the quarter and year targets. The backend always sends it; optional here
- * until the published spec carries it. Target, expected by now and on pace are
- * null in a year with no targets (all of 2026).
- */
-export type WireMinutes = {
-  delivered: WireMetric;
-  series: { start: string; value: number; previous: number | null }[];
-  quarter: {
-    label: string;
-    first: string;
-    last: string;
-    target: number | null;
-    delivered: number;
-    expected_by_now: number | null;
-    on_pace: boolean | null;
-  };
-  year: {
-    year: number;
-    target: number | null;
-    delivered: number;
-    expected_by_now: number | null;
-    on_pace: boolean | null;
-  };
-};
+/** Minutes delivered and the quarter and year targets (decision 383, backend #838). */
+export type WireMinutes = Schemas['MinutesRead'];
 
 /** Shipped (backend #614): the published schemas from here to Supply. */
-export type WireOverview = Schemas['AnalyticsOverviewRead'] & { minutes?: WireMinutes | null };
+export type WireOverview = Schemas['AnalyticsOverviewRead'];
 export type WireFeatureKey = WireOverview['features'][number]['key'];
 
 /**
@@ -116,5 +92,5 @@ export type WireSections = {
   growth: WireGrowth;
 };
 
-/** Pending: `minutes` on the overview (WireMinutes, above). */
+/** Nothing in Admin Analytics is pending any more. */
 export type PendingAnalyticsResponses = Record<never, never>;
