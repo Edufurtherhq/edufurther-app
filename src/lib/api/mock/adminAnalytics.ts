@@ -7,6 +7,7 @@ import type {
   WireGrowth,
   WireMetric,
   WireOverview,
+  WireMinutes,
   WireSections,
   WireSessions,
   WireSupply,
@@ -108,6 +109,52 @@ const count = (c: Ctx, value: number, previous: number) =>
   metric(c, scale(c, value), scale(c, previous));
 const head = (c: Ctx) => ({ window: c.window, alerts: c.alerts ? ALERTS : [] });
 
+/** 2027's quarter targets (strategy doc, 17 Dec 2026): each quarter's own minutes. 2026 has none. */
+const QUARTER_TARGETS: Record<number, readonly number[]> = { 2027: [8000, 17000, 30000, 45000] };
+
+/**
+ * Minutes against target as backend #838 computes them (expected rounded down): the quarter and year
+ * that hold the window's last day, expected by now = earlier quarters in full +
+ * this quarter pro rata by days. Delivered is sample data.
+ */
+function minutesTargets(to: string, perDay: number): Pick<WireMinutes, 'quarter' | 'year'> {
+  const [y, m] = to.split('-').map(Number) as [number, number];
+  const q = Math.floor((m - 1) / 3);
+  const first = `${y}-${String(q * 3 + 1).padStart(2, '0')}-01`;
+  const last = iso(Date.UTC(y, q * 3 + 3, 0));
+  const dayOf = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY) + 1;
+  const qDelivered = Math.round(perDay * dayOf(first, to));
+  const yDelivered = Math.round(perDay * dayOf(`${y}-01-01`, to));
+  const targets = QUARTER_TARGETS[y];
+  if (!targets) {
+    const none = { target: null, expected_by_now: null, on_pace: null };
+    return {
+      quarter: { label: `${y}-Q${q + 1}`, first, last, delivered: qDelivered, ...none },
+      year: { year: y, delivered: yDelivered, ...none },
+    };
+  }
+  const qExpected = Math.floor((targets[q]! * dayOf(first, to)) / dayOf(first, last));
+  const yExpected = targets.slice(0, q).reduce((a, b) => a + b, 0) + qExpected;
+  return {
+    quarter: {
+      label: `${y}-Q${q + 1}`,
+      first,
+      last,
+      target: targets[q]!,
+      delivered: qDelivered,
+      expected_by_now: qExpected,
+      on_pace: qDelivered >= qExpected,
+    },
+    year: {
+      year: y,
+      target: targets.reduce((a, b) => a + b, 0),
+      delivered: yDelivered,
+      expected_by_now: yExpected,
+      on_pace: yDelivered >= yExpected,
+    },
+  };
+}
+
 function overview(c: Ctx): WireOverview {
   const unit = c.days <= 14 ? 'day' : 'week';
   const n = unit === 'day' ? c.days : Math.ceil(c.days / 7);
@@ -145,6 +192,16 @@ function overview(c: Ctx): WireOverview {
   return {
     ...head(c),
     north_star: { completed: count(c, 214, 191), unit, series },
+    // About 52 minutes a session (sample data).
+    minutes: {
+      delivered: count(c, 214 * 52, 191 * 51),
+      series: series.map((p) => ({
+        start: p.start,
+        value: p.value * 52,
+        previous: p.previous === null ? null : p.previous * 51,
+      })),
+      ...minutesTargets(c.window.to, 92),
+    },
     sub_tracks: {
       unique_mentees: count(c, 163, 148),
       mentors_delivered: metric(c, 41, 38),

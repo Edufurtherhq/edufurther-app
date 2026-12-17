@@ -123,6 +123,87 @@
   padding-top: var(--space-4);
   border-top: var(--border-hairline) solid var(--ink-100);
 }
+/* Five under minutes (owner, 17 Dec 2026): two a row on phones, three on tablets, five wide. */
+.subsFive {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .subsFive {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .subsFive {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* This quarter and This year: side by side from 1024px (the design's twoCol). */
+.targets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) solid var(--ink-100);
+}
+@media (min-width: 1024px) {
+  .targets {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.target {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.targetHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.targetTitle {
+  margin: 0;
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+}
+.targetBar {
+  --bar-h: 12px;
+  --bar-track: var(--ink-50);
+}
+.targetFigures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-p-xs);
+}
+.ofTarget {
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+.ofTarget strong {
+  color: var(--ink-900);
+}
+.pace {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+.onPace {
+  color: var(--green-700);
+}
+.behind {
+  color: var(--text-danger);
+}
+.expected {
+  font-size: var(--text-p-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-600);
+}
 .sub {
   display: flex;
   flex-direction: column;

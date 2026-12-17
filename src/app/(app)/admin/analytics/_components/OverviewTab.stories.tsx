@@ -53,3 +53,29 @@ export const ActiveFirstWeek: Story = {
 
 /** Compare off: values only. */
 export const NoCompare: Story = { args: { data: data(false), compare: false } };
+
+/** A 2027 quarter: minutes against target, the line where we should be by now. */
+const targets = (delivered: number) => {
+  const d = data(true);
+  const onPace = delivered >= 5600;
+  const t = { delivered, expectedByNow: 5600, onPace };
+  return {
+    ...d,
+    minutes: {
+      ...d.minutes!,
+      quarter: { ...t, label: '2027-Q1', first: '2027-01-01', last: '2027-03-31', target: 8000 },
+      year: { ...t, year: 2027, target: 100000 },
+    },
+  };
+};
+
+/** Minutes on pace against the 2027 targets. */
+export const MinutesOnPace: Story = { args: { data: targets(6000), compare: true } };
+
+/** Minutes behind pace: the words and how far short, never colour alone. */
+export const MinutesBehind: Story = { args: { data: targets(5100), compare: true } };
+
+/** A response from before minutes shipped: completed sessions lead, three sub-tracks. */
+export const WithoutMinutes: Story = {
+  args: { data: { ...data(true), minutes: null }, compare: true },
+};

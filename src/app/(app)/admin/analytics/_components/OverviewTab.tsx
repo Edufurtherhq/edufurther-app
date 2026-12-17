@@ -3,12 +3,19 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { SegmentedControl } from '@/components/molecules/SegmentedControl/SegmentedControl';
-import type { ActiveRole, AnalyticsTab, Overview } from '@/lib/api/data/adminAnalytics';
+import type {
+  ActiveRole,
+  AnalyticsTab,
+  Minutes,
+  MinutesTarget,
+  Overview,
+} from '@/lib/api/data/adminAnalytics';
 import { FEATURES, OVERVIEW } from '@/lib/copy/adminAnalytics';
 import { changeWhen, formatRate, type Metric } from '@/lib/utils/analytics';
 import { formatCount, formatDay } from '@/lib/utils/format';
 import { addDays } from '@/lib/utils/slots';
-import { ChangeText, orNoData, SourceBadge } from './parts';
+import { cx } from '@/lib/utils/cx';
+import { Bar, ChangeText, orNoData, SourceBadge } from './parts';
 import { TrendChart } from './TrendChart';
 import { sparkPath } from './trendModel';
 import styles from './OverviewTab.module.css';
@@ -20,6 +27,7 @@ import styles from './OverviewTab.module.css';
  */
 export const isOverviewEmpty = (d: Overview) =>
   !d.northStar.completed.value &&
+  !d.minutes?.delivered.value &&
   d.northStar.series.every((p) => p.value === 0) &&
   !d.subTracks.uniqueMentees.value &&
   !d.subTracks.mentorsDelivered.value &&
@@ -45,7 +53,7 @@ type Sub = {
 
 function SubTiles({ subs, compare }: { subs: Sub[]; compare: boolean }) {
   return (
-    <div className={styles.subs}>
+    <div className={cx(styles.subs, subs.length === 5 && styles.subsFive)}>
       {subs.map((s) => {
         const c = s.m && s.m.value !== null ? changeWhen(compare, s.m, s.kind) : null;
         return (
@@ -58,6 +66,141 @@ function SubTiles({ subs, compare }: { subs: Sub[]; compare: boolean }) {
         );
       })}
     </div>
+  );
+}
+
+/** "1 Jan", for a calendar date (a YYYY-MM-DD string, in no zone). */
+const dayMonth = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+
+/** Average minutes per session: minutes over completed sessions, null with none to divide by. */
+const perSession = (minutes: Metric, sessions: Metric): Metric => {
+  const div = (a: number | null, b: number | null) => (a !== null && b ? a / b : null);
+  return {
+    value: div(minutes.value, sessions.value),
+    previous: div(minutes.previous, sessions.previous),
+  };
+};
+
+const M = OVERVIEW.minutes;
+
+/** A bar needs the target, where we should be by now and the pace; else the figures alone. */
+const hasBar = (
+  t: MinutesTarget,
+): t is MinutesTarget & { target: number; expectedByNow: number; onPace: boolean } =>
+  !!t.target && t.expectedByNow !== null && t.onPace !== null;
+
+/** One target: the bar with the line where we should be by now, the figures and the pace. */
+function TargetRow({
+  title,
+  range,
+  t,
+  year,
+  by,
+}: {
+  title: string;
+  range: string;
+  t: MinutesTarget;
+  year: number;
+  /** The day the pace is measured at, when it isn't today. */
+  by: string | null;
+}) {
+  const delivered = formatCount(t.delivered);
+  return (
+    <div className={styles.target}>
+      <div className={styles.targetHead}>
+        <h3 className={styles.targetTitle}>{title}</h3>
+        <span className={styles.muted}>{range}</span>
+      </div>
+      {!hasBar(t) ? (
+        <span className={styles.ofTarget}>
+          <strong>{delivered}</strong>
+          {t.target ? M.of(formatCount(t.target)) : M.noTarget(year)}
+        </span>
+      ) : (
+        <>
+          <Bar
+            className={styles.targetBar}
+            width={(t.delivered / t.target) * 100}
+            marker={{
+              at: (t.expectedByNow / t.target) * 100,
+              tip: M.expected(formatCount(t.expectedByNow), by),
+            }}
+            label={M.bar(
+              delivered,
+              formatCount(t.target),
+              Math.round((t.delivered / t.target) * 100),
+              formatCount(t.expectedByNow),
+              t.onPace,
+              by,
+            )}
+          />
+          <div className={styles.targetFigures}>
+            <span className={styles.ofTarget}>
+              <strong>{delivered}</strong>
+              {M.of(formatCount(t.target))}
+            </span>
+            <span className={cx(styles.pace, t.onPace ? styles.onPace : styles.behind)}>
+              <Icon name={t.onPace ? 'check_circle' : 'warning'} size={16} />
+              {t.onPace ? M.onPace : M.behind}
+            </span>
+          </div>
+          <span className={styles.expected}>
+            {M.expected(formatCount(t.expectedByNow), by)}
+            {!t.onPace &&
+              t.expectedByNow > t.delivered &&
+              M.short(formatCount(t.expectedByNow - t.delivered))}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Today in the browser's zone, as YYYY-MM-DD. */
+const localToday = () => new Date().toLocaleDateString('en-CA');
+
+/**
+ * The quarter and year holding the window's last day against their targets.
+ * "This quarter" only while today is in it; the pace reads "by now" only when
+ * the window ends today, else by its last day.
+ */
+function MinutesTargets({ minutes, windowEnd }: { minutes: Minutes; windowEnd: string }) {
+  const q = minutes.quarter;
+  const y = minutes.year;
+  const [year, n] = q.label.split('-Q');
+  const today = localToday();
+  const by = windowEnd < today ? dayMonth(windowEnd) : null;
+  const qNow = q.first <= today && today <= q.last;
+  const yNow = today.startsWith(`${y.year}-`);
+  const name = `Q${n} ${year}`;
+  return (
+    <>
+      <div className={styles.targets}>
+        <TargetRow
+          title={M.quarterTitle(qNow, name)}
+          range={M.quarterRange(qNow, name, dayMonth(q.first), dayMonth(q.last))}
+          t={q}
+          year={Number(year)}
+          by={by}
+        />
+        <TargetRow
+          title={M.yearTitle(yNow, y.year)}
+          range={M.yearRange(yNow, y.year)}
+          t={y}
+          year={y.year}
+          by={by}
+        />
+      </div>
+      <p className={styles.note}>
+        <Icon name="info" size={16} className={styles.noteIcon} />
+        {M.note(hasBar(q) || hasBar(y), by)}
+      </p>
+    </>
   );
 }
 
@@ -111,7 +254,8 @@ const roleSplit = (
 
 /**
  * Overview (Admin Analytics.dc.html `show.overview`): the card at the top,
- * then the seven feature North Stars, each a button that opens its tab. The
+ * then the seven Featured Metrics, each a button that opens its tab. The North
+ * Star view leads with minutes delivered when sent (`mtm`, owner 17 Dec 2026). The
  * card's Show switch (owner pick B, 2026-11-12) swaps it between the platform
  * North Star (its trend and three sub-tracks) and Active members (weekly
  * active as the headline with its trend; weekly, monthly and stickiness
@@ -140,6 +284,8 @@ export function OverviewTab({
   const ids = useId();
   const ns = data.northStar;
   const st = data.subTracks;
+  // Minutes lead the North Star card when the response has them (owner, 17 Dec 2026).
+  const mins = data.minutes;
   const am = data.activeMembers;
   const active = show === 'active';
   const A = OVERVIEW.active;
@@ -179,8 +325,8 @@ export function OverviewTab({
         eyebrow: OVERVIEW.eyebrow,
         heading: OVERVIEW.heading,
         when: windowLabel,
-        metric: ns.completed,
-        unit: null,
+        metric: mins ? mins.delivered : ns.completed,
+        unit: mins ? (M.unit as string) : null,
         vsBefore: OVERVIEW.vsBefore,
       };
   const change = head.metric.value === null ? null : changeWhen(compare, head.metric, 'count');
@@ -212,8 +358,28 @@ export function OverviewTab({
         },
       ]
     : [
-        { key: 'uniqueMentees', m: st.uniqueMentees, f: formatCount, kind: 'count' },
-        { key: 'mentorsDelivered', m: st.mentorsDelivered, f: formatCount, kind: 'count' },
+        // Under minutes, ordered by the bets: what makes the minutes, who
+        // delivered them, who they reached.
+        ...(mins
+          ? ([
+              { key: 'sessions', m: ns.completed, f: formatCount, kind: 'count' },
+              {
+                key: 'avgMinutes',
+                m: perSession(mins.delivered, ns.completed),
+                f: (n: number) => formatCount(Math.round(n)),
+                kind: 'count',
+              },
+            ] satisfies Sub[])
+          : []),
+        ...((mins
+          ? [
+              { key: 'mentorsDelivered', m: st.mentorsDelivered, f: formatCount, kind: 'count' },
+              { key: 'uniqueMentees', m: st.uniqueMentees, f: formatCount, kind: 'count' },
+            ]
+          : [
+              { key: 'uniqueMentees', m: st.uniqueMentees, f: formatCount, kind: 'count' },
+              { key: 'mentorsDelivered', m: st.mentorsDelivered, f: formatCount, kind: 'count' },
+            ]) satisfies Sub[]),
         {
           key: 'sessionsPerMentee',
           m: st.sessionsPerMentee,
@@ -308,13 +474,18 @@ export function OverviewTab({
           )
         ) : (
           <TrendChart
-            series={ns.series}
+            series={mins ? mins.series : ns.series}
             unit={ns.unit}
             compare={compare}
             windowLabel={windowLabel}
+            {...(mins && {
+              labels: { chartLabel: M.chartLabel, point: M.point, legendThis: OVERVIEW.legendThis },
+              compactAxis: true,
+            })}
           />
         )}
         <SubTiles subs={subs} compare={compare} />
+        {!active && mins && <MinutesTargets minutes={mins} windowEnd={data.to} />}
         {active && (
           <p className={styles.note}>
             <Icon name="info" size={16} className={styles.noteIcon} />

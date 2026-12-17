@@ -1,5 +1,6 @@
+import { cx } from '@/lib/utils/cx';
 import { OVERVIEW } from '@/lib/copy/adminAnalytics';
-import { trendModel, type TrendPoint } from './trendModel';
+import { compactTick, trendModel, type TrendPoint } from './trendModel';
 import styles from './TrendChart.module.css';
 
 /** What the chart says: completed sessions by default, or another measure (Active members). */
@@ -21,19 +22,22 @@ export function TrendChart({
   compare,
   windowLabel,
   labels = OVERVIEW,
+  compactAxis = false,
 }: {
   series: readonly TrendPoint[];
   unit: 'day' | 'week';
   compare: boolean;
   windowLabel: string;
   labels?: TrendLabels;
+  /** Thousands on the axis as "11.2k", on a wider axis (minutes, as drawn). */
+  compactAxis?: boolean;
 }) {
-  const m = trendModel(series, compare);
+  const m = trendModel(series, compare, compactAxis ? compactTick : String);
   // From the first point with a value to the last.
   const first = m.pts[0]?.value ?? 0;
   const last = m.pts.at(-1)?.value ?? 0;
   return (
-    <div className={styles.trend}>
+    <div className={cx(styles.trend, compactAxis && styles.compact)}>
       <div className={styles.plot}>
         <div aria-hidden="true" className={styles.axis}>
           {m.yLabels.map((t, i) => (

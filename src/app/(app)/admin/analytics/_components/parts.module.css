@@ -144,6 +144,18 @@
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   background: var(--bar-track);
 }
+/* A bar with a marker line (Overview's minutes targets): the line runs 4px past the bar. */
+.marked {
+  position: relative;
+  display: block;
+}
+.marker {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  width: 2px;
+  background: var(--ink-900);
+}
 /* In a table cell (New members by source): an 8px bar on the ink-100 track. */
 .cellBar {
   --bar-h: 8px;

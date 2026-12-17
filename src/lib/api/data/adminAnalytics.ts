@@ -17,6 +17,7 @@ import type {
   WireFunnelLayer,
   WireFunnelV2,
   WireGrowth,
+  WireMinutes,
   WireNoShowReason,
   WireOverview,
   WireActiveMembers,
@@ -124,6 +125,11 @@ export type Overview = AnalyticsHead & {
         }[]
       | null;
   };
+  /**
+   * Minutes delivered (decision 383): the North Star card's headline when sent.
+   * Null when the response has none, and the card falls back to completed sessions.
+   */
+  minutes: Minutes | null;
   features: {
     key: WireFeatureKey;
     /** Null: its source isn't answering (PostHog). */
@@ -133,6 +139,43 @@ export type Overview = AnalyticsHead & {
     contribution: number | null;
   }[];
 };
+
+/** A quarter's or year's minutes against its target; target, expected and pace are null with no target. */
+export type MinutesTarget = {
+  delivered: number;
+  target: number | null;
+  expectedByNow: number | null;
+  onPace: boolean | null;
+};
+
+export type Minutes = {
+  delivered: Metric;
+  series: { start: string; value: number; previous: number | null }[];
+  quarter: MinutesTarget & { label: string; first: string; last: string };
+  year: MinutesTarget & { year: number };
+};
+
+const toTarget = (t: Omit<WireMinutes['year'], 'year'>): MinutesTarget => ({
+  delivered: t.delivered,
+  target: t.target,
+  expectedByNow: t.expected_by_now,
+  onPace: t.on_pace,
+});
+
+const toMinutes = (m: WireMinutes | null | undefined): Minutes | null =>
+  m
+    ? {
+        delivered: m.delivered,
+        series: m.series,
+        quarter: {
+          ...toTarget(m.quarter),
+          label: m.quarter.label,
+          first: m.quarter.first,
+          last: m.quarter.last,
+        },
+        year: { ...toTarget(m.year), year: m.year.year },
+      }
+    : null;
 
 export const toOverview = (w: WireOverview): Overview => ({
   ...toHead(w),
@@ -160,6 +203,7 @@ export const toOverview = (w: WireOverview): Overview => ({
         : null,
     };
   })(),
+  minutes: toMinutes(w.minutes),
   features: w.features,
 });
 
