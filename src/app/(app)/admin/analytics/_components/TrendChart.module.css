@@ -76,3 +76,10 @@
   height: 0;
   border-top: 2px dashed var(--ink-400);
 }
+/* Minutes: the axis reads "11.2k", so it is wider, and the ends line up with the plot. */
+.compact .axis {
+  min-width: var(--space-8);
+}
+.compact .ends {
+  padding-left: var(--space-10);
+}

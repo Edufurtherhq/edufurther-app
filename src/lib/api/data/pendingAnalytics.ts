@@ -19,6 +19,9 @@ export type WireAlertKey = WireAnalyticsAlert['key'];
 
 type Section = { window: WireAnalyticsWindow; alerts: WireAnalyticsAlert[] };
 
+/** Minutes delivered and the quarter and year targets (decision 383, backend #838). */
+export type WireMinutes = Schemas['MinutesRead'];
+
 /** Shipped (backend #614): the published schemas from here to Supply. */
 export type WireOverview = Schemas['AnalyticsOverviewRead'];
 export type WireFeatureKey = WireOverview['features'][number]['key'];

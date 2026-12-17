@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sparkPath, trendModel } from './trendModel';
+import { compactTick, sparkPath, trendModel } from './trendModel';
 
 describe('trendModel', () => {
   it('fits both periods with 25% padding, never below 0', () => {
@@ -94,5 +94,33 @@ describe('sparkPath', () => {
     // Previous still draws: every point with a value has one.
     expect(m.prev).not.toBeNull();
     expect(Number(m.yLabels.at(-1))).toBeLessThanOrEqual(8);
+  });
+});
+
+describe('compactTick', () => {
+  it('reads thousands as k, to one place, and smaller numbers as they are', () => {
+    expect(compactTick(0)).toBe('0');
+    expect(compactTick(999)).toBe('999');
+    expect(compactTick(1000)).toBe('1k');
+    expect(compactTick(11250)).toBe('11.3k');
+  });
+
+  it('labels the axis with it when asked; plain numbers by default', () => {
+    const s = [
+      { value: 2000, previous: null },
+      { value: 4000, previous: null },
+    ];
+    expect(trendModel(s, false, compactTick).yLabels).toEqual(['4.5k', '3k', '1.5k']);
+    expect(trendModel(s, false).yLabels).toEqual(['4500', '3000', '1500']);
+  });
+});
+
+describe('compact axis labels', () => {
+  it('fall back to full numbers when two would round alike', () => {
+    const s = [
+      { value: 2000, previous: null },
+      { value: 2100, previous: null },
+    ];
+    expect(trendModel(s, false, compactTick).yLabels).toEqual(['2,125', '2,050', '1,975']);
   });
 });
