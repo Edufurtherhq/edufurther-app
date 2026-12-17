@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/atoms/Button/Button';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Tabs } from '@/components/atoms/Tabs/Tabs';
@@ -31,6 +32,7 @@ import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
 import {
   MENTOR_BULK,
   MENTOR_DIALOGS,
+  MENTOR_DRAWER,
   MENTOR_FILTERS,
   MENTOR_SEARCH,
   MENTOR_STATES,
@@ -39,6 +41,7 @@ import {
   MENTOR_TABS_LABEL,
 } from '@/lib/copy/adminMentors';
 import { viewerZone } from '@/lib/utils/format';
+import { replaceQuery } from '@/lib/utils/replaceQuery';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { MentorDialogs, type MentorDialog } from './MentorDialogs';
@@ -74,7 +77,11 @@ export function AdminMentorsScreen() {
   const [tab, setTabState] = useState<MentorTab>('applications');
   const [q, setQ] = useState('');
   const [filters, setFilters] = useState<MentorFilters>(NO_FILTERS);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // ?mentor=<id> (Analytics' Least reliable mentors) opens that drawer on its own tab.
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const [linked, setLinked] = useState(() => params?.get('mentor') ?? null);
+  const [openId, setOpenId] = useState<string | null>(linked);
   const [checked, setChecked] = useState<string[]>([]);
   const [dialog, setDialog] = useState<MentorDialog | null>(null);
   const [toast, setToast] = useTimedToast<Toast>(4000);
@@ -100,6 +107,25 @@ export function AdminMentorsScreen() {
     },
     [],
   );
+
+  // Once the linked mentor's status is known, show their tab; the link is used once.
+  if (linked && detail.data?.id === linked) {
+    setLinked(null);
+    setTabState(detail.data.status);
+  } else if (linked && detail.isError) {
+    // Gone or unreadable: say so on the list, never a tab with no drawer.
+    setLinked(null);
+    setOpenId(null);
+    setToast((t) => ({
+      text: MENTOR_DRAWER.linkFailed,
+      tone: 'error',
+      stamp: (t?.stamp ?? 0) + 1,
+    }));
+  }
+  const linkUsed = !linked && !!params?.get('mentor');
+  useEffect(() => {
+    if (linkUsed) replaceQuery(pathname);
+  }, [linkUsed, pathname]);
 
   const rows = useMemo(() => list.data ?? [], [list.data]);
   const visible = useMemo(

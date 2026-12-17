@@ -8,6 +8,8 @@ type ProgressBarProps = {
   size?: 'sm' | 'lg';
   /** Show a "{pct}%" label to the right. */
   showLabel?: boolean;
+  /** pill (DS default), or chart: square at the start, as the admin charts' bars. */
+  shape?: 'pill' | 'chart';
   /** Accessible name for the bar, e.g. "Account setup progress". */
   'aria-label'?: string;
   className?: string;
@@ -23,6 +25,7 @@ export function ProgressBar({
   value,
   size = 'lg',
   showLabel = false,
+  shape = 'pill',
   className,
   'aria-label': ariaLabel,
 }: ProgressBarProps) {
@@ -30,7 +33,7 @@ export function ProgressBar({
   return (
     <div className={cx(styles.root, className)}>
       <div
-        className={cx(styles.track, styles[size])}
+        className={cx(styles.track, styles[size], shape === 'chart' && styles.chart)}
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}

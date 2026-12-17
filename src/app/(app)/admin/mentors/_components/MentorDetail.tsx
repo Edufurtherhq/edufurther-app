@@ -1,11 +1,14 @@
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { InfoTip } from '@/components/atoms/InfoTip/InfoTip';
+import { ProgressBar } from '@/components/atoms/ProgressBar/ProgressBar';
 import type {
   AdminBooking,
   AdminEducation,
   AdminMentorDetail,
   BookingOutcome,
+  Reliability,
 } from '@/lib/api/data/adminMentors';
 import { outcomeTag } from '@/lib/utils/bookings';
 import type { BookingParty } from '@/types/booking';
@@ -170,18 +173,24 @@ export function MentorDetail({ mentor: m, zone }: { mentor: AdminMentorDetail; z
           <div className={styles.stats}>
             {(
               [
-                [D.stats.completed, String(m.stats.completed)],
-                [D.stats.upcoming, String(m.stats.upcoming)],
-                [D.stats.missed, String(m.stats.missedByMentor)],
+                [D.stats.completed, String(m.stats.completed), D.stats.info.completed],
+                [D.stats.upcoming, String(m.stats.upcoming), D.stats.info.upcoming],
+                [D.stats.missed, String(m.stats.missedByMentor), D.stats.info.missed],
               ] as const
-            ).map(([label, v]) => (
+            ).map(([label, v, info]) => (
               <div key={label} className={styles.stat}>
-                <span className={styles.statLabel}>{label}</span>
+                <span className={styles.statLabel}>
+                  {label}
+                  <InfoTip label={info} />
+                </span>
                 <span className={styles.statValue}>{v}</span>
               </div>
             ))}
             <div className={styles.stat}>
-              <span className={styles.statLabel}>{D.stats.showUp}</span>
+              <span className={styles.statLabel}>
+                {D.stats.showUp}
+                <InfoTip label={D.stats.info.showUp} />
+              </span>
               <span className={styles.statValue}>
                 {m.stats.showUpRate == null ? D.stats.none : `${m.stats.showUpRate}%`}
               </span>
@@ -190,6 +199,7 @@ export function MentorDetail({ mentor: m, zone }: { mentor: AdminMentorDetail; z
               </Tag>
             </div>
           </div>
+          {m.stats.reliability && <ReliabilitySection r={m.stats.reliability} />}
           <section className={styles.section}>
             <h3>{D.bookings.title}</h3>
             {m.recentBookings.length ? (
@@ -263,5 +273,59 @@ export function MentorDetail({ mentor: m, zone }: { mentor: AdminMentorDetail; z
         </section>
       )}
     </>
+  );
+}
+
+/**
+ * The mentor's reliability (decision 385; Admin.dc.html `reliability=section`):
+ * the score in the show-up rate's bands, then the counts behind it. No score
+ * under 5 sessions; what counts sits behind the heading's info icon.
+ */
+function ReliabilitySection({ r }: { r: Reliability }) {
+  const R = D.reliability;
+  const n = r.kept + r.missed;
+  const rows: { label: string; v: number | null; sub?: true; bad?: true }[] = [
+    { label: R.counted, v: n },
+    { label: R.kept, v: r.kept },
+    { label: R.missed, v: r.missed, bad: true },
+    ...(r.missed
+      ? ([
+          { label: R.mentorAbsent, v: r.mentorAbsent, sub: true, bad: true },
+          { label: R.lateCancel, v: r.lateCancel, sub: true, bad: true },
+          { label: R.expired, v: r.expired, sub: true, bad: true },
+        ] as const)
+      : []),
+  ];
+  return (
+    <section className={styles.section} aria-label={R.title}>
+      <h3 className={styles.relHead}>
+        {R.title}
+        <InfoTip label={R.info} />
+      </h3>
+      <div className={styles.relBox}>
+        <div className={styles.relTop}>
+          <span className={styles.statValue}>
+            {r.score === null ? D.stats.none : `${r.score}%`}
+          </span>
+          {r.tier && <Tag tone={tierTone(r.tier)}>{tierWord(r.tier)}</Tag>}
+          <span className={styles.relCounts}>{n ? R.counts(r.kept, n) : R.noneCounted}</span>
+        </div>
+        {r.score === null ? (
+          <p className={styles.relFew}>{n ? R.few(n) : R.firstFive}</p>
+        ) : (
+          <ProgressBar value={r.score} shape="chart" aria-label={R.bar(r.kept, n)} />
+        )}
+        {n > 0 && (
+          <dl className={styles.relRows}>
+            {rows.map((row) => (
+              <div key={row.label} className={cx(styles.relRow, row.sub && styles.relSub)}>
+                <dt>{row.label}</dt>
+                <dd className={cx(row.bad && !!row.v && styles.relBad)}>{row.v ?? D.stats.none}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </section>
   );
 }
