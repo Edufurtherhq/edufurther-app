@@ -501,7 +501,9 @@ export function OverviewTab({
         </div>
         <div className={styles.grid}>
           {data.features.map((f) => {
-            const copy = FEATURES[f.key];
+            // A card the backend added before we have its words is left out, never a crash.
+            const copy = FEATURES[f.key] as (typeof FEATURES)[typeof f.key] | undefined;
+            if (!copy) return null;
             const value = f.value?.value ?? null;
             const shown = orNoData(value, formatRate);
             const c = f.value ? changeWhen(compare, f.value, 'rate') : null;
