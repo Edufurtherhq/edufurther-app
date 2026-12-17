@@ -28,10 +28,12 @@ type Common = {
    */
   trendPending?: boolean;
   /**
-   * A line under the figure, not a trend (Admin Analytics.dc.html Credits: "56% of granted").
-   * With an icon and a tone it reads as a status (Sessions: "On target: 35% or less missed").
+   * Where the figure stands against a goal, under the trend (Sessions: "On target: 35% or
+   * less missed"; Supply: "Target reached: 27 of 25 for Q1 2027").
    */
-  note?: string | KpiTrend;
+  status?: KpiTrend;
+  /** A line under the figure, not a trend (Admin Analytics.dc.html Credits: "56% of granted"). */
+  note?: string;
   /** Colours the figure: warning (amber) or danger (red), as the Missed tile does. */
   valueTone?: 'warning' | 'danger';
   /**
@@ -105,6 +107,7 @@ function Figure({
   trend,
   trendPending,
   link,
+  status,
   note,
   valueTone,
   row: Row,
@@ -145,13 +148,13 @@ function Figure({
           {trend.text}
         </span>
       )}
-      {typeof note === 'string' && <span className={styles.note}>{note}</span>}
-      {note && typeof note !== 'string' && (
-        <span className={cx(styles.note, styles.status, styles[note.tone])}>
-          {note.icon && <Icon name={note.icon} size={16} />}
-          {note.text}
+      {status && (
+        <span className={cx(styles.note, styles.status, styles[status.tone])}>
+          {status.icon && <Icon name={status.icon} size={16} />}
+          {status.text}
         </span>
       )}
+      {note && <span className={styles.note}>{note}</span>}
       {link &&
         ('href' in link ? (
           <Link href={link.href} prefetch={false} className={styles.link}>
