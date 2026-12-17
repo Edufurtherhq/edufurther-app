@@ -12,6 +12,10 @@ import type {
 import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendingAnalytics';
 import { STAGE_LABELS } from '@/lib/utils/sessionTypeDraft';
 
+/** A year without targets (all of 2026); quarter targets start in 2027. */
+export const noTargetLine = (year: string) =>
+  Number(year) < 2027 ? `No target for ${year}: targets start in 2027.` : `No target for ${year}.`;
+
 export const ANALYTICS_PAGE = {
   title: 'Analytics',
   subtitle: 'How sessions, mentors, credits and sign-ups are doing, and where people drop off.',
@@ -292,10 +296,7 @@ export const SESSIONS = {
     offTarget: (target: number, quarter: string) =>
       `Off target: more than ${target}% missed (${quarter})`,
     target: (target: number, quarter: string) => `Target: ${target}% or less missed (${quarter})`,
-    noTarget: (year: string) =>
-      Number(year) < 2027
-        ? `No target for ${year}: targets start in 2027.`
-        : `No target for ${year}.`,
+    noTarget: (year: string) => noTargetLine(year),
     missedHeading: 'Why sessions were missed',
     missed: {
       menteeAbsent: 'Mentee didn’t join',
@@ -331,6 +332,20 @@ export const SESSIONS = {
 
 export const SUPPLY = {
   heading: 'Mentor supply',
+  // Decision 386 (Admin Analytics.dc.html MTM draft, owner 17 Dec 2026).
+  bookable: 'Bookable mentors',
+  bookableNote: 'Right now. Listed with a free slot in the next 14 days.',
+  active: 'Active mentors',
+  activeNote: 'Held at least one session in this period.',
+  targetReached: (active: number, target: number, quarter: string) =>
+    `Target reached: ${active} of ${target} for ${quarter}`,
+  targetSoFar: (active: number, target: number, quarter: string) =>
+    `${active} of ${target} for ${quarter}`,
+  topShare: 'Top 10 mentors’ share',
+  topShareNote: (active: string) =>
+    `Of minutes delivered, from ${active} mentors who delivered. Lower means we rely less on a few mentors.`,
+  helpArea: 'Help area',
+  areaHeading: 'Demand and supply by help area',
   cohortHeading: 'From application to bookable',
   cohort: {
     applied: 'Applied',

@@ -328,6 +328,27 @@ export type Supply = AnalyticsHead & {
   unlisted: number;
   byCountry: PlaceRow[];
   bySchool: PlaceRow[];
+  /** Mentees per help area, now (decision 386); null when not sent. */
+  byHelpArea: PlaceRow[] | null;
+  /** Who delivered and who could (decision 386); null when not sent. */
+  mentors: SupplyMentors | null;
+};
+
+export type SupplyMentors = {
+  /** Mentors with a completed session in the window. */
+  active: number;
+  /** Taking bookings now. */
+  bookable: number;
+  /** The ten busiest mentors' share of minutes, %; null with no minutes. */
+  topShare: number | null;
+  /** The quarter holding the window's last day: active so far against its target. */
+  quarter: {
+    label: string;
+    active: number;
+    /** Null: no target (all of 2026). */
+    target: number | null;
+    reached: boolean | null;
+  };
 };
 
 const toPlace = (r: WireSupply['by_country'][number]): PlaceRow => ({
@@ -344,6 +365,20 @@ export const toSupply = (w: WireSupply): Supply => ({
   unlisted: w.unlisted,
   byCountry: w.by_country.map(toPlace),
   bySchool: w.by_school.map(toPlace),
+  byHelpArea: w.by_help_area?.map(toPlace) ?? null,
+  mentors: w.mentors
+    ? {
+        active: w.mentors.active,
+        bookable: w.mentors.bookable,
+        topShare: w.mentors.top_share,
+        quarter: {
+          label: w.mentors.quarter.label,
+          active: w.mentors.quarter.active,
+          target: w.mentors.quarter.target,
+          reached: w.mentors.quarter.reached,
+        },
+      }
+    : null,
 });
 
 export type CreditSource = WireCreditSource;

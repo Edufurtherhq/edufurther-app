@@ -1,22 +1,68 @@
 'use client';
 
 import { useState } from 'react';
+import { KpiCard, type KpiTrend } from '@/components/molecules/KpiCard/KpiCard';
 import { SegmentedControl } from '@/components/molecules/SegmentedControl/SegmentedControl';
-import type { Supply } from '@/lib/api/data/adminAnalytics';
-import { SUPPLY } from '@/lib/copy/adminAnalytics';
+import type { Supply, SupplyMentors } from '@/lib/api/data/adminAnalytics';
+import { noTargetLine, SUPPLY } from '@/lib/copy/adminAnalytics';
+import { formatRate } from '@/lib/utils/analytics';
 import { formatCount } from '@/lib/utils/format';
-import { BarRows, DataTable, Panel, Section, TwoCol } from './parts';
-import { rankPlaces, steps } from './tabModels';
+import { BarRows, cardGrid, DataTable, orNoData, Panel, Section, TwoCol } from './parts';
+import { quarterName, rankPlaces, steps } from './tabModels';
 import styles from './tabs.module.css';
 
-type Place = 'country' | 'school';
+type Place = 'country' | 'school' | 'area';
 
 /** Nothing happened: no application in the window and no place with mentees. */
 export const isSupplyEmpty = (d: Supply) =>
   d.cohort.applied + d.cohort.approved + d.cohort.listed + d.cohort.bookable === 0 &&
   d.unlisted === 0 &&
   d.byCountry.length === 0 &&
-  d.bySchool.length === 0;
+  d.bySchool.length === 0 &&
+  // Bookable mentors and help areas are "now", whatever the window: not counted.
+  !d.mentors?.active;
+
+/** Active mentors against the quarter's target (owner, 17 Dec 2026: one line). */
+function activeStatus(m: SupplyMentors, windowEnd: string): KpiTrend {
+  const q = m.quarter;
+  if (q.target === null)
+    return { text: noTargetLine(windowEnd.slice(0, 4)), icon: 'info', tone: 'neutral' };
+  const name = quarterName(q.label);
+  return q.reached
+    ? {
+        text: SUPPLY.targetReached(q.active, q.target, name),
+        icon: 'check_circle',
+        tone: 'positive',
+      }
+    : { text: SUPPLY.targetSoFar(q.active, q.target, name), icon: 'flag', tone: 'neutral' };
+}
+
+/** Who can be booked now, who delivered, and how much rests on the top 10 (decision 386). */
+function MentorTiles({ m, windowEnd }: { m: SupplyMentors; windowEnd: string }) {
+  return (
+    <div className={cardGrid}>
+      <KpiCard
+        size="sm"
+        label={SUPPLY.bookable}
+        value={formatCount(m.bookable)}
+        note={SUPPLY.bookableNote}
+      />
+      <KpiCard
+        size="sm"
+        label={SUPPLY.active}
+        value={formatCount(m.active)}
+        status={activeStatus(m, windowEnd)}
+        note={SUPPLY.activeNote}
+      />
+      <KpiCard
+        size="sm"
+        label={SUPPLY.topShare}
+        value={orNoData(m.topShare, formatRate)}
+        note={SUPPLY.topShareNote(formatCount(m.active))}
+      />
+    </div>
+  );
+}
 
 /**
  * Supply (Admin Analytics.dc.html `show.supply`): the application cohort to
@@ -31,10 +77,18 @@ export function SupplyTab({ data }: { data: Supply }) {
       value: data.cohort[key],
     })),
   );
-  const places = rankPlaces(by === 'country' ? data.byCountry : data.bySchool);
+  const areas = data.byHelpArea;
+  const place = by === 'area' && !areas ? 'country' : by;
+  const places = rankPlaces(
+    place === 'area' ? (areas ?? []) : place === 'school' ? data.bySchool : data.byCountry,
+  );
+  const head =
+    place === 'area' ? SUPPLY.helpArea : place === 'school' ? SUPPLY.school : SUPPLY.country;
+  const heading = place === 'area' ? SUPPLY.areaHeading : SUPPLY.placesHeading;
   const days = data.medianReviewDays === null ? null : data.medianReviewDays.toFixed(1);
   return (
     <Section title={SUPPLY.heading} source="db">
+      {data.mentors && <MentorTiles m={data.mentors} windowEnd={data.to} />}
       <TwoCol>
         <Panel title={SUPPLY.cohortHeading} note={SUPPLY.cohortNote(days, data.unlisted)}>
           <BarRows
@@ -54,7 +108,7 @@ export function SupplyTab({ data }: { data: Supply }) {
           />
         </Panel>
         <Panel
-          title={SUPPLY.placesHeading}
+          title={heading}
           note={SUPPLY.placesNote}
           aside={
             <SegmentedControl<Place>
@@ -65,21 +119,17 @@ export function SupplyTab({ data }: { data: Supply }) {
               options={[
                 { value: 'country', label: SUPPLY.country },
                 { value: 'school', label: SUPPLY.school },
+                ...(areas ? [{ value: 'area' as const, label: SUPPLY.helpArea }] : []),
               ]}
-              value={by}
+              value={place}
               onChange={setBy}
             />
           }
         >
           <DataTable
-            label={SUPPLY.placesHeading}
+            label={heading}
             template="1.2fr 1fr 1fr 1fr"
-            columns={[
-              by === 'country' ? SUPPLY.country : SUPPLY.school,
-              SUPPLY.mentees,
-              SUPPLY.bookableMentors,
-              SUPPLY.perMentor,
-            ]}
+            columns={[head, SUPPLY.mentees, SUPPLY.bookableMentors, SUPPLY.perMentor]}
             rows={places.map((p) => ({
               key: p.key,
               cells: [

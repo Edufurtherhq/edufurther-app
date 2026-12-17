@@ -101,24 +101,27 @@ describe('KpiCard sm (Admin Analytics tile) and a note', () => {
     expect(note).not.toHaveClass('trend');
   });
 
-  it('a note with an icon and a tone reads as a status, alongside the trend', () => {
+  it('a status has an icon and a tone, alongside the trend and above the note', () => {
     render(
       <KpiCard
         size="sm"
         label="Delivery rate"
         value="61.8%"
         trend={{ text: '−22.3 pts', tone: 'negative' }}
-        note={{
+        status={{
           text: 'Off target: more than 35% missed (Q1 2027)',
           icon: 'warning',
           tone: 'negative',
         }}
+        note="Of the sessions due."
       />,
     );
-    const note = screen.getByText('Off target: more than 35% missed (Q1 2027)');
-    expect(note).toHaveClass('note', 'status', 'negative');
-    expect(note.querySelector('[aria-hidden]')).toHaveTextContent('warning');
+    const status = screen.getByText('Off target: more than 35% missed (Q1 2027)');
+    expect(status).toHaveClass('note', 'status', 'negative');
+    expect(status.querySelector('[aria-hidden]')).toHaveTextContent('warning');
     expect(screen.getByText('−22.3 pts')).toHaveClass('trend');
+    const note = screen.getByText('Of the sessions due.');
+    expect(status.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

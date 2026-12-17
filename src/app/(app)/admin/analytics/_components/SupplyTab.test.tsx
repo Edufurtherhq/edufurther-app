@@ -69,8 +69,88 @@ describe('Supply tab', () => {
           unlisted: 0,
           byCountry: [],
           bySchool: [],
+          mentors: { ...supply().mentors!, active: 0 },
         }),
       ),
     ).toBe(true);
+  });
+
+  it('a mentor who delivered in the window is not empty', () => {
+    const none = { applied: 0, approved: 0, listed: 0, bookable: 0 };
+    const d = supply({ cohort: none, unlisted: 0, byCountry: [], bySchool: [] });
+    expect(isSupplyEmpty(d)).toBe(false);
+  });
+});
+
+describe('Supply tab: mentors (decision 386)', () => {
+  const mentors = supply().mentors!;
+  // The tile's label comes before the table's column of the same name.
+  const tile = (label: string) => screen.getAllByText(label)[0]!.parentElement!;
+  const withQuarter = (q: Partial<typeof mentors.quarter>) =>
+    supply({ to: '2027-02-10', mentors: { ...mentors, quarter: { ...mentors.quarter, ...q } } });
+
+  it('bookable now, active in the period, and the top 10’s share, each saying what it counts', () => {
+    render(<SupplyTab data={supply({ to: '2026-12-17' })} />);
+    expect(tile('Bookable mentors')).toHaveTextContent(
+      /^Bookable mentors64Right now\. Listed with a free slot in the next 14 days\.$/,
+    );
+    expect(tile('Active mentors')).toHaveTextContent('41');
+    expect(tile('Active mentors')).toHaveTextContent('Held at least one session in this period.');
+    expect(tile('Top 10 mentors’ share')).toHaveTextContent(
+      '46%Of minutes delivered, from 41 mentors who delivered.',
+    );
+  });
+
+  it('no target in 2026: says targets start in 2027', () => {
+    render(
+      <SupplyTab
+        data={supply({
+          to: '2026-12-17',
+          mentors: {
+            ...mentors,
+            quarter: { label: '2026-Q4', active: 30, target: null, reached: null },
+          },
+        })}
+      />,
+    );
+    expect(screen.getByText('No target for 2026: targets start in 2027.')).toHaveClass('status');
+  });
+
+  it('target reached, or how far along, for the quarter', () => {
+    const { unmount } = render(
+      <SupplyTab data={withQuarter({ label: '2027-Q1', active: 27, target: 25, reached: true })} />,
+    );
+    expect(screen.getByText('Target reached: 27 of 25 for Q1 2027')).toHaveClass('positive');
+    unmount();
+    render(
+      <SupplyTab
+        data={withQuarter({ label: '2027-Q1', active: 18, target: 25, reached: false })}
+      />,
+    );
+    expect(screen.getByText('18 of 25 for Q1 2027')).toHaveClass('neutral');
+  });
+
+  it('no minutes in the period: the share reads "No data"', () => {
+    render(<SupplyTab data={supply({ mentors: { ...mentors, topShare: null } })} />);
+    expect(tile('Top 10 mentors’ share')).toHaveTextContent(/^Top 10 mentors’ shareNo data/);
+  });
+
+  it('not sent: no tiles', () => {
+    render(<SupplyTab data={supply({ mentors: null })} />);
+    expect(screen.queryByText('Active mentors')).not.toBeInTheDocument();
+  });
+
+  it('Help area groups demand by help area', async () => {
+    render(<SupplyTab data={supply()} />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Help area' }));
+    const table = screen.getByRole('table', { name: 'Demand and supply by help area' });
+    expect(within(table).getByRole('columnheader', { name: 'Help area' })).toBeInTheDocument();
+    // 64 mentees over 4 bookable mentors: the highest ratio, first.
+    expect(firstCells(table)[0]![0]).toHaveTextContent('Scholarships & funding');
+  });
+
+  it('no help areas sent: no Help area choice', () => {
+    render(<SupplyTab data={supply({ byHelpArea: null })} />);
+    expect(screen.queryByRole('radio', { name: 'Help area' })).not.toBeInTheDocument();
   });
 });
