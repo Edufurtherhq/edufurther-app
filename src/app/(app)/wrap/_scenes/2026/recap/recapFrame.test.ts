@@ -79,6 +79,21 @@ describe('recapView', () => {
     expect(recapView(v3).tiles[4]?.icon).toBe(v3.content.archetype!.icon);
   });
 
+  it('one session: the day tile names the day, with no share', () => {
+    const l = muhammad();
+    const v = recapView({
+      ...l,
+      figures: {
+        ...l.figures,
+        favouriteDay: 7,
+        favouriteDayPct: 100,
+        weekdays: [0, 0, 0, 0, 0, 0, 1],
+      },
+    });
+    const day = v.tiles.find((t) => t.stat === 'Sun');
+    expect(day?.label).toBe('the day of your session');
+  });
+
   it('counts the stamps the letter has: two when backend drops the day stamp', () => {
     for (const n of [3, 2, 1]) {
       const l = muhammad();

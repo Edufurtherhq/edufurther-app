@@ -5,6 +5,7 @@ import { stampGlyph, type StampArchetype } from '../../../_parts/stampStyle';
 import { dayIcon } from '../../../_parts/dayIcon';
 import { topicIcon } from '../../topicIcons';
 import { busiestOf } from '../consistency/busiest';
+import { sessionsIn } from '../rhythm/rhythmFrame';
 import {
   formatCount,
   formatDecimal,
@@ -117,7 +118,8 @@ export function recapView(l: WrapLetter): RecapView {
     {
       icon: dayIcon(f.favouriteDay),
       stat: weekdayName(f.favouriteDay, 'short'),
-      label: C.tileDay(Math.round(f.favouriteDayPct)),
+      label:
+        sessionsIn(f.weekdays) === 1 ? C.tileDaySingle : C.tileDay(Math.round(f.favouriteDayPct)),
       tone: 'violet',
     },
     hasShare
