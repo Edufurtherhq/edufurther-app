@@ -65,3 +65,13 @@
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+.mentorLink {
+  font-weight: var(--weight-semibold);
+}
+.none {
+  margin: 0;
+  font-size: var(--text-p-xs);
+  line-height: var(--lh-p);
+  color: var(--ink-600);
+}

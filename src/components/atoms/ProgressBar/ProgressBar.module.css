@@ -22,6 +22,11 @@
   background: var(--action-primary);
   transition: width var(--duration-slow) var(--ease-standard);
 }
+/* The admin bars: square at the start (Admin.dc.html, Admin Analytics.dc.html). */
+.chart,
+.chart .fill {
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
 .label {
   min-width: 36px;
   font-family: var(--font-brand);

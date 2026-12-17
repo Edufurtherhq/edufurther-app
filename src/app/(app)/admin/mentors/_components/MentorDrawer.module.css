@@ -124,6 +124,9 @@
   border-radius: var(--radius-lg);
 }
 .statLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--text-p-xs);
   color: var(--ink-600);
 }
@@ -294,4 +297,73 @@
   .footBtn {
     flex: 1 1 100%;
   }
+}
+
+/* Reliability (Admin.dc.html `reliability=section`). */
+.section h3.relHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.relBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-lg);
+}
+.relTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.relCounts {
+  flex: 1 1 140px;
+  text-align: right;
+  font-size: var(--text-p-xs);
+  color: var(--ink-600);
+}
+.relFew {
+  margin: 0;
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+.relRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--ink-100);
+}
+.relRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--ink-100);
+}
+.relRow dt {
+  font-size: var(--text-p-xs);
+  color: var(--ink-700);
+}
+.relRow dd {
+  margin: 0;
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-900);
+}
+.relSub {
+  padding-left: var(--space-4);
+}
+.relSub dt {
+  color: var(--ink-600);
+}
+.relSub dd {
+  font-weight: var(--weight-regular);
+}
+.relRow dd.relBad {
+  color: var(--red-600);
 }

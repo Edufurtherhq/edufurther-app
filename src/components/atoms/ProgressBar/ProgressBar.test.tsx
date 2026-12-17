@@ -23,4 +23,11 @@ describe('ProgressBar', () => {
     rerender(<ProgressBar value={75} aria-label="p" showLabel />);
     expect(screen.getByText('75%')).toBeInTheDocument();
   });
+
+  it('chart shape: the track takes the chart class; pill is the default', () => {
+    const { rerender } = render(<ProgressBar value={40} aria-label="Kept" />);
+    expect(screen.getByRole('progressbar').className).not.toMatch(/chart/);
+    rerender(<ProgressBar value={40} shape="chart" aria-label="Kept" />);
+    expect(screen.getByRole('progressbar').className).toMatch(/chart/);
+  });
 });

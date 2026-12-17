@@ -259,6 +259,7 @@ function overview(c: Ctx): WireOverview {
       rate('mentor_supply', 58, null, null, 3),
       rate('invites', 27, 24, scale(c, 12), 4),
       rate('mentee_activation', 22, 19, null, 5),
+      rate('mentee_first_booking', 31, 27, null, 7),
       rate('mentor_activation', 46, 41, scale(c, 9), 6),
     ],
   };
@@ -294,6 +295,23 @@ function sessions(c: Ctx): WireSessions {
       credit_expiry_rate: metric(c, 31, 28),
     },
     delivery: delivery(c),
+    // Decision 385: ids match the Mentors mock, so a name opens its drawer.
+    least_reliable: (
+      [
+        ['m-jl', 'Joshua', 'Lorell', 7, 5],
+        ['m-fa', 'Femi', 'Ade', 6, 3],
+        ['m-to', 'Temitope', 'Oyegoke', 6, 2],
+        ['m-nr', 'Natasha', 'Rebel', 12, 3],
+        ['m-sa', 'Sakiratu', 'Adeleke', 5, 1],
+      ] as const
+    ).map(([mentor_id, first_name, last_name, kept, missed]) => ({
+      mentor_id,
+      first_name,
+      last_name,
+      score: Math.round((kept * 1000) / (kept + missed)) / 10,
+      kept,
+      missed,
+    })),
   };
 }
 

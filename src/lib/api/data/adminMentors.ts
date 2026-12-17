@@ -184,6 +184,8 @@ export type AdminMentorDetail = AdminPerson & {
     missedByMentor: number;
     showUpRate: number | null;
     showUpTier: ShowUpTier | null;
+    /** Decision 385, all time; null when not sent. */
+    reliability: Reliability | null;
   };
   recentBookings: AdminBooking[];
   /** Kept whenever the API sends it, so `by` is never lost; `at` may be unknown. */
@@ -195,6 +197,37 @@ export type AdminMentorDetail = AdminPerson & {
    */
   approved: { at: string | null; message: string | null } | null;
 };
+
+/**
+ * Of the sessions a mentor could keep or miss, how many they kept (decision
+ * 385): new-app sessions only, an absence counting only where the video
+ * provider saw the room. `missed` is the sum of the three reasons.
+ */
+export type Reliability = {
+  /** A percentage to one decimal; null under 5 sessions. */
+  score: number | null;
+  kept: number;
+  missed: number;
+  /** Null: not sent, shown as unknown, never 0. */
+  mentorAbsent: number | null;
+  lateCancel: number | null;
+  expired: number | null;
+  /** The show-up rate's bands (80 and 50): the backend sends the score only. */
+  tier: ShowUpTier | null;
+};
+
+export const reliabilityTier = (score: number | null): ShowUpTier | null =>
+  score === null ? null : score >= 80 ? 'onTrack' : score >= 50 ? 'needsAttention' : 'atRisk';
+
+const toReliability = (r: NonNullable<WireMentorDetail['stats']['reliability']>): Reliability => ({
+  score: r.score,
+  kept: r.kept,
+  missed: r.missed,
+  mentorAbsent: r.mentor_absent ?? null,
+  lateCancel: r.late_cancel ?? null,
+  expired: r.expired ?? null,
+  tier: reliabilityTier(r.score),
+});
 
 export function toAdminMentorDetail(w: WireMentorDetail): AdminMentorDetail {
   const rules = w.weekly_hours.filter((r) => r.is_active);
@@ -223,6 +256,7 @@ export function toAdminMentorDetail(w: WireMentorDetail): AdminMentorDetail {
       missedByMentor: w.stats.missed_by_mentor,
       showUpRate: w.stats.show_up_rate,
       showUpTier: toTier(w.stats.show_up_tier),
+      reliability: w.stats.reliability ? toReliability(w.stats.reliability) : null,
     },
     recentBookings: w.recent_bookings.slice(0, 5).map((b) => {
       const first = b.mentee_first_name?.trim() ?? '';

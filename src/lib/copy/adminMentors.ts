@@ -198,6 +198,32 @@ export const MENTOR_DRAWER = {
     missed: 'Missed by mentor',
     showUp: 'Show-up rate',
     none: '–',
+    // What each card counts, behind its info icon (owner, 17 Dec 2026).
+    info: {
+      completed: 'Sessions this mentor held, all time, older ones included.',
+      upcoming: 'Booked sessions that haven’t started yet.',
+      missed: 'Sessions marked as missed by the mentor, all time, older ones included.',
+      showUp:
+        'Of the sessions due, the share the mentor joined. All time, older sessions included.',
+    },
+  },
+  // A link from Analytics (?mentor=) to a mentor we can't load.
+  linkFailed: 'We couldn’t open that mentor. Find them in the list.',
+  // Decision 385 (Admin.dc.html `reliability=section`, owner 17 Dec 2026).
+  reliability: {
+    title: 'Reliability',
+    info: 'Kept: the session happened, or only the mentee missed it. Missed: the mentor didn’t join, cancelled late or never answered. Only misses our video confirmed count. A score shows from 5 sessions.',
+    counts: (kept: number, n: number) => `${kept} of ${n} sessions kept · all time`,
+    noneCounted: 'No sessions counted yet',
+    bar: (kept: number, n: number) => `${kept} of ${n} sessions kept`,
+    few: (n: number) => `Not enough sessions yet: ${n} of the 5 a score needs.`,
+    firstFive: 'A score shows after 5 sessions.',
+    counted: 'Sessions counted',
+    kept: 'Kept',
+    missed: 'Missed',
+    mentorAbsent: 'Didn’t join',
+    lateCancel: 'Cancelled late',
+    expired: 'Never answered the request',
   },
   bookings: {
     title: 'Recent bookings',
