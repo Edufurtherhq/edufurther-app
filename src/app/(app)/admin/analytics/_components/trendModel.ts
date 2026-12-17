@@ -20,7 +20,14 @@ export type TrendModel = {
 const W = 600;
 const fix = (n: number) => Math.round(n * 10) / 10;
 
-export function trendModel(series: readonly TrendPoint[], compare: boolean): TrendModel {
+/** Thousands as "11.2k" (minutes); smaller numbers as they are. */
+export const compactTick = (n: number) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
+
+export function trendModel(
+  series: readonly TrendPoint[],
+  compare: boolean,
+  tick: (n: number) => string = String,
+): TrendModel {
   // Previous is drawn only when every point that has a value has one too.
   const known = series.filter((p) => p.value !== null);
   const showPrev = compare && known.length > 0 && known.every((p) => p.previous !== null);
@@ -55,7 +62,7 @@ export function trendModel(series: readonly TrendPoint[], compare: boolean): Tre
     cur: path(series.map((p) => p.value)),
     prev: showPrev ? path(series.map((p) => (p.value === null ? null : p.previous))) : null,
     grid: [y0, (y0 + y1) / 2, y1].map(Y),
-    yLabels: [y1, Math.round((y0 + y1) / 2), y0].map(String),
+    yLabels: [y1, Math.round((y0 + y1) / 2), y0].map(tick),
     pts: series.flatMap((p, i) =>
       p.value === null ? [] : [{ i, x: X(i), y: Y(p.value), value: p.value, previous: p.previous }],
     ),

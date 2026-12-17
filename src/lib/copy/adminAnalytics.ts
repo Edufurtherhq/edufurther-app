@@ -92,12 +92,46 @@ export const OVERVIEW = {
       last > first ? 'rising' : last < first ? 'falling' : 'flat'
     } from ${first} to ${last}`,
   subTracks: {
+    sessions: 'Sessions',
+    avgMinutes: 'Average minutes per session',
     uniqueMentees: 'Unique mentees served',
     mentorsDelivered: 'Mentors who delivered',
     sessionsPerMentee: 'Sessions per active mentee',
     weeklyActive: 'Weekly active members',
     monthlyActive: 'Monthly active members',
     stickiness: 'Stickiness (weekly of monthly)',
+  },
+  /**
+   * Minutes delivered (owner, 17 Dec 2026): the card keeps its name, its headline
+   * is minutes, and the quarter and year targets sit under the sub-tracks.
+   */
+  minutes: {
+    unit: 'minutes',
+    point: (unit: 'day' | 'week', i: number, n: number, prev: number | null) =>
+      `${unit === 'day' ? 'Day' : 'Week'} ${i}: ${n.toLocaleString('en-US')} minutes${
+        prev === null ? '' : ` (previous period ${prev.toLocaleString('en-US')})`
+      }`,
+    chartLabel: (unit: 'day' | 'week', window: string, first: number, last: number) =>
+      `Minutes of completed sessions per ${unit}, ${window.replace(/^Last /, 'last ').replace(/^On /, 'on ')}, ${
+        last > first ? 'rising' : last < first ? 'falling' : 'flat'
+      } from ${first.toLocaleString('en-US')} to ${last.toLocaleString('en-US')}`,
+    quarter: 'This quarter',
+    year: 'This year',
+    quarterRange: (quarter: string, first: string, last: string) =>
+      `${quarter} · ${first} to ${last}`,
+    yearRange: (year: number) => `${year} · 1 Jan to 31 Dec`,
+    of: (target: string) => ` of ${target} minutes`,
+    onPace: 'On pace',
+    behind: 'Behind pace',
+    expected: (n: string) => `Expected by now: ${n}`,
+    short: (n: string) => ` (${n} short)`,
+    bar: (delivered: string, target: string, pct: number, expected: string, onPace: boolean) =>
+      `${delivered} of ${target} minutes, ${pct}%. Expected by now ${expected}. ${onPace ? 'On pace' : 'Behind pace'}.`,
+    /** A year with no targets (all of 2026); targets start in 2027. */
+    noTarget: (year: number) =>
+      ` minutes delivered. No target for ${year}${year < 2027 ? ': targets start in 2027' : ''}.`,
+    note: (bars: boolean) =>
+      `Minutes of completed sessions that started in the period.${bars ? ' The line on each bar is where we should be by now.' : ''}`,
   },
   /**
    * The start comes from the server (`active_members.history_from`): it
@@ -143,7 +177,7 @@ export const OVERVIEW = {
       (who: string) => (unit: 'day' | 'week', window: string, first: number, last: number) =>
         `Weekly active ${who} per ${unit}, ${window.replace(/^Last /, 'last ').replace(/^On /, 'on ')}, from ${first} to ${last}`,
   },
-  featuresHeading: 'Feature North Stars',
+  featuresHeading: 'Featured Metrics',
   featuresHint: 'Each feature on its own terms. Select one for its detail.',
   feeds: (s: string) => `Feeds sessions: ${s}`,
   openDetail: (name: string, value: string, change: string | null) =>

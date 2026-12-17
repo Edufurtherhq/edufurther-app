@@ -137,25 +137,40 @@ export const kpiTrend = (c: Change | null): KpiTrend | undefined =>
 const KPI_TONE = { good: 'positive', bad: 'negative', flat: 'neutral' } as const;
 
 /** One bar on its track: the same look in a row of bars and in a table cell. */
+const pct = (n: number) => `${Math.max(0, Math.min(100, n))}%`;
+
 export function Bar({
   width,
   tip,
   muted,
+  marker,
+  label,
   className,
 }: {
   /** 0 to 100. */
   width: number;
   tip?: string;
   muted?: boolean;
+  /** A line across the bar at 0 to 100 (where a target expects us to be by now), with its hover title. */
+  marker?: { at: number; tip: string };
+  /** With a label the bar is one image, read by this text. */
+  label?: string;
   className?: string;
 }) {
   return (
-    <span className={cx(styles.track, className)}>
+    <span
+      className={cx(styles.track, marker && styles.marked, className)}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+    >
       <span
         title={tip}
         className={cx(styles.bar, muted && styles.barMuted)}
-        style={{ width: `${Math.max(0, Math.min(100, width))}%` }}
+        style={{ width: pct(width) }}
       />
+      {marker && (
+        <span title={marker.tip} className={styles.marker} style={{ left: pct(marker.at) }} />
+      )}
     </span>
   );
 }
