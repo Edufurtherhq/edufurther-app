@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { admin, h, renderScreen, res, serveFromStore } from './screenHarness';
 
 // ?mentor=<id>, from Analytics' Least reliable mentors.
@@ -52,5 +53,14 @@ describe('AdminMentorsScreen: ?mentor=', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(replaceQuery).toHaveBeenCalledWith('/admin/mentors');
+  });
+
+  it('a tab chosen before the mentor loads drops the param, so a reload opens nothing', async () => {
+    await serveFromStore({ '/api/v1/admin/mentors/{user_id}': () => new Promise(() => {}) });
+    const user = userEvent.setup();
+    renderScreen(<AdminMentorsScreen />);
+    await user.click(await screen.findByRole('tab', { name: /^Approved/ }));
+    await waitFor(() => expect(replaceQuery).toHaveBeenCalledWith('/admin/mentors'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

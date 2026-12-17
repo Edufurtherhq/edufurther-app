@@ -157,6 +157,7 @@ export function AdminMentorsScreen() {
   const setTab = (t: MentorTab) => {
     setTabState(t);
     setOpenId(null);
+    setLinked(null);
     setChecked([]);
     setFilters(NO_FILTERS);
   };
@@ -188,6 +189,8 @@ export function AdminMentorsScreen() {
   const closeDrawer = () => {
     const id = openId;
     setOpenId(null);
+    // Closed before the link's mentor loaded: the link is used all the same.
+    setLinked(null);
     refocus(id);
   };
 
