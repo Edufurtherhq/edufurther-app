@@ -147,6 +147,12 @@
 .gold {
   background: var(--wrap-gold-500);
   color: var(--navy-900);
+  /* The archetype drawing's blue details cut through to the gold. */
+  --archetype-cutout: var(--wrap-gold-500);
+}
+/* The archetype's drawing in the glyph's place (owner, 17 Dec). */
+.mark {
+  flex-shrink: 0;
 }
 .violet {
   background: var(--wrap-violet-500);

@@ -71,7 +71,7 @@ describe('RhythmScene', () => {
     expect(ctl.answer).not.toHaveBeenCalled();
   });
 
-  it('a day tied with the favourite is right, and the answer names it', async () => {
+  it('a day tied with the favourite is right; the answer names the tie and the most recent day', async () => {
     const ctl = mockCtl();
     const tied = { ...view, weekdays: [6, 5, 12, 5, 4, 12, 2] };
     render(<RhythmScene t={1} reduced={false} view={tied} ctl={ctl} />);
@@ -79,6 +79,30 @@ describe('RhythmScene', () => {
     expect(ctl.cueState).toHaveBeenCalledWith({ done: true, wrong: false });
     expect(ctl.answer).toHaveBeenCalledWith(6, { correct: true });
     expect(screen.getAllByText('You guessed it. Of course you did.').length).toBeGreaterThan(0);
-    expect(screen.getByText('Saturday.')).toBeInTheDocument();
+    // The server's day (the tied day with the latest session) takes the stamp, so it is the day named.
+    expect(screen.getByText('Wednesday.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Wednesday and Saturday tied for your top day, with 12 sessions each. Wednesday came most recently, so it takes your stamp.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('one session: said without the number', async () => {
+    const one = { ...view, favouriteDay: 7, favouriteDayPct: 100, weekdays: [0, 0, 0, 0, 0, 0, 1] };
+    render(<RhythmScene t={1} reduced={false} view={one} ctl={mockCtl()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Sunday' }));
+    expect(screen.getByText('Your session this year was on a Sunday.')).toBeInTheDocument();
+  });
+
+  it('no stamp: the answer stays, with the week drawn under it', async () => {
+    render(<RhythmScene t={1} reduced={false} view={{ ...view, stamp: null }} ctl={mockCtl()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Monday' }));
+    expect(
+      screen.getByRole('img', {
+        name: /your sessions by weekday\. monday 6, tuesday 5, wednesday 12/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('That makes you a…')).not.toBeInTheDocument();
   });
 });

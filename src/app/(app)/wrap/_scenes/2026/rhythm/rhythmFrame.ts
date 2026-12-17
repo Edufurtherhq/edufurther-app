@@ -42,6 +42,16 @@ export function isRightDay(view: Pick<RhythmView, 'favouriteDay' | 'weekdays'>, 
   return n > 0 && n === view.weekdays[view.favouriteDay - 1];
 }
 
+/** The ISO weekdays tied for the most sessions (none in an empty week), Monday first. */
+export function topDays(weekdays: readonly number[]): number[] {
+  const most = Math.max(0, ...weekdays);
+  if (most === 0) return [];
+  return weekdays.flatMap((n, i) => (n === most ? [i + 1] : []));
+}
+
+/** The year's sessions, by the week's counts. */
+export const sessionsIn = (weekdays: readonly number[]) => weekdays.reduce((a, n) => a + n, 0);
+
 export const ASK_MS = 3600;
 /** The answer's length once a day is picked (anim(12000)). */
 export const ANSWER_MS = 12000;

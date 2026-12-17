@@ -91,6 +91,26 @@
   font-weight: var(--weight-bold);
   color: var(--wrap-gold-500);
 }
+/* The week alone (no stamp 3): white bars on the violet, the top days full. */
+.week {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: var(--space-6);
+}
+.weekBar {
+  fill: var(--white);
+  fill-opacity: 0.35;
+}
+.weekBar[data-top] {
+  fill-opacity: 1;
+}
+.weekDay {
+  font-family: var(--font-wrap-mono);
+  font-size: var(--wrap-text-9);
+  font-weight: 500;
+  fill: var(--white);
+}
 
 .second {
   position: absolute;

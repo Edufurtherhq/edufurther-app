@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { ArchetypeStamp } from './ArchetypeStamp';
+import { ArchetypeMark, ArchetypeStamp } from './ArchetypeStamp';
 import { STAMP_KEYS, stampKey } from './stampStyle';
 
 const SIX = [
@@ -70,5 +70,20 @@ describe('ArchetypeStamp', () => {
     expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
     rerender(<ArchetypeStamp archetype={{ key: null, icon: 'anchor' }} />);
     expect(screen.queryByRole('img')).toBeNull();
+  });
+});
+
+describe('ArchetypeMark', () => {
+  it.each(SIX)("$key: the stamp's own drawing alone, in one ink, decorative", (a) => {
+    const { container } = render(<ArchetypeMark archetype={a} size={40} />);
+    const mark = container.querySelector('svg')!;
+    expect(mark).toHaveAttribute('data-archetype', a.key);
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect(mark).toHaveAttribute('width', '32');
+    expect(mark).toHaveAttribute('height', '40');
+    // No face and no double border: the drawing only, the same one the stamp draws.
+    const { container: stamp } = render(<ArchetypeStamp archetype={a} />);
+    expect(drawing(stamp)).toContain(mark.innerHTML);
+    expect(mark.innerHTML).not.toContain('x="8"');
   });
 });

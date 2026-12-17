@@ -1,13 +1,15 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import type { Ground, SceneRegistry } from '../../../_engine/types';
-import { stampGlyph } from '../../../_parts/stampStyle';
+import { stampGlyph, type StampArchetype } from '../../../_parts/stampStyle';
 
 export type ContentsTile = {
   key: string;
   label: string;
   icon: IconName;
   ground: Ground;
+  /** The archetype's tile draws its own drawing, in the tile's ink (owner, 17 Dec). */
+  mark?: StampArchetype;
 };
 
 export type ContentsView = { year: number; tiles: ContentsTile[] };
@@ -28,7 +30,7 @@ export function selectContents(l: WrapLetter, registry: SceneRegistry<WrapLetter
     // The archetype's tile draws this letter's glyph, as the design draws the Anchor's.
     const arch = key === 'archetype' ? l.content.archetype : null;
     const icon = arch ? stampGlyph(arch.icon, scene.tile.icon) : scene.tile.icon;
-    return [{ key, ...scene.tile, icon, ground: scene.ground(0) }];
+    return [{ key, ...scene.tile, icon, ground: scene.ground(0), ...(arch ? { mark: arch } : {}) }];
   });
   return { year: l.edition.year, tiles: tiles.slice(0, MAX_TILES) };
 }

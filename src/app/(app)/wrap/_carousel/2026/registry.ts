@@ -1,6 +1,8 @@
 import type { WrapLetter } from '@/lib/api/data/wraps';
 import { WRAP_CAROUSEL_COPY as C } from '@/lib/copy/wrapCarousel';
+import { dayIcon } from '../../_parts/dayIcon';
 import { stampGlyph } from '../../_parts/stampStyle';
+import { topicIcon } from '../../_scenes/topicIcons';
 import { definePage, type CarouselRegistry } from '../types';
 import type { CarouselGround } from './CarouselPage';
 import { ArchetypePage } from './pages/ArchetypePage';
@@ -77,7 +79,7 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     ground: 'violet',
     label: C.label.rhythm,
     // A weekend favourite gets the weekend glyph (CarouselV3), a weekday the week's (V2).
-    icon: (l) => (l.figures.favouriteDay >= 6 ? 'weekend' : 'event_repeat'),
+    icon: (l) => dayIcon(l.figures.favouriteDay),
     select: selectRhythmPage,
     Component: RhythmPage,
   }),
@@ -93,7 +95,8 @@ export const CAROUSEL_2026: CarouselRegistry<WrapLetter, CarouselGround> = {
     key: 'topics',
     ground: 'mintTint',
     label: C.label.topics,
-    icon: 'description',
+    // The top topic's own glyph (CarouselV3 draws document preparation's).
+    icon: (l) => topicIcon(l.figures.topTopic?.key ?? l.figures.topics[0]?.slug ?? ''),
     select: selectTopicsPage,
     Component: TopicsPage,
   }),
