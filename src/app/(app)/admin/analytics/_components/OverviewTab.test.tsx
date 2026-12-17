@@ -463,7 +463,7 @@ describe('OverviewTab', () => {
     expect(screen.queryByText(/pts$/)).toBeNull();
   });
 
-  it('draws the seven feature cards; Explore reads "No data" with no change or sparkline', () => {
+  it('draws the eight feature cards; Explore reads "No data" with no change or sparkline', () => {
     // Explore reads PostHog: null when it isn't answering.
     const d = data();
     show({
@@ -474,7 +474,11 @@ describe('OverviewTab', () => {
     });
     const features = screen.getByRole('region', { name: 'Featured Metrics' });
     const cards = within(features).getAllByRole('button');
-    expect(cards).toHaveLength(7);
+    expect(cards).toHaveLength(8);
+    // Booked in first week sits right after Mentee activation.
+    const names = cards.map((b) => b.getAttribute('aria-label') ?? '');
+    const i = names.findIndex((n) => n.startsWith('Mentee activation'));
+    expect(names[i + 1]).toMatch(/^Booked in first week: 31%/);
     const explore = within(features).getByRole('button', {
       name: 'Explore and matching: No data. Open detail',
     });
