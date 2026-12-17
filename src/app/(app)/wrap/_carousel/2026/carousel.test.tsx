@@ -213,6 +213,24 @@ describe('page 5, rhythm', () => {
     );
     expect(line).toHaveTextContent(`${stamp.name}.`);
   });
+
+  it('one session: the day, with no count or share', () => {
+    const l = goodness();
+    const one = {
+      ...l,
+      figures: {
+        ...l.figures,
+        favouriteDay: 7,
+        favouriteDayPct: 100,
+        weekdays: [0, 0, 0, 0, 0, 0, 1],
+      },
+    };
+    renderPages(one, ['rhythm']);
+    expect(
+      screen.getByText(`${possessive(l.mentor.firstName)} session this year was on a Sunday.`),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/100%/)).not.toBeInTheDocument();
+  });
 });
 
 describe('the pages speak about the mentor, never to them', () => {

@@ -2,7 +2,7 @@ import { WRAP_CAROUSEL_COPY as C } from '@/lib/copy/wrapCarousel';
 import { cx } from '@/lib/utils/cx';
 import { weekdayName } from '@/lib/utils/format';
 import { wrap } from '@/styles/wrap';
-import { fractionOf, type RhythmView } from '../../../_scenes/2026/rhythm/rhythmFrame';
+import { fractionOf, sessionsIn, type RhythmView } from '../../../_scenes/2026/rhythm/rhythmFrame';
 import { stampDrop } from '../../../_scenes/2026/frame';
 import { WeekArt } from '../../../_scenes/2026/rhythm/RhythmScene';
 import { Stamp } from '../../../_scenes/2026/stamp/Stamp';
@@ -35,9 +35,15 @@ export function RhythmPage({ view, m, ctx }: PageProps<RhythmView>) {
         </p>
         <div className={styles.underline} aria-hidden />
         <p className={styles.share}>
-          {share.lead}
-          <span className={styles.pct}>{share.pct}</span>
-          {share.rest}
+          {sessionsIn(view.weekdays) === 1 ? (
+            C.daySingle(day, ctx.first)
+          ) : (
+            <>
+              {share.lead}
+              <span className={styles.pct}>{share.pct}</span>
+              {share.rest}
+            </>
+          )}
         </p>
       </div>
       {stamp && (

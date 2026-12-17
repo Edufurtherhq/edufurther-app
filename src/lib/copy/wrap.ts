@@ -201,6 +201,8 @@ export const WRAP_COPY = {
     `${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} months`,
   tileSignature: 'your mentor signature',
   tileDay: (pct: number) => `busiest day · ${pct}%`,
+  // One session: the day, with no count or share (owner, 17 Dec).
+  tileDaySingle: 'the day of your session',
   recapShare: 'of all mentoring time',
   tileStamps: (n: number) => (n === 1 ? 'stamp earned' : 'stamps earned'),
   tileSessions: (n: number) => (n === 1 ? 'session this year' : 'sessions this year'),

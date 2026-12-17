@@ -180,7 +180,7 @@ export function RhythmScene({ t, reduced, view, ctl }: SceneProps<RhythmView>) {
   return (
     <div className={styles.scene}>
       <div className={cx(wrap.mono, styles.kicker)}>{C.rhythmKicker}</div>
-      <p className="sr-only">{C.rhythmSaid(day)}</p>
+      <p className="sr-only">{single ? C.daySingle(day) : C.rhythmSaid(day)}</p>
       <div className={styles.answer}>
         <div
           className={styles.first}
