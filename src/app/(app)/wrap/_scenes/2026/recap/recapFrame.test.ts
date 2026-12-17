@@ -50,14 +50,20 @@ describe('recapView', () => {
       '5.0',
     ]);
     expect(v.tiles[5]?.label).toBe('busiest day · 33%');
-    // The middle tile draws the archetype's glyph, as the design does (no stamp).
+    // The middle tile draws the archetype's own drawing (owner, 17 Dec), its glyph kept as the fallback.
     expect(v.tiles[4]?.icon).toBe('anchor');
+    expect(v.tiles[4]?.mark).toEqual(goodness().content.archetype);
+    // A weekday favourite: the week's glyph; the top topic: its own glyph (LetterV2 RECAP).
+    expect(v.tiles[5]?.icon).toBe('event_repeat');
+    expect(v.tiles[7]?.icon).toBe('description');
     expect(v.keys).toEqual([1, 6, 2, 4]);
   });
 
   it('a lighter year (V3): busiest month, stamps earned, and the day stays instead', () => {
     const v = recapView(muhammad());
     expect(v.tiles[3]?.icon).toBe('trending_up');
+    // A weekend favourite: the weekend glyph (LetterV3 RECAP).
+    expect(v.tiles[5]?.icon).toBe('weekend');
     expect(v.tiles[6]?.label).toBe('stamps earned');
     expect(v.keys).toEqual([1, 5, 2, 4]);
   });

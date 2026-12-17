@@ -47,3 +47,33 @@ export function ArchetypeStamp({ archetype, decorative = false, className }: Arc
     </div>
   );
 }
+
+export type ArchetypeMarkProps = {
+  archetype: StampArchetype;
+  /** The drawing's height in px; its width follows (4:5). */
+  size: number;
+  className?: string;
+};
+
+/**
+ * The archetype's own drawing alone, in one ink (the text's colour), for a
+ * tile's corner where the design puts a glyph: the summary and contents
+ * grids show the same drawing the stamp does (owner, 17 Dec), not a symbol.
+ * The stamp's blue details cut through to the tile's ground
+ * (--archetype-cutout). Always decorative: the tile names the archetype.
+ */
+export function ArchetypeMark({ archetype, size, className }: ArchetypeMarkProps) {
+  const key = stampKey(archetype);
+  return (
+    <svg
+      width={(size * 4) / 5}
+      height={size}
+      viewBox="20 20 160 200"
+      className={cx(styles.ink, className)}
+      data-archetype={key}
+      aria-hidden
+    >
+      {ARCHETYPE_ART[key]}
+    </svg>
+  );
+}

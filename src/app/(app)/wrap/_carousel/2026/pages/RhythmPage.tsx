@@ -9,12 +9,12 @@ import { Stamp } from '../../../_scenes/2026/stamp/Stamp';
 import type { PageProps } from '../../types';
 import { riseStyle } from '../pageMotion';
 import styles from './RhythmPage.module.css';
+import { isWeekend } from '../../../_parts/dayIcon';
 
 /** The stamp at rest and flat on the page, as the design draws it: no shadow. */
 const LAID = { ...stampDrop(1), shadowAlpha: 0 };
 
 /** ISO Saturday and Sunday: a weekend favourite's stamp is gold (CarouselV3), a weekday's mint (V2). */
-const isWeekend = (iso: number) => iso >= 6;
 
 /**
  * Page 5, rhythm (CarouselV2/V3): the favourite day, its share, and stamp 3

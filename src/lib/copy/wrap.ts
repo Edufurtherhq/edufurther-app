@@ -168,6 +168,15 @@ export const WRAP_COPY = {
     fraction
       ? { lead: `${fraction} of your sessions `, pct: `(${pct}%)`, rest: ` happened on ${day}s.` }
       : { lead: '', pct: `${pct}%`, rest: ` of your sessions happened on ${day}s.` },
+  // One session in the year: said without the number (owner, 17 Dec).
+  daySingle: (day: string) => `Your session this year was on a ${day}.`,
+  // A tie at the top: the days, then why the named one takes the stamp. The
+  // server names the tied day with the most recent session (owner, 17 Dec).
+  dayTie: (days: string[], n: number) =>
+    `${new Intl.ListFormat('en-GB').format(days)} tied for your top day, with ${n === 1 ? 'one session' : `${n} sessions`} each.`,
+  dayRecent: (day: string, stamped: boolean) =>
+    stamped ? `${day} came most recently, so it takes your stamp.` : `${day} came most recently.`,
+  weekChart: (parts: string) => `Your sessions by weekday. ${parts}.`,
   makesYou: 'That makes you a…',
 
   // Recap (the year at a glance).

@@ -5,6 +5,7 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import type { SceneProps } from '../../../_engine/types';
+import { ArchetypeMark } from '../../../_parts/ArchetypeStamp';
 import { WrapSeal } from '../../../_parts/WrapSeal';
 import { Confetti } from '../shared/Confetti';
 import { recapFrame } from './recapFrame';
@@ -64,7 +65,11 @@ export function RecapScene({ t, reduced, view }: SceneProps<RecapView>) {
               }}
             >
               <span className={styles.tileBody}>
-                <Icon name={tile.icon} size={arch ? 40 : 18} />
+                {tile.mark ? (
+                  <ArchetypeMark archetype={tile.mark} size={48} className={styles.mark} />
+                ) : (
+                  <Icon name={tile.icon} size={arch ? 40 : 18} />
+                )}
                 <span>
                   <span
                     className={cx(

@@ -54,3 +54,30 @@
   font-size: var(--wrap-text-9);
   font-weight: 500;
 }
+
+/* ArchetypeMark: the drawing in one ink, on a tile. The light paints take the
+   text colour, the pale blue a lighter wash of it, and the face blue's details
+   cut through to the tile's ground. */
+.ink {
+  display: block;
+  overflow: visible;
+}
+.ink .fW,
+.ink .fG,
+.ink .fGd {
+  fill: currentColor;
+}
+.ink .fPb {
+  fill: currentColor;
+  fill-opacity: 0.5;
+}
+.ink .fB {
+  fill: var(--archetype-cutout, transparent);
+}
+.ink .sW,
+.ink .sG {
+  stroke: currentColor;
+}
+.ink .sB {
+  stroke: var(--archetype-cutout, transparent);
+}

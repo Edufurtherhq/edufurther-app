@@ -8,6 +8,7 @@ import { cx } from '@/lib/utils/cx';
 import { wrap } from '@/styles/wrap';
 import { GROUND_TONE } from '../../../_engine/grounds';
 import grounds from '../../../_engine/grounds.module.css';
+import { ArchetypeMark } from '../../../_parts/ArchetypeStamp';
 import type { SceneProps } from '../../../_engine/types';
 import { Confetti } from '../shared/Confetti';
 import { BREAK_LINES, CONTENTS_REST_T, contentsFrame, tileAt } from './contentsFrame';
@@ -151,7 +152,11 @@ export function ContentsScene({ t, reduced, view, ctl }: SceneProps<ContentsView
                 aria-hidden
               />
               <span className={styles.tileIcon} style={{ opacity: tf.labels }}>
-                <Icon name={tile.icon} size={32} filled={tile.key === 'rating'} />
+                {tile.mark ? (
+                  <ArchetypeMark archetype={tile.mark} size={40} className={styles.mark} />
+                ) : (
+                  <Icon name={tile.icon} size={32} filled={tile.key === 'rating'} />
+                )}
               </span>
               <span className={cx(wrap.head, styles.tileLabel)} style={{ opacity: tf.labels }}>
                 {tile.label}

@@ -144,6 +144,10 @@
 .tile[data-tone='dark'] {
   color: var(--white);
 }
+/* The archetype's tile (navy ground): its drawing's blue details cut through to the navy. */
+.mark {
+  --archetype-cutout: var(--navy-900);
+}
 .first {
   z-index: 5;
 }
