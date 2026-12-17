@@ -28,9 +28,12 @@ const q1 = (delivered: number): Minutes => {
     year: { year: 2027, target: 100000, delivered, expectedByNow: 5600, onPace },
   };
 };
-const withMinutes = (m: Minutes): Overview => {
+/** The 2027 sample seen on 10 Feb 2027 (the window ends then), or later with `today`. */
+const withMinutes = (m: Minutes, today = '2027-02-10'): Overview => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(`${today}T12:00:00Z`));
   const d = data();
-  return { ...d, minutes: { ...m, series: d.minutes!.series } };
+  return { ...d, to: '2027-02-10', minutes: { ...m, series: d.minutes!.series } };
 };
 
 const show = (
@@ -56,6 +59,8 @@ const show = (
   );
 
 describe('OverviewTab', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('without minutes: completed sessions lead, with their change, the previous period and the trend', () => {
     const { container } = show(noMinutes(data()));
     const ns = screen.getByRole('region', { name: 'Platform North Star' });
@@ -170,6 +175,19 @@ describe('OverviewTab', () => {
     expect(within(ns).getByText('Average minutes per session').nextSibling).toHaveTextContent(
       'No data',
     );
+  });
+
+  it('a window that ended in an earlier quarter names its periods and measures the pace on its last day', () => {
+    show(withMinutes(q1(5100), '2027-05-20'));
+    const ns = screen.getByRole('region', { name: 'Platform North Star' });
+    expect(within(ns).getByRole('heading', { level: 3, name: 'Q1 2027' })).toBeInTheDocument();
+    // Still 2027: the year is the current one.
+    expect(within(ns).getByRole('heading', { level: 3, name: 'This year' })).toBeInTheDocument();
+    expect(within(ns).queryByRole('heading', { name: 'This quarter' })).toBeNull();
+    expect(within(ns).getByText('1 Jan to 31 Mar')).toBeInTheDocument();
+    expect(within(ns).getAllByText('Expected by 10 Feb: 5,600 (500 short)')).toHaveLength(2);
+    expect(within(ns).queryByText(/Expected by now/)).toBeNull();
+    expect(within(ns).getByText(/where we should be by 10 Feb\./)).toBeInTheDocument();
   });
 
   it('a target with no expected-by-now yet: the figures, no bar, never "No target"', () => {

@@ -100,11 +100,14 @@ function TargetRow({
   range,
   t,
   year,
+  by,
 }: {
   title: string;
   range: string;
   t: MinutesTarget;
   year: number;
+  /** The day the pace is measured at, when it isn't today. */
+  by: string | null;
 }) {
   const delivered = formatCount(t.delivered);
   return (
@@ -125,7 +128,7 @@ function TargetRow({
             width={(t.delivered / t.target) * 100}
             marker={{
               at: (t.expectedByNow / t.target) * 100,
-              tip: M.expected(formatCount(t.expectedByNow)),
+              tip: M.expected(formatCount(t.expectedByNow), by),
             }}
             label={M.bar(
               delivered,
@@ -133,6 +136,7 @@ function TargetRow({
               Math.round((t.delivered / t.target) * 100),
               formatCount(t.expectedByNow),
               t.onPace,
+              by,
             )}
           />
           <div className={styles.targetFigures}>
@@ -146,7 +150,7 @@ function TargetRow({
             </span>
           </div>
           <span className={styles.expected}>
-            {M.expected(formatCount(t.expectedByNow))}
+            {M.expected(formatCount(t.expectedByNow), by)}
             {!t.onPace &&
               t.expectedByNow > t.delivered &&
               M.short(formatCount(t.expectedByNow - t.delivered))}
@@ -157,29 +161,44 @@ function TargetRow({
   );
 }
 
-/** This quarter and This year against their targets, and what the minutes count. */
-function MinutesTargets({ minutes }: { minutes: Minutes }) {
+/** Today in the browser's zone, as YYYY-MM-DD. */
+const localToday = () => new Date().toLocaleDateString('en-CA');
+
+/**
+ * The quarter and year holding the window's last day against their targets.
+ * "This quarter" only while today is in it; the pace reads "by now" only when
+ * the window ends today, else by its last day.
+ */
+function MinutesTargets({ minutes, windowEnd }: { minutes: Minutes; windowEnd: string }) {
   const q = minutes.quarter;
+  const y = minutes.year;
   const [year, n] = q.label.split('-Q');
+  const today = localToday();
+  const by = windowEnd < today ? dayMonth(windowEnd) : null;
+  const qNow = q.first <= today && today <= q.last;
+  const yNow = today.startsWith(`${y.year}-`);
+  const name = `Q${n} ${year}`;
   return (
     <>
       <div className={styles.targets}>
         <TargetRow
-          title={M.quarter}
-          range={M.quarterRange(`Q${n} ${year}`, dayMonth(q.first), dayMonth(q.last))}
+          title={M.quarterTitle(qNow, name)}
+          range={M.quarterRange(qNow, name, dayMonth(q.first), dayMonth(q.last))}
           t={q}
           year={Number(year)}
+          by={by}
         />
         <TargetRow
-          title={M.year}
-          range={M.yearRange(minutes.year.year)}
-          t={minutes.year}
-          year={minutes.year.year}
+          title={M.yearTitle(yNow, y.year)}
+          range={M.yearRange(yNow, y.year)}
+          t={y}
+          year={y.year}
+          by={by}
         />
       </div>
       <p className={styles.note}>
         <Icon name="info" size={16} className={styles.noteIcon} />
-        {M.note(hasBar(q) || hasBar(minutes.year))}
+        {M.note(hasBar(q) || hasBar(y), by)}
       </p>
     </>
   );
@@ -466,7 +485,7 @@ export function OverviewTab({
           />
         )}
         <SubTiles subs={subs} compare={compare} />
-        {!active && mins && <MinutesTargets minutes={mins} />}
+        {!active && mins && <MinutesTargets minutes={mins} windowEnd={data.to} />}
         {active && (
           <p className={styles.note}>
             <Icon name="info" size={16} className={styles.noteIcon} />

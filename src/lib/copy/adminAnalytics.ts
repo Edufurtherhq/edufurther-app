@@ -117,21 +117,35 @@ export const OVERVIEW = {
       } from ${first.toLocaleString('en-US')} to ${last.toLocaleString('en-US')}`,
     quarter: 'This quarter',
     year: 'This year',
-    quarterRange: (quarter: string, first: string, last: string) =>
-      `${quarter} · ${first} to ${last}`,
-    yearRange: (year: number) => `${year} · 1 Jan to 31 Dec`,
+    /** A window that ends in an earlier period names it, so an old verdict never reads as today's. */
+    quarterTitle: (current: boolean, quarter: string) => (current ? 'This quarter' : quarter),
+    yearTitle: (current: boolean, year: number) => (current ? 'This year' : String(year)),
+    quarterRange: (current: boolean, quarter: string, first: string, last: string) =>
+      current ? `${quarter} · ${first} to ${last}` : `${first} to ${last}`,
+    yearRange: (current: boolean, year: number) =>
+      current ? `${year} · 1 Jan to 31 Dec` : '1 Jan to 31 Dec',
     of: (target: string) => ` of ${target} minutes`,
     onPace: 'On pace',
     behind: 'Behind pace',
-    expected: (n: string) => `Expected by now: ${n}`,
+    /** `by`: the window's last day when it isn't today; the pace is measured there. */
+    expected: (n: string, by: string | null) => `Expected by ${by ?? 'now'}: ${n}`,
     short: (n: string) => ` (${n} short)`,
-    bar: (delivered: string, target: string, pct: number, expected: string, onPace: boolean) =>
-      `${delivered} of ${target} minutes, ${pct}%. Expected by now ${expected}. ${onPace ? 'On pace' : 'Behind pace'}.`,
+    bar: (
+      delivered: string,
+      target: string,
+      pct: number,
+      expected: string,
+      onPace: boolean,
+      by: string | null,
+    ) =>
+      `${delivered} of ${target} minutes, ${pct}%. Expected by ${by ?? 'now'} ${expected}. ${onPace ? 'On pace' : 'Behind pace'}.`,
     /** A year with no targets (all of 2026); targets start in 2027. */
     noTarget: (year: number) =>
       ` minutes delivered. No target for ${year}${year < 2027 ? ': targets start in 2027' : ''}.`,
-    note: (bars: boolean) =>
-      `Minutes of completed sessions that started in the period.${bars ? ' The line on each bar is where we should be by now.' : ''}`,
+    note: (bars: boolean, by: string | null) =>
+      `Minutes of completed sessions that started in the period.${
+        bars ? ` The line on each bar is where we should be by ${by ?? 'now'}.` : ''
+      }`,
   },
   /**
    * The start comes from the server (`active_members.history_from`): it
