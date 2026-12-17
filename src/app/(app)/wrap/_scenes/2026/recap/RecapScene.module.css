@@ -193,9 +193,11 @@
   top: 0;
 }
 /* Tracking that differs from the shared wrap type (wrap.disp / wrap.mono),
-   one class more specific so stylesheet order can't undo it. */
+   one class more specific so stylesheet order can't undo it. The tile
+   numbers keep the font's own spacing: tighter, repeated digits touch
+   ("22", "33.6%"; owner, 17 Dec). */
 .tile .stat {
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 /* ── Wide (wide-screen PR 1, _shell/
