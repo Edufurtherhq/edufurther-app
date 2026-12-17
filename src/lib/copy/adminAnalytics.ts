@@ -274,6 +274,45 @@ export const SESSIONS = {
     creditExpiryRate: 'Credit expiry rate',
   },
   verdict: { good: 'Better', bad: 'Worse' },
+  // The three questions (Admin Analytics.dc.html `sessLayout=question`, owner 17 Dec 2026).
+  delivery: {
+    heading: 'Did booked sessions happen?',
+    hint: 'Sessions due in this period and how many went ahead. A moved session is not a miss.',
+    rate: 'Delivery rate',
+    due: 'Sessions due',
+    delivered: 'Went ahead',
+    onTarget: (target: number, quarter: string) =>
+      `On target: ${target}% or less missed (${quarter})`,
+    offTarget: (target: number, quarter: string) =>
+      `Off target: more than ${target}% missed (${quarter})`,
+    target: (target: number, quarter: string) => `Target: ${target}% or less missed (${quarter})`,
+    noTarget: (year: string) =>
+      Number(year) < 2027
+        ? `No target for ${year}: targets start in 2027.`
+        : `No target for ${year}.`,
+    missedHeading: 'Why sessions were missed',
+    missed: {
+      menteeAbsent: 'Mentee didn’t join',
+      mentorAbsent: 'Mentor didn’t join',
+      lateCancelMentee: 'Mentee cancelled late',
+      lateCancelMentor: 'Mentor cancelled late',
+      expired: 'Expired with no reply',
+      unrecorded: 'Not recorded who missed',
+      bothAbsent: 'Neither joined',
+    },
+    missedTip: (label: string, n: string, total: string) => `${label}: ${n} of ${total} missed`,
+    missedNote: (total: string) =>
+      `Missed sessions due in this period, by reason. ${total} in all.`,
+  },
+  answered: {
+    heading: 'Do requests get answered?',
+    hint: 'Booking requests made in this period.',
+  },
+  quality: {
+    heading: 'Were sessions good?',
+    hint: 'Sessions that went ahead in this period.',
+    bookedAgain: 'Booked again within 60 days',
+  },
 } as const;
 
 // ---- Supply -----------------------------------------------------------------

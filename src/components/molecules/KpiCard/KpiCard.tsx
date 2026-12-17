@@ -27,8 +27,11 @@ type Common = {
    * arriving later doesn't push everything below the card down (CLS).
    */
   trendPending?: boolean;
-  /** A plain line under the figure, not a trend (Admin Analytics.dc.html Credits: "56% of granted"). */
-  note?: string;
+  /**
+   * A line under the figure, not a trend (Admin Analytics.dc.html Credits: "56% of granted").
+   * With an icon and a tone it reads as a status (Sessions: "On target: 35% or less missed").
+   */
+  note?: string | KpiTrend;
   /** Colours the figure: warning (amber) or danger (red), as the Missed tile does. */
   valueTone?: 'warning' | 'danger';
   /**
@@ -142,7 +145,13 @@ function Figure({
           {trend.text}
         </span>
       )}
-      {note && <span className={styles.note}>{note}</span>}
+      {typeof note === 'string' && <span className={styles.note}>{note}</span>}
+      {note && typeof note !== 'string' && (
+        <span className={cx(styles.note, styles.status, styles[note.tone])}>
+          {note.icon && <Icon name={note.icon} size={16} />}
+          {note.text}
+        </span>
+      )}
       {link &&
         ('href' in link ? (
           <Link href={link.href} prefetch={false} className={styles.link}>
