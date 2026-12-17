@@ -259,6 +259,7 @@ function overview(c: Ctx): WireOverview {
       rate('mentor_supply', 58, null, null, 3),
       rate('invites', 27, 24, scale(c, 12), 4),
       rate('mentee_activation', 22, 19, null, 5),
+      rate('mentee_first_booking', 31, 27, null, 7),
       rate('mentor_activation', 46, 41, scale(c, 9), 6),
     ],
   };

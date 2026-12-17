@@ -233,6 +233,12 @@ export const FEATURES: Record<
     def: 'New mentees with a session within 14 days',
     opens: 'funnels',
   },
+  // Owner, 17 Dec 2026; migrated accounts left out (backend).
+  mentee_first_booking: {
+    name: 'Booked in first week',
+    def: 'New mentees who sent a booking request within 7 days of signing up',
+    opens: 'funnels',
+  },
   mentor_activation: {
     name: 'Mentor activation',
     def: 'Approved mentors bookable within 7 days',
