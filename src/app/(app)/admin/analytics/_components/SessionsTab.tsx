@@ -122,6 +122,7 @@ const MISSED: MissedReason[] = [
 
 function Delivered({ d, to, compare }: { d: Delivery; to: string; compare: boolean }) {
   const c = SESSIONS.delivery;
+  // A count not sent reads "No data", never 0; it adds nothing to the bars or the total.
   const rows = MISSED.map((key) => ({ key, n: d.missed[key].value ?? 0 })).sort(
     (a, b) => b.n - a.n,
   );
@@ -155,7 +156,7 @@ function Delivered({ d, to, compare }: { d: Delivery; to: string; compare: boole
               tip: c.missedTip(label, formatCount(n), formatCount(total)),
               value: (
                 <span className={styles.missedValue}>
-                  {formatCount(n)}
+                  {orNoData(d.missed[key].value, formatCount)}
                   {change && <ChangeText change={change} />}
                 </span>
               ),

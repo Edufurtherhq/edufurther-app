@@ -164,6 +164,24 @@ describe('SessionsTab by question', () => {
     expect(card(good, 'Reports')).toHaveTextContent('2+1');
   });
 
+  it('a missed count not sent reads "No data", not 0', () => {
+    const d = sessions().delivery!;
+    render(
+      <SessionsTab
+        data={withDelivery({
+          missed: { ...d.missed, unrecorded: { value: null, previous: null } },
+        })}
+        compare={false}
+      />,
+    );
+    expect(screen.getByText('Not recorded who missed').parentElement).toHaveTextContent(
+      'Not recorded who missedNo data',
+    );
+    expect(
+      screen.getByText('Missed sessions due in this period, by reason. 32 in all.'),
+    ).toBeInTheDocument();
+  });
+
   it('with nothing missed draws empty bars and says 0 in all', () => {
     const d = sessions().delivery!;
     const none = Object.fromEntries(

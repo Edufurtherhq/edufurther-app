@@ -183,10 +183,15 @@
   font-weight: var(--weight-semibold);
   color: var(--ink-900);
 }
-/* Phones: the topic names' 180px column would squeeze the bar to nothing. */
+/* Phones: the topic names' 180px column, and the missed reasons' 150px and
+   88px, would squeeze the bar to nothing. */
 @media (max-width: 479px) {
   .mix {
     --bar-label: 110px;
+  }
+  .missed {
+    --bar-label: 110px;
+    --bar-value: 64px;
   }
 }
 
