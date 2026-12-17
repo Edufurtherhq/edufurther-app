@@ -388,6 +388,8 @@ function supply(c: Ctx): WireSupply {
       bookable: 64,
       sessions_per_mentor: 5.2,
       top_share: 46,
+      active_previous: c.compare ? scale(c, 38) : null,
+      top_share_previous: c.compare ? 49 : null,
       quarter: activeQuarter(c.window.to, scale(c, 41)),
     },
   };

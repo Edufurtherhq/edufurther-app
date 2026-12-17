@@ -335,12 +335,12 @@ export type Supply = AnalyticsHead & {
 };
 
 export type SupplyMentors = {
-  /** Mentors with a completed session in the window. */
-  active: number;
+  /** Mentors with a completed session in the window; previous only when comparing. */
+  active: Metric;
   /** Taking bookings now. */
   bookable: number;
-  /** The ten busiest mentors' share of minutes, %; null with no minutes. */
-  topShare: number | null;
+  /** The ten busiest mentors' share of minutes, %; null with no minutes. Lower is better. */
+  topShare: Metric;
   /** The quarter holding the window's last day: active so far against its target. */
   quarter: {
     label: string;
@@ -368,9 +368,9 @@ export const toSupply = (w: WireSupply): Supply => ({
   byHelpArea: w.by_help_area?.map(toPlace) ?? null,
   mentors: w.mentors
     ? {
-        active: w.mentors.active,
+        active: { value: w.mentors.active, previous: w.mentors.active_previous ?? null },
         bookable: w.mentors.bookable,
-        topShare: w.mentors.top_share,
+        topShare: { value: w.mentors.top_share, previous: w.mentors.top_share_previous ?? null },
         quarter: {
           label: w.mentors.quarter.label,
           active: w.mentors.quarter.active,

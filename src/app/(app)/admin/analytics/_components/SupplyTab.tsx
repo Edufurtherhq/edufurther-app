@@ -5,9 +5,9 @@ import { KpiCard, type KpiTrend } from '@/components/molecules/KpiCard/KpiCard';
 import { SegmentedControl } from '@/components/molecules/SegmentedControl/SegmentedControl';
 import type { Supply, SupplyMentors } from '@/lib/api/data/adminAnalytics';
 import { noTargetLine, SUPPLY } from '@/lib/copy/adminAnalytics';
-import { formatRate } from '@/lib/utils/analytics';
+import { changeWhen, formatRate } from '@/lib/utils/analytics';
 import { formatCount } from '@/lib/utils/format';
-import { BarRows, cardGrid, DataTable, orNoData, Panel, Section, TwoCol } from './parts';
+import { BarRows, cardGrid, DataTable, kpiTrend, orNoData, Panel, Section, TwoCol } from './parts';
 import { quarterName, rankPlaces, steps } from './tabModels';
 import styles from './tabs.module.css';
 
@@ -20,7 +20,7 @@ export const isSupplyEmpty = (d: Supply) =>
   d.byCountry.length === 0 &&
   d.bySchool.length === 0 &&
   // Bookable mentors and help areas are "now", whatever the window: not counted.
-  !d.mentors?.active;
+  !d.mentors?.active.value;
 
 /** Active mentors against the quarter's target (owner, 17 Dec 2026: one line). */
 function activeStatus(m: SupplyMentors, windowEnd: string): KpiTrend {
@@ -38,7 +38,15 @@ function activeStatus(m: SupplyMentors, windowEnd: string): KpiTrend {
 }
 
 /** Who can be booked now, who delivered, and how much rests on the top 10 (decision 386). */
-function MentorTiles({ m, windowEnd }: { m: SupplyMentors; windowEnd: string }) {
+function MentorTiles({
+  m,
+  windowEnd,
+  compare,
+}: {
+  m: SupplyMentors;
+  windowEnd: string;
+  compare: boolean;
+}) {
   return (
     <div className={cardGrid}>
       <KpiCard
@@ -50,15 +58,17 @@ function MentorTiles({ m, windowEnd }: { m: SupplyMentors; windowEnd: string }) 
       <KpiCard
         size="sm"
         label={SUPPLY.active}
-        value={formatCount(m.active)}
+        value={formatCount(m.active.value ?? 0)}
+        trend={kpiTrend(changeWhen(compare, m.active, 'count'))}
         status={activeStatus(m, windowEnd)}
         note={SUPPLY.activeNote}
       />
       <KpiCard
         size="sm"
         label={SUPPLY.topShare}
-        value={orNoData(m.topShare, formatRate)}
-        note={SUPPLY.topShareNote(formatCount(m.active))}
+        value={orNoData(m.topShare.value, formatRate)}
+        trend={kpiTrend(changeWhen(compare, m.topShare, 'rate', false))}
+        note={SUPPLY.topShareNote(formatCount(m.active.value ?? 0))}
       />
     </div>
   );
@@ -69,7 +79,7 @@ function MentorTiles({ m, windowEnd }: { m: SupplyMentors; windowEnd: string }) 
  * bookable, then demand and supply by country or school. No highlight on a
  * place short of mentors (founder, 9 Nov).
  */
-export function SupplyTab({ data }: { data: Supply }) {
+export function SupplyTab({ data, compare }: { data: Supply; compare: boolean }) {
   const [by, setBy] = useState<Place>('country');
   const cohort = steps(
     (['applied', 'approved', 'listed', 'bookable'] as const).map((key) => ({
@@ -88,7 +98,7 @@ export function SupplyTab({ data }: { data: Supply }) {
   const days = data.medianReviewDays === null ? null : data.medianReviewDays.toFixed(1);
   return (
     <Section title={SUPPLY.heading} source="db">
-      {data.mentors && <MentorTiles m={data.mentors} windowEnd={data.to} />}
+      {data.mentors && <MentorTiles m={data.mentors} windowEnd={data.to} compare={compare} />}
       <TwoCol>
         <Panel title={SUPPLY.cohortHeading} note={SUPPLY.cohortNote(days, data.unlisted)}>
           <BarRows
