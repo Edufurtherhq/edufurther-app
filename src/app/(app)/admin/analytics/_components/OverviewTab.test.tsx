@@ -558,4 +558,15 @@ describe('OverviewTab', () => {
       }),
     ).toBe(false);
   });
+
+  it('leaves out a feature card the backend added before its words exist', () => {
+    const d = data();
+    const unknown = {
+      ...d.features[0]!,
+      key: 'not_yet_named',
+    } as unknown as (typeof d.features)[number];
+    show({ ...d, features: [...d.features, unknown] });
+    const features = screen.getByRole('region', { name: 'Featured Metrics' });
+    expect(within(features).getAllByRole('button')).toHaveLength(d.features.length);
+  });
 });
