@@ -57,6 +57,13 @@
 .action:hover {
   border-color: var(--blue-300);
 }
+/* A toggle that is on (Admin Sessions' status tile): a blue border, doubled
+   inside so the card doesn't grow. */
+.pressed,
+.pressed:hover {
+  border-color: var(--blue-500);
+  box-shadow: inset 0 0 0 1px var(--blue-500);
+}
 .action:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
@@ -123,6 +130,9 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-1);
+}
+.noteWarning {
+  color: var(--warning-text);
 }
 .lg .note {
   text-wrap: pretty;

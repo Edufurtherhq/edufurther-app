@@ -4,6 +4,8 @@
  * content; only the frame, the page and the fixed lines the design draws live
  * here. Scenes add their lines as they land.
  */
+import { COPY_TEXT } from './copyText';
+
 export const PLATFORM_WRAP_COPY = {
   /** The tab title and the share card's title. */
   title: (year: number) => `EduFurther ${year} Wrapped`,
@@ -27,8 +29,8 @@ export const PLATFORM_WRAP_COPY = {
   share: 'Share',
   shareText: (year: number) =>
     `EduFurther’s ${year}, wrapped: the mentors, the mentees and the sessions.`,
-  shareCopied: 'Link copied',
-  shareFailed: 'Couldn’t copy the link. Try again.',
+  shareCopied: COPY_TEXT.linkCopied,
+  shareFailed: COPY_TEXT.linkFailed,
   /** The public page's closing button for a visitor (PRD 32: to /explore). */
   findMentor: 'Find a mentor',
   // The link preview image (opengraph-image): figures only, never a name.

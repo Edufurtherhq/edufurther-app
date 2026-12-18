@@ -10,7 +10,7 @@ describe('CopyLinkButton', () => {
     const user = userEvent.setup();
     const write = vi.fn().mockResolvedValue(undefined);
     clip(write);
-    render(<CopyLinkButton label="Copy share link for SOP" url="https://x.test/m?book=a" />);
+    render(<CopyLinkButton label="Copy share link for SOP" text="https://x.test/m?book=a" />);
     await user.click(screen.getByRole('button', { name: 'Copy share link for SOP' }));
     expect(write).toHaveBeenCalledWith('https://x.test/m?book=a');
     expect(await screen.findByRole('status')).toHaveTextContent('Link copied');
@@ -22,7 +22,7 @@ describe('CopyLinkButton', () => {
     const user = userEvent.setup();
     clip(() => Promise.reject(new Error('denied')));
     const onCopied = vi.fn();
-    render(<CopyLinkButton label="Copy share link for SOP" url="u" onCopied={onCopied} />);
+    render(<CopyLinkButton label="Copy share link for SOP" text="u" onCopied={onCopied} />);
     await user.click(screen.getByRole('button', { name: 'Copy share link for SOP' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Couldn’t copy. Try again.');
     expect(onCopied).not.toHaveBeenCalled();
@@ -32,9 +32,29 @@ describe('CopyLinkButton', () => {
     const user = userEvent.setup();
     clip(vi.fn().mockResolvedValue(undefined));
     const onCopied = vi.fn();
-    render(<CopyLinkButton label="Copy share link for SOP" url="u" onCopied={onCopied} />);
+    render(<CopyLinkButton label="Copy share link for SOP" text="u" onCopied={onCopied} />);
     await user.click(screen.getByRole('button', { name: 'Copy share link for SOP' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Link copied');
     expect(onCopied).toHaveBeenCalledOnce();
+  });
+  it('copies any text with its own glyph and words (Admin Sessions’ ID)', async () => {
+    const user = userEvent.setup();
+    const write = vi.fn().mockResolvedValue(undefined);
+    clip(write);
+    render(
+      <CopyLinkButton
+        label="Copy session ID"
+        text="3f2a9b1c-5d4e-4f60-8a7b-1c2d3e4f5a6b"
+        icon="content_copy"
+        title="Copy session ID"
+        copiedText="Session ID copied"
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Copy session ID' });
+    expect(button).toHaveAttribute('title', 'Copy session ID');
+    expect(button).toHaveTextContent('content_copy');
+    await user.click(button);
+    expect(write).toHaveBeenCalledWith('3f2a9b1c-5d4e-4f60-8a7b-1c2d3e4f5a6b');
+    expect(await screen.findByRole('status')).toHaveTextContent('Session ID copied');
   });
 });

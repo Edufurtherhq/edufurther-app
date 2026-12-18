@@ -6,6 +6,7 @@
  * promise (a booking spends a credit).
  */
 
+import { COPY_TEXT } from './copyText';
 import { withProfileVia } from '@/lib/utils/mentorPath';
 
 /** The message, mentor's own share or anyone else's. The link follows it. */
@@ -47,7 +48,7 @@ export const MENTOR_SHARE_COPY = {
         url: withProfileVia(url, 'share'),
       }),
       copyLabel: 'Copy link',
-      copiedLabel: 'Link copied',
+      copiedLabel: COPY_TEXT.linkCopied,
     }) as const,
   /** The link preview (og: lines and opengraph-image). */
   preview: {

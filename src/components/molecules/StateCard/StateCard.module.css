@@ -22,3 +22,26 @@
   justify-content: center;
   gap: var(--space-3);
 }
+/* compact: an admin drawer's failed read (Admin.dc.html mentor drawer). */
+.compact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.compactTitle,
+.compactBody {
+  margin: 0;
+  font-size: var(--text-p-sm);
+}
+.compactTitle {
+  font-weight: var(--weight-semibold);
+}
+.compactBody {
+  color: var(--ink-600);
+}
+.compactActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

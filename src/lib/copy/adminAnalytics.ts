@@ -11,6 +11,7 @@ import type {
 } from '@/lib/api/data/adminAnalytics';
 import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendingAnalytics';
 import { STAGE_LABELS } from '@/lib/utils/sessionTypeDraft';
+import { SESSION_STATUS_LABELS } from './adminSessions';
 
 /** A year without targets (all of 2026); quarter targets start in 2027. */
 export const noTargetLine = (year: string) =>
@@ -266,12 +267,13 @@ export const SESSIONS = {
     reports: 'Reports',
   },
   outcomesHeading: 'How requests end',
+  // The words every screen uses for a session's status (members' and the tracker's).
   outcomes: {
-    completed: 'Completed',
-    cancelled: 'Cancelled',
-    expired: 'Expired',
-    noShow: 'No-show',
-    declined: 'Declined',
+    completed: SESSION_STATUS_LABELS.completed,
+    cancelled: SESSION_STATUS_LABELS.cancelled,
+    expired: SESSION_STATUS_LABELS.expired,
+    noShow: SESSION_STATUS_LABELS.noShow,
+    declined: SESSION_STATUS_LABELS.declined,
   },
   outcomeTip: (label: string, pct: string, n: string) => `${label}: ${pct} of requests (${n})`,
   outcomesNote: 'Share of requests made in this period.',

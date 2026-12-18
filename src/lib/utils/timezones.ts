@@ -110,6 +110,12 @@ function minutesOf(offset: string): number {
 /** "Lagos (WAT)", "Toronto (EDT)", or the city alone when there's no short name. */
 export const zoneLabel = (id: string): string => labelAt(ALIASES[id] ?? id, new Date());
 
+/** "WAT", "GMT", "EST" at that instant; the offset ("GMT+3") where Intl has no short name. */
+export function zoneAbbr(id: string, at = new Date()): string {
+  const zone = ALIASES[id] ?? id;
+  return AFRICAN_ABBR[zone] ?? tzPart(zone, 'short', at);
+}
+
 function labelAt(id: string, at: Date): string {
   if (LABELS[id]) return LABELS[id];
   const short = tzPart(id, 'short', at);
