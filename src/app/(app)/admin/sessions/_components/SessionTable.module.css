@@ -19,7 +19,7 @@
 .phoneOnly {
   display: none;
 }
-/* Phones: line 1 is the title and the last column's text, line 2 the pair,
+/* Phones: line 1 is the title and the status (or, under one status, its detail), line 2 the pair,
    line 3 the date and short id. */
 @media (max-width: 767px) {
   .phoneOnly {

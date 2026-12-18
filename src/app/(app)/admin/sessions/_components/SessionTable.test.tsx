@@ -65,6 +65,16 @@ describe('SessionTable', () => {
     expect(c[3]).toBe('Thu, Dec 17, 4:00 pm');
   });
 
+  it('a phone card shows the status under All, and the status’s detail under one tile', () => {
+    const pending = rowsByStatus().slice(0, 1);
+    const line1 = () => screen.getAllByRole('button', { expanded: false })[0]!.parentElement!;
+    const { unmount } = renderTable({ rows: pending });
+    expect(within(line1()).getByText('Awaiting approval')).toBeInTheDocument();
+    unmount();
+    renderTable({ rows: pending, statusFilter: 'pending' });
+    expect(within(line1()).queryByText('Awaiting approval')).not.toBeInTheDocument();
+  });
+
   it('the last column’s header follows the status filter', () => {
     const { rerender } = renderTable({ statusFilter: 'pending', rows: rowsByStatus().slice(0, 1) });
     expect(screen.getByRole('columnheader', { name: 'Waiting' })).toBeInTheDocument();

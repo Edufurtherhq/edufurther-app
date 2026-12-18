@@ -3,8 +3,14 @@
  * and drawer show. Reviewed against the ux-writer rules (plain words, sentence
  * case, no em dashes).
  */
-import type { AttendanceStatus, SessionActor, SessionStatus } from '@/lib/api/data/adminSessions';
+import type {
+  AttendanceStatus,
+  SessionActor,
+  SessionSort,
+  SessionStatus,
+} from '@/lib/api/data/adminSessions';
 import { RESPOND_SOON_MIN } from '@/lib/utils/bookings';
+import { plural } from './admin';
 import { STATUS_WORDS } from './bookings';
 
 export const SESSIONS_PAGE = {
@@ -30,7 +36,56 @@ export const SESSION_TILES = {
   aria: (label: string, count: number, note?: string) =>
     `${label}: ${count}${note ? `. ${note}` : ''}`,
   expireSoon: (n: number) => `${n} expire within ${RESPOND_SOON_MIN / 60} h`,
-  today: (n: number) => `${n} today`,
+  /** The server's starting_soon: confirmed and starting within 24 hours. */
+  startingSoon: (n: number) => `${n} start within 24 h`,
+} as const;
+
+/** The filter row: search, the session's date and the sort. */
+export const SESSION_FILTERS = {
+  group: 'Search, filter and sort sessions',
+  search: { label: 'Search', placeholder: 'Name, email or session ID' },
+  date: {
+    label: 'Session date',
+    options: {
+      all: 'Any time',
+      today: 'Today',
+      next7: 'Next 7 days',
+      last7: 'Last 7 days',
+      last30: 'Last 30 days',
+    },
+  },
+  sort: {
+    label: 'Sort',
+    options: {
+      newest_booking: 'Newest booking',
+      oldest_booking: 'Oldest booking',
+      waiting_longest: 'Waiting longest',
+      starts_soonest: 'Starts soonest',
+    } satisfies Record<SessionSort, string>,
+  },
+  count: (shown: number, total: number) =>
+    shown >= total ? plural(total, 'session') : `Showing ${shown} of ${total}`,
+  clear: 'Clear filters',
+} as const;
+
+export const SESSION_STATES = {
+  empty: { title: 'No sessions yet', body: 'Sessions show up here once a mentee books one.' },
+  noMatch: {
+    title: 'No sessions match these filters',
+    body: 'Change or clear the filters to see more.',
+  },
+  noId: {
+    title: 'No session has this ID',
+    body: 'Check the ID, or search by a name or email instead.',
+  },
+  error: {
+    title: 'We couldn’t load sessions',
+    body: 'Check your connection and try again.',
+    retry: 'Try again',
+  },
+  moreFailed: 'We couldn’t load more sessions.',
+  linkFailed: 'We couldn’t open that session. Find it in the list.',
+  linkMissing: 'No session has that ID. Find it in the list.',
 } as const;
 
 export const SESSION_TABLE = {
@@ -94,11 +149,14 @@ export const SESSION_EVENTS = {
   afterRequest: (span: string) => `${span} after the request`,
   from: (when: string) => `From ${when}`,
   stayed: (span: string) => `Stayed ${span}`,
+  /** On their Join while the room still has them, before a stay is finished. */
+  inRoomNow: 'In the room now',
   quoted: (text: string) => `“${text}”`,
 } as const;
 
 export const SESSION_DRAWER = {
   timeline: 'What happened',
+  answers: 'Booking answers',
   people: 'People',
   idLabel: 'Session ID',
   copyId: 'Copy session ID',
@@ -117,4 +175,6 @@ export const SESSION_DRAWER = {
   loadFailed: 'We couldn’t load this session',
   loadFailedBody: 'Check your connection and try again.',
   retry: 'Try again',
+  missing: 'No session has this ID',
+  missingBody: 'It may have been removed. Search the list for it instead.',
 } as const;

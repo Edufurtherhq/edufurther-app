@@ -1,26 +1,22 @@
 import type {
   AdminSessionDetail,
   AdminSessionEvent,
+  AdminSessionParticipant,
   AdminSessionPerson,
   AdminSessionRow,
-  PartyStay,
   SessionStatus,
   SessionStatusCounts,
 } from '@/lib/api/data/adminSessions';
+import { sampleParty } from '@/lib/utils/bookingTestFixtures';
 
 /** The clock every fixture is read against: Tue 15 Dec 2026, 1:00 pm in Lagos. */
 export const NOW = new Date('2026-12-15T12:00:00Z');
 export const ZONE = 'Africa/Lagos';
 
+/** The members' party (lib/utils/bookingTestFixtures), with an email. */
 export const person = (p: Partial<AdminSessionPerson> = {}): AdminSessionPerson => ({
-  id: 'user-x',
-  name: 'X',
-  firstName: 'X',
-  initials: 'X',
-  cover: 'sky',
-  photoUrl: null,
+  ...sampleParty({ id: 'user-x', name: 'X', firstName: 'X', initials: 'X', cover: 'sky' }),
   email: 'x@example.com',
-  attendance: 'pending',
   ...p,
 });
 
@@ -54,7 +50,6 @@ export const sessionRow = (p: Partial<AdminSessionRow> = {}): AdminSessionRow =>
   mentor: tunde(),
   startsAt: '2026-12-15T15:00:00Z',
   endsAt: '2026-12-15T15:45:00Z',
-  mentorZone: ZONE,
   status: 'confirmed',
   requestedAt: '2026-12-10T08:12:00Z',
   respondBy: null,
@@ -62,13 +57,16 @@ export const sessionRow = (p: Partial<AdminSessionRow> = {}): AdminSessionRow =>
   ...p,
 });
 
-export const stay = (p: Partial<PartyStay> = {}): PartyStay => ({
-  firstJoinAt: null,
-  inRoomAt: null,
+/** A person as the drawer reads them: how they used the room on top, none of it by default. */
+export const stay = (
+  p: AdminSessionPerson,
+  s: Partial<AdminSessionParticipant> = {},
+): AdminSessionParticipant => ({
+  ...p,
   leftAt: null,
   minutesInRoom: null,
   missedReason: null,
-  ...p,
+  ...s,
 });
 
 export const event = (
@@ -83,10 +81,12 @@ export const event = (
 
 export const detail = (p: Partial<AdminSessionDetail> = {}): AdminSessionDetail => ({
   ...sessionRow(),
+  mentee: stay(amara()),
+  mentor: stay(tunde()),
   topic: 'Choosing between three UK schools',
   bookingMessage: null,
   measuredMinutes: null,
-  parties: { mentee: stay(), mentor: stay() },
+  answers: [],
   events: [],
   ...p,
 });
@@ -100,24 +100,20 @@ export const noShowDetail = (): AdminSessionDetail =>
   detail({
     id: '7b1e2d3c-4a5b-4c6d-9e8f-0a1b2c3d4e5f',
     status: 'noShow',
-    mentorZone: 'Europe/London',
     requestedAt: '2026-12-10T08:12:00Z',
-    mentee: amara({ attendance: 'attended' }),
-    mentor: tunde({ attendance: 'noShow' }),
-    parties: {
-      mentee: stay({
-        firstJoinAt: '2026-12-15T15:01:00Z',
-        inRoomAt: '2026-12-15T15:01:00Z',
-        leftAt: '2026-12-15T15:14:00Z',
-        minutesInRoom: 13,
-      }),
-      mentor: stay({
-        missedReason: {
-          text: 'My power went out and my phone died.',
-          sentAt: '2026-12-16T09:00:00Z',
-        },
-      }),
-    },
+    mentee: stay(amara({ attendance: 'attended' }), {
+      joinedAt: '2026-12-15T15:01:00Z',
+      inRoomAt: '2026-12-15T15:01:00Z',
+      leftAt: '2026-12-15T15:14:00Z',
+      minutesInRoom: 13,
+    }),
+    mentor: stay(tunde({ attendance: 'noShow', timeZone: 'Europe/London' }), {
+      missedReason: {
+        code: 'technical',
+        note: 'My power went out and my phone died.',
+        sentAt: '2026-12-16T09:00:00Z',
+      },
+    }),
     events: [
       event({ kind: 'requested', actor: 'mentee', at: '2026-12-10T08:12:00Z' }),
       event({ kind: 'accepted', actor: 'mentor', at: '2026-12-10T13:40:00Z' }),
@@ -142,6 +138,7 @@ export const noShowDetail = (): AdminSessionDetail =>
         kind: 'missed_reason_given',
         actor: 'mentor',
         at: '2026-12-16T09:00:00Z',
+        reasonCode: 'technical',
         reasonText: 'My power went out and my phone died.',
       }),
     ],
@@ -152,18 +149,14 @@ export const completedDetail = (): AdminSessionDetail =>
     id: '9c8d7e6f-5a4b-4c3d-8e2f-1a0b9c8d7e6f',
     status: 'completed',
     measuredMinutes: 41,
-    mentee: amara({ attendance: 'attended' }),
-    mentor: tunde({ attendance: 'attended' }),
-    parties: {
-      mentee: stay({
-        firstJoinAt: '2026-12-15T15:00:00Z',
-        minutesInRoom: 44,
-      }),
-      mentor: stay({
-        firstJoinAt: '2026-12-15T15:02:00Z',
-        minutesInRoom: 41,
-      }),
-    },
+    mentee: stay(amara({ attendance: 'attended' }), {
+      joinedAt: '2026-12-15T15:00:00Z',
+      minutesInRoom: 44,
+    }),
+    mentor: stay(tunde({ attendance: 'attended' }), {
+      joinedAt: '2026-12-15T15:02:00Z',
+      minutesInRoom: 41,
+    }),
     events: [
       event({ kind: 'confirmed', actor: 'system', at: '2026-12-10T08:12:00Z' }),
       event({ kind: 'joined', actor: 'mentee', at: '2026-12-15T15:00:00Z' }),

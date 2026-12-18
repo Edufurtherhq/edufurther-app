@@ -1,3 +1,4 @@
+import { SESSION_EVENTS } from '@/lib/copy/adminSessions';
 import { laneRows, type LaneRow } from './laneRows';
 import {
   ZONE,
@@ -42,7 +43,7 @@ describe('laneRows', () => {
     expect(lane(1, 'mentor')).toBe('5.5 h after the request');
     expect(lane(2, 'mentor')).toBe('From Mon, Dec 14, 4:00 pm. A calendar clash.');
     expect(lane(3, 'mentee')).toBe('Stayed 13 min');
-    expect(lane(5, 'mentor')).toBe('“My power went out and my phone died.”');
+    expect(lane(5, 'mentor')).toBe('Technical problem. “My power went out and my phone died.”');
     expect(toneOf(at(rows, 4))).toBe('danger');
   });
 
@@ -60,9 +61,8 @@ describe('laneRows', () => {
   it('neither joined: both placeholders on one row just before the settle pill', () => {
     const d = detail({
       status: 'noShow',
-      mentee: amara({ attendance: 'noShow' }),
-      mentor: tunde({ attendance: 'noShow' }),
-      parties: { mentee: stay(), mentor: stay() },
+      mentee: stay(amara({ attendance: 'noShow' })),
+      mentor: stay(tunde({ attendance: 'noShow' })),
       events: [
         event({ kind: 'accepted', actor: 'mentor', at: '2026-12-10T10:00:00Z' }),
         event({ kind: 'settled_no_show', actor: 'system', at: '2026-12-15T16:15:00Z' }),
@@ -79,13 +79,13 @@ describe('laneRows', () => {
 
   it('a party who pressed Join gets no placeholder, even marked no-show', () => {
     const d = noShowDetail();
-    d.parties.mentor.firstJoinAt = '2026-12-15T15:30:00Z';
+    d.mentor.joinedAt = '2026-12-15T15:30:00Z';
     expect(titles(laneRows(d, ZONE))).toContain('Pressed Join | -');
   });
 
   it('completed: instant booking is a neutral pill, a Join with no measured stay is bare', () => {
     const d = completedDetail();
-    d.parties.mentor.minutesInRoom = null;
+    d.mentor.minutesInRoom = null;
     const rows = laneRows(d, ZONE);
     expect(titles(rows)).toEqual([
       'pill:Booked straight away',
@@ -170,5 +170,35 @@ describe('laneRows', () => {
     expect(pill.kind === 'pill' && pill.line).toBe(
       'From Tue, Dec 15, 4:00 pm. Changed by an admin.',
     );
+  });
+
+  it('a Join while still in the room reads "In the room now"; a finished stay wins', () => {
+    const live = detail({
+      status: 'confirmed',
+      mentee: stay(amara(), { joinedAt: '2026-12-15T15:01:00Z', inRoom: true }),
+      events: [event({ kind: 'joined', actor: 'mentee', at: '2026-12-15T15:01:00Z' })],
+    });
+    expect(lineOf(at(laneRows(live, ZONE), 0), 'mentee')).toBe('In the room now');
+    live.mentee.minutesInRoom = 9;
+    expect(lineOf(at(laneRows(live, ZONE), 0), 'mentee')).toBe('Stayed 9 min');
+  });
+
+  it('a missed reason with no note reads the code alone, from the party when the event lacks it', () => {
+    const d = detail({
+      mentor: stay(tunde(), {
+        missedReason: { code: 'forgot', note: null, sentAt: '2026-12-16T09:00:00Z' },
+      }),
+      events: [event({ kind: 'missed_reason_given', actor: 'mentor', at: '2026-12-16T09:00:00Z' })],
+    });
+    expect(lineOf(at(laneRows(d, ZONE), 0), 'mentor')).toBe('Forgot the time');
+  });
+
+  it('an event with no actor is a pill whose label has no actor', () => {
+    const d = detail({
+      events: [event({ kind: 'expired', actor: null, at: '2026-12-11T10:00:00Z' })],
+    });
+    const r = at(laneRows(d, ZONE), 0);
+    expect(r.kind).toBe('pill');
+    expect(r.label).toBe(`${SESSION_EVENTS.expired}, Fri, Dec 11, 11:00 am`);
   });
 });

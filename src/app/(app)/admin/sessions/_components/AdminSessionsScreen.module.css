@@ -1,0 +1,22 @@
+/* The admin screens' column (Admin.dc.html): gap space-5. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+/* The list and its Show more: focus lands here when the drawer's row has gone. */
+.region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.region:focus {
+  outline: none;
+}
+.region:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-md);
+}
