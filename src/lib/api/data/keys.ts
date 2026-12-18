@@ -252,6 +252,18 @@ export const keys = {
       ['admin', me, 'thank-you-videos', 'list', 'video', id] as const,
     thankYouPlayback: (me: string, id: string) =>
       ['admin', me, 'thank-you-videos', 'playback', id] as const,
+    /** Admin Sessions (decision 388): the tiles, one filtered list, one session's detail. */
+    sessionsSummary: (me: string, q: string, from: string | null, to: string | null) =>
+      ['admin', me, 'sessions', 'summary', q, from, to] as const,
+    sessions: (
+      me: string,
+      q: string,
+      from: string | null,
+      to: string | null,
+      status: string | null,
+      sort: string,
+    ) => ['admin', me, 'sessions', 'list', q, from, to, status, sort] as const,
+    session: (me: string, id: string) => ['admin', me, 'sessions', 'detail', id] as const,
   },
   /** Push notifications (push.ts): the server's key, and this device's state per account. */
   push: {

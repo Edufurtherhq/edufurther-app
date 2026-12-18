@@ -5,6 +5,7 @@ import { mockMissedReasons } from '@/lib/api/mock/missedReasons';
 import { mockReminders } from '@/lib/api/mock/reminders';
 import { ok, problem } from '@/lib/api/mock/respond';
 import { MENTORS } from '@/lib/api/mock/fixtures';
+import { mockParty as party } from '@/lib/api/mock/parties';
 
 type S = components['schemas'];
 
@@ -19,27 +20,6 @@ const CLOCK_ANCHOR = (() => {
   d.setUTCSeconds(0, 0);
   return d.toISOString();
 })();
-const party = (
-  id: string,
-  first: string,
-  last: string | null = null,
-  zone = 'Africa/Lagos',
-  // Both, one, or neither — all three render differently (backend #409).
-  edu: { degree?: string | null; institution?: string | null } = {},
-): S['PartyRead'] => ({
-  id,
-  deleted: false,
-  first_name: first,
-  last_name: last,
-  avatar_url: null,
-  cover_art: 'none' as const,
-  avatar_focus: null,
-  timezone: zone,
-  joined_at: null,
-  attendance_status: 'pending',
-  degree: edu.degree ?? null,
-  institution: edu.institution ?? null,
-});
 
 /**
  * MOCK of GET /api/v1/users/{id}/sessions — enough rows for Bookings' three

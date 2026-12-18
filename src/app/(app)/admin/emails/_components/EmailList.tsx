@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import type { SelectOption } from '@/components/atoms/Select/Select';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
-import { FilterBar } from '@/components/molecules/FilterBar/FilterBar';
+import { FilterBar, filterOptions } from '@/components/molecules/FilterBar/FilterBar';
 import { SearchField } from '@/components/molecules/SearchField/SearchField';
 import { groupEmails, type EmailSummary } from '@/lib/api/data/adminEmails';
 import { EMAIL_FILTERS as F, EMAIL_LIST as C, EMAIL_STATUS, goesTo } from '@/lib/copy/adminEmails';
@@ -15,9 +14,6 @@ import { formatShortDate } from '@/lib/utils/format';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { filterEmails, filtersActive, NO_EMAIL_FILTERS, type EmailFilters } from './emailFilters';
 import styles from './EmailList.module.css';
-
-const opts = (o: Record<string, string>): SelectOption[] =>
-  Object.entries(o).map(([value, label]) => ({ value, label }));
 
 type Props = {
   emails: EmailSummary[] | undefined;
@@ -77,7 +73,7 @@ export function EmailList({ emails, status, onRetry, retrying, timeZone }: Props
         {
           key: 'to',
           label: F.to.label,
-          options: opts(F.to.options),
+          options: filterOptions(F.to.options),
           value: filters.to,
           changed: filters.to !== 'all',
           onChange: (v) => setFilters({ ...filters, to: v as EmailFilters['to'] }),
@@ -85,7 +81,7 @@ export function EmailList({ emails, status, onRetry, retrying, timeZone }: Props
         {
           key: 'status',
           label: F.status.label,
-          options: opts(F.status.options),
+          options: filterOptions(F.status.options),
           value: filters.status,
           changed: filters.status !== 'all',
           onChange: (v) => setFilters({ ...filters, status: v as EmailFilters['status'] }),

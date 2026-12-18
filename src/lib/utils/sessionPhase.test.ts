@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { dayLabel } from './format';
 import { sampleBookingFor } from './bookingTestFixtures';
 import {
   entryFor,
@@ -7,7 +8,6 @@ import {
   isFinal,
   joinOpensLabel,
   lobbyClock,
-  lobbyDate,
   lobbyTimes,
   opensBeforeMin,
   providerJoin,
@@ -179,7 +179,7 @@ describe('clock', () => {
 
 describe('meta line', () => {
   it('names the day and the range in the viewer’s zone', () => {
-    expect(lobbyDate(b.startsAt, 'Africa/Lagos')).toBe('Sun, Oct 4');
+    expect(dayLabel(b.startsAt, 'Africa/Lagos')).toBe('Sun, Oct 4');
     expect(lobbyTimes(b, 'Africa/Lagos')).toBe('6:00 – 6:30 pm');
   });
 

@@ -16,6 +16,12 @@ type StateCardProps = {
   radius?: 'xl' | '2xl';
   /** Buttons under the state, in a row that wraps. */
   actions?: ReactNode;
+  /**
+   * Inside a drawer (admin Mentors, Sessions): no illustration, a bold line,
+   * the body and the buttons, left-aligned and announced, since it replaces
+   * a loading body the person is already looking at.
+   */
+  compact?: boolean;
 };
 
 /**
@@ -30,7 +36,16 @@ export function StateCard({
   framed = false,
   radius = 'xl',
   actions,
+  compact = false,
 }: StateCardProps) {
+  if (compact)
+    return (
+      <div className={styles.compact} role="alert">
+        <p className={styles.compactTitle}>{title}</p>
+        <p className={styles.compactBody}>{body}</p>
+        {actions && <div className={styles.compactActions}>{actions}</div>}
+      </div>
+    );
   return (
     <div
       className={cx(

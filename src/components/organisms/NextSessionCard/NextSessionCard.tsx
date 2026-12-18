@@ -12,6 +12,7 @@ import {
   otherTimeLine,
   timeRange,
 } from '@/lib/utils/bookings';
+import { dayLabel } from '@/lib/utils/format';
 import type { Booking } from '@/types/booking';
 import { AnswerPreview } from '@/components/molecules/AnswerPreview/AnswerPreview';
 import styles from './NextSessionCard.module.css';
@@ -40,16 +41,6 @@ type NextSessionCardProps = {
   onMessage?: () => void;
   now?: Date;
 };
-
-/** "Sun, Oct 4" — the next session is always near, so the year adds nothing. */
-function dateLine(isoInstant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone,
-  }).format(new Date(isoInstant));
-}
 
 /**
  * The next session, as its own card above the list (Bookings.dc.html hero).
@@ -130,7 +121,7 @@ export function NextSessionCard({
           <span className={styles.meta}>
             <span className={styles.metaItem}>
               <Icon name="calendar_today" size={14} />
-              {dateLine(b.startsAt, timeZone)}
+              {dayLabel(b.startsAt, timeZone)}
             </span>
             <span aria-hidden="true" className={styles.dot}>
               ·

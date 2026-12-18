@@ -9,7 +9,7 @@ import { within } from '@/lib/utils/within';
 import { ApiError, apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import { loadMoreOf } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import { reloadMessages } from './messages';
 import {
   previewStore,
@@ -74,16 +74,7 @@ export function useAdminUsers(adminId: string | null, q: string, role: RoleFilte
     enabled,
     retry: retryOnce,
   });
-  // A cursor the server no longer accepts (422: stale or not one it issued)
-  // can't be retried: the list starts again from the first page (backend reply).
-  const qc = useQueryClient();
-  const staleCursor =
-    query.isFetchNextPageError && query.error instanceof ApiError && query.error.status === 422;
-  const key = keys.admin.users(adminId ?? 'none', q, role);
-  useEffect(() => {
-    if (staleCursor) void qc.resetQueries({ queryKey: key, exact: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is rebuilt each render
-  }, [staleCursor, qc, adminId, q, role]);
+  useStaleCursorRestart(query, keys.admin.users(adminId ?? 'none', q, role));
   // One array per answer, not per render: the picker's keyboard row resets on a new list.
   const users = useMemo(() => query.data?.pages.flatMap((p) => p.users) ?? [], [query.data]);
   return {

@@ -77,6 +77,25 @@ export function reasonReads(code: string | null | undefined): string | null {
 }
 
 /**
+ * The codes only the system or an admin sets, as an admin reads them. Members
+ * keep `reasonReads`' silence on these (null for `admin_action` and `other`).
+ */
+const ADMIN_ONLY_READS: Record<string, string> = {
+  mentor_no_show: 'The mentor didn’t come.',
+  mentee_no_show: 'The mentee didn’t come.',
+  expired_no_response: 'No reply in time.',
+  rescheduled: 'Moved to a new time.',
+  admin_action: 'Changed by an admin.',
+  other: 'Another reason.',
+};
+
+/** How a coded reason reads to an admin: the members' words, and words for every system code too. */
+export function reasonReadsForAdmin(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return reasonReads(code) ?? ADMIN_ONLY_READS[code] ?? null;
+}
+
+/**
  * Why this submit cannot go through, or null when it can. **One definition**,
  * exported, so the field, the dialog and the tests cannot drift into three
  * slightly different rules.

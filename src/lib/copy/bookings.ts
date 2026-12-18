@@ -21,3 +21,17 @@ export const BOOKINGS_COPY = {
 
 /** What a person is called once their account is gone, or when it has no name at all (every role and screen). */
 export const DELETED_NAME = 'Deleted user';
+
+/**
+ * A session's status in one word, for members and admins alike (`outcomeTag`,
+ * `panelStatus`, the admin session tracker). Who-named words ("Missed by
+ * Amara", "Canceled by you") are built from these in lib/utils/bookings.
+ */
+export const STATUS_WORDS = {
+  confirmed: 'Upcoming',
+  completed: 'Completed',
+  cancelled: 'Canceled',
+  declined: 'Declined',
+  expired: 'Expired',
+  withdrawn: 'Withdrawn',
+} as const;

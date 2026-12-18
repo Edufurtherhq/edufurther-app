@@ -13,6 +13,7 @@ const ROUTES = [
   '/admin/emails',
   '/admin/emails/[key]',
   '/admin/mentors',
+  '/admin/sessions',
   '/admin/thank-you-videos',
   '/admin/thank-you-videos/[id]',
   '/bookings',

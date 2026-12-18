@@ -20,6 +20,7 @@ import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
 import { remote } from './remote';
 import { keys } from './keys';
+import { isStaleCursor } from './loadMore';
 import { sessionKey, useSession } from './session';
 import { DELETED_NAME } from '@/lib/copy/bookings';
 
@@ -46,6 +47,9 @@ const STATUS: Record<ApiStatus, BookingStatus> = {
   no_show: 'noShow',
   withdrawn: 'withdrawn',
 };
+/** The API's status as ours: every reader of a session status maps through this one table. */
+export const toBookingStatus = (s: ApiStatus): BookingStatus => STATUS[s];
+
 const API_STATUS = Object.fromEntries(
   Object.entries(STATUS).map(([api_, ours]) => [ours, api_ as ApiStatus]),
 ) as Record<BookingStatus, ApiStatus>;
@@ -86,15 +90,19 @@ export function toParty(p: PartyRead): BookingParty {
     joinedAt: p.joined_at ?? null,
     inRoomAt: p.in_room_at ?? null,
     inRoom: p.deleted ? null : (p.in_room ?? null),
-    attendance:
-      p.attendance_status === 'attended'
-        ? 'attended'
-        : p.attendance_status === 'no_show'
-          ? 'noShow'
-          : p.attendance_status === 'left_early'
-            ? 'leftEarly'
-            : 'pending',
+    attendance: toAttendance(p.attendance_status),
   };
+}
+
+/** The API's attendance as ours; anything unknown is still pending. */
+export function toAttendance(a: string | null | undefined): BookingParty['attendance'] {
+  return a === 'attended'
+    ? 'attended'
+    : a === 'no_show'
+      ? 'noShow'
+      : a === 'left_early'
+        ? 'leftEarly'
+        : 'pending';
 }
 
 /**
@@ -451,7 +459,7 @@ export function useBookingHistory(
   const loadMore = useCallback(async () => {
     const res = await query.fetchNextPage();
     // A cursor the server no longer honours: start from page 1, as Explore does.
-    if (res.isFetchNextPageError && res.error instanceof ApiError && res.error.status === 422) {
+    if (isStaleCursor(res)) {
       await qc.resetQueries({ queryKey: key, exact: true });
     }
   }, [query, qc, key]);

@@ -141,3 +141,20 @@ describe('monthName / weekdayName', () => {
     expect(weekdayName(6, 'narrow')).toBe('S');
   });
 });
+
+describe('timeSpan', () => {
+  const z = 'Africa/Lagos';
+  it('shares am/pm once when both ends have it; keeps both across noon', async () => {
+    const { timeSpan } = await import('./format');
+    expect(timeSpan('2026-12-15T15:00:00Z', '2026-12-15T15:45:00Z', z)).toBe('4:00 to 4:45 pm');
+    expect(timeSpan('2026-12-15T10:30:00Z', '2026-12-15T11:30:00Z', z, ' – ')).toBe(
+      '11:30 am – 12:30 pm',
+    );
+  });
+  it('without shareHalf, every end keeps its own', async () => {
+    const { timeSpan } = await import('./format');
+    expect(timeSpan('2026-12-15T16:00:00Z', '2026-12-15T17:00:00Z', z, ' to ', false)).toBe(
+      '5:00 pm to 6:00 pm',
+    );
+  });
+});

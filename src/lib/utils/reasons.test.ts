@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reasonError, reasonReads, reasonsFor } from './reasons';
+import { reasonError, reasonReads, reasonReadsForAdmin, reasonsFor } from './reasons';
 
 describe('the reasons offered depend on the side, not the action', () => {
   it('a mentee is never offered the mentor-only code', () => {
@@ -138,5 +138,18 @@ describe('reasonError is the single definition of what blocks a submit', () => {
 
   it('nothing blocks when the reason is not required', () => {
     expect(reasonError({ reasonCode: null, text: '' })).toBe(null);
+  });
+});
+
+describe('reasonReadsForAdmin', () => {
+  it('the members’ words where they have one, and words for every system code', () => {
+    expect(reasonReadsForAdmin('scheduling_conflict')).toBe(reasonReads('scheduling_conflict'));
+    expect(reasonReadsForAdmin('admin_action')).toBe('Changed by an admin.');
+    expect(reasonReadsForAdmin('mentor_no_show')).toBe('The mentor didn’t come.');
+    expect(reasonReadsForAdmin(null)).toBeNull();
+  });
+  it('members keep their silence on admin_action and other', () => {
+    expect(reasonReads('admin_action')).toBeNull();
+    expect(reasonReads('other')).toBeNull();
   });
 });

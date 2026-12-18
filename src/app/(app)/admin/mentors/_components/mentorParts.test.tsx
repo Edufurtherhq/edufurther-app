@@ -265,7 +265,7 @@ describe('MentorDrawer reliability', () => {
     expect(row('Kept')).toHaveTextContent('7');
     expect(row('Missed')).toHaveTextContent('3');
     expect(row('Didn’t join')).toHaveTextContent('1');
-    expect(row('Cancelled late')).toHaveTextContent('1');
+    expect(row('Canceled late')).toHaveTextContent('1');
     expect(row('Never answered the request')).toHaveTextContent('1');
   });
 
@@ -307,7 +307,7 @@ describe('MentorDrawer reliability', () => {
       expired: null,
     });
     expect(row('Missed')).toHaveTextContent('3');
-    for (const label of ['Didn’t join', 'Cancelled late', 'Never answered the request'])
+    for (const label of ['Didn’t join', 'Canceled late', 'Never answered the request'])
       expect(row(label)).toHaveTextContent('–');
   });
 
