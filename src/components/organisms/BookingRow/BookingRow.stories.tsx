@@ -1,62 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { Booking, BookingParty } from '@/types/booking';
 import { Button } from '@/components/atoms/Button/Button';
+import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import { BookingList } from '../BookingList/BookingList';
 import { BookingRow } from './BookingRow';
 
 const NOW = new Date('2026-10-03T12:00:00Z');
 const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
-export const party = (name = 'Amara Okafor', over: Partial<BookingParty> = {}): BookingParty => ({
-  id: 'p1',
-  name,
-  firstName: name.split(' ')[0]!,
-  initials: name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2),
-  avatarUrl: null,
-  avatarFocus: null,
-  deleted: false,
-  timeZone: 'Africa/Lagos',
-  cover: 'sand',
-  degree: null,
-  institution: null,
-  joinedAt: null,
-  inRoomAt: null,
-  inRoom: null,
-  attendance: 'pending' as const,
-  ...over,
-});
+export const party = (name = 'Amara Okafor', over: Partial<BookingParty> = {}): BookingParty =>
+  sampleParty({
+    id: 'p1',
+    name,
+    firstName: name.split(' ')[0]!,
+    initials: name
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2),
+    ...over,
+  });
 
-export const sampleBooking = (over: Partial<Booking> = {}): Booking => ({
-  id: 'b1',
-  status: 'confirmed',
-  side: 'mentor',
-  other: party(),
-  myAttendance: 'pending' as const,
-  myJoinedAt: null,
-  cancelledBy: null,
-  startsAt: at(26),
-  endsAt: at(27),
-  durationMin: 60,
-  title: 'School shortlist',
-  note: 'I have nine programs and need to cut it to five. Funding matters most.',
-  answersPreview: null,
-  suggestion: null,
-  sessionTypeId: 'st1',
-  createdAt: at(-240),
-  respondBy: null,
-  joinOpensAt: null,
-  joinClosesAt: null,
-  doorClosesAt: null,
-  refundUntil: null,
-  menteeAttendanceRate: 92,
-  menteeAttendanceSessions: 12,
-  provider: null,
-  ...over,
-});
+export const sampleBooking = (over: Partial<Booking> = {}): Booking =>
+  sampleBookingFor({
+    other: party(),
+    startsAt: at(26),
+    endsAt: at(27),
+    note: 'I have nine programs and need to cut it to five. Funding matters most.',
+    createdAt: at(-240),
+    menteeAttendanceRate: 92,
+    menteeAttendanceSessions: 12,
+    ...over,
+  });
 
 /** Bookings.dc.html `layout=agendaV2`: one booking in a list. */
 const meta: Meta<typeof BookingRow> = {

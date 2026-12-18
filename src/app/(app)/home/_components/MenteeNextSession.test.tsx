@@ -1,56 +1,28 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Booking, BookingParty } from '@/types/booking';
+import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import { MenteeNextSession } from './MenteeNextSession';
 
 const NOW = new Date('2026-10-13T12:00:00Z');
 const at = (min: number) => new Date(NOW.getTime() + min * 60_000).toISOString();
 
-const party = (): BookingParty => ({
-  id: 'p1',
-  name: 'Olajuwon Samuel',
-  firstName: 'Olajuwon',
-  initials: 'OS',
-  avatarUrl: null,
-  avatarFocus: null,
-  deleted: false,
-  timeZone: 'Africa/Lagos',
-  cover: 'sand',
-  degree: null,
-  institution: null,
-  joinedAt: null,
-  inRoomAt: null,
-  inRoom: null,
-  attendance: 'pending',
-});
+const party = (): BookingParty =>
+  sampleParty({ id: 'p1', name: 'Olajuwon Samuel', firstName: 'Olajuwon', initials: 'OS' });
 
-const booking = (over: Partial<Booking> = {}): Booking => ({
-  id: 'b1',
-  status: 'confirmed',
-  side: 'mentee',
-  other: party(),
-  myAttendance: 'pending',
-  myJoinedAt: null,
-  cancelledBy: null,
-  startsAt: at(60 * 24 * 5), // five days out
-  endsAt: at(60 * 24 * 5 + 45),
-  durationMin: 45,
-  title: 'Scholarship strategy call',
-  note: null,
-  answersPreview: null,
-  suggestion: null,
-  sessionTypeId: 'st1',
-  createdAt: at(-60 * 240),
-  respondBy: null,
-  joinOpensAt: at(60 * 24 * 5 - 5),
-  joinClosesAt: at(60 * 24 * 5 + 15),
-  doorClosesAt: null,
-  refundUntil: null,
-  menteeAttendanceRate: null,
-  menteeAttendanceSessions: 0,
-  provider: null,
-  ...over,
-});
+const booking = (over: Partial<Booking> = {}): Booking =>
+  sampleBookingFor({
+    side: 'mentee',
+    other: party(),
+    startsAt: at(60 * 24 * 5), // five days out
+    endsAt: at(60 * 24 * 5 + 45),
+    durationMin: 45,
+    title: 'Scholarship strategy call',
+    createdAt: at(-60 * 240),
+    joinOpensAt: at(60 * 24 * 5 - 5),
+    joinClosesAt: at(60 * 24 * 5 + 15),
+    ...over,
+  });
 
 describe('MenteeNextSession', () => {
   it('keeps focus on the action when the layout crosses 768px', () => {

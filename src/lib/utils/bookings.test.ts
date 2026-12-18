@@ -1,4 +1,5 @@
 import type { Booking, BookingParty, BookingStatus } from '@/types/booking';
+import { sampleBookingFor, sampleParty } from './bookingTestFixtures';
 import {
   attendanceLine,
   isNewMentee,
@@ -37,52 +38,17 @@ import {
 const NOW = new Date('2026-10-03T12:00:00Z');
 const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
-const party = (over: Partial<BookingParty> = {}): BookingParty => ({
-  id: 'p1',
-  name: 'Amara Okafor',
-  firstName: 'Amara',
-  initials: 'AO',
-  avatarUrl: null,
-  avatarFocus: null,
-  deleted: false,
-  timeZone: 'Africa/Lagos',
-  cover: 'sand',
-  degree: null,
-  institution: null,
-  joinedAt: null,
-  inRoomAt: null,
-  inRoom: null,
-  attendance: 'pending',
-  ...over,
-});
+const party = (over: Partial<BookingParty> = {}): BookingParty =>
+  sampleParty({ id: 'p1', ...over });
 
-const booking = (over: Partial<Booking> = {}): Booking => ({
-  id: 'b1',
-  status: 'confirmed',
-  side: 'mentor',
-  other: party(),
-  myAttendance: 'pending' as const,
-  myJoinedAt: null,
-  cancelledBy: null,
-  startsAt: at(24),
-  endsAt: at(25),
-  durationMin: 60,
-  title: 'School shortlist',
-  note: null,
-  answersPreview: null,
-  suggestion: null,
-  sessionTypeId: 'st1',
-  createdAt: at(-240),
-  respondBy: null,
-  joinOpensAt: null,
-  joinClosesAt: null,
-  doorClosesAt: null,
-  refundUntil: null,
-  menteeAttendanceRate: null,
-  menteeAttendanceSessions: 0,
-  provider: null,
-  ...over,
-});
+const booking = (over: Partial<Booking> = {}): Booking =>
+  sampleBookingFor({
+    other: party(),
+    startsAt: at(24),
+    endsAt: at(25),
+    createdAt: at(-240),
+    ...over,
+  });
 
 describe('respondDeadline / isLapsed', () => {
   it('uses respond_by when it is there', () => {
