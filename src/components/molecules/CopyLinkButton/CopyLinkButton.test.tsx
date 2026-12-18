@@ -37,4 +37,24 @@ describe('CopyLinkButton', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Link copied');
     expect(onCopied).toHaveBeenCalledOnce();
   });
+  it('copies any text with its own glyph and words (Admin Sessions’ ID)', async () => {
+    const user = userEvent.setup();
+    const write = vi.fn().mockResolvedValue(undefined);
+    clip(write);
+    render(
+      <CopyLinkButton
+        label="Copy session ID"
+        url="3f2a9b1c-5d4e-4f60-8a7b-1c2d3e4f5a6b"
+        icon="content_copy"
+        title="Copy session ID"
+        copiedText="Session ID copied"
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Copy session ID' });
+    expect(button).toHaveAttribute('title', 'Copy session ID');
+    expect(button).toHaveTextContent('content_copy');
+    await user.click(button);
+    expect(write).toHaveBeenCalledWith('3f2a9b1c-5d4e-4f60-8a7b-1c2d3e4f5a6b');
+    expect(await screen.findByRole('status')).toHaveTextContent('Session ID copied');
+  });
 });

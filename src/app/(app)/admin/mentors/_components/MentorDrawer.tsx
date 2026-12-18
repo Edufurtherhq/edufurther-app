@@ -2,7 +2,6 @@
 
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
-import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { SideDrawer } from '@/components/templates/SideDrawer/SideDrawer';
 import type {
@@ -13,6 +12,7 @@ import type {
 } from '@/lib/api/data/adminMentors';
 import { MENTOR_DRAWER as D, MENTOR_STATUS } from '@/lib/copy/adminMentors';
 import { mailtoHref } from '@/lib/utils/mailto';
+import { DrawerError, DrawerLoading } from '../../_components/DrawerStates';
 import { MentorDetail } from './MentorDetail';
 import { MentorNotes } from './MentorNotes';
 import styles from './MentorDrawer.module.css';
@@ -121,21 +121,15 @@ export function MentorDrawer(p: Props) {
       footer={actions.length ? actions : undefined}
     >
       {p.detailStatus === 'loading' && (
-        <div className={styles.loading} aria-busy="true">
-          <span className="sr-only">{D.loading}</span>
-          <Skeleton height="48px" />
-          <Skeleton height="96px" />
-          <Skeleton height="64px" />
-        </div>
+        <DrawerLoading label={D.loading} heights={['48px', '96px', '64px']} />
       )}
       {p.detailStatus === 'error' && (
-        <div className={styles.failed} role="alert">
-          <p className={styles.failedTitle}>{D.loadFailed}</p>
-          <p className={styles.muted}>{D.loadFailedBody}</p>
-          <Button variant="secondary-outlined" size="medium" onClick={p.onRetry}>
-            {D.retry}
-          </Button>
-        </div>
+        <DrawerError
+          title={D.loadFailed}
+          body={D.loadFailedBody}
+          retryLabel={D.retry}
+          onRetry={p.onRetry}
+        />
       )}
       {p.detailStatus === 'ready' && p.detail && <MentorDetail mentor={p.detail} zone={p.zone} />}
       <MentorNotes

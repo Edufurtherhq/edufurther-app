@@ -1,0 +1,165 @@
+import type {
+  AdminSessionDetail,
+  AdminSessionEvent,
+  SessionActor,
+} from '@/lib/api/data/adminSessions';
+import {
+  ACTOR_WORDS,
+  SESSION_DRAWER as D,
+  SESSION_EVENTS as E,
+  reasonWords,
+  spanText,
+} from '@/lib/copy/adminSessions';
+import { dayLabel, formatTime } from '@/lib/utils/format';
+import { whenText } from './sessionLines';
+
+type Party = 'mentee' | 'mentor';
+
+/** A card in one party's lane: an event, or the dashed "Didn’t press Join". */
+export type LaneCard =
+  | { kind: 'event'; event: AdminSessionEvent['kind']; title: string; line: string | null }
+  | { kind: 'noJoin'; title: string };
+
+/** The centre column's time; null on a row that only holds a placeholder. */
+export type LaneTime = { day: string; time: string } | null;
+
+export type LaneRow =
+  | {
+      kind: 'lanes';
+      key: string;
+      time: LaneTime;
+      mentee?: LaneCard;
+      mentor?: LaneCard;
+      /** The row as one line for a screen reader: actor, event, time, detail. */
+      label: string;
+    }
+  | {
+      kind: 'pill';
+      event: AdminSessionEvent['kind'];
+      key: string;
+      time: LaneTime;
+      title: string;
+      line: string | null;
+      tone: 'danger' | 'success' | 'neutral';
+      label: string;
+    };
+
+/** Kinds a party does in their own lane; anything else, or any admin or system event, is a pill. */
+const LANE_KINDS = new Set<AdminSessionEvent['kind']>([
+  'requested',
+  'accepted',
+  'declined',
+  'moved',
+  'cancelled',
+  'withdrawn',
+  'joined',
+  'missed_reason_given',
+]);
+
+const minutesBetween = (from: string, to: string) =>
+  (new Date(to).getTime() - new Date(from).getTime()) / 60_000;
+
+/** A typed reason is quoted; a picked one reads in its own words. */
+const reasonLine = (e: AdminSessionEvent) =>
+  e.reasonText ? E.quoted(e.reasonText) : reasonWords(e.reasonCode);
+
+function eventLine(
+  e: AdminSessionEvent,
+  d: AdminSessionDetail,
+  zone: string,
+  requestedAt: string,
+  firstJoin: boolean,
+): string | null {
+  switch (e.kind) {
+    case 'requested':
+      return d.bookingMessage ? E.quoted(d.bookingMessage) : null;
+    case 'accepted':
+      return E.afterRequest(spanText(minutesBetween(requestedAt, e.at)));
+    case 'moved':
+      return (
+        [e.fromStartsAt && E.from(whenText(e.fromStartsAt, zone)), reasonLine(e)]
+          .filter(Boolean)
+          .join('. ') || null
+      );
+    case 'joined': {
+      // The party's whole stay, once: on their first Join. Null for Meet or a custom link.
+      const mins = isParty(e.actor) && firstJoin ? d.parties[e.actor].minutesInRoom : null;
+      return mins == null ? null : E.stayed(spanText(mins));
+    }
+    case 'missed_reason_given': {
+      const sent = isParty(e.actor) ? d.parties[e.actor].missedReason?.text : null;
+      const text = e.reasonText ?? sent;
+      return text ? E.quoted(text) : reasonWords(e.reasonCode);
+    }
+    case 'confirmed':
+    case 'settled_completed':
+    case 'settled_no_show':
+      return null;
+    default:
+      return reasonLine(e);
+  }
+}
+
+const isParty = (a: SessionActor): a is Party => a === 'mentee' || a === 'mentor';
+
+const pillTone = (k: AdminSessionEvent['kind']) =>
+  k === 'settled_no_show' ? 'danger' : k === 'settled_completed' ? 'success' : 'neutral';
+
+/**
+ * The drawer's timeline: events in time order, each in its party's lane, with
+ * admin and system events as centred pills. A party marked no-show who never
+ * pressed Join gets a dashed "Didn’t press Join" on the row of the other
+ * party's Join, or just before the settle pill when neither joined.
+ */
+export function laneRows(d: AdminSessionDetail, zone: string): LaneRow[] {
+  const events = [...d.events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const requestedAt = events.find((e) => e.kind === 'requested')?.at ?? d.requestedAt;
+  const joinedOnce = new Set<Party>();
+  const rows: LaneRow[] = events.map((e, i) => {
+    const time = { day: dayLabel(e.at, zone), time: formatTime(e.at, zone) };
+    const first = e.kind === 'joined' && isParty(e.actor) && !joinedOnce.has(e.actor);
+    if (first && isParty(e.actor)) joinedOnce.add(e.actor);
+    const title = E[e.kind];
+    const line = eventLine(e, d, zone, requestedAt, first);
+    const label = D.item([ACTOR_WORDS[e.actor], title, `${time.day}, ${time.time}`, line]);
+    const key = `${i}-${e.kind}`;
+    if (isParty(e.actor) && LANE_KINDS.has(e.kind))
+      return {
+        kind: 'lanes',
+        key,
+        time,
+        [e.actor]: { kind: 'event', event: e.kind, title, line },
+        label,
+      };
+    return { kind: 'pill', event: e.kind, key, time, title, line, tone: pillTone(e.kind), label };
+  });
+
+  const noJoin: LaneCard = { kind: 'noJoin', title: E.noJoin };
+  const noJoinLabel = (p: Party) => D.item([ACTOR_WORDS[p], E.noJoin]);
+  const absent = (['mentee', 'mentor'] as const).filter(
+    (p) => d.parties[p].attendance === 'noShow' && d.parties[p].firstJoinAt === null,
+  );
+  const leftOver: Party[] = [];
+  for (const p of absent) {
+    const other: Party = p === 'mentee' ? 'mentor' : 'mentee';
+    const at = rows.findIndex(
+      (r) => r.kind === 'lanes' && r[other]?.kind === 'event' && r[other].event === 'joined',
+    );
+    const row = rows[at];
+    if (row?.kind === 'lanes' && !row[p]) {
+      rows[at] = { ...row, [p]: noJoin, label: `${row.label}. ${noJoinLabel(p)}` };
+    } else leftOver.push(p);
+  }
+  if (leftOver.length) {
+    const settle = rows.findIndex((r) => r.kind === 'pill' && r.event.startsWith('settled_'));
+    const placeholder: LaneRow = {
+      kind: 'lanes',
+      key: 'no-join',
+      time: null,
+      ...Object.fromEntries(leftOver.map((p) => [p, noJoin])),
+      label: leftOver.map(noJoinLabel).join('. '),
+    };
+    rows.splice(settle < 0 ? rows.length : settle, 0, placeholder);
+  }
+  return rows;
+}

@@ -10,9 +10,10 @@ import type {
   BookingOutcome,
   Reliability,
 } from '@/lib/api/data/adminMentors';
-import { outcomeTag } from '@/lib/utils/bookings';
+import { outcomeTag, statusTagTone } from '@/lib/utils/bookings';
 import type { BookingParty } from '@/types/booking';
 import { MENTOR_DRAWER as D, MENTOR_TABLE } from '@/lib/copy/adminMentors';
+import { STATUS_WORDS } from '@/lib/copy/bookings';
 import { cx } from '@/lib/utils/cx';
 import { educationTitle } from '@/lib/utils/educationLine';
 import { formatShortDate } from '@/lib/utils/format';
@@ -30,9 +31,9 @@ type TagTone = Parameters<typeof Tag>[0]['tone'];
  * mentor's side. A Record, so a new outcome fails to compile until it's named.
  */
 const OUTCOME: Record<BookingOutcome, (b: AdminBooking) => { label: string; tone: TagTone }> = {
-  upcoming: () => ({ label: D.bookings.upcoming, tone: 'progress' }),
+  upcoming: () => ({ label: STATUS_WORDS.confirmed, tone: statusTagTone('confirmed') }),
   awaiting_outcome: () => ({ label: D.bookings.awaiting, tone: 'pending' }),
-  completed: () => ({ label: D.bookings.completed, tone: 'success' }),
+  completed: () => ({ label: STATUS_WORDS.completed, tone: statusTagTone('completed') }),
   missed_by_mentor: () => ({ label: D.bookings.missedByMentor, tone: 'danger' }),
   missed_by_mentee: (b) => bookingsTag(b, 'noShow'),
   canceled: (b) => bookingsTag(b, 'cancelled'),

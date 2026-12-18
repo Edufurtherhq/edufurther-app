@@ -145,6 +145,52 @@ describe('KpiCard as a button (admin summary)', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('pressed makes it a toggle with the selected look; unset, it is a plain button', async () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <KpiCard
+        size="sm"
+        label="No-show"
+        value="9"
+        onClick={onClick}
+        ariaLabel="No-show: 9"
+        pressed
+      />,
+    );
+    const tile = screen.getByRole('button', { name: 'No-show: 9' });
+    expect(tile).toHaveAttribute('aria-pressed', 'true');
+    expect(tile).toHaveClass('pressed');
+    rerender(
+      <KpiCard
+        size="sm"
+        label="No-show"
+        value="9"
+        onClick={onClick}
+        ariaLabel="No-show: 9"
+        pressed={false}
+      />,
+    );
+    expect(tile).toHaveAttribute('aria-pressed', 'false');
+    expect(tile).not.toHaveClass('pressed');
+    rerender(
+      <KpiCard size="sm" label="No-show" value="9" onClick={onClick} ariaLabel="No-show: 9" />,
+    );
+    expect(tile).not.toHaveAttribute('aria-pressed');
+  });
+
+  it('a warning note is amber', () => {
+    render(
+      <KpiCard
+        size="sm"
+        label="Awaiting approval"
+        value="3"
+        note="3 expire within 2 h"
+        noteTone="warning"
+      />,
+    );
+    expect(screen.getByText('3 expire within 2 h')).toHaveClass('note', 'noteWarning');
+  });
+
   it('without onClick it is not a button', () => {
     render(<KpiCard label="Sessions" value="3" />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

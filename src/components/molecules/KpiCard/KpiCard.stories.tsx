@@ -89,3 +89,53 @@ export const SummaryButtons: Story = {
     </div>
   ),
 };
+
+/** Admin Sessions' status tiles: toggles that filter the list; one is on. */
+export const PressedToggles: Story = {
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+        gap: 12,
+        maxWidth: 760,
+      }}
+    >
+      <KpiCard
+        size="sm"
+        label="Awaiting approval"
+        value="3"
+        note="3 expire within 2 h"
+        noteTone="warning"
+        onClick={fn()}
+        ariaLabel="Awaiting approval: 3. 3 expire within 2 h"
+        pressed={false}
+      />
+      <KpiCard
+        size="sm"
+        label="Booked"
+        value="12"
+        note="5 today"
+        onClick={fn()}
+        ariaLabel="Booked: 12. 5 today"
+        pressed
+      />
+      <KpiCard
+        size="sm"
+        label="Completed"
+        value="140"
+        onClick={fn()}
+        ariaLabel="Completed: 140"
+        pressed={false}
+      />
+      <KpiCard
+        size="sm"
+        label="No-show"
+        value="9"
+        onClick={fn()}
+        ariaLabel="No-show: 9"
+        pressed={false}
+      />
+    </div>
+  ),
+};

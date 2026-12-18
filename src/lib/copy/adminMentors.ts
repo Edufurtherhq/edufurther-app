@@ -228,8 +228,7 @@ export const MENTOR_DRAWER = {
   bookings: {
     title: 'Recent bookings',
     none: 'No bookings yet.',
-    upcoming: 'Upcoming',
-    completed: 'Completed',
+    // Upcoming and Completed are the members' words (STATUS_WORDS, lib/copy/bookings).
     missedByMentor: 'Missed by mentor',
     // Started, not settled yet (`awaiting_outcome`). Canceled and missed by the
     // mentee take the Bookings words (`outcomeTag`, PRD Q4).

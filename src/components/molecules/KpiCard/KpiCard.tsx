@@ -34,6 +34,8 @@ type Common = {
   status?: KpiTrend;
   /** A line under the figure, not a trend (Admin Analytics.dc.html Credits: "56% of granted"). */
   note?: string;
+  /** Colours the note amber: something needs looking at soon (Sessions: "3 expire within 2 h"). */
+  noteTone?: 'warning';
   /** Colours the figure: warning (amber) or danger (red), as the Missed tile does. */
   valueTone?: 'warning' | 'danger';
   /**
@@ -57,6 +59,7 @@ type KpiCardProps = Common &
         link?: { label: string } & ({ onClick: () => void } | { href: string });
         onClick?: never;
         ariaLabel?: never;
+        pressed?: never;
       }
     | {
         /**
@@ -66,6 +69,11 @@ type KpiCardProps = Common &
          */
         onClick: () => void;
         ariaLabel: string;
+        /**
+         * A toggle (Admin Sessions' status tiles, which filter the list):
+         * aria-pressed and a selected look. Undefined: a plain button.
+         */
+        pressed?: boolean;
         info?: never;
         link?: never;
       }
@@ -86,7 +94,14 @@ export function KpiCard(props: KpiCardProps) {
         type="button"
         onClick={props.onClick}
         aria-label={props.ariaLabel}
-        className={cx(styles.card, size !== 'md' && styles[size], styles.action, className)}
+        aria-pressed={props.pressed}
+        className={cx(
+          styles.card,
+          size !== 'md' && styles[size],
+          styles.action,
+          props.pressed && styles.pressed,
+          className,
+        )}
       >
         <Figure {...props} row="span" />
       </button>
@@ -109,6 +124,7 @@ function Figure({
   link,
   status,
   note,
+  noteTone,
   valueTone,
   row: Row,
 }: KpiCardProps & { row: 'span' | 'div' }) {
@@ -154,7 +170,11 @@ function Figure({
           {status.text}
         </span>
       )}
-      {note && <span className={styles.note}>{note}</span>}
+      {note && (
+        <span className={cx(styles.note, noteTone === 'warning' && styles.noteWarning)}>
+          {note}
+        </span>
+      )}
       {link &&
         ('href' in link ? (
           <Link href={link.href} prefetch={false} className={styles.link}>

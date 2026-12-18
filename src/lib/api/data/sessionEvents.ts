@@ -5,6 +5,7 @@ import type { components } from '@/lib/api/generated/schema';
 import type { Booking, BookingStatus } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
 import { reasonReads } from '@/lib/utils/reasons';
+import { toBookingStatus } from './bookings';
 import { apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
@@ -44,17 +45,6 @@ export type BookingOutcome = {
   at: string;
 };
 
-const STATUS: Record<SessionEventRead['to_status'], BookingStatus> = {
-  pending_mentor_approval: 'pending',
-  confirmed: 'confirmed',
-  completed: 'completed',
-  cancelled: 'cancelled',
-  declined: 'declined',
-  expired: 'expired',
-  no_show: 'noShow',
-  withdrawn: 'withdrawn',
-};
-
 /** The outcomes worth explaining. "Completed" needs no reason. */
 const EXPLAINED: BookingStatus[] = ['cancelled', 'declined', 'withdrawn', 'expired', 'noShow'];
 
@@ -71,7 +61,7 @@ export function outcomeOf(
   if (!EXPLAINED.includes(booking.status)) return null;
   // Last first: a session can reach the same state more than once in theory,
   // and the most recent event is the one that explains where it sits now.
-  const event = [...events].reverse().find((e) => STATUS[e.to_status] === booking.status);
+  const event = [...events].reverse().find((e) => toBookingStatus(e.to_status) === booking.status);
   if (!event) return null;
   const by =
     event.actor_type !== 'user' || !event.actor_id
