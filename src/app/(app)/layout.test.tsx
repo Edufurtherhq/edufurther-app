@@ -80,6 +80,7 @@ describe('activeFor', () => {
     ['/settings', 'Settings'],
     // The admin app: its page under /admin, never Explore's /mentors.
     ['/admin/mentors', 'Mentors'],
+    ['/admin/sessions', 'Sessions'],
     ['/admin/credits', 'Credits'],
     ['/admin/analytics', 'Analytics'],
     ['/admin/emails', 'Emails'],

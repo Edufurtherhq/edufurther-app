@@ -4,6 +4,7 @@ import type {
   SessionActor,
 } from '@/lib/api/data/adminSessions';
 import { ACTOR_WORDS, SESSION_DRAWER as D, SESSION_EVENTS as E } from '@/lib/copy/adminSessions';
+import { missedReasonLabel } from '@/lib/copy/session';
 import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
 import { reasonReadsForAdmin } from '@/lib/utils/reasons';
 import { minutesBetween, whenText } from './sessionLines';
@@ -74,14 +75,20 @@ function eventLine(
           .join('. ') || null
       );
     case 'joined': {
-      // The party's whole stay, once: on their first Join. Null for Meet or a custom link.
-      const mins = isParty(e.actor) && firstJoin ? d.parties[e.actor].minutesInRoom : null;
-      return mins == null ? null : E.stayed(formatDuration(mins * 60));
+      // The party's whole stay, once: on their first Join. None for Meet or a custom link.
+      if (!isParty(e.actor) || !firstJoin) return null;
+      const p = d[e.actor];
+      if (p.minutesInRoom != null) return E.stayed(formatDuration(p.minutesInRoom * 60));
+      return p.inRoom ? E.inRoomNow : null;
     }
     case 'missed_reason_given': {
-      const sent = isParty(e.actor) ? d.parties[e.actor].missedReason?.text : null;
-      const text = e.reasonText ?? sent;
-      return text ? E.quoted(text) : reasonReadsForAdmin(e.reasonCode);
+      // The code in the form's words, then their note; the party's own copy if the event has neither.
+      const sent = isParty(e.actor) ? d[e.actor].missedReason : null;
+      const code = e.reasonCode ?? sent?.code;
+      const note = e.reasonText ?? sent?.note;
+      return (
+        [code && missedReasonLabel(code), note && E.quoted(note)].filter(Boolean).join('. ') || null
+      );
     }
     case 'confirmed':
     case 'settled_completed':
@@ -92,7 +99,7 @@ function eventLine(
   }
 }
 
-const isParty = (a: SessionActor): a is Party => a === 'mentee' || a === 'mentor';
+const isParty = (a: SessionActor | null): a is Party => a === 'mentee' || a === 'mentor';
 
 const pillTone = (k: AdminSessionEvent['kind']) =>
   k === 'settled_no_show' ? 'danger' : k === 'settled_completed' ? 'success' : 'neutral';
@@ -117,7 +124,12 @@ export function laneRows(d: AdminSessionDetail, zone: string): LaneRow[] {
     if (first && isParty(e.actor)) joinedOnce.add(e.actor);
     const title = E[e.kind];
     const line = eventLine(e, d, zone, requestedAt, first);
-    const label = D.item([ACTOR_WORDS[e.actor], title, `${time.day}, ${time.time}`, line]);
+    const label = D.item([
+      e.actor && ACTOR_WORDS[e.actor],
+      title,
+      `${time.day}, ${time.time}`,
+      line,
+    ]);
     const key = `${i}-${e.kind}`;
     if (isParty(e.actor) && LANE_KINDS.has(e.kind))
       return {
@@ -133,7 +145,7 @@ export function laneRows(d: AdminSessionDetail, zone: string): LaneRow[] {
   const noJoin: LaneCard = { kind: 'noJoin', title: E.noJoin };
   const noJoinLabel = (p: Party) => D.item([ACTOR_WORDS[p], E.noJoin]);
   const absent = (['mentee', 'mentor'] as const).filter(
-    (p) => d[p].attendance === 'noShow' && d.parties[p].firstJoinAt === null,
+    (p) => d[p].attendance === 'noShow' && d[p].joinedAt === null,
   );
   const leftOver: Party[] = [];
   for (const p of absent) {

@@ -101,6 +101,32 @@ describe('SessionDrawer', () => {
     expect(within(items[3]!).getByText(/Mentor, Didn’t press Join$/)).toBeInTheDocument();
   });
 
+  it('booking answers: a closed section of the members’ answers; none, no section', async () => {
+    const user = userEvent.setup();
+    const d = awaitingDetail();
+    d.answers = [
+      {
+        questionId: 'q1',
+        question: 'What would you like to talk about?',
+        kind: 'free_text',
+        retired: false,
+        answered: true,
+        required: true,
+        text: 'Two offers.',
+        file: null,
+      },
+    ];
+    const { unmount } = renderDrawer({ row: d, detail: d });
+    const toggle = screen.getByRole('button', { name: 'Booking answers' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(screen.getByText('What would you like to talk about?')).toBeVisible();
+    expect(screen.getByText('Two offers.')).toBeVisible();
+    unmount();
+    renderDrawer({ row: noShowDetail(), detail: noShowDetail() });
+    expect(screen.queryByRole('button', { name: 'Booking answers' })).not.toBeInTheDocument();
+  });
+
   it('a completed session shows how long they were together, and no placeholder', () => {
     const d = completedDetail();
     renderDrawer({ row: d, detail: d });
@@ -134,7 +160,7 @@ describe('SessionDrawer', () => {
       ...noShowDetail(),
       startsAt: '2026-12-15T23:30:00Z',
       endsAt: '2026-12-16T00:15:00Z',
-      mentorZone: 'America/New_York',
+      mentor: { ...noShowDetail().mentor, timeZone: 'America/New_York' },
     };
     renderDrawer({ row: d, detail: d });
     // 12:30 am Wed in Lagos; 6:30 pm Tue in New York.

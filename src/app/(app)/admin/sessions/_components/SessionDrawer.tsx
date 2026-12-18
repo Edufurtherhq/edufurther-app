@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Tag } from '@/components/atoms/Tag/Tag';
+import { AnswerItem } from '@/components/molecules/AnswerItem/AnswerItem';
+import { CollapsibleSection } from '@/components/molecules/CollapsibleSection/CollapsibleSection';
 import { CopyLinkButton } from '@/components/molecules/CopyLinkButton/CopyLinkButton';
-import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
 import { SideDrawer } from '@/components/templates/SideDrawer/SideDrawer';
 import type {
   AdminSessionDetail,
@@ -30,7 +32,8 @@ type Props = {
   /** The row it was opened from: the header shows while the detail loads. */
   row: AdminSessionRow;
   detail: AdminSessionDetail | undefined;
-  detailStatus: 'loading' | 'error' | 'ready';
+  /** `missing`: the server has no such session (404), so there is nothing to retry. */
+  detailStatus: 'loading' | 'error' | 'missing' | 'ready';
   onRetry: () => void;
   /** The admin's zone. */
   zone: string;
@@ -49,14 +52,22 @@ const ATTENDANCE_TONE: Record<AttendanceStatus, string | undefined> = {
 
 /**
  * A mentor's name opens them in Mentors (its `?mentor=` link). Mentees have
- * no admin page of their own to land on, so theirs is plain text.
+ * no admin page of their own to land on, so theirs is plain text, as is a
+ * deleted account's.
  */
 function PersonCard({ role, p }: { role: 'Mentee' | 'Mentor'; p: AdminSessionPerson }) {
   return (
     <div className={cx(styles.person, role === 'Mentor' && styles.mentorSide)}>
-      <Avatar size="md" initials={p.initials} tone={p.cover} src={p.photoUrl} alt="" />
+      <Avatar
+        size="md"
+        initials={p.initials}
+        tone={p.cover}
+        src={p.avatarUrl}
+        focus={p.avatarFocus}
+        alt=""
+      />
       <div className={styles.personText}>
-        {role === 'Mentor' ? (
+        {role === 'Mentor' && !p.deleted ? (
           <Link
             href={`/admin/mentors?mentor=${encodeURIComponent(p.id)}`}
             prefetch={false}
@@ -92,7 +103,7 @@ function whenLine(r: AdminSessionRow, d: AdminSessionDetail | undefined, zone: s
 
 /** The mentor's own clock, when it isn't the admin's; their day too when that differs. */
 function mentorTimeLine(r: AdminSessionRow, zone: string): string | null {
-  const theirs = r.mentorZone;
+  const theirs = r.mentor.timeZone;
   const at = new Date(r.startsAt);
   if (!theirs || offsetOf(theirs, at) === offsetOf(zone, at)) return null;
   const otherDay = dayKey(r.startsAt, theirs) !== dayKey(r.startsAt, zone);
@@ -173,6 +184,9 @@ export function SessionDrawer({
           onRetry={onRetry}
         />
       )}
+      {detailStatus === 'missing' && (
+        <StateCard compact illustration="search-results" title={D.missing} body={D.missingBody} />
+      )}
       {detailStatus === 'ready' && detail && (
         <section className={styles.timeline}>
           <h3 id={timelineId} className={styles.sectionHead}>
@@ -180,6 +194,15 @@ export function SessionDrawer({
           </h3>
           <SessionLanes rows={laneRows(detail, zone)} labelledBy={timelineId} />
         </section>
+      )}
+      {detailStatus === 'ready' && !!detail?.answers.length && (
+        // The members' own answer, closed: the timeline is what the admin came for.
+        // No file viewer here, so a file reads as its name.
+        <CollapsibleSection title={D.answers} headingLevel={3}>
+          {detail.answers.map((a) => (
+            <AnswerItem key={a.questionId} answer={a} />
+          ))}
+        </CollapsibleSection>
       )}
     </SideDrawer>
   );

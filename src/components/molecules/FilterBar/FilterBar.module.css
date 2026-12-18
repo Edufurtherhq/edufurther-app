@@ -49,4 +49,9 @@
   .fixed .select {
     min-width: 0;
   }
+  /* The count's line is held from the first paint: arriving, it wraps under
+     the two filters and would push the list down. */
+  .fill .end {
+    flex-basis: 100%;
+  }
 }

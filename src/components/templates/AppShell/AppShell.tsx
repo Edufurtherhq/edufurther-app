@@ -87,6 +87,8 @@ const MENTOR_NAV: NavItem[] = [
  */
 const ADMIN_NAV: NavItem[] = [
   { label: 'Mentors', href: '/admin/mentors', icon: 'groups', group: 'daily' },
+  // The session tracker (decision 388): every admin, no flag (owner, 18 Dec 2026).
+  { label: 'Sessions', href: '/admin/sessions', icon: 'event_note', group: 'daily' },
   { label: 'Credits', href: '/admin/credits', icon: 'toll', group: 'daily' },
 ];
 /** Admin Emails (PRD 28), after Credits while it's on (`adminEmails`). */

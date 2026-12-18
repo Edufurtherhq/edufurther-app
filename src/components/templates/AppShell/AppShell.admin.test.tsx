@@ -10,14 +10,20 @@ const hrefs = (i: 0 | 1) =>
     .map((a) => a.getAttribute('href'));
 
 describe('AppShell: the admin app (Admin PRD, Access)', () => {
-  it('admin nav is Mentors, Credits and Emails, on the rail and the phone tabs', () => {
+  it('admin nav is Mentors, Sessions, Credits and Emails; phones tab the first three', () => {
     render(
       <AppShell active="Mentors" nav="admin" chrome="member" offline={false} adminEmails>
         <p>Page</p>
       </AppShell>,
     );
-    expect(hrefs(0)).toEqual(['/', '/admin/mentors', '/admin/credits', '/admin/emails']);
-    expect(hrefs(1)).toEqual(['/admin/mentors', '/admin/credits', '/admin/emails']);
+    expect(hrefs(0)).toEqual([
+      '/',
+      '/admin/mentors',
+      '/admin/sessions',
+      '/admin/credits',
+      '/admin/emails',
+    ]);
+    expect(hrefs(1)).toEqual(['/admin/mentors', '/admin/sessions', '/admin/credits']);
     expect(screen.queryByRole('link', { name: /Team calls/ })).toBeNull();
     expect(nav(0).getByRole('link', { name: 'Mentors' })).toHaveAttribute('aria-current', 'page');
   });
@@ -28,7 +34,7 @@ describe('AppShell: the admin app (Admin PRD, Access)', () => {
         <p>Page</p>
       </AppShell>,
     );
-    expect(hrefs(0)).toEqual(['/', '/admin/mentors', '/admin/credits']);
+    expect(hrefs(0)).toEqual(['/', '/admin/mentors', '/admin/sessions', '/admin/credits']);
     expect(screen.queryByRole('link', { name: /Emails/ })).toBeNull();
   });
 
@@ -49,11 +55,12 @@ describe('AppShell: the admin app (Admin PRD, Access)', () => {
       '/',
       '/admin/analytics',
       '/admin/mentors',
+      '/admin/sessions',
       '/admin/credits',
       '/admin/emails',
     ]);
-    expect(hrefs(1)).toEqual(['/admin/analytics', '/admin/mentors', '/admin/credits']);
-    // Emails is the fourth item: on phones it moves to More.
+    expect(hrefs(1)).toEqual(['/admin/analytics', '/admin/mentors', '/admin/sessions']);
+    // Credits and Emails come after the first three: on phones they move to More.
     expect(nav(1).getByRole('button', { name: /More/ })).toBeInTheDocument();
     expect(nav(0).getByRole('link', { name: 'Analytics' })).toHaveAttribute('aria-current', 'page');
   });
@@ -74,15 +81,13 @@ describe('AppShell: the admin app (Admin PRD, Access)', () => {
     expect(hrefs(0)).toEqual([
       '/',
       '/admin/mentors',
+      '/admin/sessions',
       '/admin/credits',
       '/admin/emails',
       '/admin/thank-you-videos',
     ]);
-    expect(hrefs(1)).toEqual(['/admin/mentors', '/admin/credits', '/admin/emails']);
-    expect(nav(0).getByRole('link', { name: 'Videos' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(hrefs(1)).toEqual(['/admin/mentors', '/admin/sessions', '/admin/credits']);
+    expect(nav(0).getByRole('link', { name: 'Videos' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('Videos is hidden with the flag off', () => {

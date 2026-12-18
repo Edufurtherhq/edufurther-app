@@ -52,6 +52,7 @@ const WHATS_NEW_OFF: WhatsNewShellState = { more: false, holding: false };
 const ADMIN_ACTIVE: Record<string, string> = {
   analytics: 'Analytics',
   mentors: 'Mentors',
+  sessions: 'Sessions',
   credits: 'Credits',
   emails: 'Emails',
   'thank-you-videos': 'Videos',

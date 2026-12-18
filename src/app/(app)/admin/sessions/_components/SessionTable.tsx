@@ -35,7 +35,14 @@ type Props = {
 function Person({ p }: { p: AdminSessionPerson }) {
   return (
     <div role="cell" className={cx(t.cell, styles.person)}>
-      <Avatar size="sm" initials={p.initials} tone={p.cover} src={p.photoUrl} alt="" />
+      <Avatar
+        size="sm"
+        initials={p.initials}
+        tone={p.cover}
+        src={p.avatarUrl}
+        focus={p.avatarFocus}
+        alt=""
+      />
       <span className={t.text}>{p.name}</span>
     </div>
   );

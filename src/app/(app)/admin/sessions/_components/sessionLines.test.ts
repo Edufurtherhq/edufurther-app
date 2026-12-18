@@ -92,6 +92,17 @@ describe('the last column', () => {
     expect(lastCell({ ...row, respondBy: null }, NOW, ZONE).tone).toBeNull();
   });
 
+  it('a migrated request (no respond-by) is amber once its start is within 2 h', () => {
+    const row = sessionRow({
+      status: 'pending',
+      requestedAt: '2026-12-15T01:20:00Z',
+      respondBy: null,
+      startsAt: '2026-12-15T13:30:00Z',
+      endsAt: '2026-12-15T14:15:00Z',
+    });
+    expect(lastCell(row, NOW, ZONE)).toEqual({ text: '10.7 h', tone: 'warning' });
+  });
+
   it('upcoming: the members’ own countdown', () => {
     const at = (startsAt: string, endsAt = '2027-01-01T00:00:00Z') =>
       lastCell(sessionRow({ status: 'confirmed', startsAt, endsAt }), NOW, ZONE).text;

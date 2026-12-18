@@ -12,6 +12,7 @@ import {
   canceledBy,
   isLapsed,
   nextSessionWhen,
+  respondDeadline,
   statusTagTone,
 } from '@/lib/utils/bookings';
 import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
@@ -103,7 +104,8 @@ export function lastCell(
 ): { text: string; tone: LineTone } {
   switch (shownStatus(r, now)) {
     case 'pending': {
-      const soon = r.respondBy != null && minutesBetween(now, r.respondBy) <= RESPOND_SOON_MIN;
+      // The server's respond_soon rule: respond_by, else the start (a migrated request).
+      const soon = minutesBetween(now, respondDeadline(r)) <= RESPOND_SOON_MIN;
       return {
         text: formatDuration(minutesBetween(r.requestedAt, now) * 60),
         tone: soon ? 'warning' : null,
