@@ -3,9 +3,10 @@
  * generated types. Everything here is decided from a `Booking` and `now`, so
  * the same rule can be tested directly and used in a row, a hero or a panel.
  */
-import { formatTime } from '@/lib/utils/format';
+import { dayLabel, timeSpan } from '@/lib/utils/format';
 import { dayKey, hourIn } from '@/lib/utils/slots';
 import type { Booking, BookingStatus, BookingParty } from '@/types/booking';
+import { STATUS_WORDS as W } from '@/lib/copy/bookings';
 import { REMINDER_SENT } from '@/lib/copy/reminder';
 import { LIVE_NOW } from '@/lib/copy/sessionLive';
 
@@ -25,7 +26,7 @@ const HOUR = 60 * MINUTE;
  * least one person turned up is not the same as one nobody came to.
  */
 export const HISTORY_FILTERS: { key: string; label: string; statuses: BookingStatus[] }[] = [
-  { key: 'completed', label: 'Completed', statuses: ['completed'] },
+  { key: 'completed', label: W.completed, statuses: ['completed'] },
   {
     key: 'didnt-happen',
     label: 'Didn’t happen',
@@ -112,6 +113,9 @@ export function formatRespondIn(deadlineIso: string, now = new Date()): string {
   if (hours < 48) return `${hours}h`;
   return `${Math.floor(hours / 24)} days`;
 }
+
+/** Admin: a request this close to its respond-by (or past it) reads amber, and the tile counts it. */
+export const RESPOND_SOON_MIN = 120;
 
 /** Under a day left: the design's warm badge rather than the grey one. */
 export function isRespondUrgent(deadlineIso: string, now = new Date()): boolean {
@@ -227,7 +231,7 @@ export function canRejoin(b: Booking, now = new Date()): boolean {
  * person should already be somewhere else.
  */
 export function nextSessionWhen(
-  b: Booking,
+  b: Pick<Booking, 'startsAt'>,
   now = new Date(),
   timeZone = 'UTC',
 ): { label: string; icon: 'event' | 'schedule' | 'radio_button_checked'; live: boolean } {
@@ -317,21 +321,47 @@ export function panelStatus(
   if (b.status === 'pending') {
     // "Expired", like `outcomeTag`: the status has not flipped yet, but it is the
     // same state, and otherwise the user meets both words within an hour.
-    if (isLapsed(b, now)) return { label: 'Expired', tone: 'warning' };
+    if (isLapsed(b, now)) return { label: W.expired, tone: STATUS_TONE.expired };
     // The same words as the row it was opened from, so the panel never tells a
     // mentee to "respond" to a request only their mentor can answer.
     const pill = waitingPill(b, now);
     return pill
       ? { label: pill.text, tone: pill.urgent ? 'warning' : 'info' }
-      : { label: 'Expired', tone: 'warning' };
+      : { label: W.expired, tone: STATUS_TONE.expired };
   }
-  if (b.status === 'confirmed') return { label: 'Upcoming', tone: 'info' };
+  if (b.status === 'confirmed') return { label: W.confirmed, tone: STATUS_TONE.confirmed };
   // The row's own words, so the panel never names a different person.
   const tag = outcomeTag(b, now);
-  return tag ? { label: tag.label, tone: tag.tone } : { label: 'Upcoming', tone: 'info' };
+  return tag
+    ? { label: tag.label, tone: tag.tone }
+    : { label: W.confirmed, tone: STATUS_TONE.confirmed };
 }
 
 export type StatusTone = 'success' | 'warning' | 'danger';
+
+/**
+ * Each status's tone, wherever a session's status is drawn: the member tags
+ * and panel line, and the admin session tracker. `info` is drawn blue (the
+ * Tag's `progress`).
+ */
+export const STATUS_TONE = {
+  // Members see no tag on a live request (its pill counts down instead); the
+  // admin tracker tags it, so it has a tone here.
+  pending: 'warning',
+  confirmed: 'info',
+  completed: 'success',
+  cancelled: 'warning',
+  noShow: 'danger',
+  declined: 'danger',
+  expired: 'warning',
+  withdrawn: 'warning',
+} as const satisfies Record<BookingStatus, StatusTone | 'info'>;
+
+/** The tone as a Tag draws it: the panel's blue `info` line is the Tag's `progress` pill. */
+export const statusTagTone = (s: BookingStatus): StatusTone | 'progress' => {
+  const tone = STATUS_TONE[s];
+  return tone === 'info' ? 'progress' : tone;
+};
 
 /**
  * What a past booking is called on screen, and in which tone: the row's tag
@@ -357,33 +387,36 @@ export function outcomeTag(
 ): { label: string; tone: StatusTone } | null {
   switch (b.status) {
     case 'completed':
-      return { label: 'Completed', tone: 'success' };
+      return { label: W.completed, tone: STATUS_TONE.completed };
     case 'cancelled':
       return {
         label: !b.cancelledBy
-          ? 'Canceled'
+          ? W.cancelled
           : b.cancelledBy === b.side
-            ? 'Canceled by you'
+            ? canceledBy('you')
             : // A deleted account has no name to give, so it says less.
               b.other.deleted
-              ? 'Canceled'
-              : `Canceled by ${b.other.firstName}`,
-        tone: 'warning',
+              ? W.cancelled
+              : canceledBy(b.other.firstName),
+        tone: STATUS_TONE.cancelled,
       };
     case 'noShow':
-      return { label: missedLabel(b), tone: 'danger' };
+      return { label: missedLabel(b), tone: STATUS_TONE.noShow };
     case 'declined':
-      return { label: 'Declined', tone: 'danger' };
+      return { label: W.declined, tone: STATUS_TONE.declined };
     case 'expired':
-      return { label: 'Expired', tone: 'warning' };
+      return { label: W.expired, tone: STATUS_TONE.expired };
     case 'withdrawn':
-      return { label: 'Withdrawn', tone: 'warning' };
+      return { label: W.withdrawn, tone: STATUS_TONE.withdrawn };
     case 'pending':
-      return isLapsed(b, now) ? { label: 'Expired', tone: 'warning' } : null;
+      return isLapsed(b, now) ? { label: W.expired, tone: STATUS_TONE.expired } : null;
     default:
       return null;
   }
 }
+
+/** "Canceled by you", "Canceled by Amara", "Canceled by mentor": who called it off. */
+export const canceledBy = (who: string) => `${W.cancelled} by ${who}`;
 
 /**
  * Whose miss it was (B7). Nobody joining reads "Missed by you" for each side:
@@ -409,8 +442,8 @@ export function bookingHeading(b: Booking): string {
 }
 
 /** "12:00 pm to 1:00 pm", in the viewer's zone. */
-export function timeRange(b: Booking, timeZone: string): string {
-  return `${formatTime(b.startsAt, timeZone)} to ${formatTime(b.endsAt, timeZone)}`;
+export function timeRange(b: Pick<Booking, 'startsAt' | 'endsAt'>, timeZone: string): string {
+  return timeSpan(b.startsAt, b.endsAt, timeZone, ' to ', false);
 }
 
 /**
@@ -472,15 +505,8 @@ export function otherTimeLine(
   const hour = hourIn(b.startsAt, zone);
   const odd = hour < 7 || hour >= 22;
   const shifted = dayKey(b.startsAt, zone) !== dayKey(b.startsAt, viewerZone);
-  const date = shifted
-    ? `${new Intl.DateTimeFormat('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        timeZone: zone,
-      }).format(new Date(b.startsAt))} · `
-    : '';
-  const range = `${formatTime(b.startsAt, zone)} to ${formatTime(b.endsAt, zone)}`;
+  const date = shifted ? `${dayLabel(b.startsAt, zone)} · ` : '';
+  const range = timeSpan(b.startsAt, b.endsAt, zone, ' to ', false);
   const where = city ? ` in ${city}` : '';
   // Before 7am reads as early, after 10pm as late — the design's own split.
   const note = odd ? ` · ${hour >= 4 && hour < 7 ? 'early' : 'late'} for ${first}` : '';

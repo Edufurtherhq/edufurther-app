@@ -14,4 +14,6 @@
   --font-button: var(--font-text);
   --font-form: var(--font-text);
   --font-icon: var(--ff-icons), 'Material Symbols Outlined';
+  /* IDs an admin reads or copies (Admin Sessions): the system mono, no web font. */
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }

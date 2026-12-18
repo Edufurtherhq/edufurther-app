@@ -15,7 +15,7 @@ import { profileShared } from '@/lib/api/data/profileLinks';
 import type { ShareMethod } from '@/lib/analytics/events';
 import { DASHBOARD_SUBLINE, HERO_COPY } from '@/lib/copy/dashboard';
 import { MENTOR_SHARE_COPY } from '@/lib/copy/mentorShare';
-import { inSentence, viewerZone } from '@/lib/utils/format';
+import { dayLabel, inSentence, viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { useCopyText } from '@/lib/utils/useCopyText';
@@ -53,9 +53,6 @@ function persistShared(id: string) {
     /* private mode / blocked storage: the step just won't be remembered */
   }
 }
-
-const inZone = (iso: string, timeZone: string, opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(new Date(iso));
 
 // The session-quality card follows the chart's range (Mentor Dashboard v2,
 // qualityRange 'synced'): map a range key to how the card fetches mentor-stats — a
@@ -184,11 +181,7 @@ function MentorHome({ member }: { member: Member }) {
   const nextSession = upcoming
     ? {
         firstName: upcoming.other.firstName,
-        dayLabel: inZone(upcoming.startsAt, accountZone, {
-          weekday: 'short',
-          month: 'short',
-          day: 'numeric',
-        }),
+        dayLabel: dayLabel(upcoming.startsAt, accountZone),
       }
     : null;
 

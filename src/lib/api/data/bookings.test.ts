@@ -150,3 +150,22 @@ describe('toBooking', () => {
     });
   });
 });
+
+describe('the wire mappers', () => {
+  it('toBookingStatus: every API status as ours', async () => {
+    const { toBookingStatus } = await import('./bookings');
+    expect(toBookingStatus('pending_mentor_approval')).toBe('pending');
+    expect(toBookingStatus('no_show')).toBe('noShow');
+    expect(toBookingStatus('confirmed')).toBe('confirmed');
+    expect(toBookingStatus('withdrawn')).toBe('withdrawn');
+  });
+
+  it('toAttendance: our names, and anything unknown is pending', async () => {
+    const { toAttendance } = await import('./bookings');
+    expect(toAttendance('attended')).toBe('attended');
+    expect(toAttendance('no_show')).toBe('noShow');
+    expect(toAttendance('left_early')).toBe('leftEarly');
+    expect(toAttendance('pending')).toBe('pending');
+    expect(toAttendance(null)).toBe('pending');
+  });
+});

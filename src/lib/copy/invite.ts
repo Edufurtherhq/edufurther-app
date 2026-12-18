@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
+import { COPY_TEXT } from './copyText';
 
 /** The words that go with a shared invite link: the pitch, a blank line, the invite. */
 const INVITE_SHARE_TEXT =
@@ -92,7 +93,7 @@ export const INVITE_LINK_SHARE = {
   copyText: INVITE_LANDING_COPY.message,
   share: (url: string) => ({ ...INVITE_LANDING_COPY.share, url }),
   copyLabel: 'Copy invite link',
-  copiedLabel: 'Link copied',
+  copiedLabel: COPY_TEXT.linkCopied,
   loading: 'Loading your invite link',
   failed: 'We couldn’t load your invite link.',
   off: { title: 'Your invite link is turned off.', body: 'Nobody can join through it for now.' },

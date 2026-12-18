@@ -787,3 +787,22 @@ describe('byNewestFirst', () => {
     expect([...rows].sort(byNewestFirst).map((b) => b.id)).toEqual(['z', 'a']);
   });
 });
+
+describe('the shared status table', () => {
+  it('statusTagTone draws info as the Tag’s progress, the rest as is', async () => {
+    const { statusTagTone } = await import('./bookings');
+    expect(statusTagTone('confirmed')).toBe('progress');
+    expect(statusTagTone('pending')).toBe('warning');
+    expect(statusTagTone('completed')).toBe('success');
+    expect(statusTagTone('noShow')).toBe('danger');
+    expect(statusTagTone('declined')).toBe('danger');
+    for (const s of ['cancelled', 'expired', 'withdrawn'] as const)
+      expect(statusTagTone(s)).toBe('warning');
+  });
+
+  it('canceledBy names who, in the app’s spelling', async () => {
+    const { canceledBy } = await import('./bookings');
+    expect(canceledBy('you')).toBe('Canceled by you');
+    expect(canceledBy('mentor')).toBe('Canceled by mentor');
+  });
+});

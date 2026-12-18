@@ -1,0 +1,6 @@
+/* Admin.dc.html mentor drawer's loading state, shared by every admin drawer. */
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

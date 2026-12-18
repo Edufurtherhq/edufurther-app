@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import type { ShareKind, ShareMethod } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
+import { COPY_TEXT } from '@/lib/copy/copyText';
 import { cx } from '@/lib/utils/cx';
 import { shareOrCopy } from '@/lib/utils/shareLink';
 import { useCopyText } from '@/lib/utils/useCopyText';
@@ -76,8 +77,8 @@ export type LinkSharePanelProps = LinkShareState & {
   content: LinkShareContent;
 };
 
-const COPIED = 'Link copied';
-const COPY_FAILED = 'Couldn’t copy the link. Try again.';
+const COPIED = COPY_TEXT.linkCopied;
+const COPY_FAILED = COPY_TEXT.linkFailed;
 
 /**
  * A link with its two actions, Copy and Share, plus the link's own loading,
