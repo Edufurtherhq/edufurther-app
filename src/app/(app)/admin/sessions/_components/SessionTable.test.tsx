@@ -67,7 +67,7 @@ describe('SessionTable', () => {
 
   it('a phone card shows the status under All, and the status’s detail under one tile', () => {
     const pending = rowsByStatus().slice(0, 1);
-    const line1 = () => screen.getAllByRole('button', { expanded: false })[0].parentElement!;
+    const line1 = () => screen.getAllByRole('button', { expanded: false })[0]!.parentElement!;
     const { unmount } = renderTable({ rows: pending });
     expect(within(line1()).getByText('Awaiting approval')).toBeInTheDocument();
     unmount();
