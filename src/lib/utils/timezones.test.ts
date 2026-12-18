@@ -1,5 +1,6 @@
 import { loadZoneData } from '@/lib/vendor/tz/zoneData';
 import {
+  dayBounds,
   COMMON_ZONES,
   MAX_RESULTS,
   canonicalZone,
@@ -83,5 +84,31 @@ describe('zoneAbbr', () => {
     expect(zoneAbbr('Europe/London', new Date('2026-12-15T12:00:00Z'))).toBe('GMT');
     expect(zoneAbbr('Europe/London', new Date('2026-07-15T12:00:00Z'))).toBe('GMT+1');
     expect(zoneAbbr('America/New_York', new Date('2026-12-15T12:00:00Z'))).toBe('EST');
+  });
+});
+
+describe('dayBounds', () => {
+  it('the start of the first day and the end of the last, with the zone’s offset', () => {
+    expect(dayBounds('2026-12-15', '2026-12-21', 'Africa/Lagos')).toEqual({
+      from: '2026-12-15T00:00:00.000+01:00',
+      to: '2026-12-21T23:59:59.999+01:00',
+    });
+    expect(dayBounds('2026-12-15', '2026-12-15', 'UTC').from).toBe('2026-12-15T00:00:00.000+00:00');
+    expect(dayBounds('2026-12-15', '2026-12-15', 'Asia/Kolkata').to).toBe(
+      '2026-12-15T23:59:59.999+05:30',
+    );
+  });
+
+  it('each end takes its own offset across a DST change', () => {
+    // New York leaves EDT (-4) for EST (-5) on Nov 1, 2026.
+    expect(dayBounds('2026-10-31', '2026-11-02', 'America/New_York')).toEqual({
+      from: '2026-10-31T00:00:00.000-04:00',
+      to: '2026-11-02T23:59:59.999-05:00',
+    });
+  });
+
+  it('each bound is the instant it names', () => {
+    const b = dayBounds('2026-12-15', '2026-12-15', 'America/New_York');
+    expect(new Date(b.from).toISOString()).toBe('2026-12-15T05:00:00.000Z');
   });
 });

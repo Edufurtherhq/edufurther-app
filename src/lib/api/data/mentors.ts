@@ -15,6 +15,7 @@ import type { AppError, FeaturedMentor, Mentor, NextAvailableState, Topic } from
 import { api } from './http';
 import { ApiError, normaliseError } from './errors';
 import { keys, type MentorFilters } from './keys';
+import { isStaleCursor } from './loadMore';
 import { deriveLabel } from './labels';
 import { sessionKey, useSession } from './session';
 
@@ -242,7 +243,7 @@ export function useMentors(filters: MentorFilters): MentorsResult {
     const res = await query.fetchNextPage();
     // A cursor the server no longer honours (422) — start again from the top
     // and say why (Design decisions §5, "restarted").
-    if (res.isFetchNextPageError && res.error instanceof ApiError && res.error.status === 422) {
+    if (isStaleCursor(res)) {
       setRestarted(true);
       await qc.resetQueries({ queryKey: key, exact: true });
     }

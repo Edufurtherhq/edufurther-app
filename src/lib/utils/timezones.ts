@@ -107,6 +107,34 @@ function minutesOf(offset: string): number {
   return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0)) : 0;
 }
 
+/** "+01:00", "-04:00", "+05:30": an ISO offset from minutes east of UTC. */
+const isoOffset = (min: number) => {
+  const a = Math.abs(min);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${min < 0 ? '-' : '+'}${pad(Math.floor(a / 60))}:${pad(a % 60)}`;
+};
+
+/** A wall-clock time on a day (YYYY-MM-DD, "HH:MM:SS.sss") in a zone, as an instant with its offset. */
+function wallInstant(day: string, time: string, zone: string): string {
+  const guess = Date.parse(`${day}T${time}Z`);
+  // The offset at the guess, then again at the instant it points to: right across a DST change.
+  let min = minutesOf(offsetOf(zone, new Date(guess)));
+  min = minutesOf(offsetOf(zone, new Date(guess - min * 60_000)));
+  return `${day}T${time}${isoOffset(min)}`;
+}
+
+/**
+ * The first and last instant of a run of days (YYYY-MM-DD, inclusive) in a
+ * zone, each with the zone's offset: a "from the start of this day to the end
+ * of that one" filter, as the API wants it.
+ */
+export function dayBounds(from: string, to: string, zone: string): { from: string; to: string } {
+  return {
+    from: wallInstant(from, '00:00:00.000', zone),
+    to: wallInstant(to, '23:59:59.999', zone),
+  };
+}
+
 /** "Lagos (WAT)", "Toronto (EDT)", or the city alone when there's no short name. */
 export const zoneLabel = (id: string): string => labelAt(ALIASES[id] ?? id, new Date());
 

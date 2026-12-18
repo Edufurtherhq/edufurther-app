@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SearchField } from '../SearchField/SearchField';
-import { FilterBar, type FilterField } from './FilterBar';
+import { FilterBar, filterOptions, type FilterField } from './FilterBar';
 
 function Host({ lead = false, liveCount = false }: { lead?: boolean; liveCount?: boolean }) {
   const [q, setQ] = useState('');
@@ -117,5 +117,14 @@ describe('FilterBar', () => {
     await new Promise((r) => requestAnimationFrame(r));
     expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
     expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveFocus();
+  });
+});
+
+describe('filterOptions', () => {
+  it('turns a copy table into options, in its order', () => {
+    expect(filterOptions({ all: 'All', sent: 'Sent' })).toEqual([
+      { value: 'all', label: 'All' },
+      { value: 'sent', label: 'Sent' },
+    ]);
   });
 });

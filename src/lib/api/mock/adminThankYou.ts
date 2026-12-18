@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema';
+import { offsetPage } from './paging';
 import type { MockResult } from './respond';
 
 type S = components['schemas'];
@@ -157,13 +158,8 @@ export function thankYouPage(
   if (status !== null && !STATUSES.has(status)) return null;
   const n = limit === null ? 10 : Number(limit);
   if (!Number.isInteger(n) || n < 1 || n > MAX) return null;
-  if (cursor !== null && !/^\d+$/.test(cursor)) return null;
   const rows = all().filter((r) => status === null || r.status === status);
-  const from = cursor ? Number(cursor) : 0;
-  return {
-    data: rows.slice(from, from + n),
-    next_cursor: from + n < rows.length ? String(from + n) : null,
-  };
+  return offsetPage(rows, n, cursor);
 }
 
 const find = (id: string) => all().find((r) => r.id === id);

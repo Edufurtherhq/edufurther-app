@@ -20,6 +20,7 @@ import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
 import { remote } from './remote';
 import { keys } from './keys';
+import { isStaleCursor } from './loadMore';
 import { sessionKey, useSession } from './session';
 import { DELETED_NAME } from '@/lib/copy/bookings';
 
@@ -458,7 +459,7 @@ export function useBookingHistory(
   const loadMore = useCallback(async () => {
     const res = await query.fetchNextPage();
     // A cursor the server no longer honours: start from page 1, as Explore does.
-    if (res.isFetchNextPageError && res.error instanceof ApiError && res.error.status === 422) {
+    if (isStaleCursor(res)) {
       await qc.resetQueries({ queryKey: key, exact: true });
     }
   }, [query, qc, key]);

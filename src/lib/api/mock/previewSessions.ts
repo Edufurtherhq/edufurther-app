@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema';
+import { offsetPage } from './paging';
 
 /**
  * MOCK of Preview as user (backend PRs 1 and 3, contract of 7 Nov): the
@@ -53,10 +54,8 @@ export function searchPreviewUsers(q: string, role: string, cursor: string | nul
     const full = `${u.first_name ?? ''} ${u.last_name ?? ''}`.toLowerCase();
     return u.email.toLowerCase().includes(needle) || full.includes(needle);
   });
-  const start = cursor ? Number(cursor) || 0 : 0;
-  const data = hits.slice(start, start + PAGE);
-  const next = start + PAGE < hits.length ? String(start + PAGE) : null;
-  return { data, next_cursor: next };
+  // A cursor it can't read starts again from the top, as this mock always has.
+  return offsetPage(hits, PAGE, cursor) ?? offsetPage(hits, PAGE, null)!;
 }
 
 const sessions = new Map<string, Session>();

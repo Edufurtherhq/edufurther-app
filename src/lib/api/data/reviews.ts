@@ -8,6 +8,7 @@ import type { AppError, Review, ReviewPrompt } from '@/types/mentor';
 import { ApiError, apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
+import { isStaleCursor } from './loadMore';
 import { sessionKey, useSession } from './session';
 
 type MentorReviewRead = components['schemas']['MentorReviewRead'];
@@ -115,7 +116,7 @@ export function useMentorReviews(
     const res = await query.fetchNextPage();
     // A cursor the server no longer honours (422): start again from page 1,
     // as the Explore list does (contract: 422 on a list = bad cursor).
-    if (res.isFetchNextPageError && res.error instanceof ApiError && res.error.status === 422) {
+    if (isStaleCursor(res)) {
       await qc.resetQueries({ queryKey: key, exact: true });
     }
   }, [query, qc, key]);

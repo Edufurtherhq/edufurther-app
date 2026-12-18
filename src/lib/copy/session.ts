@@ -202,6 +202,10 @@ export const MISSED_REASON_COPY = {
   noteMax: 1000,
 } as const;
 
+/** A missed reason's code in the form's own words; an unknown code reads as itself. */
+export const missedReasonLabel = (code: string) =>
+  MISSED_REASON_COPY.options.find((o) => o.value === code)?.label ?? code;
+
 /**
  * The mentee's move (PRD fix 1; CancelModal.dc.html `move`, viewer mentee):
  * the design's strings, and ours where it draws nothing, reviewed with
