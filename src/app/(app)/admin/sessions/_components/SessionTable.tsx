@@ -70,7 +70,7 @@ export function SessionTable({ rows, statusFilter, zone, now, openId, onOpen, ro
         {rows.map((r) => {
           const on = r.id === openId;
           const title = sessionTitle(r);
-          const tag = statusTag(r.status);
+          const tag = statusTag(r, now);
           const last = lastCell(r, now, zone);
           const when = whenText(r.startsAt, zone);
           return (
@@ -80,7 +80,7 @@ export function SessionTable({ rows, statusFilter, zone, now, openId, onOpen, ro
                   <button
                     ref={rowRef(r.id)}
                     type="button"
-                    className={cx(t.opener, title.removed && styles.removed)}
+                    className={cx(t.opener, title.removed && t.removed)}
                     aria-label={T.open(title.text, r.mentee.name, r.mentor.name)}
                     aria-expanded={on}
                     onClick={() => onOpen(r.id)}

@@ -1,6 +1,6 @@
 import { VIDEO_LABELS } from '@/lib/copy/integrations';
 import type { Booking } from '@/types/booking';
-import { formatTime } from './format';
+import { timeSpan } from './format';
 
 const MINUTE = 60_000;
 /** The backend's window, used only for an older row it never stamped. */
@@ -148,23 +148,9 @@ export function joinOpensLabel(b: Booking, now: Date): string {
   return ms < DAY_MS ? `Join opens in ${formatClock(ms)}` : 'Join session';
 }
 
-/** "Mon, Sep 28". */
-export function lobbyDate(isoInstant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone,
-  }).format(new Date(isoInstant));
-}
-
 /** "6:00 – 6:30 pm", or "11:30 am – 12:00 pm" when the half of the day changes. */
-export function lobbyTimes(b: Booking, timeZone: string): string {
-  const start = formatTime(b.startsAt, timeZone);
-  const end = formatTime(b.endsAt, timeZone);
-  const half = (s: string) => s.slice(-2);
-  return half(start) === half(end) ? `${start.slice(0, -3)} – ${end}` : `${start} – ${end}`;
-}
+export const lobbyTimes = (b: Pick<Booking, 'startsAt' | 'endsAt'>, timeZone: string) =>
+  timeSpan(b.startsAt, b.endsAt, timeZone, ' – ');
 
 /**
  * What the session's video is called: the one name per venue that Integrations,

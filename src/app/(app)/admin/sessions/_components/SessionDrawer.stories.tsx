@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import { SessionDrawer } from './SessionDrawer';
-import { ZONE, awaitingDetail, completedDetail, noShowDetail } from './sessionTestFixtures';
+import { NOW, ZONE, awaitingDetail, completedDetail, noShowDetail } from './sessionTestFixtures';
 
 const noShow = noShowDetail();
 
@@ -15,6 +15,7 @@ const meta: Meta<typeof SessionDrawer> = {
     detailStatus: 'ready',
     onRetry: fn(),
     zone: ZONE,
+    now: NOW,
     onClose: fn(),
   },
 };

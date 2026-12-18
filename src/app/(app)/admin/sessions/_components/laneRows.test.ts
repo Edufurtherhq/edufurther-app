@@ -1,12 +1,14 @@
 import { laneRows, type LaneRow } from './laneRows';
 import {
   ZONE,
+  amara,
   awaitingDetail,
   completedDetail,
   detail,
   event,
   noShowDetail,
   stay,
+  tunde,
 } from './sessionTestFixtures';
 
 const titles = (rows: ReturnType<typeof laneRows>) =>
@@ -58,10 +60,9 @@ describe('laneRows', () => {
   it('neither joined: both placeholders on one row just before the settle pill', () => {
     const d = detail({
       status: 'noShow',
-      parties: {
-        mentee: stay({ attendance: 'noShow' }),
-        mentor: stay({ attendance: 'noShow' }),
-      },
+      mentee: amara({ attendance: 'noShow' }),
+      mentor: tunde({ attendance: 'noShow' }),
+      parties: { mentee: stay(), mentor: stay() },
       events: [
         event({ kind: 'accepted', actor: 'mentor', at: '2026-12-10T10:00:00Z' }),
         event({ kind: 'settled_no_show', actor: 'system', at: '2026-12-15T16:15:00Z' }),
@@ -120,5 +121,54 @@ describe('laneRows', () => {
     const r = at(laneRows(d, ZONE), 0);
     expect(r.kind).toBe('pill');
     expect(r.label).toBe('Admin, Canceled, Fri, Dec 11, 11:00 am, Changed by an admin.');
+  });
+
+  it('events arrive in any order: rows follow time, ties keep the server’s order', () => {
+    const d = noShowDetail();
+    const sorted = laneRows(d, ZONE).map((r) => r.label);
+    const shuffled = { ...d, events: [...d.events].reverse() };
+    // Reversed input, same instants: identical rows.
+    expect(laneRows(shuffled, ZONE).map((r) => r.label)).toEqual(sorted);
+    const tie = detail({
+      events: [
+        event({ kind: 'joined', actor: 'mentor', at: '2026-12-15T15:00:00Z' }),
+        event({ kind: 'joined', actor: 'mentee', at: '2026-12-15T15:00:00Z' }),
+      ],
+    });
+    expect(titles(laneRows(tie, ZONE))).toEqual(['- | Pressed Join', 'Pressed Join | -']);
+  });
+
+  it('a repeat Join: the stay shows on the first only', () => {
+    const d = completedDetail();
+    d.events.splice(2, 0, event({ kind: 'joined', actor: 'mentee', at: '2026-12-15T15:20:00Z' }));
+    const rows = laneRows(d, ZONE).filter((r) => r.kind === 'lanes' && r.mentee);
+    expect(rows.map((r) => lineOf(r, 'mentee'))).toEqual(['Stayed 44 min', null]);
+  });
+
+  it('a move with no reason reads its old time alone; an admin’s move is a pill', () => {
+    const d = detail({
+      events: [
+        event({
+          kind: 'moved',
+          actor: 'mentee',
+          at: '2026-12-12T10:00:00Z',
+          fromStartsAt: '2026-12-14T15:00:00Z',
+        }),
+        event({
+          kind: 'moved',
+          actor: 'admin',
+          at: '2026-12-13T10:00:00Z',
+          fromStartsAt: '2026-12-15T15:00:00Z',
+          reasonCode: 'admin_action',
+        }),
+      ],
+    });
+    const rows = laneRows(d, ZONE);
+    expect(lineOf(at(rows, 0), 'mentee')).toBe('From Mon, Dec 14, 4:00 pm');
+    const pill = at(rows, 1);
+    expect(pill.kind).toBe('pill');
+    expect(pill.kind === 'pill' && pill.line).toBe(
+      'From Tue, Dec 15, 4:00 pm. Changed by an admin.',
+    );
   });
 });

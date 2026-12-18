@@ -1,5 +1,6 @@
 'use client';
 
+import { COPY_TEXT } from '@/lib/copy/copyText';
 import { cx } from '@/lib/utils/cx';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import { Icon } from '@/components/atoms/Icon/Icon';
@@ -10,7 +11,7 @@ type CopyLinkButtonProps = {
   /** e.g. "Copy share link for SOP draft review". */
   label: string;
   /** What goes on the clipboard: a share link, or any text (an admin's session ID). */
-  url: string;
+  text: string;
   /** The link is on the clipboard (never after a refused copy): the page counts the share. */
   onCopied?: () => void;
   /** Copying something other than a link (Admin Sessions' ID): its glyph, hover title and done line. */
@@ -26,11 +27,11 @@ type CopyLinkButtonProps = {
  */
 export function CopyLinkButton({
   label,
-  url,
+  text,
   onCopied,
   icon = 'link',
-  title = 'Copy share link',
-  copiedText = 'Link copied',
+  title = COPY_TEXT.copyLink,
+  copiedText = COPY_TEXT.linkCopied,
 }: CopyLinkButtonProps) {
   const { state, copy } = useCopyText(1800);
   return (
@@ -40,7 +41,7 @@ export function CopyLinkButton({
         className={cx(styles.button, state === 'copied' && styles.copied)}
         aria-label={label}
         title={title}
-        onClick={() => void copy(url).then((ok) => ok && onCopied?.())}
+        onClick={() => void copy(text).then((ok) => ok && onCopied?.())}
       >
         <Icon name={state === 'copied' ? 'check' : icon} size={20} />
       </button>
@@ -53,7 +54,7 @@ export function CopyLinkButton({
           ? copiedText
           : state === 'failed'
             ? // Copy confirmed by design (reply 2026-09-29, #9).
-              'Couldn’t copy. Try again.'
+              COPY_TEXT.failed
             : ''}
       </span>
     </span>

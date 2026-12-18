@@ -139,6 +139,24 @@ export function formatTime(isoInstant: string, timeZone: string): string {
     .replace('PM', 'pm');
 }
 
+/**
+ * A start and end time in one zone: "6:00 – 6:30 pm", "4:00 to 4:45 pm". With
+ * `shareHalf`, am/pm shows once when both ends share it ("11:30 am – 12:30 pm"
+ * keeps both); without, every end keeps its own ("5:00 pm to 6:00 pm").
+ */
+export function timeSpan(
+  startIso: string,
+  endIso: string,
+  timeZone: string,
+  sep = ' to ',
+  shareHalf = true,
+): string {
+  const start = formatTime(startIso, timeZone);
+  const end = formatTime(endIso, timeZone);
+  const same = shareHalf && start.slice(-2) === end.slice(-2);
+  return `${same ? start.slice(0, -3) : start}${sep}${end}`;
+}
+
 /** "Today, 12:00 pm" · "Tomorrow, 4:00 pm" · "Tue, Sep 29, 12:00 pm" — in the viewer's zone. */
 export function formatNextAvailable(
   isoInstant: string,

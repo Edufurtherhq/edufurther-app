@@ -1,5 +1,4 @@
 import type { AdminSessionRow } from '@/lib/api/data/adminSessions';
-import { zoneAbbr } from '@/lib/utils/timezones';
 import {
   SESSION_STATUSES,
   lastCell,
@@ -14,7 +13,11 @@ import { NOW, ZONE, amara, sessionRow, tunde } from './sessionTestFixtures';
 
 describe('status tags', () => {
   it('labels and tones every status, in tile order', () => {
-    expect(SESSION_STATUSES.map((s) => statusTag(s).text)).toEqual([
+    expect(
+      SESSION_STATUSES.map(
+        (s) => statusTag(sessionRow({ status: s, respondBy: '2026-12-20T00:00:00Z' }), NOW).text,
+      ),
+    ).toEqual([
       'Awaiting approval',
       'Upcoming',
       'Completed',
@@ -24,7 +27,11 @@ describe('status tags', () => {
       'Declined',
       'Withdrawn',
     ]);
-    expect(SESSION_STATUSES.map((s) => statusTag(s).tone)).toEqual([
+    expect(
+      SESSION_STATUSES.map(
+        (s) => statusTag(sessionRow({ status: s, respondBy: '2026-12-20T00:00:00Z' }), NOW).tone,
+      ),
+    ).toEqual([
       'warning',
       'progress',
       'success',
@@ -54,9 +61,14 @@ describe('small lines', () => {
     expect(whenText('2026-12-15T15:00:00Z', ZONE)).toBe('Tue, Dec 15, 4:00 pm');
   });
 
-  it('zone abbreviations', () => {
-    expect(zoneAbbr('Africa/Lagos')).toBe('WAT');
-    expect(zoneAbbr('Europe/London', new Date('2026-12-15T12:00:00Z'))).toBe('GMT');
+  it('a request past its respond-by reads Expired, and its last cell follows', () => {
+    const lapsed = sessionRow({
+      status: 'pending',
+      requestedAt: '2026-12-14T00:00:00Z',
+      respondBy: '2026-12-15T11:00:00Z',
+    });
+    expect(statusTag(lapsed, NOW)).toEqual({ text: 'Expired', tone: 'warning' });
+    expect(lastCell(lapsed, NOW, ZONE).text).toBe('Never booked');
   });
 });
 
@@ -102,6 +114,9 @@ describe('the last column', () => {
     expect(w({ attendance: 'noShow' }, { attendance: 'noShow' })).toBe('Both missed');
     expect(w({ attendance: 'pending' }, { attendance: 'pending' })).toBe('Not recorded');
     expect(whoCame(amara({ attendance: 'noShow' }), tunde()).tone).toBe('danger');
+    expect(w({ attendance: 'leftEarly' }, { attendance: 'leftEarly' })).toBe('Both left early');
+    expect(w({ attendance: 'leftEarly' }, { attendance: 'noShow' })).toBe('Mentor missed');
+    expect(w({ attendance: 'noShow' }, { attendance: 'leftEarly' })).toBe('Mentee missed');
   });
 
   it('never booked and canceled', () => {

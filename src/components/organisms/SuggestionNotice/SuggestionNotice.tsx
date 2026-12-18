@@ -11,7 +11,7 @@ import {
 import { fullDate } from '@/lib/utils/bookings';
 import { useEffect, useRef } from 'react';
 import { cx } from '@/lib/utils/cx';
-import { formatTime } from '@/lib/utils/format';
+import { timeSpan } from '@/lib/utils/format';
 import type { BookingSuggestion } from '@/types/booking';
 import styles from './SuggestionNotice.module.css';
 
@@ -77,10 +77,7 @@ export function SuggestionNotice({
   // settles what to show; the next read settles what it is.
   const lapsed = s.status === 'expired' || isHoldLapsed(s.heldUntil, at);
   const state: State = s.status === 'booked' ? 'booked' : lapsed ? 'expired' : 'active';
-  const when = `${fullDate(s.startsAt, timeZone)} · ${formatTime(s.startsAt, timeZone)} to ${formatTime(
-    s.endsAt,
-    timeZone,
-  )}`;
+  const when = `${fullDate(s.startsAt, timeZone)} · ${timeSpan(s.startsAt, s.endsAt, timeZone, ' to ', false)}`;
 
   // A hold lapsing removes the button under the user's finger — or their
   // focus. Catching it on the card keeps them where they were, beside the

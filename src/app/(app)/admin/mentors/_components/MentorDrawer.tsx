@@ -3,6 +3,7 @@
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
 import { Tag } from '@/components/atoms/Tag/Tag';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SideDrawer } from '@/components/templates/SideDrawer/SideDrawer';
 import type {
   AdminMentorDetail,
@@ -12,7 +13,8 @@ import type {
 } from '@/lib/api/data/adminMentors';
 import { MENTOR_DRAWER as D, MENTOR_STATUS } from '@/lib/copy/adminMentors';
 import { mailtoHref } from '@/lib/utils/mailto';
-import { DrawerError, DrawerLoading } from '../../_components/DrawerStates';
+import { DrawerHeader } from '../../_components/DrawerHeader';
+import { DrawerLoading } from '../../_components/DrawerLoading';
 import { MentorDetail } from './MentorDetail';
 import { MentorNotes } from './MentorNotes';
 import styles from './MentorDrawer.module.css';
@@ -107,16 +109,18 @@ export function MentorDrawer(p: Props) {
       width="lg"
       onClose={p.onClose}
       header={
-        <div className={styles.header}>
-          <Avatar size="lg" initials={row.initials} tone={row.cover} src={row.photoUrl} alt="" />
-          <div className={styles.headText}>
-            <h2 className={styles.name}>{row.name}</h2>
-            <div className={styles.headMeta}>
+        <DrawerHeader
+          lead={
+            <Avatar size="lg" initials={row.initials} tone={row.cover} src={row.photoUrl} alt="" />
+          }
+          title={row.name}
+          meta={
+            <>
               <Tag tone={STATUS_TONE[tab]}>{MENTOR_STATUS[tab]}</Tag>
               <span className={styles.headEmail}>{row.email}</span>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
       }
       footer={actions.length ? actions : undefined}
     >
@@ -124,7 +128,8 @@ export function MentorDrawer(p: Props) {
         <DrawerLoading label={D.loading} heights={['48px', '96px', '64px']} />
       )}
       {p.detailStatus === 'error' && (
-        <DrawerError
+        <LoadError
+          compact
           title={D.loadFailed}
           body={D.loadFailedBody}
           retryLabel={D.retry}

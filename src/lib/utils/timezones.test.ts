@@ -74,3 +74,14 @@ describe('without the dataset', () => {
     expect(searchZones(rows, 'accra').map((r) => r.id)).toContain('Africa/Accra');
   });
 });
+
+describe('zoneAbbr', () => {
+  it('Africa’s own short names, Intl’s elsewhere, at that instant', async () => {
+    const { zoneAbbr } = await import('./timezones');
+    expect(zoneAbbr('Africa/Lagos')).toBe('WAT');
+    expect(zoneAbbr('Africa/Nairobi')).toBe('EAT');
+    expect(zoneAbbr('Europe/London', new Date('2026-12-15T12:00:00Z'))).toBe('GMT');
+    expect(zoneAbbr('Europe/London', new Date('2026-07-15T12:00:00Z'))).toBe('GMT+1');
+    expect(zoneAbbr('America/New_York', new Date('2026-12-15T12:00:00Z'))).toBe('EST');
+  });
+});

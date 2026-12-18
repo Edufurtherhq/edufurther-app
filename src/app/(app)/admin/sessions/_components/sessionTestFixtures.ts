@@ -67,7 +67,6 @@ export const stay = (p: Partial<PartyStay> = {}): PartyStay => ({
   inRoomAt: null,
   leftAt: null,
   minutesInRoom: null,
-  attendance: 'pending',
   missedReason: null,
   ...p,
 });
@@ -79,7 +78,6 @@ export const event = (
   reasonText: null,
   fromStartsAt: null,
   toStartsAt: null,
-  minutesInRoom: null,
   ...p,
 });
 
@@ -112,10 +110,8 @@ export const noShowDetail = (): AdminSessionDetail =>
         inRoomAt: '2026-12-15T15:01:00Z',
         leftAt: '2026-12-15T15:14:00Z',
         minutesInRoom: 13,
-        attendance: 'attended',
       }),
       mentor: stay({
-        attendance: 'noShow',
         missedReason: {
           text: 'My power went out and my phone died.',
           sentAt: '2026-12-16T09:00:00Z',
@@ -135,7 +131,7 @@ export const noShowDetail = (): AdminSessionDetail =>
         previousSessionId: null,
         nextSessionId: null,
       }),
-      event({ kind: 'joined', actor: 'mentee', at: '2026-12-15T15:01:00Z', minutesInRoom: 13 }),
+      event({ kind: 'joined', actor: 'mentee', at: '2026-12-15T15:01:00Z' }),
       event({
         kind: 'settled_no_show',
         actor: 'system',
@@ -162,12 +158,10 @@ export const completedDetail = (): AdminSessionDetail =>
       mentee: stay({
         firstJoinAt: '2026-12-15T15:00:00Z',
         minutesInRoom: 44,
-        attendance: 'attended',
       }),
       mentor: stay({
         firstJoinAt: '2026-12-15T15:02:00Z',
         minutesInRoom: 41,
-        attendance: 'attended',
       }),
     },
     events: [

@@ -3,13 +3,8 @@
  * and drawer show. Reviewed against the ux-writer rules (plain words, sentence
  * case, no em dashes).
  */
-import type {
-  AttendanceStatus,
-  SessionActor,
-  SessionReasonCode,
-  SessionStatus,
-} from '@/lib/api/data/adminSessions';
-import { reasonReads } from '@/lib/utils/reasons';
+import type { AttendanceStatus, SessionActor, SessionStatus } from '@/lib/api/data/adminSessions';
+import { RESPOND_SOON_MIN } from '@/lib/utils/bookings';
 import { STATUS_WORDS } from './bookings';
 
 export const SESSIONS_PAGE = {
@@ -34,7 +29,7 @@ export const SESSION_TILES = {
   /** The tile's name; aria-pressed says whether it filters the list. */
   aria: (label: string, count: number, note?: string) =>
     `${label}: ${count}${note ? `. ${note}` : ''}`,
-  expireSoon: (n: number) => `${n} expire within 2 h`,
+  expireSoon: (n: number) => `${n} expire within ${RESPOND_SOON_MIN / 60} h`,
   today: (n: number) => `${n} today`,
 } as const;
 
@@ -82,24 +77,6 @@ export const ACTOR_WORDS: Record<SessionActor, string> = {
   system: 'System',
 };
 
-/**
- * The codes only the system or an admin sets. The ones a person picks read as
- * the other party reads them (`reasonReads`), so one reason has one wording.
- */
-const SYSTEM_REASONS: Partial<Record<SessionReasonCode, string>> = {
-  mentor_no_show: 'The mentor didn’t come.',
-  mentee_no_show: 'The mentee didn’t come.',
-  expired_no_response: 'No reply in time.',
-  rescheduled: 'Moved to a new time.',
-  admin_action: 'Changed by an admin.',
-  other: 'Another reason.',
-};
-
-export function reasonWords(code: SessionReasonCode | null): string | null {
-  if (!code) return null;
-  return reasonReads(code) ?? SYSTEM_REASONS[code] ?? null;
-}
-
 export const SESSION_EVENTS = {
   requested: 'Requested',
   accepted: 'Accepted',
@@ -127,9 +104,10 @@ export const SESSION_DRAWER = {
   copyId: 'Copy session ID',
   copied: 'Session ID copied',
   /** "Tue, Dec 15, 4:00 to 4:45 pm WAT". */
-  when: (day: string, from: string, to: string, zone: string) =>
-    `${day}, ${from} to ${to} ${zone}`.trim(),
-  mentorTime: (time: string, zone: string) => `Mentor’s time ${time} ${zone}`.trim(),
+  when: (day: string, span: string, zone: string) => `${day}, ${span} ${zone}`.trim(),
+  /** "Mentor’s time 3:00 pm GMT", with their day first when it isn't the admin's. */
+  mentorTime: (time: string, zone: string, day?: string) =>
+    `Mentor’s time ${day ? `${day}, ` : ''}${time} ${zone}`.trim(),
   together: (span: string) => `Together ${span}`,
   role: (role: 'Mentee' | 'Mentor', attendance: string | null) =>
     attendance ? `${role} · ${attendance}` : role,

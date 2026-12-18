@@ -200,7 +200,7 @@ export function SessionTypeRow({
         {shareUrl && !pending && (
           <CopyLinkButton
             label={`Copy share link for ${t.name}`}
-            url={shareUrl}
+            text={shareUrl}
             onCopied={onShareCopied}
           />
         )}

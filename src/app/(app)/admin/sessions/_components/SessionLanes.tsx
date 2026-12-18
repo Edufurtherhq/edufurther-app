@@ -29,9 +29,9 @@ function Time({ time }: { time: LaneRow['time'] }) {
  * right, the time between, admin and system events as a centred pill. The
  * lanes are visual only: each item reads as one line naming who and when.
  */
-export function SessionLanes({ rows, label }: { rows: LaneRow[]; label: string }) {
+export function SessionLanes({ rows, labelledBy }: { rows: LaneRow[]; labelledBy: string }) {
   return (
-    <ol className={styles.list} aria-label={label}>
+    <ol className={styles.list} aria-labelledby={labelledBy}>
       {rows.map((r) => (
         <li key={r.key} className={styles.item}>
           <span className="sr-only">{r.label}</span>

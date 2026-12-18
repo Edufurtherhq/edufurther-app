@@ -3,7 +3,7 @@
  * generated types. Everything here is decided from a `Booking` and `now`, so
  * the same rule can be tested directly and used in a row, a hero or a panel.
  */
-import { formatTime } from '@/lib/utils/format';
+import { dayLabel, timeSpan } from '@/lib/utils/format';
 import { dayKey, hourIn } from '@/lib/utils/slots';
 import type { Booking, BookingStatus, BookingParty } from '@/types/booking';
 import { STATUS_WORDS as W } from '@/lib/copy/bookings';
@@ -113,6 +113,9 @@ export function formatRespondIn(deadlineIso: string, now = new Date()): string {
   if (hours < 48) return `${hours}h`;
   return `${Math.floor(hours / 24)} days`;
 }
+
+/** Admin: a request this close to its respond-by (or past it) reads amber, and the tile counts it. */
+export const RESPOND_SOON_MIN = 120;
 
 /** Under a day left: the design's warm badge rather than the grey one. */
 export function isRespondUrgent(deadlineIso: string, now = new Date()): boolean {
@@ -439,8 +442,8 @@ export function bookingHeading(b: Booking): string {
 }
 
 /** "12:00 pm to 1:00 pm", in the viewer's zone. */
-export function timeRange(b: Booking, timeZone: string): string {
-  return `${formatTime(b.startsAt, timeZone)} to ${formatTime(b.endsAt, timeZone)}`;
+export function timeRange(b: Pick<Booking, 'startsAt' | 'endsAt'>, timeZone: string): string {
+  return timeSpan(b.startsAt, b.endsAt, timeZone, ' to ', false);
 }
 
 /**
@@ -502,15 +505,8 @@ export function otherTimeLine(
   const hour = hourIn(b.startsAt, zone);
   const odd = hour < 7 || hour >= 22;
   const shifted = dayKey(b.startsAt, zone) !== dayKey(b.startsAt, viewerZone);
-  const date = shifted
-    ? `${new Intl.DateTimeFormat('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        timeZone: zone,
-      }).format(new Date(b.startsAt))} · `
-    : '';
-  const range = `${formatTime(b.startsAt, zone)} to ${formatTime(b.endsAt, zone)}`;
+  const date = shifted ? `${dayLabel(b.startsAt, zone)} · ` : '';
+  const range = timeSpan(b.startsAt, b.endsAt, zone, ' to ', false);
   const where = city ? ` in ${city}` : '';
   // Before 7am reads as early, after 10pm as late — the design's own split.
   const note = odd ? ` · ${hour >= 4 && hour < 7 ? 'early' : 'late'} for ${first}` : '';

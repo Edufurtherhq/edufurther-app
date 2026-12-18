@@ -13,7 +13,7 @@ export const CopyShareLink: Story = {
     <div style={{ paddingTop: 48 }}>
       <CopyLinkButton
         label="Copy share link for SOP draft review"
-        url="https://edufurther.com/mentors/m1?book=st1"
+        text="https://edufurther.com/mentors/m1?book=st1"
       />
     </div>
   ),
@@ -25,7 +25,7 @@ export const CopySessionId: Story = {
     <div style={{ paddingTop: 48 }}>
       <CopyLinkButton
         label="Copy session ID"
-        url="3f2a9b1c-5d4e-4f60-8a7b-1c2d3e4f5a6b"
+        text="3f2a9b1c-5d4e-4f60-8a7b-1c2d3e4f5a6b"
         icon="content_copy"
         title="Copy session ID"
         copiedText="Session ID copied"

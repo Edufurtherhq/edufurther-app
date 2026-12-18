@@ -113,11 +113,11 @@ export const PressedToggles: Story = {
       />
       <KpiCard
         size="sm"
-        label="Booked"
+        label="Upcoming"
         value="12"
         note="5 today"
         onClick={fn()}
-        ariaLabel="Booked: 12. 5 today"
+        ariaLabel="Upcoming: 12. 5 today"
         pressed
       />
       <KpiCard

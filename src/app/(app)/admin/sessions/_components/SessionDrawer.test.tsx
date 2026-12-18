@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SessionDrawer } from './SessionDrawer';
-import { ZONE, awaitingDetail, completedDetail, noShowDetail } from './sessionTestFixtures';
+import { NOW, ZONE, awaitingDetail, completedDetail, noShowDetail } from './sessionTestFixtures';
 
 type P = Parameters<typeof SessionDrawer>[0];
 const renderDrawer = (p: Partial<P> & Pick<P, 'row'>) =>
@@ -11,6 +11,7 @@ const renderDrawer = (p: Partial<P> & Pick<P, 'row'>) =>
       detailStatus="ready"
       onRetry={() => {}}
       zone={ZONE}
+      now={NOW}
       onClose={() => {}}
       {...p}
     />,
@@ -53,10 +54,9 @@ describe('SessionDrawer', () => {
     const d = noShowDetail();
     renderDrawer({ row: d, detail: d });
     const people = screen.getByRole('region', { name: 'People' });
-    expect(within(people).getByRole('link', { name: 'Amara Okafor' })).toHaveAttribute(
-      'href',
-      '/admin/credits',
-    );
+    // Mentees have no admin page to land on: plain text, not a link.
+    expect(within(people).queryByRole('link', { name: 'Amara Okafor' })).not.toBeInTheDocument();
+    expect(within(people).getByText('Amara Okafor')).toBeInTheDocument();
     expect(within(people).getByRole('link', { name: 'Tunde Bakare' })).toHaveAttribute(
       'href',
       '/admin/mentors?mentor=user-tunde',
@@ -96,10 +96,44 @@ describe('SessionDrawer', () => {
     ).toHaveLength(1);
   });
 
-  it('a removed session type titles the drawer so', () => {
+  it('a removed session type titles the drawer so, muted, and the timeline still draws', () => {
     const d = { ...completedDetail(), typeName: null };
     renderDrawer({ row: d, detail: d });
-    expect(screen.getByRole('dialog', { name: 'Session type removed' })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Session type removed' });
+    expect(within(dialog).getByText('Session type removed', { selector: 'h2 span' })).toHaveClass(
+      'removed',
+    );
+    expect(
+      within(screen.getByRole('list', { name: 'What happened' })).getAllByRole('listitem'),
+    ).toHaveLength(4);
+  });
+
+  it('the mentor’s time names their day when it isn’t the admin’s', () => {
+    const d = {
+      ...noShowDetail(),
+      startsAt: '2026-12-15T23:30:00Z',
+      endsAt: '2026-12-16T00:15:00Z',
+      mentorZone: 'America/New_York',
+    };
+    renderDrawer({ row: d, detail: d });
+    // 12:30 am Wed in Lagos; 6:30 pm Tue in New York.
+    expect(screen.getByText('Mentor’s time Tue, Dec 15, 6:30 pm EST')).toBeInTheDocument();
+  });
+
+  it('the timeline list is named by its heading', () => {
+    const d = noShowDetail();
+    renderDrawer({ row: d, detail: d });
+    const heading = screen.getByRole('heading', { level: 3, name: 'What happened' });
+    expect(screen.getByRole('list', { name: 'What happened' })).toHaveAttribute(
+      'aria-labelledby',
+      heading.id,
+    );
+  });
+
+  it('a request past its respond-by reads Expired in the header', () => {
+    const d = { ...awaitingDetail(), respondBy: '2026-12-15T11:00:00Z' };
+    renderDrawer({ row: d, detail: d });
+    expect(screen.getByText('Expired')).toBeInTheDocument();
   });
 
   it('loading: the header from the row, skeletons below', () => {

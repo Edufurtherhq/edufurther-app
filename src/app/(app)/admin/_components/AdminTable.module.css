@@ -175,6 +175,12 @@
 .pending {
   color: var(--ink-700);
 }
+/* Words standing in for something gone (a deleted session type): regular, muted. */
+.removed,
+.opener.removed {
+  font-weight: var(--weight-regular);
+  color: var(--ink-600);
+}
 .chevron {
   display: flex;
   color: var(--ink-500);

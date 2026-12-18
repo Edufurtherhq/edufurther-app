@@ -43,3 +43,25 @@ describe('LoadError', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toHaveAttribute('aria-busy', 'true');
   });
 });
+
+describe('LoadError compact (an admin drawer)', () => {
+  it('no illustration or heading: an announced bold line, the body and Try again', async () => {
+    const onRetry = vi.fn();
+    const { container } = render(
+      <LoadError
+        compact
+        title="We couldn’t load this session"
+        body="Check your connection and try again."
+        retryLabel="Try again"
+        onRetry={onRetry}
+      />,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('We couldn’t load this session');
+    expect(alert).toHaveTextContent('Check your connection and try again.');
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(container.querySelector('svg, img')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+});

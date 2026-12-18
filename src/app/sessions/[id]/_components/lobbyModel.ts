@@ -3,12 +3,11 @@ import type { SessionLobby } from '@/components/organisms/SessionLobby/SessionLo
 import type { GuideTip } from '@/components/organisms/SessionPrep/SessionPrep';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
 import { zoneLabel } from '@/lib/utils/timezones';
-import { formatTime } from '@/lib/utils/format';
+import { dayLabel, formatTime } from '@/lib/utils/format';
 import {
   entryFor,
   joinOpensLabel,
   lobbyClock,
-  lobbyDate,
   lobbyTimes,
   opensBeforeMin,
   providerJoin,
@@ -78,7 +77,7 @@ export function lobbyTitle(room: SessionRoom): string {
 export function lobbyMeta(room: SessionRoom, timeZone: string): string {
   const b = room.booking;
   const venue = providerName(room.booking.provider);
-  return [lobbyDate(b.startsAt, timeZone), lobbyTimes(b, timeZone), venue]
+  return [dayLabel(b.startsAt, timeZone), lobbyTimes(b, timeZone), venue]
     .filter(Boolean)
     .join(' · ');
 }
@@ -89,7 +88,7 @@ export function lobbyMeta(room: SessionRoom, timeZone: string): string {
  */
 export function lobbyWhen(room: SessionRoom, timeZone: string): string {
   const b = room.booking;
-  return `${lobbyDate(b.startsAt, timeZone)}, ${lobbyTimes(b, timeZone)} ${zoneLabel(timeZone)}`;
+  return `${dayLabel(b.startsAt, timeZone)}, ${lobbyTimes(b, timeZone)} ${zoneLabel(timeZone)}`;
 }
 
 function people(room: SessionRoom, phase: DrawnPhase, timeZone: string): LobbyProps['people'] {

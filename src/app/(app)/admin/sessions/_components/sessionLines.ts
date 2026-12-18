@@ -7,7 +7,13 @@ import type {
 } from '@/lib/api/data/adminSessions';
 import { SESSION_STATUS_LABELS, SESSION_TABLE as T } from '@/lib/copy/adminSessions';
 import { STATUS_WORDS } from '@/lib/copy/bookings';
-import { canceledBy, nextSessionWhen, statusTagTone } from '@/lib/utils/bookings';
+import {
+  RESPOND_SOON_MIN,
+  canceledBy,
+  isLapsed,
+  nextSessionWhen,
+  statusTagTone,
+} from '@/lib/utils/bookings';
 import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
 import { zoneAbbr } from '@/lib/utils/timezones';
 
@@ -23,10 +29,22 @@ export const SESSION_STATUSES: readonly SessionStatus[] = [
   'withdrawn',
 ];
 
-export const statusTag = (s: SessionStatus): { text: string; tone: TagTone } => ({
-  text: SESSION_STATUS_LABELS[s],
-  tone: statusTagTone(s),
-});
+/**
+ * The status as shown: a request past its respond-by reads Expired before the
+ * server flips it, as members see it (`isLapsed`). Tile counts stay the server's.
+ */
+export const shownStatus = (
+  r: Pick<AdminSessionRow, 'status' | 'respondBy' | 'startsAt'>,
+  now: Date,
+): SessionStatus => (isLapsed(r, now) ? 'expired' : r.status);
+
+export const statusTag = (
+  r: Pick<AdminSessionRow, 'status' | 'respondBy' | 'startsAt'>,
+  now: Date,
+): { text: string; tone: TagTone } => {
+  const s = shownStatus(r, now);
+  return { text: SESSION_STATUS_LABELS[s], tone: statusTagTone(s) };
+};
 
 /** A text cell's colour, as the admin table's tone classes name them. */
 export type LineTone = 'danger' | 'warning' | 'success' | 'pending' | null;
@@ -40,7 +58,8 @@ export const sessionTitle = (r: Pick<AdminSessionRow, 'typeName'>) => ({
   removed: r.typeName === null,
 });
 
-const minutesBetween = (from: string | Date, to: string | Date) =>
+/** Minutes from one instant to another; negative when `to` is earlier. */
+export const minutesBetween = (from: string | Date, to: string | Date) =>
   (new Date(to).getTime() - new Date(from).getTime()) / 60_000;
 
 /** "Tue, Dec 15, 4:00 pm" in the admin's zone. */
@@ -73,9 +92,6 @@ export function whoCame(
   return { text: T.notRecorded, tone: 'pending' };
 }
 
-/** Respond-by within 2 h (or already past): the wait reads amber. */
-const SOON_MIN = 120;
-
 /**
  * The last column's cell for a row, by the row's own status. `now` is
  * injected for tests; `zone` counts "In 2 days" in the admin's calendar days.
@@ -85,9 +101,9 @@ export function lastCell(
   now: Date,
   zone: string,
 ): { text: string; tone: LineTone } {
-  switch (r.status) {
+  switch (shownStatus(r, now)) {
     case 'pending': {
-      const soon = r.respondBy != null && minutesBetween(now, r.respondBy) <= SOON_MIN;
+      const soon = r.respondBy != null && minutesBetween(now, r.respondBy) <= RESPOND_SOON_MIN;
       return {
         text: formatDuration(minutesBetween(r.requestedAt, now) * 60),
         tone: soon ? 'warning' : null,

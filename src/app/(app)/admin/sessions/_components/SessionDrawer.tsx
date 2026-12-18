@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useId } from 'react';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { CopyLinkButton } from '@/components/molecules/CopyLinkButton/CopyLinkButton';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SideDrawer } from '@/components/templates/SideDrawer/SideDrawer';
 import type {
   AdminSessionDetail,
@@ -13,9 +15,12 @@ import type {
 } from '@/lib/api/data/adminSessions';
 import { ATTENDANCE_WORDS, SESSION_DRAWER as D } from '@/lib/copy/adminSessions';
 import { cx } from '@/lib/utils/cx';
-import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
+import { dayLabel, formatDuration, formatTime, timeSpan } from '@/lib/utils/format';
+import { dayKey } from '@/lib/utils/slots';
 import { offsetOf } from '@/lib/utils/timezones';
-import { DrawerError, DrawerLoading } from '../../_components/DrawerStates';
+import { adminTable as t } from '../../_components/AdminTable';
+import { DrawerHeader } from '../../_components/DrawerHeader';
+import { DrawerLoading } from '../../_components/DrawerLoading';
 import { laneRows } from './laneRows';
 import { sessionTitle, statusTag, zoneAt } from './sessionLines';
 import { SessionLanes } from './SessionLanes';
@@ -29,31 +34,41 @@ type Props = {
   onRetry: () => void;
   /** The admin's zone. */
   zone: string;
+  /** The clock a lapsed request is read against. */
+  now: Date;
   onClose: () => void;
 };
 
 const ATTENDANCE_TONE: Record<AttendanceStatus, string | undefined> = {
-  attended: styles.success,
-  noShow: styles.danger,
-  leftEarly: styles.warning,
-  pending: undefined,
+  // The admin table's tone classes; untoned is the role line's own grey.
+  attended: t.success,
+  noShow: t.danger,
+  leftEarly: t.warning,
+  pending: styles.roleMuted,
 };
 
-/** Each person's admin page: a mentor opens in Mentors' drawer; mentees have only Credits. */
-const personHref = (role: 'Mentee' | 'Mentor', p: AdminSessionPerson) =>
-  role === 'Mentor' ? `/admin/mentors?mentor=${encodeURIComponent(p.id)}` : '/admin/credits';
-
+/**
+ * A mentor's name opens them in Mentors (its `?mentor=` link). Mentees have
+ * no admin page of their own to land on, so theirs is plain text.
+ */
 function PersonCard({ role, p }: { role: 'Mentee' | 'Mentor'; p: AdminSessionPerson }) {
-  const a = p.attendance;
   return (
     <div className={cx(styles.person, role === 'Mentor' && styles.mentorSide)}>
       <Avatar size="md" initials={p.initials} tone={p.cover} src={p.photoUrl} alt="" />
       <div className={styles.personText}>
-        <Link href={personHref(role, p)} prefetch={false} className={styles.link}>
-          {p.name}
-        </Link>
-        <span className={cx(styles.role, ATTENDANCE_TONE[a])}>
-          {D.role(role, ATTENDANCE_WORDS[a])}
+        {role === 'Mentor' ? (
+          <Link
+            href={`/admin/mentors?mentor=${encodeURIComponent(p.id)}`}
+            prefetch={false}
+            className={styles.link}
+          >
+            {p.name}
+          </Link>
+        ) : (
+          <span className={styles.plainName}>{p.name}</span>
+        )}
+        <span className={cx(styles.role, ATTENDANCE_TONE[p.attendance])}>
+          {D.role(role, ATTENDANCE_WORDS[p.attendance])}
         </span>
       </div>
     </div>
@@ -62,12 +77,12 @@ function PersonCard({ role, p }: { role: 'Mentee' | 'Mentor'; p: AdminSessionPer
 
 /** "Tue, Dec 15, 4:00 to 4:45 pm WAT · topic · Together 13 min". */
 function whenLine(r: AdminSessionRow, d: AdminSessionDetail | undefined, zone: string) {
-  const end = formatTime(r.endsAt, zone);
-  let start = formatTime(r.startsAt, zone);
-  // "4:00 to 4:45 pm": one am/pm when both ends share it.
-  if (start.slice(-2) === end.slice(-2)) start = start.slice(0, -3);
   return [
-    D.when(dayLabel(r.startsAt, zone), start, end, zoneAt(zone, r.startsAt)),
+    D.when(
+      dayLabel(r.startsAt, zone),
+      timeSpan(r.startsAt, r.endsAt, zone),
+      zoneAt(zone, r.startsAt),
+    ),
     d?.topic,
     d?.measuredMinutes != null ? D.together(formatDuration(d.measuredMinutes * 60)) : null,
   ]
@@ -75,17 +90,29 @@ function whenLine(r: AdminSessionRow, d: AdminSessionDetail | undefined, zone: s
     .join(' · ');
 }
 
+/** The mentor's own clock, when it isn't the admin's; their day too when that differs. */
+function mentorTimeLine(r: AdminSessionRow, zone: string): string | null {
+  const theirs = r.mentorZone;
+  const at = new Date(r.startsAt);
+  if (!theirs || offsetOf(theirs, at) === offsetOf(zone, at)) return null;
+  const otherDay = dayKey(r.startsAt, theirs) !== dayKey(r.startsAt, zone);
+  return D.mentorTime(
+    formatTime(r.startsAt, theirs),
+    zoneAt(theirs, r.startsAt),
+    otherDay ? dayLabel(r.startsAt, theirs) : undefined,
+  );
+}
+
 /**
  * One session's drawer (Option B): the type, status and ID up top, then who
  * took part and what each of them did, in two lanes. 560px from the right,
  * full screen on phones.
  */
-export function SessionDrawer({ row, detail, detailStatus, onRetry, zone, onClose }: Props) {
+export function SessionDrawer({ row, detail, detailStatus, onRetry, zone, now, onClose }: Props) {
   const title = sessionTitle(row);
-  const tag = statusTag(row.status);
-  const mentorZone = row.mentorZone;
-  const at = new Date(row.startsAt);
-  const otherClock = !!mentorZone && offsetOf(mentorZone, at) !== offsetOf(zone, at);
+  const tag = statusTag(row, now);
+  const theirTime = mentorTimeLine(row, zone);
+  const timelineId = useId();
   return (
     <SideDrawer
       noReplay
@@ -94,29 +121,29 @@ export function SessionDrawer({ row, detail, detailStatus, onRetry, zone, onClos
       width="lg"
       onClose={onClose}
       header={
-        <div className={styles.header}>
-          <h2 className={cx(styles.name, title.removed && styles.removed)}>{title.text}</h2>
-          <div className={styles.headMeta}>
-            <Tag tone={tag.tone}>{tag.text}</Tag>
-            <span className={styles.idRow}>
-              <span className="sr-only">{D.idLabel}</span>
-              <span className={styles.id}>{row.id}</span>
-              <CopyLinkButton
-                label={D.copyId}
-                url={row.id}
-                icon="content_copy"
-                title={D.copyId}
-                copiedText={D.copied}
-              />
-            </span>
-          </div>
+        <DrawerHeader
+          title={title.text}
+          muted={title.removed}
+          meta={
+            <>
+              <Tag tone={tag.tone}>{tag.text}</Tag>
+              <span className={styles.idRow}>
+                <span className="sr-only">{D.idLabel}</span>
+                <span className={styles.id}>{row.id}</span>
+                <CopyLinkButton
+                  label={D.copyId}
+                  text={row.id}
+                  icon="content_copy"
+                  title={D.copyId}
+                  copiedText={D.copied}
+                />
+              </span>
+            </>
+          }
+        >
           <p className={styles.when}>{whenLine(row, detail, zone)}</p>
-          {otherClock && mentorZone && (
-            <p className={styles.when}>
-              {D.mentorTime(formatTime(row.startsAt, mentorZone), zoneAt(mentorZone, row.startsAt))}
-            </p>
-          )}
-        </div>
+          {theirTime && <p className={styles.when}>{theirTime}</p>}
+        </DrawerHeader>
       }
     >
       <section className={styles.people} aria-label={D.people}>
@@ -127,7 +154,8 @@ export function SessionDrawer({ row, detail, detailStatus, onRetry, zone, onClos
         <DrawerLoading label={D.loading} heights={['56px', '56px', '56px', '40px']} />
       )}
       {detailStatus === 'error' && (
-        <DrawerError
+        <LoadError
+          compact
           title={D.loadFailed}
           body={D.loadFailedBody}
           retryLabel={D.retry}
@@ -136,8 +164,10 @@ export function SessionDrawer({ row, detail, detailStatus, onRetry, zone, onClos
       )}
       {detailStatus === 'ready' && detail && (
         <section className={styles.timeline}>
-          <h3 className={styles.sectionHead}>{D.timeline}</h3>
-          <SessionLanes rows={laneRows(detail, zone)} label={D.timeline} />
+          <h3 id={timelineId} className={styles.sectionHead}>
+            {D.timeline}
+          </h3>
+          <SessionLanes rows={laneRows(detail, zone)} labelledBy={timelineId} />
         </section>
       )}
     </SideDrawer>

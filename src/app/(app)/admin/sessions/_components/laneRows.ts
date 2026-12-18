@@ -3,14 +3,10 @@ import type {
   AdminSessionEvent,
   SessionActor,
 } from '@/lib/api/data/adminSessions';
-import {
-  ACTOR_WORDS,
-  SESSION_DRAWER as D,
-  SESSION_EVENTS as E,
-  reasonWords,
-} from '@/lib/copy/adminSessions';
+import { ACTOR_WORDS, SESSION_DRAWER as D, SESSION_EVENTS as E } from '@/lib/copy/adminSessions';
 import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
-import { whenText } from './sessionLines';
+import { reasonReadsForAdmin } from '@/lib/utils/reasons';
+import { minutesBetween, whenText } from './sessionLines';
 
 type Party = 'mentee' | 'mentor';
 
@@ -55,12 +51,9 @@ const LANE_KINDS = new Set<AdminSessionEvent['kind']>([
   'missed_reason_given',
 ]);
 
-const minutesBetween = (from: string, to: string) =>
-  (new Date(to).getTime() - new Date(from).getTime()) / 60_000;
-
 /** A typed reason is quoted; a picked one reads in its own words. */
 const reasonLine = (e: AdminSessionEvent) =>
-  e.reasonText ? E.quoted(e.reasonText) : reasonWords(e.reasonCode);
+  e.reasonText ? E.quoted(e.reasonText) : reasonReadsForAdmin(e.reasonCode);
 
 function eventLine(
   e: AdminSessionEvent,
@@ -88,7 +81,7 @@ function eventLine(
     case 'missed_reason_given': {
       const sent = isParty(e.actor) ? d.parties[e.actor].missedReason?.text : null;
       const text = e.reasonText ?? sent;
-      return text ? E.quoted(text) : reasonWords(e.reasonCode);
+      return text ? E.quoted(text) : reasonReadsForAdmin(e.reasonCode);
     }
     case 'confirmed':
     case 'settled_completed':
@@ -111,7 +104,11 @@ const pillTone = (k: AdminSessionEvent['kind']) =>
  * party's Join, or just before the settle pill when neither joined.
  */
 export function laneRows(d: AdminSessionDetail, zone: string): LaneRow[] {
-  const events = [...d.events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  // Same instant: keep the order the server sent.
+  const events = d.events
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => Date.parse(a.e.at) - Date.parse(b.e.at) || a.i - b.i)
+    .map(({ e }) => e);
   const requestedAt = events.find((e) => e.kind === 'requested')?.at ?? d.requestedAt;
   const joinedOnce = new Set<Party>();
   const rows: LaneRow[] = events.map((e, i) => {
@@ -136,7 +133,7 @@ export function laneRows(d: AdminSessionDetail, zone: string): LaneRow[] {
   const noJoin: LaneCard = { kind: 'noJoin', title: E.noJoin };
   const noJoinLabel = (p: Party) => D.item([ACTOR_WORDS[p], E.noJoin]);
   const absent = (['mentee', 'mentor'] as const).filter(
-    (p) => d.parties[p].attendance === 'noShow' && d.parties[p].firstJoinAt === null,
+    (p) => d[p].attendance === 'noShow' && d.parties[p].firstJoinAt === null,
   );
   const leftOver: Party[] = [];
   for (const p of absent) {

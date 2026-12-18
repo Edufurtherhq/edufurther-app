@@ -61,19 +61,20 @@ export type AdminSessionEvent = {
   reasonText: string | null;
   fromStartsAt: string | null;
   toStartsAt: string | null;
-  minutesInRoom: number | null;
   /** A move links the sessions either side of it. */
   previousSessionId?: string | null;
   nextSessionId?: string | null;
 };
 
-/** How one party used the room. Minutes are null for Meet or a custom link. */
+/**
+ * How one party used the room. Minutes are null for Meet or a custom link.
+ * Their attendance is on the person (`mentee` / `mentor`), the one source.
+ */
 export type PartyStay = {
   firstJoinAt: string | null;
   inRoomAt: string | null;
   leftAt: string | null;
   minutesInRoom: number | null;
-  attendance: AttendanceStatus;
   missedReason: { text: string; sentAt: string } | null;
 };
 
