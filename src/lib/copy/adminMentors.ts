@@ -222,7 +222,7 @@ export const MENTOR_DRAWER = {
     kept: 'Kept',
     missed: 'Missed',
     mentorAbsent: 'Didn’t join',
-    lateCancel: 'Cancelled late',
+    lateCancel: 'Canceled late',
     expired: 'Never answered the request',
   },
   bookings: {
