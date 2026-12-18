@@ -12,6 +12,7 @@ import type { BookingHistoryResult } from '@/lib/api/data/bookings';
 import { resetReviewAndRebook } from '@/app/_sessions/reviewAndRebook.harness';
 import { cancelMoveMocks, resetCancelMove } from '@/app/_sessions/cancelMove.harness';
 import { accessFor } from '@/lib/utils/access';
+import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import type { Booking, BookingAnswer, BookingParty } from '@/types/booking';
 import type { AppError, Remote, Viewer } from '@/types/mentor';
 
@@ -37,52 +38,17 @@ export const hist = (over: Partial<BookingHistoryResult> = {}): BookingHistoryRe
 
 export const NOW = new Date('2026-10-03T12:00:00Z');
 export const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
-export const party = (name = 'Amara Okafor'): BookingParty => ({
-  id: 'p1',
-  name,
-  firstName: name.split(' ')[0]!,
-  initials: 'AO',
-  avatarUrl: null,
-  avatarFocus: null,
-  deleted: false,
-  timeZone: 'Africa/Lagos',
-  cover: 'sand',
-  degree: null,
-  institution: null,
-  joinedAt: null,
-  inRoomAt: null,
-  inRoom: null,
-  attendance: 'pending' as const,
-});
+export const party = (name = 'Amara Okafor'): BookingParty =>
+  sampleParty({ id: 'p1', name, firstName: name.split(' ')[0]! });
 
-export const booking = (over: Partial<Booking> = {}): Booking => ({
-  id: 'b1',
-  status: 'confirmed',
-  side: 'mentor',
-  other: party(),
-  myAttendance: 'pending' as const,
-  myJoinedAt: null,
-  cancelledBy: null,
-  reminderSentAt: null,
-  startsAt: at(24),
-  endsAt: at(25),
-  durationMin: 60,
-  title: 'School shortlist',
-  note: null,
-  answersPreview: null,
-  suggestion: null,
-  sessionTypeId: 'st1',
-  createdAt: at(-240),
-  respondBy: null,
-  joinOpensAt: null,
-  joinClosesAt: null,
-  doorClosesAt: null,
-  refundUntil: null,
-  menteeAttendanceRate: null,
-  menteeAttendanceSessions: 0,
-  provider: null,
-  ...over,
-});
+export const booking = (over: Partial<Booking> = {}): Booking =>
+  sampleBookingFor({
+    other: party(),
+    startsAt: at(24),
+    endsAt: at(25),
+    createdAt: at(-240),
+    ...over,
+  });
 
 export const MEMBER: Extract<Viewer, { kind: 'member' }> = {
   kind: 'member',

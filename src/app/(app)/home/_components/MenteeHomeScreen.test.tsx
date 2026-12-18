@@ -4,6 +4,7 @@ import type { MenteeStats } from '@/lib/api/data/menteeHome';
 import type { Booking, BookingParty } from '@/types/booking';
 import type { AppError, Remote, Viewer } from '@/types/mentor';
 import type { MetMentor } from '@/lib/api/data/metMentors';
+import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import { MenteeHomeScreen } from './MenteeHomeScreen';
 
 const replace = vi.fn();
@@ -200,51 +201,21 @@ const remote = <T,>(data: T | null, over: Partial<Remote<T>> = {}): Remote<T> =>
 
 const inHours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 
-const party = (name = 'Olajuwon Samuel'): BookingParty => ({
-  id: 'p1',
-  name,
-  firstName: name.split(' ')[0]!,
-  initials: 'OS',
-  avatarUrl: null,
-  avatarFocus: null,
-  deleted: false,
-  timeZone: 'Africa/Lagos',
-  cover: 'sand',
-  degree: null,
-  institution: null,
-  joinedAt: null,
-  inRoomAt: null,
-  inRoom: null,
-  attendance: 'pending',
-});
+const party = (name = 'Olajuwon Samuel'): BookingParty =>
+  sampleParty({ id: 'p1', name, firstName: name.split(' ')[0]!, initials: 'OS' });
 
-const booking = (over: Partial<Booking> = {}): Booking => ({
-  id: 'b1',
-  status: 'confirmed',
-  side: 'mentee',
-  other: party(),
-  myAttendance: 'pending',
-  myJoinedAt: null,
-  cancelledBy: null,
-  startsAt: inHours(120),
-  endsAt: inHours(121),
-  durationMin: 60,
-  title: 'Scholarship strategy call',
-  note: null,
-  answersPreview: null,
-  suggestion: null,
-  sessionTypeId: 'st1',
-  createdAt: inHours(-240),
-  respondBy: null,
-  joinOpensAt: inHours(119.9),
-  joinClosesAt: inHours(120.25),
-  doorClosesAt: null,
-  refundUntil: null,
-  menteeAttendanceRate: null,
-  menteeAttendanceSessions: 0,
-  provider: null,
-  ...over,
-});
+const booking = (over: Partial<Booking> = {}): Booking =>
+  sampleBookingFor({
+    side: 'mentee',
+    other: party(),
+    startsAt: inHours(120),
+    endsAt: inHours(121),
+    title: 'Scholarship strategy call',
+    createdAt: inHours(-240),
+    joinOpensAt: inHours(119.9),
+    joinClosesAt: inHours(120.25),
+    ...over,
+  });
 
 const STATS: MenteeStats = {
   sessionsHeld: 12,

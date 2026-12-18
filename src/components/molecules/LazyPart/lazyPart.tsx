@@ -136,7 +136,8 @@ function schedulePreload() {
   document.addEventListener('pointerover', intent, { passive: true });
   document.addEventListener('focusin', intent);
 }
-// vitest.setup sets the flag: tests load every part eagerly already.
+// vitest.setup sets the flag (tests load every part eagerly already), and so
+// does scripts/review-page.mjs, so its JS budget counts what the page opens with.
 if (
   typeof window !== 'undefined' &&
   !(globalThis as { __EF_NO_PRELOAD__?: boolean }).__EF_NO_PRELOAD__
