@@ -94,11 +94,20 @@ export function SessionTable({ rows, statusFilter, zone, now, openId, onOpen, ro
                   >
                     {title.text}
                   </button>
-                  <span
-                    className={cx(styles.phoneOnly, styles.phoneLast, last.tone && t[last.tone])}
-                  >
-                    {last.text}
-                  </span>
+                  {/* Phones have no status column. Under one status tile the tile names
+                      it, so the card shows that status's detail; under All it shows the
+                      status itself, or "1 h" and "Never booked" would read alike. */}
+                  {statusFilter ? (
+                    <span
+                      className={cx(styles.phoneOnly, styles.phoneLast, last.tone && t[last.tone])}
+                    >
+                      {last.text}
+                    </span>
+                  ) : (
+                    <Tag tone={tag.tone} className={cx(t.pill, styles.phoneOnly, styles.phoneLast)}>
+                      {tag.text}
+                    </Tag>
+                  )}
                 </span>
                 <span className={cx(t.sub, styles.id)}>{shortId(r.id)}</span>
                 <span className={t.meta}>{T.pair(r.mentee.name, r.mentor.name)}</span>
