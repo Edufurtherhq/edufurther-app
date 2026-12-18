@@ -16,6 +16,10 @@ export type FilterField = {
   onChange: (value: string) => void;
 };
 
+/** A copy table's `{ value: label }` as a field's options, in its order. */
+export const filterOptions = (o: Record<string, string>): SelectOption[] =>
+  Object.entries(o).map(([value, label]) => ({ value, label }));
+
 type FilterBarProps = {
   /** Names the group, e.g. "Search and filter emails". */
   label: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { supportHref } from '@/lib/utils/mailto';
-import { sessionSupportRequest } from './session';
+import { missedReasonLabel, sessionSupportRequest } from './session';
 
 const request = sessionSupportRequest({
   sessionName: '1:1 call with Gbenga Ogundipe',
@@ -22,5 +22,13 @@ describe('sessionSupportRequest', () => {
   it('a mentor is named as one', () => {
     const q = mail(supportHref({ name: 'Gbenga Ogundipe', email: '', mentor: true }, request));
     expect(q.get('body')).toContain('Role: Mentor');
+  });
+});
+
+describe('missedReasonLabel', () => {
+  it('reads a code in the form’s own words; an unknown code as itself', () => {
+    expect(missedReasonLabel('technical')).toBe('Technical problem');
+    expect(missedReasonLabel('wrong_time_zone')).toBe('Wrong time zone');
+    expect(missedReasonLabel('new_code')).toBe('new_code');
   });
 });

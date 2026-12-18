@@ -8,7 +8,7 @@ import type {
   Sessions,
 } from '@/lib/api/data/adminAnalytics';
 import { SESSIONS } from '@/lib/copy/adminAnalytics';
-import { MISSED_REASON_COPY } from '@/lib/copy/session';
+import { missedReasonLabel } from '@/lib/copy/session';
 import {
   changeWhen,
   formatReplyHours,
@@ -67,9 +67,6 @@ const EXPIRY: Reading = { kind: 'rate', upIsGood: false, format: formatRate };
 const OUTCOMES = ['completed', 'cancelled', 'expired', 'noShow', 'declined'] as const;
 
 const GUARDRAILS = ['noShowRate', 'requestExpiryRate', 'creditExpiryRate'] as const;
-
-const reasonLabel = (code: string) =>
-  MISSED_REASON_COPY.options.find((o) => o.value === code)?.label ?? code;
 
 /** One small KPI card: the figure and, with Compare on, its signed change. */
 function Tile({
@@ -291,7 +288,7 @@ function ByKpi({ data, compare }: { data: Sessions; compare: boolean }) {
             <>
               {SESSIONS.outcomesNote}
               {reason &&
-                ` ${SESSIONS.topNoShow(reasonLabel(reason.reason), formatRate(Math.round(reason.share)))}`}
+                ` ${SESSIONS.topNoShow(missedReasonLabel(reason.reason), formatRate(Math.round(reason.share)))}`}
             </>
           }
         >

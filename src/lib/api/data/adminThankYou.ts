@@ -7,7 +7,7 @@ import { within } from '@/lib/utils/within';
 import { ApiError, apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import { loadMoreOf } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import type { components } from '@/lib/api/generated/schema';
 import { isPreviewing } from './previewStore';
 import { REVIEW_REASON_MAX } from './thankYouReview';
@@ -123,16 +123,7 @@ export function useThankYouVideos(adminId: string | null, tab: ThankYouTab) {
     enabled: adminId !== null,
     retry: retryOnce,
   });
-  // A cursor the server no longer takes (422: stale, or not one it issued)
-  // can't be retried: the tab starts again from page 1, as preview.ts does.
-  const qc = useQueryClient();
-  const staleCursor =
-    query.isFetchNextPageError && query.error instanceof ApiError && query.error.status === 422;
-  const key = keys.admin.thankYouList(me(adminId), status ?? 'all');
-  useEffect(() => {
-    if (staleCursor) void qc.resetQueries({ queryKey: key, exact: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is rebuilt each render
-  }, [staleCursor, qc]);
+  useStaleCursorRestart(query, keys.admin.thankYouList(me(adminId), status ?? 'all'));
   return {
     query,
     rows: query.data?.pages.flatMap((p) => p.rows),

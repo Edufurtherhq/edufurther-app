@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import type { SelectOption } from '@/components/atoms/Select/Select';
-import { FilterBar, type FilterField } from '@/components/molecules/FilterBar/FilterBar';
+import {
+  FilterBar,
+  filterOptions,
+  type FilterField,
+} from '@/components/molecules/FilterBar/FilterBar';
 import type { MentorTab } from '@/lib/api/data/adminMentors';
 import { MENTOR_DATE_WORD, MENTOR_FILTERS as F } from '@/lib/copy/adminMentors';
 import { defaultSort, NO_FILTERS, type MentorFilters } from './mentorList';
-
-const opts = (o: Record<string, string>): SelectOption[] =>
-  Object.entries(o).map(([value, label]) => ({ value, label }));
 
 type Props = {
   tab: MentorTab;
@@ -54,7 +55,7 @@ export function MentorFilterBar({
     {
       key: 'date',
       label: F.date.label(word),
-      options: opts(F.date.options),
+      options: filterOptions(F.date.options),
       value: filters.date,
       changed: filters.date !== NO_FILTERS.date,
       onChange: (v: string) => onChange({ ...filters, date: v as MentorFilters['date'] }),
@@ -64,7 +65,7 @@ export function MentorFilterBar({
           {
             key: 'wait',
             label: F.wait.label,
-            options: opts(F.wait.options),
+            options: filterOptions(F.wait.options),
             value: filters.wait,
             changed: filters.wait !== NO_FILTERS.wait,
             onChange: (v: string) => onChange({ ...filters, wait: v as MentorFilters['wait'] }),
@@ -76,7 +77,7 @@ export function MentorFilterBar({
           {
             key: 'showUp',
             label: F.showUp.label,
-            options: opts(F.showUp.options),
+            options: filterOptions(F.showUp.options),
             value: filters.showUp,
             changed: filters.showUp !== NO_FILTERS.showUp,
             onChange: (v: string) => onChange({ ...filters, showUp: v as MentorFilters['showUp'] }),

@@ -1,4 +1,5 @@
 import type { components } from '@/lib/api/generated/schema';
+import { offsetPage } from './paging';
 
 /**
  * MOCK of the admin credit reads and grants (Admin PRD A9–A12, backend admin
@@ -215,16 +216,12 @@ export function searchMentees(q: string): Schemas['AdminMenteeRead'][] {
 }
 
 const PAGE = 50;
-const page = (all: Entry[], cursor: string | null) => {
-  const from = cursor ? Number(cursor) : 0;
-  const data = all.slice(from, from + PAGE);
-  return { data, next_cursor: from + PAGE < all.length ? String(from + PAGE) : null };
-};
+const page = (all: Entry[], cursor: string | null) => offsetPage(all, PAGE, cursor);
 
 export function menteeCredits(id: string): Schemas['AdminMenteeCreditsRead'] | null {
   const m = store.mentees.find((x) => x.user_id === id);
   if (!m) return null;
-  const { data, next_cursor } = page(m.history, null);
+  const { data, next_cursor } = page(m.history, null)!;
   return { mentee: toRead(m), history: data, history_next_cursor: next_cursor };
 }
 
@@ -242,7 +239,7 @@ export function creditLog(
   menteeId: string | null,
 ): { data: Entry[]; next_cursor: string | null } | null {
   const kinds = !type || type === 'all' ? null : TYPES[type];
-  if (kinds === undefined || (cursor !== null && !/^\d+$/.test(cursor))) return null;
+  if (kinds === undefined) return null;
   const all = store.mentees
     .filter((m) => !menteeId || m.user_id === menteeId)
     .flatMap((m) => m.history)
