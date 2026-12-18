@@ -270,6 +270,14 @@ async function reviewWidth(width) {
     viewport: { width, height: cfg.height },
     deviceScaleFactor: 1,
   });
+  // LazyPart preloads every deferred part once the page goes quiet, or on the
+  // first hover or focus, which the focus trace below always triggers. Those
+  // bytes are not what the page costs to open, and how many land before the
+  // run ends is timing, so the JS budget flapped (/home read 352 kB, then 340).
+  // The flag is the one the tests use: a part still loads when it renders.
+  await context.addInitScript(() => {
+    globalThis.__EF_NO_PRELOAD__ = true;
+  });
   const page = await context.newPage();
   await page.addInitScript(VITALS_SCRIPT);
 
