@@ -49,7 +49,7 @@ export const statusTag = (
 /** A text cell's colour, as the admin table's tone classes name them. */
 export type LineTone = 'danger' | 'warning' | 'success' | 'pending' | null;
 
-/** The first 8 characters of the UUID: enough to tell sessions apart and search for one. */
+/** The first 8 characters of the UUID: enough to tell rows apart at a glance. Search needs the whole ID (copy it from the drawer). */
 export const shortId = (id: string) => id.slice(0, 8);
 
 /** The session type's name, or the words for a deleted one (drawn muted). */

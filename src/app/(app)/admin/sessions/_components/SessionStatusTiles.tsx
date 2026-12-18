@@ -31,7 +31,8 @@ export function SessionStatusTiles({ counts, loading = false, notes, selected, o
       <div className={styles.row} aria-busy="true">
         <span className="sr-only">{SESSION_TILES.loading}</span>
         {SESSION_STATUSES.map((s) => (
-          <Skeleton key={s} height="90px" radius="xl" className={styles.tile} />
+          // As tall as a tile with a note (about 128px), so the row does not grow when counts land.
+          <Skeleton key={s} height="128px" radius="xl" className={styles.tile} />
         ))}
       </div>
     );
