@@ -33,7 +33,7 @@ const AV = { initials: 'A', cover: 'sky' as const };
 const BOOKINGS = { Bookings: { count: 2, label: '2 requests awaiting the mentor' } };
 const shell = (
   access: Access,
-  nav: 'mentee' | 'mentor' | 'unknown' = 'mentee',
+  nav: 'mentee' | 'mentor' | 'admin' | 'unknown' = 'mentee',
   active = 'Explore',
 ) =>
   render(
@@ -248,4 +248,30 @@ describe('AppShell: a locked page opened by URL keeps its nav item current', () 
       expect(b).toHaveAttribute('aria-current', 'page');
     },
   );
+});
+
+describe('AppShell: the admin nav follows the admin role only', () => {
+  // A platform admin whose own mentor application was declined, or is still in
+  // setup, keeps the lock on the member nav's Sessions (session types), but the
+  // admin nav's Sessions (/admin/sessions) only shares the label: it stays a link.
+  it.each([
+    ['declined', DECLINED],
+    ['mentor setup', MENTOR_SETUP],
+    ['mentee setup', SETUP],
+  ])('%s: every admin item is a link, none locked', (_, access) => {
+    shell(access, 'admin', 'Mentors');
+    for (const i of [0, 1] as const) {
+      expect(nav(i).getByRole('link', { name: 'Sessions' })).toHaveAttribute(
+        'href',
+        '/admin/sessions',
+      );
+      expect(nav(i).queryByRole('button', { name: /Sessions/ })).toBeNull();
+    }
+    expect(screen.queryByText('lock')).toBeNull();
+  });
+
+  it('declined: the member nav still locks Sessions', () => {
+    shell(DECLINED, 'mentor', 'Home');
+    expect(nav(0).getByRole('button', { name: 'Sessions, not available' })).toBeInTheDocument();
+  });
 });
