@@ -324,7 +324,11 @@ export function AppShell({
           ...(adminThankYou ? [THANK_YOU_ITEM] : []),
         ]
       : NAV[nav];
-  const items = (messages ? withMessages(base) : base).map((n) => shownItem(n, access, counts));
+  // The member's locks (setup, review, a declined application) are by label,
+  // and the admin nav has its own Sessions: admin pages follow the admin role
+  // only (the admin layout's isAdmin, as the API), never the member's stage.
+  const itemAccess = nav === 'admin' ? undefined : access;
+  const items = (messages ? withMessages(base) : base).map((n) => shownItem(n, itemAccess, counts));
   // Messages is a tab only when the nav has it (a member, flag on), so the bar
   // never names a fifth tab with nothing behind it.
   const hasMessages = items.some((n) => n.label === MESSAGES_ITEM.label);
