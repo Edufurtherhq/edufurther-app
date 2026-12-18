@@ -36,6 +36,27 @@ describe('SessionDrawer', () => {
     expect(within(dialog).getByText('Mentor’s time 3:00 pm GMT')).toBeInTheDocument();
   });
 
+  it('a stale row from the list gives way to the detail once it loads', () => {
+    const d = noShowDetail();
+    // The list still had it as upcoming, before it was settled.
+    const stale = { ...d, status: 'confirmed' as const };
+    const { rerender } = renderDrawer({ row: stale, detail: undefined, detailStatus: 'loading' });
+    expect(screen.getByText('Upcoming')).toBeInTheDocument();
+    rerender(
+      <SessionDrawer
+        row={stale}
+        detail={d}
+        detailStatus="ready"
+        onRetry={() => {}}
+        zone={ZONE}
+        now={NOW}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText('No-show')).toBeInTheDocument();
+    expect(screen.queryByText('Upcoming')).not.toBeInTheDocument();
+  });
+
   it('copies the id and says so', async () => {
     const user = userEvent.setup();
     const write = vi.fn().mockResolvedValue(undefined);

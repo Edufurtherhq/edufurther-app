@@ -108,7 +108,18 @@ function mentorTimeLine(r: AdminSessionRow, zone: string): string | null {
  * took part and what each of them did, in two lanes. 560px from the right,
  * full screen on phones.
  */
-export function SessionDrawer({ row, detail, detailStatus, onRetry, zone, now, onClose }: Props) {
+export function SessionDrawer({
+  row: listRow,
+  detail,
+  detailStatus,
+  onRetry,
+  zone,
+  now,
+  onClose,
+}: Props) {
+  // The detail is the fresher read: once it lands, the header follows it, so a
+  // row cached before a move or a settle never sits over a timeline that disagrees.
+  const row: AdminSessionRow = detailStatus === 'ready' && detail ? detail : listRow;
   const title = sessionTitle(row);
   const tag = statusTag(row, now);
   const theirTime = mentorTimeLine(row, zone);
