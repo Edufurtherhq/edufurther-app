@@ -33,7 +33,7 @@ describe('SessionTable', () => {
     ).toEqual(['Session', 'Mentee', 'Mentor', 'When', 'Status', 'Details']);
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows.map((r) => cells(r).at(-1))).toEqual([
-      '10 h 40 min',
+      '10.7 h',
       'In 2 days',
       'Mentee left early',
       'Mentor missed',
@@ -112,6 +112,6 @@ describe('SessionTable', () => {
     renderTable({ rows: rowsByStatus().slice(0, 1) });
     const [, row] = screen.getAllByRole('row');
     const last = within(row!).getAllByRole('cell').at(-1)!;
-    expect(within(last).getByText('10 h 40 min')).toHaveClass('warning');
+    expect(within(last).getByText('10.7 h')).toHaveClass('warning');
   });
 });

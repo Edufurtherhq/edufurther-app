@@ -74,7 +74,7 @@ describe('SessionDrawer', () => {
     expect(items).toHaveLength(6);
     expect(
       within(items[1]!).getByText(
-        'Mentor, Accepted, Thu, Dec 10, 2:40 pm, 5 h 28 min after the request',
+        'Mentor, Accepted, Thu, Dec 10, 2:40 pm, 5.5 h after the request',
       ),
     ).toHaveClass('sr-only');
     expect(within(items[3]!).getByText(/Mentor, Didn’t press Join$/)).toBeInTheDocument();

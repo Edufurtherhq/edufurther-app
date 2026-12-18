@@ -1,5 +1,4 @@
 import type { AdminSessionRow } from '@/lib/api/data/adminSessions';
-import { spanText } from '@/lib/copy/adminSessions';
 import { zoneAbbr } from '@/lib/utils/timezones';
 import {
   SESSION_STATUSES,
@@ -51,14 +50,6 @@ describe('small lines', () => {
     expect(sessionTitle({ typeName: 'Essay review' }).removed).toBe(false);
   });
 
-  it('spans read in hours and minutes, then days', () => {
-    expect(spanText(13)).toBe('13 min');
-    expect(spanText(60)).toBe('1 h');
-    expect(spanText(640)).toBe('10 h 40 min');
-    expect(spanText(1440)).toBe('1 day');
-    expect(spanText(3060)).toBe('2 days 3 h');
-  });
-
   it('when reads in the admin’s zone', () => {
     expect(whenText('2026-12-15T15:00:00Z', ZONE)).toBe('Tue, Dec 15, 4:00 pm');
   });
@@ -84,7 +75,7 @@ describe('the last column', () => {
       requestedAt: '2026-12-15T01:20:00Z',
       respondBy: '2026-12-15T13:20:00Z',
     });
-    expect(lastCell(row, NOW, ZONE)).toEqual({ text: '10 h 40 min', tone: 'warning' });
+    expect(lastCell(row, NOW, ZONE)).toEqual({ text: '10.7 h', tone: 'warning' });
     expect(lastCell({ ...row, respondBy: '2026-12-15T18:00:00Z' }, NOW, ZONE).tone).toBeNull();
     expect(lastCell({ ...row, respondBy: null }, NOW, ZONE).tone).toBeNull();
   });

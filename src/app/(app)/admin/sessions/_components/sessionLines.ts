@@ -5,10 +5,10 @@ import type {
   AttendanceStatus,
   SessionStatus,
 } from '@/lib/api/data/adminSessions';
-import { SESSION_STATUS_LABELS, SESSION_TABLE as T, spanText } from '@/lib/copy/adminSessions';
+import { SESSION_STATUS_LABELS, SESSION_TABLE as T } from '@/lib/copy/adminSessions';
 import { STATUS_WORDS } from '@/lib/copy/bookings';
 import { canceledBy, nextSessionWhen, statusTagTone } from '@/lib/utils/bookings';
-import { dayLabel, formatTime } from '@/lib/utils/format';
+import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
 import { zoneAbbr } from '@/lib/utils/timezones';
 
 /** The tiles' order. */
@@ -88,7 +88,10 @@ export function lastCell(
   switch (r.status) {
     case 'pending': {
       const soon = r.respondBy != null && minutesBetween(now, r.respondBy) <= SOON_MIN;
-      return { text: spanText(minutesBetween(r.requestedAt, now)), tone: soon ? 'warning' : null };
+      return {
+        text: formatDuration(minutesBetween(r.requestedAt, now) * 60),
+        tone: soon ? 'warning' : null,
+      };
     }
     case 'confirmed':
       // The members' own countdown ("Starts in 3 h", "In 2 days", "Live now").

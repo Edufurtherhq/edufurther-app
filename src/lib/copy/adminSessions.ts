@@ -38,21 +38,6 @@ export const SESSION_TILES = {
   today: (n: number) => `${n} today`,
 } as const;
 
-/** "1 h 5 min", "45 min", "2 days 3 h": a span, whole minutes. */
-export function spanText(minutes: number): string {
-  const m = Math.max(0, Math.floor(minutes));
-  if (m < 60) return `${m} min`;
-  if (m < 1440) {
-    const h = Math.floor(m / 60);
-    const rest = m % 60;
-    return rest ? `${h} h ${rest} min` : `${h} h`;
-  }
-  const d = Math.floor(m / 1440);
-  const h = Math.floor((m % 1440) / 60);
-  const days = `${d} ${d === 1 ? 'day' : 'days'}`;
-  return h ? `${days} ${h} h` : days;
-}
-
 export const SESSION_TABLE = {
   label: 'Sessions',
   loading: 'Loading sessions',
@@ -148,7 +133,7 @@ export const SESSION_DRAWER = {
   together: (span: string) => `Together ${span}`,
   role: (role: 'Mentee' | 'Mentor', attendance: string | null) =>
     attendance ? `${role} · ${attendance}` : role,
-  /** One timeline item, read as one line: "Mentor, Accepted, Thu, Dec 10, 2:40 pm, 5 h 28 min after the request". */
+  /** One timeline item, read as one line: "Mentor, Accepted, Thu, Dec 10, 2:40 pm, 5.5 h after the request". */
   item: (parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', '),
   loading: 'Loading the session',
   loadFailed: 'We couldn’t load this session',

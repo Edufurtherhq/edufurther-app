@@ -11,9 +11,9 @@ import type {
   AdminSessionRow,
   AttendanceStatus,
 } from '@/lib/api/data/adminSessions';
-import { ATTENDANCE_WORDS, SESSION_DRAWER as D, spanText } from '@/lib/copy/adminSessions';
+import { ATTENDANCE_WORDS, SESSION_DRAWER as D } from '@/lib/copy/adminSessions';
 import { cx } from '@/lib/utils/cx';
-import { dayLabel, formatTime } from '@/lib/utils/format';
+import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
 import { offsetOf } from '@/lib/utils/timezones';
 import { DrawerError, DrawerLoading } from '../../_components/DrawerStates';
 import { laneRows } from './laneRows';
@@ -69,7 +69,7 @@ function whenLine(r: AdminSessionRow, d: AdminSessionDetail | undefined, zone: s
   return [
     D.when(dayLabel(r.startsAt, zone), start, end, zoneAt(zone, r.startsAt)),
     d?.topic,
-    d?.measuredMinutes != null ? D.together(spanText(d.measuredMinutes)) : null,
+    d?.measuredMinutes != null ? D.together(formatDuration(d.measuredMinutes * 60)) : null,
   ]
     .filter(Boolean)
     .join(' · ');

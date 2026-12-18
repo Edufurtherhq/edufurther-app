@@ -8,9 +8,8 @@ import {
   SESSION_DRAWER as D,
   SESSION_EVENTS as E,
   reasonWords,
-  spanText,
 } from '@/lib/copy/adminSessions';
-import { dayLabel, formatTime } from '@/lib/utils/format';
+import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
 import { whenText } from './sessionLines';
 
 type Party = 'mentee' | 'mentor';
@@ -74,7 +73,7 @@ function eventLine(
     case 'requested':
       return d.bookingMessage ? E.quoted(d.bookingMessage) : null;
     case 'accepted':
-      return E.afterRequest(spanText(minutesBetween(requestedAt, e.at)));
+      return E.afterRequest(formatDuration(minutesBetween(requestedAt, e.at) * 60));
     case 'moved':
       return (
         [e.fromStartsAt && E.from(whenText(e.fromStartsAt, zone)), reasonLine(e)]
@@ -84,7 +83,7 @@ function eventLine(
     case 'joined': {
       // The party's whole stay, once: on their first Join. Null for Meet or a custom link.
       const mins = isParty(e.actor) && firstJoin ? d.parties[e.actor].minutesInRoom : null;
-      return mins == null ? null : E.stayed(spanText(mins));
+      return mins == null ? null : E.stayed(formatDuration(mins * 60));
     }
     case 'missed_reason_given': {
       const sent = isParty(e.actor) ? d.parties[e.actor].missedReason?.text : null;

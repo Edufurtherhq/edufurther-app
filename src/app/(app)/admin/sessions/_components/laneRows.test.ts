@@ -37,7 +37,7 @@ describe('laneRows', () => {
       '- | Gave a reason',
     ]);
     const lane = (i: number, p: 'mentee' | 'mentor') => lineOf(at(rows, i), p);
-    expect(lane(1, 'mentor')).toBe('5 h 28 min after the request');
+    expect(lane(1, 'mentor')).toBe('5.5 h after the request');
     expect(lane(2, 'mentor')).toBe('From Mon, Dec 14, 4:00 pm. A calendar clash.');
     expect(lane(3, 'mentee')).toBe('Stayed 13 min');
     expect(lane(5, 'mentor')).toBe('“My power went out and my phone died.”');
@@ -47,7 +47,7 @@ describe('laneRows', () => {
   it('each row reads as one line naming the actor and time', () => {
     const rows = laneRows(noShowDetail(), ZONE);
     expect(at(rows, 1).label).toBe(
-      'Mentor, Accepted, Thu, Dec 10, 2:40 pm, 5 h 28 min after the request',
+      'Mentor, Accepted, Thu, Dec 10, 2:40 pm, 5.5 h after the request',
     );
     expect(at(rows, 3).label).toBe(
       'Mentee, Pressed Join, Tue, Dec 15, 4:01 pm, Stayed 13 min. Mentor, Didn’t press Join',
