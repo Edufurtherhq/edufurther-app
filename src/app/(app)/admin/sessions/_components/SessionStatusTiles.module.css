@@ -1,0 +1,25 @@
+/* Option B: eight equal tiles in one row on a wide screen. Narrower, the row
+   scrolls sideways at 124px a tile rather than squeezing the counts. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.tile {
+  min-width: 0;
+}
+@media (max-width: 1279px) {
+  .row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 124px;
+    overflow-x: auto;
+    /* Room for the pressed tile's focus ring inside the scroller. */
+    padding: var(--space-1);
+    margin: calc(var(--space-1) * -1);
+    scroll-snap-type: x proximity;
+  }
+  .tile {
+    scroll-snap-align: start;
+  }
+}
