@@ -12,7 +12,8 @@ import type { HelpBodyBlock, HelpRole } from '@/types/help';
  * path on this site, or an anchor), https images, code, bold and italic. Everything else is
  * dropped: scripts, styles, iframes, forms and their contents, every class,
  * style, id and event attribute, and any other scheme (javascript:, data:,
- * http:, protocol-relative //).
+ * http:, protocol-relative //). The one exception: a Mux player embed in a
+ * team article becomes our own video block (see muxEmbedsToLinks), never an iframe.
  */
 /** A post on our portal: `/p/{slug}-{key}`, the key being the last six characters. */
 const PORTAL_POST =
@@ -119,6 +120,29 @@ export function muxVideoRole(url: string): HelpRole | null {
   return role === 'mentor' || role === 'mentee' ? role : null;
 }
 
+/**
+ * A Mux player embed, as ProductLift keeps it (iframe, optionally in its own
+ * paragraph). ProductLift plays the embed on its own page; here it becomes a
+ * line holding only the player link, rebuilt from the playback id and role
+ * alone, so it turns into the same video block (owner 2026-12-19). Any other
+ * iframe is left for the sanitiser to drop.
+ */
+const IFRAME = /(<p>\s*)?<iframe\b[^>]*?\ssrc="([^"]*)"[^>]*>[\s\S]*?<\/iframe>(\s*<\/p>)?/gi;
+
+function muxEmbedsToLinks(html: string): string {
+  return html.replace(IFRAME, (whole, open?: string, src = '', close?: string) => {
+    const url = decodeAttr(src);
+    const id = /^https:\/\/player\.mux\.com\//i.test(url) ? muxPlaybackId(url) : null;
+    if (!id) return whole;
+    const role = muxVideoRole(url);
+    const line = `<p>https://player.mux.com/${id}${role ? `?role=${role}` : ''}</p>`;
+    // An embed that opens or ends a paragraph of text: the text keeps its own paragraph.
+    if (open && !close) return `${line}<p>`;
+    if (close && !open) return `</p>${line}`;
+    return line;
+  });
+}
+
 /** A paragraph holding only a link (as a link, or as bare text). */
 const LONE_LINK_P = /<p>\s*(?:<a href="([^"]+)"[^>]*>[\s\S]*?<\/a>|(https:\/\/[^\s<"]+))\s*<\/p>/g;
 
@@ -134,7 +158,8 @@ export function toBodyBlocks(
   author: Author = 'team',
   viewer?: HelpRole,
 ): HelpBodyBlock[] {
-  return cutBlocks(sanitiseHtml(html, author), viewer);
+  const source = author === 'team' ? muxEmbedsToLinks(html) : html;
+  return cutBlocks(sanitiseHtml(source, author), viewer);
 }
 
 /** An article's own link, as the `a` transform writes a portal article link. */
@@ -180,7 +205,7 @@ export function toArticleBody(
   html: string,
   viewer?: HelpRole,
 ): { body: HelpBodyBlock[]; relatedKeys: string[] } {
-  const { html: rest, keys } = splitRelated(sanitiseHtml(html, 'team'));
+  const { html: rest, keys } = splitRelated(sanitiseHtml(muxEmbedsToLinks(html), 'team'));
   return { body: cutBlocks(rest, viewer), relatedKeys: keys };
 }
 
