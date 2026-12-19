@@ -198,6 +198,62 @@ describe('toBodyBlocks', () => {
     ]);
   });
 
+  it('a Mux player embed becomes a video for its role; ProductLift’s own markup (2026-12-19)', () => {
+    const frame = (src: string) =>
+      `<iframe src="${src}" width="100%" height="360" allowfullscreen="true" title="Clip" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"></iframe>`;
+    const html =
+      '<p>Intro</p>' +
+      frame('https://player.mux.com/MenteeClip0123456789?role=mentee') +
+      `<p>${frame('https://player.mux.com/MentorClip0123456789?role=mentor')}</p>` +
+      frame('https://player.mux.com/BothClip012345678901') +
+      '<p>Steps</p>';
+    const ids = (role?: 'mentor' | 'mentee') =>
+      toBodyBlocks(html, 'team', role).map((b) => (b.kind === 'video' ? b.playbackId : b.html));
+    expect(ids('mentee')).toEqual([
+      '<p>Intro</p>',
+      'MenteeClip0123456789',
+      'BothClip012345678901',
+      '<p>Steps</p>',
+    ]);
+    expect(ids('mentor')).toEqual([
+      '<p>Intro</p>',
+      'MentorClip0123456789',
+      'BothClip012345678901',
+      '<p>Steps</p>',
+    ]);
+    expect(toArticleBody(html, 'mentor').body.map((b) => b.kind)).toEqual([
+      'html',
+      'video',
+      'video',
+      'html',
+    ]);
+  });
+
+  it('any other embed, or a Mux embed a member wrote, is dropped with its contents', () => {
+    const others =
+      '<p>A</p><iframe src="https://evil.test/https://player.mux.com/AAAAAAAAAA1111111111">x</iframe>' +
+      '<iframe src="https://stream.mux.com.evil.test/AAAAAAAAAA1111111111"></iframe>' +
+      '<iframe src="http://player.mux.com/AAAAAAAAAA1111111111"></iframe>' +
+      '<iframe src="https://www.youtube.com/embed/abc"></iframe><p>B</p>';
+    expect(toBodyBlocks(others)).toEqual([{ kind: 'html', html: '<p>A</p><p>B</p>' }]);
+    const member = '<iframe src="https://player.mux.com/AAAAAAAAAA1111111111"></iframe><p>B</p>';
+    expect(toBodyBlocks(member, 'member')).toEqual([{ kind: 'html', html: '<p>B</p>' }]);
+  });
+
+  it('an embed sharing a paragraph with text keeps that text in its own paragraph', () => {
+    const html =
+      '<p>Watch: <iframe src="https://player.mux.com/AAAAAAAAAA1111111111"></iframe></p>';
+    expect(toBodyBlocks(html)).toEqual([
+      { kind: 'html', html: '<p>Watch: </p>' },
+      { kind: 'video', playbackId: 'AAAAAAAAAA1111111111' },
+    ]);
+    const after = '<p><iframe src="https://player.mux.com/AAAAAAAAAA1111111111"></iframe> Then</p>';
+    expect(toBodyBlocks(after)).toEqual([
+      { kind: 'video', playbackId: 'AAAAAAAAAA1111111111' },
+      { kind: 'html', html: '<p> Then</p>' },
+    ]);
+  });
+
   it('an empty body is no blocks', () => {
     expect(toBodyBlocks('<script>x</script>')).toEqual([]);
   });
