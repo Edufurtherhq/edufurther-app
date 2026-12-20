@@ -90,6 +90,8 @@ export const NOT_APPROVED_COPY = {
   title: 'Your application wasn’t approved this time',
   body: (first: string) =>
     `Thanks for applying, ${first}. Here’s what our reviewer said, and what you can do next.`,
+  /** Opens the mentor criteria article (Fux7Pn) in the Help panel. */
+  criteria: 'Who can mentor on EduFurther',
   noteFrom: 'From the review team',
   againTitle: 'Want to apply again?',
   againBody:

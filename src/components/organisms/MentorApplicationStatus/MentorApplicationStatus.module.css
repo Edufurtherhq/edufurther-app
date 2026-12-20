@@ -39,6 +39,11 @@
   gap: var(--space-2);
 }
 
+/* Not approved: the criteria button keeps its own width under the lead. */
+.helpLink {
+  align-self: flex-start;
+}
+
 /* In review: one centred column. */
 .inReview {
   max-width: 520px;
