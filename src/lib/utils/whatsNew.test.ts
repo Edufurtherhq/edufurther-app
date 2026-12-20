@@ -392,15 +392,23 @@ describe('audiences: one tour or the other, never both', () => {
     seenItems: [],
   });
 
+  // The migration release with its switch on, to test the audience rule itself.
+  const both = [{ ...MIGRATION_2026_11, enabled: true }, WELCOME_2026_11];
+
   it('migrated gets only What’s new; made here only the Welcome tour; unknown neither', () => {
-    expect(releaseFor(who(true), TOUR_RELEASES)?.id).toBe('whats-new:2026-11-migration');
-    expect(
-      releaseFor(who(true), TOUR_RELEASES, new Set(['whats-new:2026-11-migration'])),
-    ).toBeNull();
+    expect(releaseFor(who(true), both)?.id).toBe('whats-new:2026-11-migration');
+    expect(releaseFor(who(true), both, new Set(['whats-new:2026-11-migration']))).toBeNull();
+    expect(releaseFor(who(false), both)?.id).toBe('welcome:2026-11');
+    expect(releaseFor(who(false), both, new Set(['welcome:2026-11']))).toBeNull();
+    expect(releaseFor(who(undefined), both)).toBeNull();
+    expect(releaseFor(who(undefined), both, new Set(), true)).toBeNull();
+  });
+
+  it('as released: What’s new is off for migrated accounts (owner, 20 Dec); the Welcome tour stays on', () => {
+    expect(MIGRATION_2026_11.enabled).toBe(false);
+    expect(releaseFor(who(true), TOUR_RELEASES)).toBeNull();
+    expect(releaseFor(who(true), TOUR_RELEASES, new Set(), true)).toBeNull();
     expect(releaseFor(who(false), TOUR_RELEASES)?.id).toBe('welcome:2026-11');
-    expect(releaseFor(who(false), TOUR_RELEASES, new Set(['welcome:2026-11']))).toBeNull();
-    expect(releaseFor(who(undefined), TOUR_RELEASES)).toBeNull();
-    expect(releaseFor(who(undefined), TOUR_RELEASES, new Set(), true)).toBeNull();
   });
 });
 
