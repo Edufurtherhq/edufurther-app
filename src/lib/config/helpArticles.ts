@@ -13,6 +13,8 @@ export const HOW_THIS_WORKS = {
   integrations: { key: 'inxmMH', role: 'mentor' },
   /** "Book a session": the mentee booking modal. */
   booking: { key: 'RXb64q', role: 'mentee' },
+  /** "Who can mentor on EduFurther": the not-approved screen of /mentor-application. */
+  mentorApplication: { key: 'Fux7Pn', role: 'mentor' },
 } as const satisfies Record<string, { key: string; role: HelpRole }>;
 
 export type HowThisWorksPlace = keyof typeof HOW_THIS_WORKS;

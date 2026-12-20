@@ -90,6 +90,17 @@ describe('HowThisWorks', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('a label names the article instead of "How this works"; the mentor criteria is for mentors', async () => {
+    const mentor = member(true) as Extract<Viewer, { kind: 'member' }>;
+    const mentee = member(false) as Extract<Viewer, { kind: 'member' }>;
+    expect(showHowThisWorks('mentorApplication', mentor)).toBe(true);
+    expect(showHowThisWorks('mentorApplication', mentee)).toBe(false);
+    h.article = remote(ARTICLE);
+    render(<HowThisWorks place="mentorApplication" label="Who can mentor on EduFurther" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Who can mentor on EduFurther' }));
+    expect(h.asked).toEqual(['Fux7Pn']);
+  });
+
   it('an unpublished article: the not-found state, and Close shuts it', async () => {
     h.article = remote<HelpArticle>(null, { error: { kind: 'notFound', message: '' } as never });
     render(<HowThisWorks place="booking" />);

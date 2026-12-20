@@ -33,9 +33,10 @@ export function showHowThisWorks(place: HowThisWorksPlace, member: Member | null
 /**
  * A screen's "How this works": a quiet text button that opens its Help article
  * in the panel (HelpPanel), over the screen. Placed only when
- * showHowThisWorks says so, so the reader is the article's own role.
+ * showHowThisWorks says so, so the reader is the article's own role. `label`
+ * names the article instead, where "How this works" wouldn't say what opens.
  */
-export function HowThisWorks({ place }: { place: HowThisWorksPlace }) {
+export function HowThisWorks({ place, label }: { place: HowThisWorksPlace; label?: string }) {
   const [open, setOpen] = useState(false);
   const { key: articleKey, role } = HOW_THIS_WORKS[place];
   return (
@@ -55,7 +56,7 @@ export function HowThisWorks({ place }: { place: HowThisWorksPlace }) {
           });
         }}
       >
-        {HELP_COPY.panel.title}
+        {label ?? HELP_COPY.panel.title}
       </Button>
       {open && <HowThisWorksPanel first={articleKey} role={role} onClose={() => setOpen(false)} />}
     </>

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- static decorative SVGs; next/image adds nothing for vector art */
 'use client';
 
-import { useEffect, useRef, type MouseEvent, type RefObject } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { ButtonAnchor, ButtonLink, Button } from '@/components/atoms/Button/Button';
 import { Confetti } from '@/components/atoms/Confetti/Confetti';
 import { Icon } from '@/components/atoms/Icon/Icon';
@@ -168,6 +168,8 @@ export type MentorApplicationStatusProps =
       onContinueAsMentee: () => void;
       menteePending: boolean;
       menteeFailed: boolean;
+      /** The mentor criteria article's button, when the page places it. */
+      helpLink?: ReactNode;
     };
 
 /**
@@ -274,6 +276,7 @@ function NotApproved({
           {NOT_APPROVED_COPY.title}
         </h1>
         <p className={styles.lead}>{NOT_APPROVED_COPY.body(props.firstName)}</p>
+        {props.helpLink && <div className={styles.helpLink}>{props.helpLink}</div>}
       </div>
       {props.note && (
         <ReviewerNote from={NOT_APPROVED_COPY.noteFrom} date={props.reviewDate} note={props.note} />
