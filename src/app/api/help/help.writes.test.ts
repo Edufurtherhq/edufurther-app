@@ -199,7 +199,26 @@ describe('who a write is made as', () => {
       sso_uid: 'sub-1',
       skip_email: true,
       verified: true,
+      // Not production: labelled a test user.
+      segment_metadata: { env: 'staging', test_user: 'yes' },
     });
+  });
+
+  it('outside production, the "Test users" group is added once its id is set', async () => {
+    vi.stubEnv('PRODUCTLIFT_TEST_GROUP_ID', ' grp-test ');
+    await vote(send('/api/help/requests/rStage1/vote?role=mentee', 'PUT'), params('rStage1'));
+    const made = writes().find((c) => c.url.pathname.endsWith('/users'));
+    expect(JSON.parse(String(made!.init!.body))).toMatchObject({ group_ids: ['grp-test'] });
+  });
+
+  it('in production, a member is created with no test label and no group', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('PRODUCTLIFT_TEST_GROUP_ID', 'grp-test');
+    await vote(send('/api/help/requests/rReal1/vote?role=mentee', 'PUT'), params('rReal1'));
+    const made = writes().find((c) => c.url.pathname.endsWith('/users'));
+    const body = JSON.parse(String(made!.init!.body)) as Record<string, unknown>;
+    expect(body).not.toHaveProperty('segment_metadata');
+    expect(body).not.toHaveProperty('group_ids');
   });
 
   it('an existing ProductLift user is found by email, never created again', async () => {
