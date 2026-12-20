@@ -19,3 +19,10 @@
   padding-inline: var(--space-8);
   text-decoration: none;
 }
+
+/* Before launch, while a member's read is on its way: nothing named. */
+.neutral {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
