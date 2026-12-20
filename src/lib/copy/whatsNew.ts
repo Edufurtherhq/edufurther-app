@@ -151,7 +151,9 @@ const GET_THE_APP: TourStep = { ...GET_THE_APP_PLAIN, badge: { label: 'New', ton
 export const MIGRATION_2026_11: TourRelease = {
   id: 'whats-new:2026-11-migration',
   audience: 'migrated',
-  enabled: true,
+  // Off (owner, 20 Dec 2026): a month after the move, no legacy account needs
+  // it. The Welcome tour for new accounts stays on.
+  enabled: false,
   // A day early for the staging check; production waits on NEXT_PUBLIC_WHATS_NEW_ENABLED.
   liveFrom: '2026-11-21',
   // The replay window still ends on 23 Dec.
