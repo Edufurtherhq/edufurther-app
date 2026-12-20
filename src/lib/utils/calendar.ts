@@ -260,10 +260,13 @@ export function returnOnFor(
   return addDays(today, RETURN_CHOICES.find((c) => c.key === choice)!.days!);
 }
 
-/** Calendar v2 `returnSummary` (reminder copy, product 2026-10-01). */
+/**
+ * The line under the dates. Reminders go out before the day (7 and 3 days
+ * before, and on it: backend decision 226), so it says "before" (owner, 20 Dec 2026).
+ */
 export const returnSummary = (back: string | null) =>
   back
-    ? `We’ll remind you on ${shortDay(back)} to switch back.`
+    ? `We’ll remind you before ${shortDay(back)}.`
     : 'You’ll stay busy until you switch yourself back.';
 
 /**
@@ -274,7 +277,7 @@ export const busyBody = (back: string | null, today: string) =>
   back && back < today
     ? `Mentees can’t find or book you right now. Your return date, ${shortDay(back)}, has passed. Switch back when you’re ready. Sessions you already have stay booked.`
     : back
-      ? `Mentees can’t find or book you right now. We’ll remind you on ${shortDay(back)} to switch back. Sessions you already have stay booked.`
+      ? `Mentees can’t find or book you right now. We’ll remind you before ${shortDay(back)}. Sessions you already have stay booked.`
       : 'Mentees can’t find or book you right now. Sessions you already have stay booked. Switch back whenever you’re ready.';
 
 /** The busy pill's hint (Calendar v2 `status.hint`): "Reminder Thu, Oct 8", "Return date passed", "No return date". */
@@ -284,7 +287,7 @@ export const busyHint = (back: string | null, today: string) =>
 /** Calendar v2 `doneBody`. */
 export const doneBody = (back: string | null) =>
   back
-    ? `You’re set as busy. We’ll remind you on ${shortDay(back)} to switch back to available.`
+    ? `You’re set as busy. We’ll remind you before ${shortDay(back)}.`
     : 'You’re set as busy until you switch yourself back to available.';
 
 /** Booked days a busy stretch covers: from today up to (not including) the return day. */

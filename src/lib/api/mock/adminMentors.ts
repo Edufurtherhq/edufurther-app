@@ -99,6 +99,8 @@ export const ADMIN_MENTORS = [
     tab: 'paused',
     paused_at: daysAgo(5),
     paused_by: 'mentor',
+    mentor_pause_reason: 'work_or_study',
+    return_on: '2027-01-04',
   }),
   row('m-ol', {
     first_name: 'Okechukwu',
@@ -371,7 +373,14 @@ export function mockMentorDetail(id: string): WireMentorDetail | null {
     recent_bookings: isApplicant(tab) ? [] : bookings(r, missed),
     paused:
       tab === 'paused' && r.paused_by
-        ? { at: r.paused_at, by: r.paused_by, reason: r.paused_reason }
+        ? {
+            at: r.paused_at,
+            by: r.paused_by,
+            reason: r.paused_reason,
+            mentor_reason: r.mentor_pause_reason ?? null,
+            mentor_note: r.mentor_pause_note ?? null,
+            return_on: r.return_on ?? null,
+          }
         : null,
     declined:
       tab === 'not_approved'

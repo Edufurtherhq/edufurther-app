@@ -2,6 +2,7 @@ import type { AdminMentorRow, MentorTab } from '@/lib/api/data/adminMentors';
 import { MENTOR_CSV as H, MENTOR_TAB_LABELS, MENTOR_TABLE } from '@/lib/copy/adminMentors';
 import { csvFilename, type CsvColumn } from '@/lib/utils/csv';
 import { dayKey } from '@/lib/utils/slots';
+import { pauseReasonAdminLabel } from '@/lib/copy/pauseReasons';
 import { tierWord } from './mentorLines';
 
 type Col = CsvColumn<AdminMentorRow>;
@@ -42,7 +43,13 @@ export function mentorCsvColumns(tab: MentorTab, zone: string): Col[] {
           m.pausedBy === 'mentor' ? MENTOR_TABLE.pausedByMentor : MENTOR_TABLE.suspended,
       },
       { header: H.since, value: (m) => day(m.pausedAt) },
-      { header: H.reason, value: (m) => (m.pausedBy === 'mentor' ? '' : m.pausedReason) },
+      {
+        header: H.reason,
+        value: (m) =>
+          m.pausedBy === 'mentor' ? pauseReasonAdminLabel(m.mentorPauseReason) : m.pausedReason,
+      },
+      { header: H.note, value: (m) => (m.pausedBy === 'mentor' ? m.mentorPauseNote : null) },
+      { header: H.returnOn, value: (m) => (m.pausedBy === 'mentor' ? m.returnOn : null) },
     ];
   return [
     ...who,

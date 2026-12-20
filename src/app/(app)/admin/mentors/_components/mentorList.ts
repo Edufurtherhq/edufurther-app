@@ -1,4 +1,5 @@
 import type { AdminMentorRow, MentorTab, ShowUpTier } from '@/lib/api/data/adminMentors';
+import { pauseReasonAdminLabel, type PauseReason } from '@/lib/copy/pauseReasons';
 import { todayIn } from '@/lib/utils/calendar';
 
 /**
@@ -9,17 +10,26 @@ import { todayIn } from '@/lib/utils/calendar';
 export type DateFilter = 'all' | '7' | '30' | 'month' | 'older';
 export type WaitFilter = 'any' | 'u3' | '3to7' | 'over7';
 export type ShowUpFilter = 'all' | ShowUpTier | 'none';
+/** Inactive: a mentor's own reason (decision 390); `none` is a pause from before we asked. */
+export type PauseReasonFilter = 'all' | 'none' | PauseReason;
 export type SortKey = 'longest' | 'shortest' | 'newest' | 'oldest' | 'az' | 'za';
 
 export type MentorFilters = {
   date: DateFilter;
   wait: WaitFilter;
   showUp: ShowUpFilter;
+  pauseReason: PauseReasonFilter;
   /** null: the tab's default. */
   sort: SortKey | null;
 };
 
-export const NO_FILTERS: MentorFilters = { date: 'all', wait: 'any', showUp: 'all', sort: null };
+export const NO_FILTERS: MentorFilters = {
+  date: 'all',
+  wait: 'any',
+  showUp: 'all',
+  pauseReason: 'all',
+  sort: null,
+};
 
 /** Longest wait on Applications, newest elsewhere (PRD Filters). */
 export const defaultSort = (tab: MentorTab): SortKey =>
@@ -46,6 +56,7 @@ export function filtersActive(tab: MentorTab, f: MentorFilters): boolean {
     f.date !== 'all' ||
     f.wait !== 'any' ||
     f.showUp !== 'all' ||
+    f.pauseReason !== 'all' ||
     (f.sort !== null && f.sort !== defaultSort(tab))
   );
 }
@@ -61,6 +72,17 @@ const dateOk = (d: DateFilter, iso: string | null, zone: string, now: Date) => {
 
 const waitOk = (w: WaitFilter, days: number) =>
   w === 'any' ? true : w === 'u3' ? days < 3 : w === '3to7' ? days >= 3 && days <= 7 : days > 7;
+
+/** A reason matches only a mentor's own pause; an admin's suspension matches "Any reason" only. */
+const pauseReasonOk = (r: PauseReasonFilter, m: AdminMentorRow) =>
+  r === 'all'
+    ? true
+    : m.pausedBy !== 'mentor'
+      ? false
+      : r === 'none'
+        ? // As the cell reads it: no code, or one this build doesn't know.
+          pauseReasonAdminLabel(m.mentorPauseReason) === null
+        : m.mentorPauseReason === r;
 
 const showUpOk = (s: ShowUpFilter, m: AdminMentorRow) =>
   s === 'all' ? true : s === 'none' ? m.showUpTier === null : m.showUpTier === s;
@@ -99,7 +121,8 @@ export function visibleMentors(
         matchesSearch(m, q) &&
         dateOk(f.date, tabDate(tab, m), zone, now) &&
         (tab !== 'applications' || waitOk(f.wait, wait(m))) &&
-        (tab !== 'approved' || showUpOk(f.showUp, m)),
+        (tab !== 'approved' || showUpOk(f.showUp, m)) &&
+        (tab !== 'paused' || pauseReasonOk(f.pauseReason, m)),
     )
     .sort(by[sort]);
 }

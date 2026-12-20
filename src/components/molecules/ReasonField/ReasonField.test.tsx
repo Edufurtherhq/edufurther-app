@@ -11,7 +11,11 @@ import { ReasonField } from './ReasonField';
 const LABEL = 'Reason for canceling';
 const PLACEHOLDER = 'Tell Amara what happened';
 
-const field = (props: Partial<Parameters<typeof ReasonField>[0]> = {}) =>
+const field = (
+  props: Partial<
+    Omit<Parameters<typeof ReasonField>[0], 'side' | 'readerFirstName' | 'custom'>
+  > = {},
+) =>
   render(
     <ReasonField
       side="mentee"

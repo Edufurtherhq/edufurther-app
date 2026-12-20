@@ -135,13 +135,14 @@ describe('AdminMentorsScreen: the list', () => {
     ).toBeInTheDocument();
   });
 
-  it('Inactive: an admin pause reads Suspended; a self-pause says only they can resume', async () => {
+  it('Inactive: an admin pause reads Suspended; a self-pause shows their reason and return date', async () => {
     const user = userEvent.setup();
     renderScreen(<AdminMentorsScreen />);
     await user.click(await screen.findByRole('tab', { name: /Inactive/ }));
     await screen.findByRole('button', { name: 'Open Chidi Okonkwo' });
     expect(within(table()).getAllByText('Suspended').length).toBeGreaterThan(0);
-    expect(screen.getByText('Only they can resume')).toBeInTheDocument();
+    expect(within(table()).getByText('Work or study commitments')).toBeInTheDocument();
+    expect(within(table()).getByText('Back Jan 4 · only they can resume')).toBeInTheDocument();
   });
 
   it('Approved: email has its own column, and its header icon copies every email on screen', async () => {

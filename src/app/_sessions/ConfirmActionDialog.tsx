@@ -694,7 +694,7 @@ export function ConfirmActionDialog({
             placeholder={PLACEHOLDERS[action][isMentor ? 'mentor' : 'mentee']}
             reasonCode={reasonCode}
             onReasonCode={(v) => {
-              setReasonCode(v);
+              setReasonCode(v as PickableReason | null);
               // The text is never cleared by a tap (owner, 2026-10-12). Tapping
               // chips is how someone explores the options, and losing what they
               // wrote to an exploratory tap — with no undo — is the worse

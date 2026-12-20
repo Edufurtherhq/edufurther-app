@@ -87,13 +87,15 @@ describe('the drawer', () => {
     expect(within(d).getByText(/^Approved on /)).toBeInTheDocument();
   });
 
-  it('a mentor who paused themselves: the reason says so, and only Email', async () => {
+  it('a mentor who paused themselves: their reason and return date, and only Email', async () => {
     const user = userEvent.setup();
     renderScreen(<AdminMentorsScreen />);
     await user.click(await screen.findByRole('tab', { name: /Inactive/ }));
     await user.click(await screen.findByRole('button', { name: 'Open Chidi Okonkwo' }));
     const d = await drawer('Chidi Okonkwo');
-    expect(await within(d).findByText('Paused by the mentor')).toBeInTheDocument();
+    expect(await within(d).findByText('Work or study commitments')).toBeInTheDocument();
+    expect(within(d).getByText('Their reason (only EduFurther sees this)')).toBeInTheDocument();
+    expect(within(d).getByText('Jan 4')).toBeInTheDocument();
     expect(within(d).queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
     expect(within(d).getByRole('link', { name: 'Email Chidi' })).toBeInTheDocument();
   });

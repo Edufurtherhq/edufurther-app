@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import { ReasonField } from './ReasonField';
+import { PAUSE_NOTE_MAX, PAUSE_REASON_COPY, PAUSE_REASONS } from '@/lib/copy/pauseReasons';
 import type { BookingStatus, PickableReason } from '@/types/booking';
 
 const meta: Meta<typeof ReasonField> = { title: 'Molecules/ReasonField', component: ReasonField };
@@ -25,7 +26,7 @@ export const Reason: Story = {
           label="Reason for canceling"
           placeholder="Let the mentee know why you are canceling this call…"
           reasonCode={mentorCode}
-          onReasonCode={setMentorCode}
+          onReasonCode={(v) => setMentorCode(v as PickableReason | null)}
           text={mentorText}
           onText={setMentorText}
           readerFirstName="Amara"
@@ -51,10 +52,36 @@ export const Reason: Story = {
           label="Reason for declining"
           placeholder="Let your mentor know why you are canceling…"
           reasonCode={menteeCode}
-          onReasonCode={setMenteeCode}
+          onReasonCode={(v) => setMenteeCode(v as PickableReason | null)}
           text={menteeText}
           onText={setMenteeText}
           readerFirstName="Natasha"
+        />
+      </div>
+    );
+  },
+};
+
+/** Pausing (decision 390): our own reasons, read only by the EduFurther team; Other opens the note. */
+export const PauseReasons: Story = {
+  render: function Render() {
+    const [code, setCode] = useState<string | null>('other');
+    const [text, setText] = useState('Starting a new job in January, back once I’ve settled in.');
+    return (
+      <div style={{ maxWidth: 520 }}>
+        <ReasonField
+          custom={{
+            options: PAUSE_REASONS,
+            hint: { picked: PAUSE_REASON_COPY.privacy, note: PAUSE_REASON_COPY.privacy },
+            noteLabel: PAUSE_REASON_COPY.noteLabel,
+            noteMax: PAUSE_NOTE_MAX,
+          }}
+          label={PAUSE_REASON_COPY.question}
+          placeholder={PAUSE_REASON_COPY.notePlaceholder}
+          reasonCode={code}
+          onReasonCode={setCode}
+          text={text}
+          onText={setText}
         />
       </div>
     );

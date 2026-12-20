@@ -38,17 +38,28 @@ describe('mentorCsvColumns', () => {
     ]);
   });
 
-  it('Inactive: who paused them; a mentor’s own pause gives no admin reason', () => {
+  it('Inactive: who paused them; a mentor’s own pause gives their reason, note and return date', () => {
     const byAdmin = mentorRow({
       name: 'Dayo',
       pausedBy: 'admin',
       pausedAt: '2026-11-01T10:00:00Z',
       pausedReason: 'No-shows',
     });
-    const self = mentorRow({ name: 'Ebi', pausedBy: 'mentor', pausedReason: 'internal' });
-    expect(lines(toCsv(mentorCsvColumns('paused', ZONE), [byAdmin, self])).slice(1, 3)).toEqual([
-      'Dayo,x@example.com,Suspended,2026-11-01,No-shows',
-      'Ebi,x@example.com,Paused by the mentor,,',
+    const self = mentorRow({
+      name: 'Ebi',
+      pausedBy: 'mentor',
+      pausedReason: 'internal',
+      mentorPauseReason: 'other',
+      mentorPauseNote: 'New job',
+      returnOn: '2027-01-04',
+    });
+    const before = mentorRow({ name: 'Fola', pausedBy: 'mentor' });
+    const out = lines(toCsv(mentorCsvColumns('paused', ZONE), [byAdmin, self, before]));
+    expect(out[0]).toBe('Name,Email,Status,Since,Reason,Note,Return date');
+    expect(out.slice(1, 4)).toEqual([
+      'Dayo,x@example.com,Suspended,2026-11-01,No-shows,,',
+      'Ebi,x@example.com,Paused by the mentor,,Other,New job,2027-01-04',
+      'Fola,x@example.com,Paused by the mentor,,,,',
     ]);
   });
 
