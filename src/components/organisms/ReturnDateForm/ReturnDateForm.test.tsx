@@ -155,6 +155,25 @@ describe('ReturnDateForm', () => {
       });
     });
 
+    it.each([
+      ['an unknown code', { reason: 'something_new' as never, note: null }],
+      ['Other with no words', { reason: 'other' as const, note: null }],
+    ])('changing the date with %s: the reason is open, not folded', (_, shared) => {
+      render(
+        <ReturnDateForm
+          today="2026-10-01"
+          booked={[]}
+          saving={false}
+          error={null}
+          onCancel={vi.fn()}
+          onSave={vi.fn()}
+          shared={shared}
+        />,
+      );
+      expect(screen.queryByText('Reason shared:')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Other' })).toBeInTheDocument();
+    });
+
     it('changing the date of a pause from before reasons were asked: asks now', () => {
       render(
         <ReturnDateForm

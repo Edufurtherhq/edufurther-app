@@ -66,10 +66,15 @@ export function ReturnDateForm({
   shared = null,
 }: ReturnDateFormProps) {
   const changing = shared !== null;
-  const [reason, setReasonState] = useState<PauseReason | null>(shared?.reason ?? null);
+  // A code this build doesn't know reads as none, so it is asked again.
+  const known = pauseReasonLabel(shared?.reason) ? (shared?.reason ?? null) : null;
+  const [reason, setReasonState] = useState<PauseReason | null>(known);
   const [note, setNoteState] = useState(shared?.note ?? '');
-  // Folded while changing the date, when there is a reason to show.
-  const [reasonOpen, setReasonOpen] = useState(!shared?.reason);
+  // Folded while changing the date, when there is a complete answer to show;
+  // Other without words (allowed before the backend enforces it) asks again.
+  const [reasonOpen, setReasonOpen] = useState(
+    !known || (known === 'other' && !shared?.note?.trim()),
+  );
   const reasonFirst = useRef<HTMLButtonElement>(null);
   const setReason = (r: string | null) => {
     onEdit?.();
