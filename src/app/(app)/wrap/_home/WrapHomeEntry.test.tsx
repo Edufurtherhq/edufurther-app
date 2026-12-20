@@ -87,13 +87,31 @@ describe('WrapHomeEntry (PRD 32, Mentor Home)', () => {
 
   it('the Platform wrap link only once its page exists', () => {
     const editions = [{ ...letter, bannerDismissed: true }, platform];
-    const { rerender } = render(<WrapHomeEntry editions={editions} now={now} />);
+    const { rerender } = render(
+      <WrapHomeEntry editions={editions} now={now} platformPageLive={false} />,
+    );
     expect(screen.queryByRole('link')).toBeNull();
     rerender(<WrapHomeEntry editions={editions} now={now} platformPageLive />);
     expect(screen.getByRole('link', { name: 'See EduFurther’s 2026 Wrapped' })).toHaveAttribute(
       'href',
       '/wrapped/2026',
     );
+  });
+
+  it('as released, the link shows while the backend lists the Platform wrap, and goes when it is switched off', () => {
+    const editions = [{ ...letter, bannerDismissed: true }, platform];
+    const { rerender } = render(<WrapHomeEntry editions={editions} now={now} />);
+    expect(screen.getByRole('link', { name: 'See EduFurther’s 2026 Wrapped' })).toBeVisible();
+    rerender(
+      <WrapHomeEntry
+        editions={[
+          { ...letter, bannerDismissed: true },
+          { ...platform, platformWrap: false },
+        ]}
+        now={now}
+      />,
+    );
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('the envelope carries the wax seal, no archetype stamp (Main.dc.html bannerOn)', async () => {
