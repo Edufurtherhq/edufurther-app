@@ -1,5 +1,5 @@
 import type { AdminMentorRow, MentorTab, ShowUpTier } from '@/lib/api/data/adminMentors';
-import type { PauseReason } from '@/lib/copy/pauseReasons';
+import { pauseReasonAdminLabel, type PauseReason } from '@/lib/copy/pauseReasons';
 import { todayIn } from '@/lib/utils/calendar';
 
 /**
@@ -80,7 +80,8 @@ const pauseReasonOk = (r: PauseReasonFilter, m: AdminMentorRow) =>
     : m.pausedBy !== 'mentor'
       ? false
       : r === 'none'
-        ? m.mentorPauseReason === null
+        ? // As the cell reads it: no code, or one this build doesn't know.
+          pauseReasonAdminLabel(m.mentorPauseReason) === null
         : m.mentorPauseReason === r;
 
 const showUpOk = (s: ShowUpFilter, m: AdminMentorRow) =>

@@ -72,13 +72,15 @@ describe('visibleMentors', () => {
       }),
       row({ name: 'B', pausedAt: ago(2), pausedBy: 'mentor', mentorPauseReason: null }),
       row({ name: 'C', pausedAt: ago(3), pausedBy: 'admin', pausedReason: 'No-shows' }),
+      row({ name: 'D', pausedAt: ago(4), pausedBy: 'mentor', mentorPauseReason: 'added_later' }),
     ];
-    expect(run('', NO_FILTERS, inactive, 'paused')).toEqual(['A', 'B', 'C']);
+    expect(run('', NO_FILTERS, inactive, 'paused')).toEqual(['A', 'B', 'C', 'D']);
     const by = (pauseReason: MentorFilters['pauseReason']) =>
       run('', { ...NO_FILTERS, pauseReason }, inactive, 'paused');
     expect(by('travel_or_time_off')).toEqual(['A']);
     // Paused before we asked: a mentor's pause with no reason, never an admin's suspension.
-    expect(by('none')).toEqual(['B']);
+    // A code this build doesn't know reads as none in the cell, so here too.
+    expect(by('none')).toEqual(['B', 'D']);
     expect(by('other')).toEqual([]);
     expect(filtersActive('paused', { ...NO_FILTERS, pauseReason: 'none' })).toBe(true);
   });
