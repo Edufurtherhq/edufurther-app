@@ -220,6 +220,21 @@ export function isProductionEnv(): boolean {
   return process.env.VERCEL_ENV === 'production';
 }
 
+/**
+ * Outside production every member is a test account (staging holds test data only), and
+ * ProductLift is one portal for both, so a user made from there is labelled: `test_user`
+ * in its metadata, and the "Test users" group once PRODUCTLIFT_TEST_GROUP_ID names it
+ * (groups are made in ProductLift's admin; its API can't). Production adds nothing.
+ */
+export function testUserFields(): Record<string, unknown> {
+  if (isProductionEnv()) return {};
+  const group = process.env.PRODUCTLIFT_TEST_GROUP_ID?.trim();
+  return {
+    segment_metadata: { env: 'staging', test_user: 'yes' },
+    ...(group ? { group_ids: [group] } : {}),
+  };
+}
+
 /** Drafts show only where PRODUCTLIFT_INCLUDE_DRAFTS is "true" (dev/preview). */
 export function includeDrafts(): boolean {
   return process.env.PRODUCTLIFT_INCLUDE_DRAFTS === 'true';
