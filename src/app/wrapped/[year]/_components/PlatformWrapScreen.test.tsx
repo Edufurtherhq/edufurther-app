@@ -181,6 +181,60 @@ describe('PlatformWrapScreen', () => {
     expect(h.track).not.toHaveBeenCalled();
   });
 
+  describe('before launch (prelaunch: the public read is off)', () => {
+    const named = /Wrapped|2026/;
+
+    it('the first render (viewer unknown) names nothing', () => {
+      h.viewer = { kind: 'loading' };
+      const { container } = render(<PlatformWrapScreen year={2026} prelaunch />);
+      expect(container.textContent).not.toMatch(named);
+      expect(container.innerHTML).not.toMatch(named);
+      expect(h.pubYear).toBeNull();
+    });
+
+    it('a guest gets the 404 without a public read', () => {
+      const { container } = render(<PlatformWrapScreen year={2026} prelaunch />);
+      expect(screen.getByText('error page: notFound')).toBeInTheDocument();
+      expect(h.pubYear).toBeNull();
+      expect(container.innerHTML).not.toMatch(named);
+    });
+
+    it('a member whose list lacks the edition gets the 404', () => {
+      h.viewer = { kind: 'member', id: 'u1' };
+      h.current = { data: [], isLoading: false, error: null, retry: () => {} };
+      render(<PlatformWrapScreen year={2026} prelaunch />);
+      expect(screen.getByText('error page: notFound')).toBeInTheDocument();
+      expect(h.pubYear).toBeNull();
+    });
+
+    it('a listed member (an admin’s Preview) loading: busy, naming nothing', () => {
+      h.viewer = { kind: 'member', id: 'u1' };
+      h.current = { data: [platformEdition], isLoading: false, error: null, retry: () => {} };
+      h.priv = read({ isLoading: true });
+      const { container } = render(<PlatformWrapScreen year={2026} prelaunch />);
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
+      expect(container.innerHTML).not.toMatch(named);
+    });
+
+    it('a listed member’s failed read: the generic error, naming nothing', () => {
+      h.viewer = { kind: 'member', id: 'u1' };
+      h.current = { data: [platformEdition], isLoading: false, error: null, retry: () => {} };
+      h.priv = read({ error: { kind: 'server' } });
+      const { container } = render(<PlatformWrapScreen year={2026} prelaunch />);
+      expect(screen.getByText('error page: serverError')).toBeInTheDocument();
+      expect(container.innerHTML).not.toMatch(named);
+    });
+
+    it('a listed member with the wrap sees it', () => {
+      h.viewer = { kind: 'member', id: 'u1' };
+      h.current = { data: [platformEdition], isLoading: false, error: null, retry: () => {} };
+      h.priv = read({ data: member });
+      render(<PlatformWrapScreen year={2026} prelaunch />);
+      expect(h.privKey).toBe('platform_2026');
+      expect(screen.getByRole('main', { name: 'EduFurther’s 2026, in pages' })).toBeInTheDocument();
+    });
+  });
+
   describe('share (the in-app read) and the visitor’s call to action', () => {
     const nav = navigator as unknown as {
       share?: unknown;

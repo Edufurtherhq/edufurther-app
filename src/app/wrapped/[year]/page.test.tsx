@@ -27,6 +27,11 @@ describe('/wrapped/[year] while the switch is off', () => {
     expect(notFound).not.toHaveBeenCalled();
   });
 
+  it('a year with no possible edition stays a real 404', async () => {
+    read.mockResolvedValue({ kind: 'off' });
+    await expect(WrappedPage(params('1999'))).rejects.toThrow('NEXT_NOT_FOUND');
+  });
+
   it('says nothing about the wrap and is not indexed', async () => {
     read.mockResolvedValue({ kind: 'off' });
     const meta = await generateMetadata(params('2026'));

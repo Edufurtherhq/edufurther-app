@@ -7,6 +7,8 @@
 import { COPY_TEXT } from './copyText';
 
 export const PLATFORM_WRAP_COPY = {
+  /** Before launch, while a member's read loads: names nothing. */
+  loadingNeutral: 'Loading',
   /** The tab title and the share card's title. */
   title: (year: number) => `EduFurther ${year} Wrapped`,
   description: (year: number) =>

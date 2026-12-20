@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ErrorScreen } from '@/app/_shell/ErrorScreen';
+import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { PlatformShell, PlatformStatus } from '@/app/(app)/wrap/_shell/PlatformShell';
 import type { WrapLayout } from '@/app/(app)/wrap/_shell/wrapLayout';
 import { platformDesignFor, resolvePlatformScenes } from '@/app/(app)/wrap/_scenes';
@@ -38,8 +39,18 @@ const REF_PARAM = 'ref';
  * which names no mentee. Four states: loading, failed (a 429 says when to try
  * again, and Try again waits it out), not found (the switch off: the app's
  * 404, not indexed), and the wrap itself.
+ *
+ * `prelaunch` (the public read is off): nothing that names the wrap renders,
+ * server or client, until a member's own read returns it (an admin's Preview
+ * as user). Anyone the list doesn't name gets the 404 without a public read.
  */
-export function PlatformWrapScreen({ year }: { year: number }) {
+export function PlatformWrapScreen({
+  year,
+  prelaunch = false,
+}: {
+  year: number;
+  prelaunch?: boolean;
+}) {
   const router = useRouter();
   const viewer = useViewer();
   const member = viewer.kind === 'member' ? viewer : null;
@@ -47,7 +58,7 @@ export function PlatformWrapScreen({ year }: { year: number }) {
   const read: PlatformRead = readFor(viewer.kind, current, year);
   const edition = read === 'member' ? platformEditionFor(current.data, year) : null;
   const priv = usePlatformWrap(edition?.key ?? null, member?.id ?? null);
-  const pub = usePublicPlatformWrap(read === 'public' ? year : null);
+  const pub = usePublicPlatformWrap(read === 'public' && !prelaunch ? year : null);
   const q = read === 'member' ? priv : pub;
 
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -134,6 +145,33 @@ export function PlatformWrapScreen({ year }: { year: number }) {
     },
     [editionKey],
   );
+
+  if (prelaunch) {
+    const notFound = read === 'public' || q.none || (wrap && (!design || scenes.length === 0));
+    // Error before empty; neither names the wrap.
+    if (read === 'listFailed' || (read === 'member' && q.error && !wrap))
+      return (
+        <ErrorScreen
+          type="serverError"
+          landmark
+          onRetry={read === 'listFailed' ? current.retry : q.retry}
+        />
+      );
+    if (notFound)
+      return (
+        <>
+          <meta name="robots" content="noindex" />
+          <ErrorScreen type="notFound" landmark />
+        </>
+      );
+    if (!wrap || !fontsReady)
+      return (
+        <main className={styles.neutral} aria-busy="true">
+          <Spinner />
+          <span className="sr-only">{C.loadingNeutral}</span>
+        </main>
+      );
+  }
 
   // Error before empty. A member's own list failed: Try again asks for it again.
   if (read === 'listFailed') {

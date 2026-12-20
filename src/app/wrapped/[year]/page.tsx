@@ -15,6 +15,11 @@ type Params = { params: Promise<{ year: string }> };
  * wrap is ever cached. (Asking for ISR here fails as DYNAMIC_SERVER_USAGE.)
  */
 
+/** The first Platform wrap is 2026; next year's may be previewed before launch. */
+const FIRST_WRAP_YEAR = 2026;
+const maybeEdition = (year: number) =>
+  year >= FIRST_WRAP_YEAR && year <= new Date().getUTCFullYear() + 1;
+
 /** A year as the address has it: four digits, nothing else. */
 const yearOf = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : null);
 
@@ -68,5 +73,8 @@ export default async function WrappedPage({ params }: Params) {
   // cache keeps the last good page (or the visitor gets the error page) and a
   // switched-off wrap's name is never cached from a backend hiccup.
   if (state === 'failed') throw new Error('Platform wrap read failed');
-  return <PlatformWrapScreen year={year} />;
+  // Off: only a year that can have an edition opens (for an admin's Preview);
+  // any other year stays a real 404.
+  if (state === 'off' && !maybeEdition(year)) notFound();
+  return <PlatformWrapScreen year={year} prelaunch={state === 'off'} />;
 }
