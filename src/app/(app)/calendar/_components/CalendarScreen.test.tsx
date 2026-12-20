@@ -309,6 +309,8 @@ describe('CalendarScreen', () => {
       listed: false,
       pausedByMentor: false,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     render(<CalendarScreen />);
     expect(pillSwitch()).toBeNull();
@@ -336,6 +338,8 @@ describe('CalendarScreen', () => {
         listed: false,
         pausedByMentor: false,
         returnOn: null,
+        pauseReason: null,
+        pauseNote: null,
       });
       const { unmount } = render(<CalendarScreen />);
       expect(screen.queryByText('Unlisted by EduFurther')).toBeNull();
@@ -352,6 +356,8 @@ describe('CalendarScreen', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     render(<CalendarScreen />);
     expect(screen.queryByText('Unlisted by EduFurther')).toBeNull();

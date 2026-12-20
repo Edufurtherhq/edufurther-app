@@ -36,3 +36,20 @@ export const ReturnDateFailed: Story = {
     </div>
   ),
 };
+
+/** Changing the date while paused: the reason shared sits folded, with Change (decision 390). */
+export const ChangeReturnDate: Story = {
+  render: () => (
+    <div style={{ maxWidth: 432 }}>
+      <ReturnDateForm
+        today="2026-09-26"
+        booked={[]}
+        saving={false}
+        error={null}
+        onCancel={fn()}
+        onSave={fn()}
+        shared={{ reason: 'travel_or_time_off', note: null }}
+      />
+    </div>
+  ),
+};

@@ -7,6 +7,7 @@
  */
 import type { MentorTab } from '@/lib/api/data/adminMentors';
 import { plural } from './admin';
+import { PAUSE_REASON_ADMIN_LABELS } from './pauseReasons';
 
 export const MENTOR_SEARCH = { label: 'Search mentors', placeholder: 'Search by name or email' };
 
@@ -63,6 +64,11 @@ export const MENTOR_FILTERS = {
     label: 'Waiting time',
     options: { any: 'Any wait', u3: 'Under 3 days', '3to7': '3 to 7 days', over7: 'Over 7 days' },
   },
+  /** Inactive: why a mentor paused themselves (decision 390). */
+  pauseReason: {
+    label: 'Reason',
+    options: { all: 'Any reason', ...PAUSE_REASON_ADMIN_LABELS, none: 'Paused before we asked' },
+  },
   showUp: {
     label: 'Show-up rate',
     options: {
@@ -106,8 +112,11 @@ export const MENTOR_TABLE = {
   /** An admin took them off Explore (the backend's `paused` by an admin). */
   suspended: 'Suspended',
   pausedByMentor: 'Paused by the mentor',
-  /** The Reason cell for a mentor who paused themselves. */
-  onlyTheyResume: 'Only they can resume',
+  /** Under the reason, for a mentor who paused themselves. */
+  onlyTheyResume: 'only they can resume',
+  backOn: (date: string) => `Back ${date}`,
+  backUnsure: 'Not sure when',
+  otherNote: (note: string) => `Other: “${note}”`,
   copyEmails: (n: number) => `Copy ${plural(n, 'email')}`,
   copiedEmails: (n: number) => `${plural(n, 'email')} copied. Paste them into an email.`,
   copyEmailsFailed: 'Couldn’t copy. Select the Email column and copy it instead.',
@@ -134,6 +143,8 @@ export const MENTOR_CSV = {
   status: 'Status',
   since: 'Since',
   reason: 'Reason',
+  note: 'Note',
+  returnOn: 'Return date',
   decided: 'Decided',
   comment: 'Comment',
 };
@@ -180,6 +191,11 @@ export const MENTOR_DRAWER = {
     reason: 'Reason (admins only)',
     meaning: 'What this means',
     meaningBody: 'Hidden on Explore. They can log in and keep sessions already booked.',
+    /** A mentor's own pause (decision 390); its reason row is PAUSE_REASON_COPY.adminLabel. */
+    returnOn: 'Return date',
+    returnUnsure: 'Not sure when',
+    meaningSelf:
+      'Hidden on Explore. They can log in and keep sessions already booked. Only they can resume.',
   },
   /** Decision 350: the note sent with the approval, when there was one. */
   approved: {

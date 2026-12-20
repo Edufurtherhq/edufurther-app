@@ -72,6 +72,19 @@ export function MentorFilterBar({
           },
         ]
       : []),
+    ...(tab === 'paused'
+      ? [
+          {
+            key: 'pauseReason',
+            label: F.pauseReason.label,
+            options: filterOptions(F.pauseReason.options),
+            value: filters.pauseReason,
+            changed: filters.pauseReason !== NO_FILTERS.pauseReason,
+            onChange: (v: string) =>
+              onChange({ ...filters, pauseReason: v as MentorFilters['pauseReason'] }),
+          },
+        ]
+      : []),
     ...(tab === 'approved'
       ? [
           {

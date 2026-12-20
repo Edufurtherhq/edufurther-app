@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import { statusOffline } from '@/lib/copy/calendar';
+import type { PauseReason } from '@/lib/copy/pauseReasons';
 import type { AppError, Remote } from '@/types/mentor';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
@@ -18,6 +19,9 @@ export type MentorStatus = {
   pausedByMentor: boolean;
   /** The day they plan to be back (YYYY-MM-DD, their zone): a reminder, never an automatic switch. */
   returnOn: string | null;
+  /** Why they paused (decision 390): only on their own pause; null for one from before reasons were asked. */
+  pauseReason: PauseReason | null;
+  pauseNote: string | null;
 };
 
 type MentorProfileRead = components['schemas']['MentorProfileRead'];
@@ -25,13 +29,17 @@ type MentorProfileRead = components['schemas']['MentorProfileRead'];
 /** Busy only when the mentor paused themselves (backend #324); an admin unlisting isn't busy. */
 export function toMentorStatus(
   p: Pick<MentorProfileRead, 'listing_status' | 'approval_status'> &
-    Partial<Pick<MentorProfileRead, 'paused_by_mentor' | 'return_on'>>,
+    Partial<
+      Pick<MentorProfileRead, 'paused_by_mentor' | 'return_on' | 'pause_reason' | 'pause_note'>
+    >,
 ): MentorStatus {
   return {
     approved: p.approval_status === 'approved',
     listed: p.listing_status === 'listed',
     pausedByMentor: !!p.paused_by_mentor,
     returnOn: p.return_on ?? null,
+    pauseReason: p.pause_reason ?? null,
+    pauseNote: p.pause_note ?? null,
   };
 }
 
@@ -86,19 +94,24 @@ function useRefreshAfterStatus(userId: string | null) {
 }
 
 /**
- * POST /users/{id}/mentor-profile/pause, with an optional return date
- * (`return_on: null` = "Not sure yet"). Again while busy just changes the date. Resolves once
- * the status is read back.
+ * POST /users/{id}/mentor-profile/pause: the return date (`return_on: null` =
+ * "Not sure yet") and why (decision 390: required in the UI; the note only
+ * with Other). Again while busy changes the date, and the reason with it.
+ * Resolves once the status is read back.
  */
 export function usePause(userId: string | null) {
   const refresh = useRefreshAfterStatus(userId);
-  const mutation = useMutation<void, AppError, { returnOn: string | null }>({
-    mutationFn: async ({ returnOn }) => {
+  const mutation = useMutation<
+    void,
+    AppError,
+    { returnOn: string | null; reason: PauseReason; note: string | null }
+  >({
+    mutationFn: async ({ returnOn, reason, note }) => {
       let r;
       try {
         r = await api.POST('/api/v1/users/{user_id}/mentor-profile/pause', {
           params: { path: { user_id: userId! } },
-          body: { return_on: returnOn },
+          body: { return_on: returnOn, reason, ...(note ? { note } : {}) },
         });
       } catch (e) {
         throw statusError(e, true);

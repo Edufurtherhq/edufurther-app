@@ -95,6 +95,11 @@ export type AdminMentorRow = AdminPerson & {
   pausedAt: string | null;
   pausedBy: 'admin' | 'mentor' | null;
   pausedReason: string | null;
+  /** The mentor's own reason and note (decision 390); null for an admin's pause or one from before. */
+  mentorPauseReason: string | null;
+  mentorPauseNote: string | null;
+  /** The day a mentor who paused themselves plans to be back (YYYY-MM-DD), or null. */
+  returnOn: string | null;
   declineReason: string | null;
   waitingDays: number | null;
   school: { name: string; country: string | null } | null;
@@ -115,6 +120,9 @@ export function toAdminMentorRow(w: WireMentorRow): AdminMentorRow {
     pausedAt: w.paused_at,
     pausedBy: w.paused_by,
     pausedReason: w.paused_reason,
+    mentorPauseReason: w.mentor_pause_reason ?? null,
+    mentorPauseNote: w.mentor_pause_note ?? null,
+    returnOn: w.return_on ?? null,
     declineReason: w.decline_reason,
     waitingDays: w.waiting_days,
     school: w.first_school
@@ -189,7 +197,15 @@ export type AdminMentorDetail = AdminPerson & {
   };
   recentBookings: AdminBooking[];
   /** Kept whenever the API sends it, so `by` is never lost; `at` may be unknown. */
-  paused: { at: string | null; by: 'admin' | 'mentor'; reason: string | null } | null;
+  paused: {
+    at: string | null;
+    by: 'admin' | 'mentor';
+    reason: string | null;
+    /** The mentor's own reason and note, and their return date (decision 390). */
+    mentorReason: string | null;
+    mentorNote: string | null;
+    returnOn: string | null;
+  } | null;
   declined: { at: string | null; reason: string | null } | null;
   /**
    * The approval and the note sent with it (decision 350); null unless
@@ -269,7 +285,16 @@ export function toAdminMentorDetail(w: WireMentorDetail): AdminMentorDetail {
         outcome: b.outcome,
       };
     }),
-    paused: w.paused ? { at: w.paused.at, by: w.paused.by, reason: w.paused.reason } : null,
+    paused: w.paused
+      ? {
+          at: w.paused.at,
+          by: w.paused.by,
+          reason: w.paused.reason,
+          mentorReason: w.paused.mentor_reason ?? null,
+          mentorNote: w.paused.mentor_note ?? null,
+          returnOn: w.paused.return_on ?? null,
+        }
+      : null,
     declined: w.declined
       ? {
           at: w.declined.at,

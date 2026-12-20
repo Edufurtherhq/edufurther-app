@@ -18,14 +18,25 @@ describe('toMentorStatus', () => {
         listing_status: 'unlisted',
         paused_by_mentor: true,
         return_on: '2026-10-16',
+        pause_reason: 'travel_or_time_off',
+        pause_note: null,
       }),
-    ).toEqual({ approved: true, listed: false, pausedByMentor: true, returnOn: '2026-10-16' });
+    ).toEqual({
+      approved: true,
+      listed: false,
+      pausedByMentor: true,
+      returnOn: '2026-10-16',
+      pauseReason: 'travel_or_time_off',
+      pauseNote: null,
+    });
     // An admin unlisting: not busy, and no fields yet (before backend #324) read as false/null.
     expect(toMentorStatus({ approval_status: 'approved', listing_status: 'unlisted' })).toEqual({
       approved: true,
       listed: false,
       pausedByMentor: false,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
   });
   it('an applicant in review or declined is not approved', () => {
@@ -60,21 +71,28 @@ describe('statusError', () => {
 
 describe('usePause', () => {
   beforeEach(() => POST.mockReset());
-  it('sends the return date (null for "Not sure yet")', async () => {
+  it('sends the return date (null for "Not sure yet") and the reason; a note only when given', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 200 }) });
     const { result } = renderHook(() => usePause('m1'), { wrapper });
-    await result.current.pause({ returnOn: '2026-10-16' });
+    await result.current.pause({ returnOn: '2026-10-16', reason: 'work_or_study', note: null });
     expect(POST.mock.calls[0]![1]).toMatchObject({
       params: { path: { user_id: 'm1' } },
-      body: { return_on: '2026-10-16' },
+      body: { return_on: '2026-10-16', reason: 'work_or_study' },
     });
-    await result.current.pause({ returnOn: null });
-    expect(POST.mock.calls[1]![1].body).toEqual({ return_on: null });
+    expect(POST.mock.calls[0]![1].body).not.toHaveProperty('note');
+    await result.current.pause({ returnOn: null, reason: 'other', note: 'Moving cities' });
+    expect(POST.mock.calls[1]![1].body).toEqual({
+      return_on: null,
+      reason: 'other',
+      note: 'Moving cities',
+    });
   });
   it('a 409 is our admin-unlisted copy', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 409 }), error: {} });
     const { result } = renderHook(() => usePause('m1'), { wrapper });
-    await expect(result.current.pause({ returnOn: null })).rejects.toMatchObject({ status: 409 });
+    await expect(
+      result.current.pause({ returnOn: null, reason: 'taking_a_break', note: null }),
+    ).rejects.toMatchObject({ status: 409 });
   });
 });
 
@@ -123,7 +141,9 @@ describe('offline', () => {
   // A paused mutation never settles, so the offline copy could never show.
   it('going busy fails at once with the offline copy, rather than waiting to reconnect', async () => {
     const { result } = renderHook(() => usePause('m1'), { wrapper });
-    await expect(result.current.pause({ returnOn: null })).rejects.toMatchObject({
+    await expect(
+      result.current.pause({ returnOn: null, reason: 'taking_a_break', note: null }),
+    ).rejects.toMatchObject({
       message: 'You’re offline, so we couldn’t set you as busy. Try again when you reconnect.',
     });
   });

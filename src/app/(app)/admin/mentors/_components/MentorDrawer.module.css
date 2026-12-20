@@ -328,3 +328,16 @@
 .relRow dd.relBad {
   color: var(--red-600);
 }
+
+/* A mentor's own words on their pause, quoted in full (decision 390). */
+.quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--attention-border);
+  border-radius: var(--radius-xs);
+  background: var(--white);
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+}
