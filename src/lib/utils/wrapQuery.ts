@@ -41,10 +41,11 @@ export function withWrapQuery(
 /**
  * The Platform wrap's page (PRD 32 PR 7), `/wrapped/<year>`: one address for
  * signed-in mentors and the public. The route exists from PR 7a, but Home
- * links to it only once this is on: the owner's call, at go-live (until the
- * backend's switch is on, the page is the 404).
+ * links to it only once this is on: the owner's call, at go-live (on with the
+ * backend's switch, Dec 2026). The link still needs the edition in /current
+ * with platform_wrap on, so the backend's switch alone ends it (1 Feb 2027).
  */
-export const PLATFORM_WRAP_PAGE_LIVE = false;
+export const PLATFORM_WRAP_PAGE_LIVE = true;
 export const platformWrapHref = (year: number) => `/wrapped/${year}`;
 
 /** `path` carrying the wrap query from `params`, if there is one. */
