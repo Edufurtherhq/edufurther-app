@@ -1,6 +1,7 @@
 import 'server-only';
 import { revalidateTag } from 'next/cache';
 import { ProductLiftError, plGet, plSend } from './client';
+import { testUserFields } from './config';
 
 /**
  * Votes and comments are written as the member's own ProductLift user (a
@@ -74,6 +75,7 @@ export async function memberKey(member: Member, create: boolean): Promise<string
         sso_uid: member.id,
         skip_email: true,
         verified: true,
+        ...testUserFields(),
       }),
     );
   } catch (e) {
