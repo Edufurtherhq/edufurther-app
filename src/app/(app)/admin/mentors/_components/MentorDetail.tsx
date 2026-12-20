@@ -12,14 +12,15 @@ import type {
 } from '@/lib/api/data/adminMentors';
 import { outcomeTag, statusTagTone } from '@/lib/utils/bookings';
 import type { BookingParty } from '@/types/booking';
-import { MENTOR_DRAWER as D, MENTOR_TABLE } from '@/lib/copy/adminMentors';
+import { MENTOR_DRAWER as D } from '@/lib/copy/adminMentors';
+import { PAUSE_REASON_COPY, pauseReasonAdminLabel } from '@/lib/copy/pauseReasons';
 import { STATUS_WORDS } from '@/lib/copy/bookings';
 import { cx } from '@/lib/utils/cx';
 import { educationTitle } from '@/lib/utils/educationLine';
 import { formatShortDate } from '@/lib/utils/format';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { zoneLabel } from '@/lib/utils/timezones';
-import { tierWord, waitLine } from './mentorLines';
+import { returnDay, tierWord, waitLine } from './mentorLines';
 import { tierTone } from './mentorList';
 import styles from './MentorDrawer.module.css';
 
@@ -134,16 +135,36 @@ export function MentorDetail({ mentor: m, zone }: { mentor: AdminMentorDetail; z
                 ? D.paused.title(d(m.paused.at))
                 : D.paused.titleUndated}
           </span>
-          <div className={styles.line}>
-            <span>{D.paused.reason}</span>
-            <p>
-              {m.paused.by === 'mentor' ? MENTOR_TABLE.pausedByMentor : (m.paused.reason ?? '')}
-            </p>
-          </div>
-          <div className={styles.line}>
-            <span>{D.paused.meaning}</span>
-            <p>{D.paused.meaningBody}</p>
-          </div>
+          {m.paused.by === 'mentor' ? (
+            <>
+              <div className={styles.line}>
+                <span>{PAUSE_REASON_COPY.adminLabel}</span>
+                <p>{pauseReasonAdminLabel(m.paused.mentorReason) ?? PAUSE_REASON_COPY.none}</p>
+              </div>
+              {m.paused.mentorNote && (
+                <blockquote className={styles.quote}>“{m.paused.mentorNote}”</blockquote>
+              )}
+              <div className={styles.line}>
+                <span>{D.paused.returnOn}</span>
+                <p>{m.paused.returnOn ? returnDay(m.paused.returnOn) : D.paused.returnUnsure}</p>
+              </div>
+              <div className={styles.line}>
+                <span>{D.paused.meaning}</span>
+                <p>{D.paused.meaningSelf}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={styles.line}>
+                <span>{D.paused.reason}</span>
+                <p>{m.paused.reason ?? ''}</p>
+              </div>
+              <div className={styles.line}>
+                <span>{D.paused.meaning}</span>
+                <p>{D.paused.meaningBody}</p>
+              </div>
+            </>
+          )}
         </div>
       )}
       {m.approved?.message && (

@@ -3,15 +3,37 @@ import { CharCount } from '@/components/atoms/CharCount/CharCount';
 import { Textarea } from '@/components/atoms/Input/Input';
 import { ChoiceChips } from '@/components/molecules/ChoiceChips/ChoiceChips';
 import { reasonsFor } from '@/lib/utils/reasons';
-import type { PickableReason } from '@/types/booking';
 import styles from './ReasonField.module.css';
 
 /** The 2000 the contract allows. */
 export const REASON_MAX = 2000;
 
-type ReasonFieldProps = {
-  /** Which to offer: a mentee never says "I'm no longer free". */
-  side: 'mentor' | 'mentee';
+/**
+ * Where the reason goes: a booking (the other party reads it: `side` picks the
+ * codes, `readerFirstName` the hint), or `custom` (its own codes, hint and box,
+ * such as a mentor's pause reason, which only EduFurther reads).
+ */
+type ReasonSource =
+  | {
+      /** Which to offer: a mentee never says "I'm no longer free". */
+      side: 'mentor' | 'mentee';
+      /** Who will be told, e.g. "Amara". */
+      readerFirstName: string;
+      custom?: never;
+    }
+  | {
+      side?: never;
+      readerFirstName?: never;
+      custom: {
+        options: { value: string; label: string }[];
+        /** The line under the chips: before a note is asked for, and with it. */
+        hint: { picked: string; note: string };
+        noteLabel: string;
+        noteMax: number;
+      };
+    };
+
+type ReasonFieldProps = ReasonSource & {
   /**
    * Names the group, visibly and to assistive tech both — "Reason for
    * canceling", "Reason for declining", "Reason for withdrawing". The caller
@@ -20,12 +42,10 @@ type ReasonFieldProps = {
   label: string;
   /** The box's placeholder, from the dialog that owns `label`. */
   placeholder: string;
-  reasonCode: PickableReason | null;
-  onReasonCode: (value: PickableReason | null) => void;
+  reasonCode: string | null;
+  onReasonCode: (value: string | null) => void;
   text: string;
   onText: (value: string) => void;
-  /** Who will be told, e.g. "Amara". */
-  readerFirstName: string;
   /** Shown after a blocked submit; from `reasonError`, never composed here. */
   error?: { field: 'reason' | 'note'; message: string } | null;
   /**
@@ -62,6 +82,7 @@ type ReasonFieldProps = {
  */
 export function ReasonField({
   side,
+  custom,
   label,
   placeholder,
   reasonCode,
@@ -74,7 +95,8 @@ export function ReasonField({
   noteRef,
 }: ReasonFieldProps) {
   const id = useId();
-  const options = reasonsFor(side);
+  const options = custom ? custom.options : reasonsFor(side!);
+  const noteMax = custom ? custom.noteMax : REASON_MAX;
   // The box exists only for "Something else" — and is required wherever it
   // exists, because that code reaches the other party saying nothing at all.
   const wantsNote = reasonCode === 'other';
@@ -104,7 +126,7 @@ export function ReasonField({
         // Picking another replaces it; picking the same one clears it. No
         // `max`: at a limit of one it disables the unpicked chips and drops
         // them out of the tab order, so a wrong pick cannot be corrected.
-        onToggle={(v) => onReasonCode(v === reasonCode ? null : (v as PickableReason))}
+        onToggle={(v) => onReasonCode(v === reasonCode ? null : v)}
         // No `aria-invalid`: these are buttons in a `role="group"`, where it
         // means nothing to a screen reader. The error is associated by
         // `aria-describedby`, sits before the chips in the DOM, and the dialog
@@ -124,14 +146,18 @@ export function ReasonField({
           saying nearly the same thing. This one's job is only to say *what*
           they get. */}
       <p id={`${id}-hint`} className={styles.hint}>
-        {wantsNote
-          ? `${readerFirstName} reads what you write.`
-          : `${readerFirstName} sees the reason you pick.`}
+        {custom
+          ? wantsNote
+            ? custom.hint.note
+            : custom.hint.picked
+          : wantsNote
+            ? `${readerFirstName} reads what you write.`
+            : `${readerFirstName} sees the reason you pick.`}
       </p>
       {wantsNote && (
         <>
           <label htmlFor={`${id}-note`} className={styles.label}>
-            What happened?
+            {custom ? custom.noteLabel : 'What happened?'}
           </label>
           {noteBad && (
             <p id={`${id}-note-err`} className={styles.error}>
@@ -143,7 +169,7 @@ export function ReasonField({
             value={text}
             onChange={(e) => onText(e.target.value)}
             placeholder={placeholder}
-            maxLength={REASON_MAX}
+            maxLength={noteMax}
             required
             // The atom's own prop, not a raw `aria-invalid`: it applies that
             // after spreading the rest, so an attribute passed here would be
@@ -153,7 +179,7 @@ export function ReasonField({
             aria-describedby={noteBad ? `${id}-hint ${id}-note-err` : `${id}-hint`}
             className={styles.text}
           />
-          <CharCount count={text.length} max={REASON_MAX} />
+          <CharCount count={text.length} max={noteMax} />
         </>
       )}
     </div>

@@ -9,7 +9,7 @@ import type { AdminMentorRow, MentorTab } from '@/lib/api/data/adminMentors';
 import { MENTOR_STATUS, MENTOR_TAB_LABELS, MENTOR_TABLE as T } from '@/lib/copy/adminMentors';
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
-import { tierLine, waitLine } from './mentorLines';
+import { selfPauseLines, tierLine, waitLine } from './mentorLines';
 import { tierTone, waitTone } from './mentorList';
 import { adminTable as t } from '../../_components/AdminTable';
 import { RowCheck, SelectAllCheck } from '../../_components/RowChecks';
@@ -54,7 +54,12 @@ function cellsFor(tab: MentorTab, m: AdminMentorRow, zone: string): Cell[] {
         ? { text: T.pausedByMentor, tag: 'neutral' }
         : { text: T.suspended, tag: 'warning' },
       { text: d(m.pausedAt) },
-      { text: m.pausedBy === 'mentor' ? T.onlyTheyResume : (m.pausedReason ?? '') },
+      m.pausedBy === 'mentor'
+        ? (() => {
+            const l = selfPauseLines(m.mentorPauseReason, m.mentorPauseNote, m.returnOn);
+            return { text: l.text, sub: l.sub, tone: l.given ? null : 'pending' };
+          })()
+        : { text: m.pausedReason ?? '' },
     ];
   }
   return [{ text: d(m.decidedAt) }, { text: m.declineReason ?? '' }, { text: d(m.submittedAt) }];

@@ -163,7 +163,29 @@ describe('mappers', () => {
       declined: null,
       paused: { at: null, by: 'mentor', reason: null },
     });
-    expect(d.paused).toEqual({ at: null, by: 'mentor', reason: null });
+    expect(d.paused).toEqual({
+      at: null,
+      by: 'mentor',
+      reason: null,
+      mentorReason: null,
+      mentorNote: null,
+      returnOn: null,
+    });
+    // Decision 390: the mentor's own reason, note and return date.
+    expect(
+      toAdminMentorDetail({
+        ...detail,
+        status: 'paused',
+        paused: {
+          at: null,
+          by: 'mentor',
+          reason: null,
+          mentor_reason: 'other',
+          mentor_note: 'New job',
+          return_on: '2027-01-04',
+        },
+      }).paused,
+    ).toMatchObject({ mentorReason: 'other', mentorNote: 'New job', returnOn: '2027-01-04' });
     expect(
       toAdminMentorDetail({ ...detail, declined: { at: null, reason: 'Why' } }).declined,
     ).toEqual({ at: null, reason: 'Why' });

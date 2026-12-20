@@ -61,8 +61,9 @@ describe('CalendarScreen: busy and video', () => {
     expect(dialog.className).toMatch(/phoneSheet/);
     expect(within(dialog).getByRole('button', { name: 'Set as busy' })).toBeDisabled();
     await user.click(within(dialog).getByRole('radio', { name: 'Not sure yet' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Taking a break from mentoring' }));
     await user.click(within(dialog).getByRole('button', { name: 'Set as busy' }));
-    expect(pause).toHaveBeenCalledWith({ returnOn: null });
+    expect(pause).toHaveBeenCalledWith({ returnOn: null, reason: 'taking_a_break', note: null });
     expect((await screen.findByRole('dialog', { name: 'Availability updated' })).className).toMatch(
       /phoneSheet/,
     );
@@ -80,15 +81,15 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: '2099-10-16',
+      pauseReason: null,
+      pauseNote: null,
     });
     const user = userEvent.setup();
     render(<CalendarScreen />);
     expect(screen.getByText('Busy')).toBeInTheDocument();
     expect(screen.getByText('Reminder Fri, Oct 16')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'You’re taking a break' })).toBeInTheDocument();
-    expect(
-      screen.getByText(/We’ll remind you on Fri, Oct 16 to switch back\./),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/We’ll remind you before Fri, Oct 16\./)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Weekly availability' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'I’m back, set me available' }));
     expect(resume).toHaveBeenCalled();
@@ -101,12 +102,14 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     const user = userEvent.setup();
     render(<CalendarScreen />);
     expect(screen.getByText('No return date')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Change return date' }));
-    expect(screen.getByRole('dialog', { name: 'When will you be back?' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Change return date' })).toBeInTheDocument();
   });
 
   it('a failed pause keeps the modal open and says why', async () => {
@@ -165,6 +168,8 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     resume.mockRejectedValue({ message: 'We couldn’t set you as available. Try again.' });
     const user = userEvent.setup();
@@ -181,6 +186,8 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     h.resumePending = true;
     render(<CalendarScreen />);
@@ -193,6 +200,8 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: '2000-01-03',
+      pauseReason: null,
+      pauseNote: null,
     });
     render(<CalendarScreen />);
     expect(screen.getByText('Return date passed')).toBeInTheDocument();
@@ -214,12 +223,15 @@ describe('CalendarScreen: busy and video', () => {
     const { rerender } = render(<CalendarScreen />);
     await user.click(screen.getByRole('switch', { name: 'Available for new bookings' }));
     await user.click(screen.getByRole('radio', { name: 'Not sure yet' }));
+    await user.click(screen.getByRole('button', { name: 'Taking a break from mentoring' }));
     await user.click(screen.getByRole('button', { name: 'Set as busy' }));
     h.status = remote<MentorStatus>({
       approved: true,
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     rerender(<CalendarScreen />);
     await user.click(await screen.findByRole('button', { name: 'Done' }));
@@ -238,10 +250,12 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     rerender(<CalendarScreen />);
     await user.click(screen.getByRole('button', { name: 'Change return date' }));
-    expect(screen.getByRole('dialog', { name: 'When will you be back?' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Change return date' })).toBeInTheDocument();
   });
 
   it('unsaved and invalid hours: says to fix and save first, focus on the hours', async () => {
@@ -265,6 +279,8 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     resume.mockRejectedValue({ message: 'We couldn’t set you as available. Try again.' });
     const user = userEvent.setup();
@@ -284,6 +300,8 @@ describe('CalendarScreen: busy and video', () => {
       listed: false,
       pausedByMentor: true,
       returnOn: '2099-10-16',
+      pauseReason: null,
+      pauseNote: null,
     });
     render(<CalendarScreen />);
     expect(screen.getByText('Reminder Fri, Oct 16')).toBeInTheDocument();
@@ -356,6 +374,8 @@ describe('CalendarScreen: the Google reconnect banner', () => {
       listed: true,
       pausedByMentor: true,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     render(<CalendarScreen />);
     expect(reconnect()).not.toBeInTheDocument();
@@ -370,6 +390,8 @@ describe('CalendarScreen: the Google reconnect banner', () => {
       listed: false,
       pausedByMentor: false,
       returnOn: null,
+      pauseReason: null,
+      pauseNote: null,
     });
     render(<CalendarScreen />);
     expect(reconnect()).not.toBeInTheDocument();

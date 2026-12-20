@@ -1,11 +1,19 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, useId } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Chip } from '@/components/atoms/Chip/Chip';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { MonthPicker } from '@/components/molecules/MonthPicker/MonthPicker';
 import { Notice } from '@/components/molecules/Notice/Notice';
+import { ReasonField } from '@/components/molecules/ReasonField/ReasonField';
+import {
+  PAUSE_NOTE_MAX,
+  PAUSE_REASONS,
+  PAUSE_REASON_COPY as R,
+  pauseReasonLabel,
+  type PauseReason,
+} from '@/lib/copy/pauseReasons';
 import {
   RETURN_CHOICES,
   returnOnFor,
@@ -30,8 +38,13 @@ type ReturnDateFormProps = {
   onCancel: () => void;
   /** A choice changed: the page clears a failed save's message. */
   onEdit?: () => void;
-  /** null = "Not sure yet". */
-  onSave: (returnOn: string | null) => void;
+  /**
+   * The reason already given, while changing the date: shown folded, with
+   * Change. Null, or a pause from before reasons were asked: asked again.
+   */
+  shared?: { reason: PauseReason | null; note: string | null } | null;
+  /** null = "Not sure yet". The reason is required; the note only with Other. */
+  onSave: (input: { returnOn: string | null; reason: PauseReason; note: string | null }) => void;
 };
 
 /**
@@ -50,7 +63,22 @@ export function ReturnDateForm({
   onEdit,
   onSave,
   onMonthChange,
+  shared = null,
 }: ReturnDateFormProps) {
+  const changing = shared !== null;
+  const [reason, setReasonState] = useState<PauseReason | null>(shared?.reason ?? null);
+  const [note, setNoteState] = useState(shared?.note ?? '');
+  // Folded while changing the date, when there is a reason to show.
+  const [reasonOpen, setReasonOpen] = useState(!shared?.reason);
+  const reasonFirst = useRef<HTMLButtonElement>(null);
+  const setReason = (r: string | null) => {
+    onEdit?.();
+    setReasonState(r as PauseReason | null);
+  };
+  const setNote = (t: string) => {
+    onEdit?.();
+    setNoteState(t);
+  };
   const [choice, setChoiceState] = useState<ReturnChoice | null>(null);
   const [picked, setPickedState] = useState<string | null>(null);
   const setChoice = (c: ReturnChoice) => {
@@ -63,8 +91,13 @@ export function ReturnDateForm({
   };
   const chips = useRef<(HTMLButtonElement | null)[]>([]);
   const back = choice ? returnOnFor(choice, today, picked) : undefined;
-  const valid = back !== undefined;
-  const staying = valid ? sessionsWhileBusy(booked, today, back) : [];
+  const dated = back !== undefined;
+  const noteText = note.trim();
+  const reasoned = reason !== null && (reason !== 'other' || noteText.length > 0);
+  const valid = dated && reasoned && note.length <= PAUSE_NOTE_MAX;
+  // A disabled Save says why it waits (design A, keyboard notes).
+  const waitId = useId();
+  const staying = dated ? sessionsWhileBusy(booked, today, back) : [];
   const days = [...new Set(staying.map((s) => s.day))].sort();
 
   const onKey = (e: KeyboardEvent, i: number) => {
@@ -105,9 +138,9 @@ export function ReturnDateForm({
           </Chip>
         ))}
       </div>
-      {valid && (
+      {dated && (
         <div className={styles.summary}>
-          <Icon name="event_available" size={18} className={styles.summaryIcon} />
+          <Icon name="event_available" size={16} className={styles.summaryIcon} />
           {returnSummary(back)}
         </div>
       )}
@@ -150,6 +183,40 @@ export function ReturnDateForm({
           )}
         </Notice>
       )}
+      <hr className={styles.rule} />
+      {reasonOpen ? (
+        <ReasonField
+          custom={{
+            options: PAUSE_REASONS,
+            hint: { picked: R.privacy, note: R.privacy },
+            noteLabel: R.noteLabel,
+            noteMax: PAUSE_NOTE_MAX,
+          }}
+          label={R.question}
+          placeholder={R.notePlaceholder}
+          reasonCode={reason}
+          onReasonCode={setReason}
+          text={note}
+          onText={setNote}
+          groupRef={reasonFirst}
+        />
+      ) : (
+        <div className={styles.shared}>
+          <Icon name="info" size={18} />
+          <span className={styles.sharedText}>
+            {R.shared} <strong>{pauseReasonLabel(reason)}</strong>
+          </span>
+          <Button
+            variant="text"
+            onClick={() => {
+              setReasonOpen(true);
+              requestAnimationFrame(() => reasonFirst.current?.focus());
+            }}
+          >
+            {R.change}
+          </Button>
+        </div>
+      )}
       {error && (
         <p className={styles.error}>
           <Icon name="error" size={16} />
@@ -160,9 +227,27 @@ export function ReturnDateForm({
         <Button size="large" variant="secondary-outlined" disabled={saving} onClick={onCancel}>
           Cancel
         </Button>
-        <Button size="large" busy={saving} disabled={!valid} onClick={() => valid && onSave(back)}>
-          Set as busy
+        <Button
+          size="large"
+          busy={saving}
+          disabled={!valid}
+          aria-describedby={valid ? undefined : waitId}
+          onClick={() =>
+            valid &&
+            onSave({
+              returnOn: back,
+              reason: reason!,
+              note: reason === 'other' ? noteText : null,
+            })
+          }
+        >
+          {changing ? 'Save' : 'Set as busy'}
         </Button>
+        {!valid && (
+          <span id={waitId} className="sr-only">
+            {R.waits}
+          </span>
+        )}
       </div>
     </div>
   );

@@ -101,6 +101,8 @@ const fresh = () => ({
     listed: true,
     pausedByMentor: false,
     returnOn: null,
+    pauseReason: null,
+    pauseNote: null,
   }),
   pauseError: null as AppError | null,
   resumePending: false,

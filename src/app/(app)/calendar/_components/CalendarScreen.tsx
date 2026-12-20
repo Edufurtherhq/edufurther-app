@@ -23,6 +23,7 @@ import { VideoSwitchConfirm } from '@/components/templates/VideoSwitchConfirm/Vi
 import { useBlockedDays, useBookedDays, useSaveBlockedDays } from '@/lib/api/data/calendar';
 import { useConferencing, useSaveConferencing } from '@/lib/api/data/conferencing';
 import { useMentorStatus, usePause, useResume } from '@/lib/api/data/mentorStatus';
+import type { PauseReason } from '@/lib/copy/pauseReasons';
 import {
   useMentorDefaults,
   useOwnSessionTypes,
@@ -287,11 +288,11 @@ export function CalendarScreen() {
   const closeReturn = () => {
     if (!pause.isPending) setReturnOpen(false);
   };
-  const setBusy = (back: string | null) =>
-    pause.pause({ returnOn: back }).then(
+  const setBusy = (input: { returnOn: string | null; reason: PauseReason; note: string | null }) =>
+    pause.pause(input).then(
       () => {
         setReturnOpen(false);
-        setDone({ back });
+        setDone({ back: input.returnOn });
       },
       (e: { message: string }) => announce(e.message),
     );
@@ -742,8 +743,21 @@ export function CalendarScreen() {
         </ModalShell>
       )}
       {returnOpen && (
-        <ModalShell title="When will you be back?" size="md" mobile="sheet" onClose={closeReturn}>
+        <ModalShell
+          title={busy ? 'Change return date' : 'When will you be back?'}
+          size="md"
+          mobile="sheet"
+          onClose={closeReturn}
+        >
           <ReturnDateForm
+            shared={
+              busy
+                ? {
+                    reason: status.data?.pauseReason ?? null,
+                    note: status.data?.pauseNote ?? null,
+                  }
+                : null
+            }
             today={accountToday}
             booked={booked.data ?? []}
             saving={pause.isPending}

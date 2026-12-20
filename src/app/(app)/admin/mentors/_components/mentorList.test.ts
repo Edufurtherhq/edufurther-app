@@ -1,10 +1,11 @@
-import type { AdminMentorRow } from '@/lib/api/data/adminMentors';
+import type { AdminMentorRow, MentorTab } from '@/lib/api/data/adminMentors';
 import {
   daysAgo,
   defaultSort,
   filtersActive,
   NO_FILTERS,
   tierTone,
+  type MentorFilters,
   visibleMentors,
   waitTone,
 } from './mentorList';
@@ -24,12 +25,8 @@ const apps = [
   }),
 ];
 const names = (r: AdminMentorRow[]) => r.map((m) => m.name.split(' ')[0]);
-const run = (
-  q = '',
-  f = NO_FILTERS,
-  rows = apps,
-  tab: 'applications' | 'approved' = 'applications',
-) => names(visibleMentors(rows, tab, q, f, 'UTC', NOW));
+const run = (q = '', f = NO_FILTERS, rows = apps, tab: MentorTab = 'applications') =>
+  names(visibleMentors(rows, tab, q, f, 'UTC', NOW));
 
 describe('visibleMentors', () => {
   it('Applications default to the longest wait first', () => {
@@ -63,6 +60,27 @@ describe('visibleMentors', () => {
     expect(run('', NO_FILTERS, live, 'approved')).toEqual(['C', 'A', 'B']);
     expect(run('', { ...NO_FILTERS, showUp: 'atRisk' }, live, 'approved')).toEqual(['B']);
     expect(run('', { ...NO_FILTERS, showUp: 'none' }, live, 'approved')).toEqual(['C']);
+  });
+
+  it('Inactive reason filter (decision 390): only a mentor’s own pause has a reason', () => {
+    const inactive = [
+      row({
+        name: 'A',
+        pausedAt: ago(1),
+        pausedBy: 'mentor',
+        mentorPauseReason: 'travel_or_time_off',
+      }),
+      row({ name: 'B', pausedAt: ago(2), pausedBy: 'mentor', mentorPauseReason: null }),
+      row({ name: 'C', pausedAt: ago(3), pausedBy: 'admin', pausedReason: 'No-shows' }),
+    ];
+    expect(run('', NO_FILTERS, inactive, 'paused')).toEqual(['A', 'B', 'C']);
+    const by = (pauseReason: MentorFilters['pauseReason']) =>
+      run('', { ...NO_FILTERS, pauseReason }, inactive, 'paused');
+    expect(by('travel_or_time_off')).toEqual(['A']);
+    // Paused before we asked: a mentor's pause with no reason, never an admin's suspension.
+    expect(by('none')).toEqual(['B']);
+    expect(by('other')).toEqual([]);
+    expect(filtersActive('paused', { ...NO_FILTERS, pauseReason: 'none' })).toBe(true);
   });
 });
 
