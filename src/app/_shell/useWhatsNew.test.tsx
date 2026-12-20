@@ -11,6 +11,13 @@ const h = vi.hoisted(() => ({
   search: '',
   on: true,
 }));
+// The migration release is switched off (owner, 20 Dec 2026); these tests
+// cover the tour's machinery, so they run it with its switch on.
+vi.mock('@/lib/copy/whatsNew', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/copy/whatsNew')>();
+  const MIGRATION_2026_11 = { ...real.MIGRATION_2026_11, enabled: true };
+  return { ...real, MIGRATION_2026_11, TOUR_RELEASES: [MIGRATION_2026_11, real.WELCOME_2026_11] };
+});
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(h.search),
 }));
