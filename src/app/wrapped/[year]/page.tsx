@@ -33,7 +33,12 @@ const readSwitch = cache(
  */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const year = yearOf((await params).year);
-  if (year === null || (await readSwitch(year)) !== 'ok') return {};
+  if (year === null) return {};
+  const state = await readSwitch(year);
+  // Off: no words about the wrap, and not indexed (the page may still open
+  // for a member who can read it, such as an admin's Preview as user).
+  if (state === 'off') return { robots: { index: false, follow: false } };
+  if (state !== 'ok') return {};
   const title = C.title(year);
   const description = C.description(year);
   return {
@@ -48,14 +53,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /**
  * The Platform wrap (PRD 32 PR 7): EduFurther's year, at one address for
  * everyone, signed in or not (loginRequired's public pages). Standalone: no
- * app shell. While the backend's switch is off the page is a real 404 (status
- * and all), so nothing about the wrap reaches a visitor or a link preview.
+ * app shell. While the public read is off (before launch), the server can't
+ * tell who is asking: an admin's Preview as user lives in the tab, not the
+ * request. So the page still renders, and the screen reads as the viewer: a
+ * member whose /wraps/current lists the edition (a preview before launch)
+ * sees it; everyone else gets the screen's not-found, noindex, with no words
+ * about the wrap in the page or its metadata.
  */
 export default async function WrappedPage({ params }: Params) {
   const year = yearOf((await params).year);
   if (year === null) notFound();
   const state = await readSwitch(year);
-  if (state === 'off') notFound();
   // A failed read proves nothing either way: throw rather than render, so the
   // cache keeps the last good page (or the visitor gets the error page) and a
   // switched-off wrap's name is never cached from a backend hiccup.

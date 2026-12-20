@@ -21,10 +21,17 @@ describe('/wrapped/[year] while the switch is off', () => {
     notFound.mockClear();
   });
 
-  it('is a real 404 and says nothing about the wrap', async () => {
+  it('still renders the screen, so a member who can read it (Preview as user) sees it', async () => {
     read.mockResolvedValue({ kind: 'off' });
-    await expect(WrappedPage(params('2026'))).rejects.toThrow('NEXT_NOT_FOUND');
-    expect(await generateMetadata(params('2026'))).toEqual({});
+    await expect(WrappedPage(params('2026'))).resolves.toBeTruthy();
+    expect(notFound).not.toHaveBeenCalled();
+  });
+
+  it('says nothing about the wrap and is not indexed', async () => {
+    read.mockResolvedValue({ kind: 'off' });
+    const meta = await generateMetadata(params('2026'));
+    expect(meta).toEqual({ robots: { index: false, follow: false } });
+    expect(JSON.stringify(meta)).not.toMatch(/Wrapped|2026/);
   });
 
   it('switched on: the page and its share card', async () => {
