@@ -97,6 +97,23 @@ describe('MentorApplicationStatus', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('That didn’t go through.');
   });
 
+  it('not approved: draws the criteria button under the lead only when the page places one', () => {
+    const { rerender } = render(
+      <MentorApplicationStatus
+        {...declined}
+        onContinueAsMentee={() => {}}
+        helpLink={<button type="button">Who can mentor on EduFurther</button>}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Who can mentor on EduFurther' }),
+    ).toBeInTheDocument();
+    rerender(
+      <MentorApplicationStatus {...declined} onContinueAsMentee={() => {}} helpLink={false} />,
+    );
+    expect(screen.queryByRole('button', { name: 'Who can mentor on EduFurther' })).toBeNull();
+  });
+
   it('error: a retry; loading: announced, nothing else', async () => {
     const onRetry = vi.fn();
     const { rerender } = render(<MentorApplicationStatus state="error" onRetry={onRetry} />);

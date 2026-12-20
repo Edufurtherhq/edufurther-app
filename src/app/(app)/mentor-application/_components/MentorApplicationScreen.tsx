@@ -18,11 +18,17 @@ import {
 } from '@/lib/api/data/mentorApplicationStatus';
 import { useOwnSessionTypes } from '@/lib/api/data/sessionTypes';
 import { useWeeklyHours } from '@/lib/api/data/weeklyHours';
-import { APPROVED_COPY, CALENDAR_ROW_COPY, reapplyMailto } from '@/lib/copy/mentorApplication';
+import {
+  APPROVED_COPY,
+  CALENDAR_ROW_COPY,
+  NOT_APPROVED_COPY,
+  reapplyMailto,
+} from '@/lib/copy/mentorApplication';
 import { NEW_MENTEE_HOME, ONBOARDING_LIVE } from '@/lib/config/auth';
 import { isStarterName } from '@/lib/utils/starterSession';
 import { weeklyHoursSummary } from '@/lib/utils/weeklyHoursSummary';
 import { useAppShell } from '@/app/_shell/useAppShell';
+import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { useCalendarConnect } from '@/app/_shell/useCalendarConnect';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
 
@@ -166,6 +172,9 @@ export function MentorApplicationScreen() {
             note: shown.note ?? '',
           }),
           menteeHref: MENTEE_HREF,
+          helpLink: showHowThisWorks('mentorApplication', member) && (
+            <HowThisWorks place="mentorApplication" label={NOT_APPROVED_COPY.criteria} />
+          ),
           menteePending: mentee.isPending,
           menteeFailed,
           onContinueAsMentee: () => {
