@@ -83,3 +83,51 @@
     align-items: center;
   }
 }
+
+/* The call page (Session Join.dc.html `callDesk`): the whole window, the
+   header carrying the session, the call and its panel filling the rest. */
+.call {
+  height: 100vh;
+  min-height: 600px;
+}
+.divider {
+  width: var(--border-hairline);
+  height: var(--space-6);
+  flex: none;
+  background: var(--ink-200);
+}
+.bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.call .back {
+  flex: none;
+  font-weight: var(--weight-semibold);
+  color: var(--ink-900);
+}
+.call .main {
+  max-width: none;
+  min-height: 0;
+  padding: var(--space-4);
+  gap: var(--space-4);
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+@media (max-width: 767px) {
+  /* `callMob`: full screen and dark, no header; the call draws its own top row. */
+  .call {
+    height: 100dvh;
+    min-height: 0;
+    background: var(--ink-900);
+  }
+  .call .header {
+    display: none;
+  }
+  .call .main {
+    padding: 0;
+  }
+}

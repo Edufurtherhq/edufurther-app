@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { OTHER_ROUTE, ROUTE_TEMPLATES, routeTemplate } from './route';
+import { OTHER_ROUTE, ROUTE_TEMPLATES, replayAllowedOn, routeTemplate } from './route';
 
 /** Every page under src/app as its URL: route groups `(x)` and private `_x` folders left out. */
 function pages(dir: string, url: string[] = []): string[] {
@@ -29,6 +29,7 @@ describe('routeTemplate', () => {
     expect(routeTemplate('/invite/AB12CD')).toBe('/invite/[code]');
     expect(routeTemplate('/thank-you/tyt_9f2kQ7xLm3Pz8RwV5nB1cD4e')).toBe('/thank-you/[token]');
     expect(routeTemplate('/session-types/st-9/edit')).toBe('/session-types/[id]/edit');
+    expect(routeTemplate('/sessions/s-1/call')).toBe('/sessions/[id]/call');
     expect(routeTemplate('/admin/emails/welcome')).toBe('/admin/emails/[key]');
     expect(routeTemplate('/settings/notifications')).toBe('/settings/[tab]');
   });
@@ -47,5 +48,17 @@ describe('routeTemplate', () => {
   it('an unknown path is (other), never the path itself', () => {
     expect(routeTemplate('/someone@example.com')).toBe(OTHER_ROUTE);
     expect(routeTemplate('/mentors/ada/extra')).toBe(OTHER_ROUTE);
+  });
+});
+
+describe('replayAllowedOn', () => {
+  it('never records a page whose address or iframe holds a credential', () => {
+    expect(replayAllowedOn('/thank-you/tyt_9f2kQ7xLm3Pz8RwV5nB1cD4e')).toBe(false);
+    // daily-js puts the meeting token in the call frame's src (ADR 0016).
+    expect(replayAllowedOn('/sessions/s-1/call')).toBe(false);
+  });
+
+  it('records the session page itself', () => {
+    expect(replayAllowedOn('/sessions/s-1')).toBe(true);
   });
 });

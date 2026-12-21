@@ -1,0 +1,238 @@
+/* Session Join.dc.html "Call in the page": `callDesk` and `callMob`. */
+
+/* The header's session: the title (the page's h1, at the bar's size), then the time. */
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+}
+.time {
+  flex: none;
+  font-size: var(--text-p-xs);
+  color: var(--ink-600);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The call and its panel, side by side; on phones one column. */
+.view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* The dark call area Daily runs in. */
+.stage {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink-900);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  color: var(--white);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+/* Our message over it: starting, the browser asking, or why it didn't start. */
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--ink-900);
+}
+.messageIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background: var(--ink-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-100);
+}
+.messageText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 420px;
+}
+.messageTitle {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--text-h6);
+  line-height: var(--lh-h6);
+  font-weight: var(--weight-semibold);
+}
+.messageBody {
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--ink-200);
+  text-wrap: pretty;
+}
+.messageActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.messageLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--white);
+}
+.messageLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Session info, beside the call (desktop). */
+.panel {
+  width: 360px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: var(--border-hairline) solid var(--ink-200);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.panelHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border-bottom: var(--border-hairline) solid var(--ink-100);
+}
+.panelTitle {
+  margin: 0;
+  font-size: var(--text-p-md);
+  font-weight: var(--weight-semibold);
+}
+.panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-5);
+}
+
+/* Its contents, in the panel and the phone sheet. */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.caption {
+  margin: 0;
+  font-size: var(--text-caption-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--ls-caption-xs);
+  text-transform: uppercase;
+  color: var(--ink-600);
+}
+
+/* Phones (`callMob`): the other person and the time over the call, Info beside. */
+.phoneTop {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  color: var(--white);
+}
+.phoneWho {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.phoneName {
+  font-size: var(--text-p-sm);
+  font-weight: var(--weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phoneSub {
+  font-size: var(--text-p-xs);
+  color: var(--ink-300);
+  font-variant-numeric: tabular-nums;
+}
+.infoButton {
+  height: var(--touch-target-min);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--ink-800);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--white);
+}
+.infoButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+.phoneActions {
+  flex: none;
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+.phoneActions .messageActions {
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .view {
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: var(--space-6);
+  }
+  .stage {
+    margin: 0 var(--space-2);
+    background: var(--ink-800);
+  }
+  .message {
+    padding: var(--space-6);
+    background: var(--ink-800);
+  }
+  .messageIcon {
+    background: var(--ink-700);
+  }
+  .messageTitle {
+    text-wrap: balance;
+  }
+}
