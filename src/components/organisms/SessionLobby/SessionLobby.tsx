@@ -82,6 +82,11 @@ type SessionLobbyProps = {
   notice?: ReactNode;
   /** "Message {First}" under the other person (Messages live, not deleted). */
   onMessage?: () => void;
+  /**
+   * In place of Join: the page's own buttons, in Join's column (the call
+   * page's left state: Rejoin call and I'm done, or Go to Bookings).
+   */
+  actions?: ReactNode;
 };
 
 /** Session Join.dc.html `layout=lobby`: the hero with the clock, both people and Join. */
@@ -100,6 +105,7 @@ export function SessionLobby({
   onCalendarSheet,
   notice,
   onMessage,
+  actions,
 }: SessionLobbyProps) {
   // Join can vanish under someone's focus (the window shuts, or the session
   // ends and settles, on a clock tick). Removing a focused element sends focus
@@ -194,6 +200,7 @@ export function SessionLobby({
           <span className={styles.hint}>{join.hint}</span>
         </div>
       )}
+      {!join && actions && <div className={styles.join}>{actions}</div>}
       {note && (
         <p ref={noteRef} tabIndex={-1} className={styles.note}>
           {note}

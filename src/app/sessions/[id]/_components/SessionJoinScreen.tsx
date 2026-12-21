@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { MissedReasonForm } from '@/components/molecules/MissedReasonForm/MissedReasonForm';
 import { SupportLine } from '@/components/molecules/SupportLine/SupportLine';
 import { SessionLobby } from '@/components/organisms/SessionLobby/SessionLobby';
@@ -31,6 +29,7 @@ import { SendMessageLauncher } from '@/app/_shell/SendMessageLauncher';
 import { MESSAGES_LIVE } from '@/lib/config/messages';
 import { bookingRecipient } from '@/lib/utils/messageRecipient';
 import type { MessageRecipient } from '@/types/messages';
+import { SessionLoadError, SupportRow } from './SessionLoadError';
 import { useReviewAndRebook } from '@/app/_sessions/useReviewAndRebook';
 import { canBookFor } from '@/app/_shell/bookBlocked';
 import { lockedPageGate, memberGate, SESSION_GATE } from '@/app/_shell/MentorGate';
@@ -43,7 +42,7 @@ import {
   SUPPORT_FOOTER_COPY,
 } from '@/lib/copy/session';
 import { DELETED_NAME } from '@/lib/api/data/bookings';
-import { supportHref, supportMailto } from '@/lib/utils/mailto';
+import { supportHref } from '@/lib/utils/mailto';
 import { useBookingAction } from '@/lib/api/data/bookingActions';
 import { intakeSharer, intakeViewedFile } from '@/lib/api/data/privateFiles';
 import { useSendMissedReason, type MissedReasonCode } from '@/lib/api/data/missedReason';
@@ -65,11 +64,14 @@ import {
 } from '@/lib/utils/sessionEnter';
 import { outcomeView } from '@/lib/utils/sessionOutcome';
 import { entryFor, isFinal, sessionPhase } from '@/lib/utils/sessionPhase';
+import { useNow } from '@/lib/utils/useNow';
 import { useOnline } from '@/lib/utils/useOnline';
 import { PHONE_QUERY, useMediaQuery } from '@/lib/utils/useMediaQuery';
 import type { CalendarEvent } from '@/lib/utils/calendarLinks';
 import type { AnswerFile } from '@/types/booking';
 import {
+  answersSub,
+  answersTitle,
   canceledLobby,
   guideTips,
   joiningClosedNote,
@@ -134,33 +136,6 @@ function enterProblemText(
  */
 export const minutesBeforeStart = (startsAt: string, now = Date.now()) =>
   Math.round((Date.parse(startsAt) - now) / 60_000);
-
-/** "Having a problem? Contact support": the card's last row, on the session and on a failed load. */
-function SupportRow({ href }: { href: string }) {
-  return (
-    <div className={styles.support}>
-      <SupportLine
-        lead={SUPPORT_FOOTER_COPY.lead}
-        linkLabel={SUPPORT_FOOTER_COPY.link}
-        href={href}
-      />
-    </div>
-  );
-}
-
-/** Statuses where the session is not this page's to show: an id we may not see, or a bad one. */
-const NOT_FOUND = new Set([403, 404, 422]);
-
-/** A one-second clock, so the countdown moves. Stops once nothing on the page depends on it. */
-function useNow(ticking: boolean): Date {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!ticking) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [ticking]);
-  return useMemo(() => new Date(now), [now]);
-}
 
 /** `/sessions/{id}` — Session Join.dc.html, `layout=lobby`. */
 export function SessionJoinScreen({ id }: { id: string }) {
@@ -409,38 +384,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
   if (gate) {
     body = <section className={styles.card}>{gate}</section>;
   } else if (room.error && !data) {
-    // Error before empty: a failed read is never shown as "not found".
-    body = (
-      <section className={styles.card}>
-        <div className={styles.state}>
-          {NOT_FOUND.has(room.error.status ?? 0) ? (
-            <EmptyState
-              illustration="calendar-grey"
-              // PROVISIONAL copy: undesigned (session-join design request).
-              title="This session isn’t available"
-              description="It may have been removed, or it isn’t one of yours."
-              actions={
-                <ButtonLink href="/bookings" prefetch={false} size="large">
-                  Go to Bookings
-                </ButtonLink>
-              }
-            />
-          ) : (
-            <EmptyState
-              illustration="calendar-grey"
-              title="We couldn’t load this session"
-              description="Something went wrong on our side. Try again in a moment."
-              actions={
-                <Button size="large" onClick={room.retry}>
-                  Try again
-                </Button>
-              }
-            />
-          )}
-        </div>
-        <SupportRow href={supportMailto()} />
-      </section>
-    );
+    body = <SessionLoadError status={room.error.status} onRetry={room.retry} />;
   } else if (!data || !live) {
     // Loading, and the instant before a redirect away.
     wide = true;
@@ -501,7 +445,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
     const mentee = b.side === 'mentee';
     const prepAnswers = {
       // First names, never pronouns (founder).
-      answersSub: mentee ? PREP_COPY.answersSub.mentee(first) : PREP_COPY.answersSub.mentor(first),
+      answersSub: answersSub(data),
       answers: answers.data,
       answersLoading: answers.isLoading,
       answersFailed: !!answers.error,
@@ -511,7 +455,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
     const guide = guideTips(data, hasAnswers);
     prep = preparing
       ? {
-          answersTitle: mentee ? 'What you’ll talk about' : `What ${first} wants to talk about`,
+          answersTitle: answersTitle(data),
           prepAnswers,
           guide,
         }
@@ -610,11 +554,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
           <SupportRow href={support} />
         </section>
         {preparing && (
-          <SessionPrepAside
-            answersTitle={mentee ? 'What you’ll talk about' : `What ${first} wants to talk about`}
-            guide={guide}
-            {...prepAnswers}
-          />
+          <SessionPrepAside answersTitle={answersTitle(data)} guide={guide} {...prepAnswers} />
         )}
       </>
     );

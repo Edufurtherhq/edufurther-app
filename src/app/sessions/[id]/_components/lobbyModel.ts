@@ -336,6 +336,22 @@ export function canceledLobby(room: SessionRoom, timeZone: string): LobbyProps {
   };
 }
 
+/** The answers card's title: "What you’ll talk about" / "What Amara wants to talk about". */
+export function answersTitle(room: SessionRoom): string {
+  const b = room.booking;
+  return b.side === 'mentee'
+    ? 'What you’ll talk about'
+    : `What ${b.other.firstName} wants to talk about`;
+}
+
+/** The line under it, in first names (founder): who else sees the answers. */
+export function answersSub(room: SessionRoom): string {
+  const b = room.booking;
+  return b.side === 'mentee'
+    ? PREP_COPY.answersSub.mentee(b.other.firstName)
+    : PREP_COPY.answersSub.mentor(b.other.firstName);
+}
+
 /**
  * The quick guide (Session Join.dc.html `guide`, 19 Oct copy pass): the length
  * is the session's own and the refund window the row's. A mentor whose mentee

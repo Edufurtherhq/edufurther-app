@@ -57,6 +57,9 @@
       "@vercel/functions": [
         "lib/vendor"
       ],
+      "@daily-co/daily-js": [
+        "lib/vendor"
+      ],
       "sanitize-html": [
         "lib/vendor/productlift"
       ],
@@ -81,6 +84,7 @@
     }
   },
   "dependencies": {
+    "@daily-co/daily-js": "^0.96.0",
     "@mux/mux-player-react": "3.14.1",
     "@sentry/nextjs": "11.9.0",
     "@supabase/ssr": "^0.12.7",

@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { enterSession, type EnterStatuses } from '@/lib/api/data/sessionEnter';
 import { safeReturnTo } from '@/lib/utils/safeReturnTo';
+import { dailyEmbedLive } from '@/lib/config/dailyEmbed';
 import {
   ENTER_PARAM,
+  isDailyRoom,
   OPEN_IN_SAFARI,
   OPEN_PARAM,
   SESSION_ID,
@@ -62,6 +64,9 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   });
   switch (outcome.to) {
     case 'call': {
+      // A Daily room runs inside our own call page (ADR 0016), which asks for
+      // its own token: the room link isn't passed on. The arrival is recorded.
+      if (dailyEmbedLive() && isDailyRoom(outcome.url)) return see(request, `${page}/call`);
       // The installed app on iOS asked for Safari (ADR 0013): a Meet link only,
       // and only the server's own. Anything else goes as before.
       const asked = request.nextUrl.searchParams.get(OPEN_PARAM) === OPEN_IN_SAFARI;

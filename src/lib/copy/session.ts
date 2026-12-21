@@ -207,6 +207,91 @@ export const missedReasonLabel = (code: string) =>
   MISSED_REASON_COPY.options.find((o) => o.value === code)?.label ?? code;
 
 /**
+ * The call page (`/sessions/[id]/call`, Session Join.dc.html "Call in the
+ * page": `CM`, the left state and the leave confirm). The design's words; PR
+ * A has no Google Meet move, so the browser message ends at its first
+ * sentence. Joining-closed's body is the session page's own rule
+ * (`joiningClosedNote`). No em dashes.
+ */
+export const CALL_COPY = {
+  connecting: { title: 'Starting your call…' },
+  permission: {
+    title: 'Allow your camera and microphone',
+    body: (first: string) =>
+      `Your browser will ask in a moment. Choose Allow so ${first} can see and hear you.`,
+  },
+  blocked: {
+    title: 'Your camera and microphone are blocked',
+    body: 'Select the camera icon in your browser’s address bar and choose Allow.',
+  },
+  inUse: {
+    title: 'Another app is using your camera or mic',
+    body: 'Close other apps that use them, like Zoom or Teams, then try again.',
+  },
+  notFound: {
+    title: 'We can’t find a camera or microphone',
+    body: 'Check one is plugged in and turned on, then try again.',
+  },
+  failed: {
+    title: 'The call didn’t load',
+    body: 'This can happen on a slow or work network.',
+  },
+  /** Daily turned the join down (removed, full, no room): not the network's fault. */
+  joinError: {
+    title: 'We couldn’t get you into the call',
+    body: 'Try again in a moment.',
+  },
+  browser: {
+    title: 'This browser can’t run the call',
+    body: 'Open this page in the latest Chrome or Safari browser.',
+  },
+  closed: {
+    title: 'Joining has closed',
+    /** A row with no window to name. */
+    fallback: 'Joining has closed for this session.',
+    back: 'Back to the session',
+  },
+  tryAgain: 'Try again',
+  left: {
+    title: 'You left the call',
+    body: (first: string) =>
+      `${first} is still in the call. You can rejoin until the session ends.`,
+    /** The other person isn't in the call either. */
+    bodyAlone: 'You can rejoin until the session ends.',
+    leftAt: (time: string) => `Left at ${time}`,
+    rejoin: 'Rejoin call',
+    done: 'I’m done',
+    endedTitle: 'This session has ended for you',
+    endedBody: 'We’re confirming who joined. Your booking updates when that’s done.',
+    ended: 'Ended',
+    bookings: 'Go to Bookings',
+  },
+  leave: {
+    title: 'Leave the call?',
+    body: 'Going to Bookings ends the call for you. You can rejoin from this page until the session ends.',
+    stay: 'Stay in the call',
+    confirm: 'Leave call',
+  },
+  header: {
+    bookings: 'Go to Bookings',
+    ends: (time: string, minutesLeft: number) => `Ends ${time} · ${minutesLeft} min left`,
+    infoShow: 'Session info',
+    infoHide: 'Hide session info',
+    /** The phone's button: its visible word is "Info". */
+    info: 'Info',
+  },
+  panel: {
+    title: 'Session info',
+    close: 'Close session info',
+    inCall: 'In this call',
+    here: 'Here now',
+    notYet: 'Not here yet',
+  },
+  /** The iframe's name for screen readers. */
+  frame: 'Video call',
+} as const;
+
+/**
  * The mentee's move (PRD fix 1; CancelModal.dc.html `move`, viewer mentee):
  * the design's strings, and ours where it draws nothing, reviewed with
  * edufurther-ux-writer. No em dashes.

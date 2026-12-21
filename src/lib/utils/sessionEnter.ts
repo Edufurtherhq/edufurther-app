@@ -55,6 +55,19 @@ export function safariHandoff(callUrl: string): string | null {
 }
 
 /**
+ * The server's own link is a Daily room (EduFurther video): https on a
+ * `*.daily.co` host. Only these run inside our call page (ADR 0016).
+ */
+export function isDailyRoom(callUrl: string): boolean {
+  try {
+    const url = new URL(callUrl);
+    return url.protocol === 'https:' && url.hostname.endsWith('.daily.co');
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Where the video call sends a mentee when they leave it (Daily's exit
  * redirect, set by the backend): `?from=call`, so the review can open by itself.
  */
