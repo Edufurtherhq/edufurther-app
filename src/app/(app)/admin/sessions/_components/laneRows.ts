@@ -49,6 +49,8 @@ const LANE_KINDS = new Set<AdminSessionEvent['kind']>([
   'cancelled',
   'withdrawn',
   'joined',
+  // A party moves the session to Google Meet from the join page (decision 392).
+  'moved_to_meet',
   'missed_reason_given',
 ]);
 

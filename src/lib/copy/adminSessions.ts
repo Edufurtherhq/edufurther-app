@@ -142,6 +142,7 @@ export const SESSION_EVENTS = {
   withdrawn: 'Withdrew',
   expired: STATUS_WORDS.expired,
   joined: 'Pressed Join',
+  moved_to_meet: 'Moved to Google Meet',
   settled_completed: 'Settled as completed',
   settled_no_show: 'Settled as no-show',
   missed_reason_given: 'Gave a reason',
