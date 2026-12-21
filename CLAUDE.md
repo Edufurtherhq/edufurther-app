@@ -86,6 +86,9 @@ node scripts/review-page.mjs /           # needs the app running
 15. **Every question to the owner goes through the question box** (AskUserQuestion,
     owner 2026-12-21), with the recommended option first. Never end a reply with a
     question in prose: it gets lost.
+16. **More than two PRs: plan in the builds doc first** (owner 2026-12-21). Draft the
+    plan and each PR's checklist in the build's tab of the "EduFurther builds" Claude
+    Doc before any code. An undesigned screen gets a design exploration first.
 
 ## Layout
 
