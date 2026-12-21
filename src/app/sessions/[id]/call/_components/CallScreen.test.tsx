@@ -440,10 +440,15 @@ describe('the call page: leaving', () => {
     const { user } = await started();
     emit({ kind: 'joined' });
     emit({ kind: 'left' });
+    // The live region stays mounted across the swap, so its new words are heard.
+    const region = document.querySelector('p.sr-only[role="status"]');
+    expect(region).toBeEmptyDOMElement();
     await user.click(screen.getByRole('button', { name: 'Rejoin call' }));
     await vi.waitFor(() => expect(daily.frames).toHaveLength(2));
     expect(tokenCalls()).toHaveLength(2);
     expect(screen.getByRole('heading', { name: 'Starting your call…' })).toHaveFocus();
+    expect(document.querySelector('p.sr-only[role="status"]')).toBe(region);
+    expect(region).toHaveTextContent('Starting your call…');
   });
 });
 
