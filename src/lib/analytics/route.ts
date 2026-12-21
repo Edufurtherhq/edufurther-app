@@ -41,6 +41,7 @@ const ROUTES = [
   '/session-types/[id]/edit',
   '/session-types/new',
   '/sessions/[id]',
+  '/sessions/[id]/call',
   '/settings',
   '/settings/[tab]',
   '/signup',
@@ -54,9 +55,10 @@ export const OTHER_ROUTE = '(other)';
 
 /**
  * Routes never recorded, even after Accept: the address itself is a
- * credential (a thank-you link uploads to someone's invite).
+ * credential (a thank-you link uploads to someone's invite), or the page holds
+ * one (the call page: daily-js puts the meeting token in its iframe's src).
  */
-const NO_REPLAY: ReadonlySet<string> = new Set(['/thank-you/[token]']);
+const NO_REPLAY: ReadonlySet<string> = new Set(['/thank-you/[token]', '/sessions/[id]/call']);
 
 /** Whether session replay may run on this address. */
 export function replayAllowedOn(pathname: string): boolean {

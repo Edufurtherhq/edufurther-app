@@ -422,3 +422,42 @@ describe('/sessions/{id}/enter: the log line (11 Dec Join incident)', () => {
     }
   });
 });
+
+describe('/sessions/{id}/enter: the call inside our page (ADR 0016)', () => {
+  const DAILY = 'https://edufurther.daily.co/room-b1?t=secret-meeting-token';
+  const MEET = 'https://meet.google.com/abc-defg-hij';
+
+  it('flag on: a Daily room goes to our call page, after /join recorded the arrival', async () => {
+    vi.stubEnv('NEXT_PUBLIC_DAILY_EMBED_LIVE', 'true');
+    replies.join = { status: 200, body: { joined: true, meeting_url: DAILY } };
+    const { res, to } = await enter();
+    expect(seen.map((s) => s.url)).toEqual(['https://be.test/api/v1/sessions/b1/join']);
+    expect(res.status).toBe(303);
+    expect(to).toBe('/sessions/b1/call');
+    // The room link isn't passed on: the call page asks for its own token.
+    expect(res.headers.get('location')).not.toContain('daily.co');
+  });
+
+  it('flag on: a Rejoin through the door goes there too', async () => {
+    vi.stubEnv('NEXT_PUBLIC_DAILY_EMBED_LIVE', 'true');
+    replies.join = { status: 409, body: {} };
+    replies.door = { status: 200, body: { meeting_url: DAILY } };
+    expect((await enter()).to).toBe('/sessions/b1/call');
+  });
+
+  it('flag on: Google Meet and look-alike hosts go to the call link as before', async () => {
+    vi.stubEnv('NEXT_PUBLIC_DAILY_EMBED_LIVE', 'true');
+    replies.join = { status: 200, body: { joined: true, meeting_url: MEET } };
+    expect((await enter()).to).toBe(MEET);
+    const lookAlike = 'https://edufurther.daily.co.evil.test/room';
+    replies.join = { status: 200, body: { joined: true, meeting_url: lookAlike } };
+    expect((await enter()).to).toBe(lookAlike);
+  });
+
+  it('flag off (the default): a Daily room is a redirect to Daily, as before', async () => {
+    replies.join = { status: 200, body: { joined: true, meeting_url: DAILY } };
+    expect((await enter()).to).toBe(DAILY);
+    vi.stubEnv('NEXT_PUBLIC_DAILY_EMBED_LIVE', 'false');
+    expect((await enter()).to).toBe(DAILY);
+  });
+});

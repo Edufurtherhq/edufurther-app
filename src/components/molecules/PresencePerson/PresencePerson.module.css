@@ -91,3 +91,40 @@
 .absent .dot {
   background: var(--red-500);
 }
+
+/* `layout="row"`: the call panel's "In this call" (Session Join.dc.html `callPeople`). */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row .name {
+  text-align: left;
+}
+/* In the call now: the design's efPulse on the dot. */
+.row.here .dot {
+  animation: pulse-dot 1.6s infinite;
+}
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green-600) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--green-600) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green-600) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row.here .dot {
+    animation: none;
+  }
+}
