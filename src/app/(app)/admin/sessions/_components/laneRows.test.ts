@@ -201,4 +201,14 @@ describe('laneRows', () => {
     expect(r.kind).toBe('pill');
     expect(r.label).toBe(`${SESSION_EVENTS.expired}, Fri, Dec 11, 11:00 am`);
   });
+
+  it('a move to Google Meet sits in the mover’s lane, named', () => {
+    const d = detail({
+      events: [event({ kind: 'moved_to_meet', actor: 'mentee', at: '2026-12-11T10:00:00Z' })],
+    });
+    const r = at(laneRows(d, ZONE), 0);
+    expect(r.kind).toBe('lanes');
+    expect(r.kind === 'lanes' && r.mentee?.title).toBe(SESSION_EVENTS.moved_to_meet);
+    expect(lineOf(r, 'mentee')).toBeNull();
+  });
 });
