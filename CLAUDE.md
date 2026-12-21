@@ -83,6 +83,9 @@ node scripts/review-page.mjs /           # needs the app running
     (the row or card around an atom, behaviour, helpers, test harnesses), not just the
     atom. A second implementation is a defect: consolidate it and migrate every copy in
     the same PR, never a follow-up (`project-conventions`, DRY 5–7).
+15. **Every question to the owner goes through the question box** (AskUserQuestion,
+    owner 2026-12-21), with the recommended option first. Never end a reply with a
+    question in prose: it gets lost.
 
 ## Layout
 
