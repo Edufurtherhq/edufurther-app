@@ -1,6 +1,7 @@
 import type { components } from '@/lib/api/generated/schema';
 import type { RequestArea, RequestType } from '@/lib/config/help';
 import type { TourTarget } from '@/lib/copy/whatsNew';
+import type { CallReason } from '@/types/sessionCall';
 
 type Schemas = components['schemas'];
 
@@ -115,6 +116,14 @@ export type AnalyticsEvents = {
   // Sessions: are no-shows caused by the product?
   session_join_clicked: { session_id: string; minutes_from_start: number };
   session_join_failed: { session_id: string };
+  /** The call page (ADR 0016): Daily let them in. */
+  session_call_joined: { session_id: string };
+  /** The call page: why the call didn't start, by our reason code, never Daily's text. */
+  session_call_error: { session_id: string; type: CallReason };
+  /** The call page: one of Daily's load attempts failed and it tried the next (not a failure). */
+  session_call_load_retry: { session_id: string };
+  /** The call page: no camera or join 12 s after the frame loaded, so our message stepped aside. */
+  session_call_unblocked: { session_id: string };
 
   /** Feeds the messaging North Star. */
   // No conversation id: a pair key would hand the vendor the messaging graph (decided 10 Nov).

@@ -23,6 +23,7 @@
     "bolt",
     "calendar_month",
     "calendar_today",
+    "call_end",
     "campaign",
     "card_giftcard",
     "chat",
@@ -106,6 +107,7 @@
     "mail",
     "menu",
     "menu_book",
+    "mic_off",
     "monitoring",
     "more_horiz",
     "more_vert",
@@ -131,6 +133,7 @@
     "progress_activity",
     "psychology",
     "public",
+    "public_off",
     "quiz",
     "radio_button_checked",
     "radio_button_unchecked",
@@ -181,6 +184,7 @@
     "video_call",
     "video_chat",
     "videocam",
+    "videocam_off",
     "visibility",
     "visibility_off",
     "volume_off",
@@ -194,5 +198,5 @@
     "work",
     "workspace_premium"
   ],
-  "sha256": "63c03393906ffd0e413fcb6369db63129d2357b9cfb6a39725aa751c615c96c5"
+  "sha256": "f61b1e439195f77d33822b3d3d506433ef6e0fdb73bde5be8155c9cfb2f38e3f"
 }

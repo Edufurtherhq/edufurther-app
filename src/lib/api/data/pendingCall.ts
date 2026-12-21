@@ -16,6 +16,8 @@ type Method = 'GET' | 'PUT' | 'POST' | 'PATCH' | 'DELETE';
 export type PendingInit<K extends PendingOp> = {
   params?: { path?: Record<string, string> };
   signal?: AbortSignal;
+  /** Lets the request outlive the page (a leave report sent as the tab closes). */
+  keepalive?: boolean;
 } & (K extends keyof PendingBodies ? { body: PendingBodies[K] } : { body?: never });
 
 export type PendingResult<K extends PendingOp> = {
@@ -28,7 +30,12 @@ export type PendingResult<K extends PendingOp> = {
 
 type Untyped = (
   path: string,
-  init?: { params?: { path?: Record<string, string> }; body?: unknown; signal?: AbortSignal },
+  init?: {
+    params?: { path?: Record<string, string> };
+    body?: unknown;
+    signal?: AbortSignal;
+    keepalive?: boolean;
+  },
 ) => Promise<{ data?: unknown; error?: unknown; response: Response }>;
 
 /** The generated client without its path types, for pending calls only. */
