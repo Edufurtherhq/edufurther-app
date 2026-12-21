@@ -5,8 +5,8 @@ import type { CallStage } from './useDailyCall';
 
 /** Our message over the call area (Session Join.dc.html `CM`), or none while Daily shows. */
 export type CallMessageView = {
-  /** `alert` for a failure, `status` while starting. */
-  role: 'alert' | 'status';
+  /** `alert` for a failure; starting and permission are said by the page's LiveRegion. */
+  role?: 'alert';
   spinner?: boolean;
   icon?: IconName;
   title: string;
@@ -40,10 +40,9 @@ const FAILURE: Record<Exclude<CallReason, 'closed'>, Omit<CallMessageView, 'role
 export function callMessage(stage: CallStage, ctx: Ctx): CallMessageView | null {
   switch (stage.kind) {
     case 'starting':
-      return { role: 'status', spinner: true, title: C.connecting.title };
+      return { spinner: true, title: C.connecting.title };
     case 'permission':
       return {
-        role: 'status',
         icon: 'videocam',
         title: C.permission.title,
         body: C.permission.body(ctx.otherFirst),

@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
@@ -11,10 +12,16 @@ type Props = { view: CallMessageView; onRetry: () => void };
 /**
  * Our message over the call area (Session Join.dc.html `showCallMsg`): a
  * spinner or the icon disc, the title and the line under it. A failure is an
- * alert, starting a status, so each is heard when it shows. `inlineActions`:
- * its buttons inside it (desktop); phones put them under the call.
+ * alert; starting and permission are said by the page's LiveRegion.
+ * `inlineActions`: its buttons inside it (desktop); phones put them under the
+ * call. `headingRef`: where focus goes after Try again or Rejoin.
  */
-export function CallMessage({ view, onRetry, inlineActions }: Props & { inlineActions: boolean }) {
+export function CallMessage({
+  view,
+  onRetry,
+  inlineActions,
+  headingRef,
+}: Props & { inlineActions: boolean; headingRef?: Ref<HTMLHeadingElement> }) {
   return (
     <div className={styles.message} role={view.role}>
       {view.spinner && <Spinner size={40} />}
@@ -24,7 +31,9 @@ export function CallMessage({ view, onRetry, inlineActions }: Props & { inlineAc
         </span>
       )}
       <div className={styles.messageText}>
-        <h2 className={styles.messageTitle}>{view.title}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className={styles.messageTitle}>
+          {view.title}
+        </h2>
         {view.body && <span className={styles.messageBody}>{view.body}</span>}
       </div>
       {inlineActions && <CallMessageActions view={view} onRetry={onRetry} />}

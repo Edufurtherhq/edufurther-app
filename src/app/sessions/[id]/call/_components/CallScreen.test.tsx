@@ -226,6 +226,8 @@ describe('the call page: why a call didn’t start', () => {
     expect(first.destroy).toHaveBeenCalled();
     expect(tokenCalls()).toHaveLength(2);
     expect(frame().join).toHaveBeenCalledWith(ROOM, TOKEN);
+    // The button pressed is gone: focus lands on the new message, not the body.
+    expect(screen.getByRole('heading', { name: 'Starting your call…' })).toHaveFocus();
   });
 
   it('a browser Daily can’t run in asks for no token', async () => {
@@ -441,6 +443,7 @@ describe('the call page: leaving', () => {
     await user.click(screen.getByRole('button', { name: 'Rejoin call' }));
     await vi.waitFor(() => expect(daily.frames).toHaveLength(2));
     expect(tokenCalls()).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Starting your call…' })).toHaveFocus();
   });
 });
 

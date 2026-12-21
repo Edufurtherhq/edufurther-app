@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/atoms/Button/Button';
+import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
@@ -92,6 +93,30 @@ export function CallScreen({ id }: { id: string }) {
     if (title) document.title = `Call · ${title} · EduFurther`;
   }, [title]);
 
+  const other = data?.booking.other;
+  const view = callMessage(call.stage, {
+    sessionId: id,
+    otherFirst: other?.firstName ?? '',
+    closedNote: data ? joiningClosedNote(data.booking, timeZone) : null,
+  });
+  // Starting and permission are said through the always-mounted LiveRegion: a
+  // status inserted with its words already in it is often skipped. A failure
+  // stays an alert on the message itself.
+  const spoken = view && !view.role ? [view.title, view.body].filter(Boolean).join('. ') : null;
+  // Try again and Rejoin unmount the button pressed: focus goes to the new
+  // message's heading, not to the page body.
+  const refocus = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const restart = () => {
+    refocus.current = true;
+    call.restart();
+  };
+  useEffect(() => {
+    if (!refocus.current || !headingRef.current) return;
+    refocus.current = false;
+    headingRef.current.focus();
+  });
+
   const home = member ? memberHome(member) : undefined;
   const notFound = call.stage.kind === 'notFound';
   if (gate || (room.error && !data) || notFound) {
@@ -114,19 +139,13 @@ export function CallScreen({ id }: { id: string }) {
           at={call.stage.at}
           timeZone={timeZone}
           done={done}
-          onRejoin={call.restart}
+          onRejoin={restart}
           onDone={() => setDone(true)}
         />
       </FocusPage>
     );
   }
 
-  const other = data?.booking.other;
-  const view = callMessage(call.stage, {
-    sessionId: id,
-    otherFirst: other?.firstName ?? '',
-    closedNote: data ? joiningClosedNote(data.booking, timeZone) : null,
-  });
   const otherHere = !!data && !!other && presenceOf(other, data.booking.provider) === 'here';
   const minutesLeft = data
     ? Math.max(0, Math.ceil((Date.parse(data.booking.endsAt) - now.getTime()) / 60_000))
@@ -243,11 +262,19 @@ export function CallScreen({ id }: { id: string }) {
             aria-hidden={!!view || undefined}
             inert={!!view}
           />
-          {view && <CallMessage view={view} onRetry={call.restart} inlineActions={!narrow} />}
+          {view && (
+            <CallMessage
+              view={view}
+              onRetry={restart}
+              inlineActions={!narrow}
+              headingRef={headingRef}
+            />
+          )}
+          <LiveRegion message={spoken ? { text: spoken, id: 1 } : null} />
         </section>
         {narrow && view && (
           <div className={styles.phoneActions}>
-            <CallMessageActions view={view} onRetry={call.restart} />
+            <CallMessageActions view={view} onRetry={restart} />
           </div>
         )}
         {!narrow && panelOpen && info && (
