@@ -119,6 +119,19 @@ describe('useResume', () => {
       ]),
     );
   });
+  it('refreshes bookability: the own lists, the cards and the booking modal', async () => {
+    POST.mockResolvedValue({ response: new Response(null, { status: 200 }) });
+    const qc = new QueryClient();
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useResume('m1'), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+      ),
+    });
+    await result.current.resume();
+    const hit = invalidate.mock.calls.map((c) => JSON.stringify(c[0]!.queryKey));
+    expect(hit).toEqual(expect.arrayContaining(['["sessionTypes"]', '["mentors"]', '["booking"]']));
+  });
   it('a failure is our copy', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 500 }), error: {} });
     const { result } = renderHook(() => useResume('m1'), { wrapper });

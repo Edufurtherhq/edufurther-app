@@ -1,5 +1,6 @@
 import type { ViewedFile } from '@/types/files';
 import type { MessageFile } from '@/types/messages';
+import { isProblem } from './problem';
 
 /**
  * What the browser can show itself. Everything else is a download.
@@ -75,7 +76,7 @@ export function fileGlyph(contentType: string): 'picture_as_pdf' | 'description'
 
 /** A send refused because its upload is gone (swept after 24 hours unsent). */
 export function isFileExpired(problem: string | undefined): boolean {
-  return !!problem?.endsWith('/problems/file-unavailable');
+  return isProblem(problem, 'file-unavailable');
 }
 
 /**

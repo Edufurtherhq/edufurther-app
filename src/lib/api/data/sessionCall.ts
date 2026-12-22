@@ -1,5 +1,6 @@
 import type { components } from '@/lib/api/generated/schema';
 import type { CallOutcome, CallReason } from '@/types/sessionCall';
+import { isProblem } from './errors';
 import { api } from './http';
 import { isPreviewing } from './previewStore';
 
@@ -37,17 +38,17 @@ const sameReasons: Same<CallReason, Schemas['CallProblem']> = true;
 void sameOutcomes;
 void sameReasons;
 
+/** A 409's problem slug → the page's reason. */
 const CONFLICTS: [string, CallTokenProblem][] = [
-  ['/problems/room-not-open', 'room_not_open'],
-  ['/problems/join-window-closed', 'join_window_closed'],
-  ['/problems/not-daily', 'not_daily'],
+  ['room-not-open', 'room_not_open'],
+  ['join-window-closed', 'join_window_closed'],
+  ['not-daily', 'not_daily'],
 ];
 
 function problemOf(status: number, body: unknown): CallTokenProblem {
   if (status === 403 || status === 404 || status === 422) return 'not_found';
   if (status === 409) {
-    const type = (body as { type?: unknown } | null)?.type;
-    const hit = typeof type === 'string' && CONFLICTS.find(([s]) => type.endsWith(s));
+    const hit = CONFLICTS.find(([slug]) => isProblem(body, slug));
     if (hit) return hit[1];
   }
   return 'failed';
@@ -90,9 +91,11 @@ export function reportCall(
   const body = report.type
     ? { outcome: report.outcome, type: report.type }
     : { outcome: report.outcome };
-  void api.POST('/api/v1/sessions/{session_id}/call-report', {
-    params: { path: { session_id: sessionId } },
-    body,
-    ...(keepalive && { keepalive: true }),
-  }).catch(() => {});
+  void api
+    .POST('/api/v1/sessions/{session_id}/call-report', {
+      params: { path: { session_id: sessionId } },
+      body,
+      ...(keepalive && { keepalive: true }),
+    })
+    .catch(() => {});
 }

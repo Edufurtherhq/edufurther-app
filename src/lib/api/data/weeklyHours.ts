@@ -9,6 +9,7 @@ import { emptyWeek, hhmm, type DayHours, type Slot } from '@/lib/utils/sessionTy
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
+import { refreshBookability } from './sessionTypes';
 
 type AvailabilityRuleRead = components['schemas']['AvailabilityRuleRead'];
 
@@ -197,8 +198,7 @@ export function useSaveWeeklyHours(userId: string | null) {
     // draft can drop it without the old hours showing in between.
     onSettled: async () => {
       // Slots, the profile's "Book {next open time}", cards' "Free {day}".
-      void qc.invalidateQueries({ queryKey: ['booking'] });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
+      void refreshBookability(qc);
       await qc.invalidateQueries({ queryKey: keys.weeklyHours(userId ?? 'none') });
     },
   });

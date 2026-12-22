@@ -246,6 +246,28 @@ describe('useSaveBlockedDays', () => {
     }
   });
 
+  it('refreshes bookability: the own lists, the cards and the booking modal', async () => {
+    DELETE.mockImplementation(() => reply(204));
+    POST.mockImplementation(() => reply(201));
+    const qc = new QueryClient();
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useSaveBlockedDays('m1'), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+      ),
+    });
+    await result.current.save(split);
+    const hit = invalidate.mock.calls.map((c) => JSON.stringify(c[0]!.queryKey));
+    expect(hit).toEqual(
+      expect.arrayContaining([
+        '["sessionTypes"]',
+        '["mentors"]',
+        '["booking"]',
+        '["calendar","blocked","m1"]',
+      ]),
+    );
+  });
+
   it('says "some" when part of it failed', async () => {
     DELETE.mockImplementation(() => reply(204));
     POST.mockImplementationOnce(() => reply(201)).mockImplementationOnce(() => reply(500));

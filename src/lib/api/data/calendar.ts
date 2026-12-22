@@ -9,6 +9,7 @@ import type { AppError, Remote } from '@/types/mentor';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
+import { refreshBookability } from './sessionTypes';
 
 type SessionRead = components['schemas']['SessionRead'];
 type ExceptionRead = components['schemas']['AvailabilityExceptionRead'];
@@ -226,8 +227,7 @@ export function useSaveBlockedDays(userId: string | null) {
     // Resolves once the days are read back, so the page shows what was saved.
     onSettled: async () => {
       // Slots, the profile's "Book {next open time}", cards' "Free {day}".
-      void qc.invalidateQueries({ queryKey: ['booking'] });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
+      void refreshBookability(qc);
       await qc.invalidateQueries({ queryKey: keys.calendar.blocked(userId ?? 'none') });
     },
   });

@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { IMAGE_REFUSED } from '@/lib/copy/profile';
 import { clampFocus } from '@/lib/utils/person';
 import type { AppError, MentorProfile } from '@/types/mentor';
 import { BANNER_ACCEPT, bannerProblem } from './cover';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
+import { fileBody } from './upload';
 import { keys } from './keys';
 import { patchViewer } from './viewer';
 import { patchProfile } from './me';
@@ -19,8 +21,7 @@ export const PHOTO_ACCEPT = BANNER_ACCEPT;
 // Copy: ProfilePhoto.dc.html's notes (design, 2026-10-01).
 export function photoErrorCopy(e: AppError): string {
   if (e.kind === 'offline') return 'You’re offline, so the photo didn’t upload.';
-  if (e.status === 413 || e.status === 422)
-    return 'That image couldn’t be used. Choose a JPEG, PNG or WebP under 5 MB.';
+  if (e.status === 413 || e.status === 422) return IMAGE_REFUSED;
   return 'The photo didn’t upload. Try again.';
 }
 
@@ -56,13 +57,7 @@ export function useAvatarUpload(handle: string, userId: string | null) {
       if (!userId) throw new Error('No user');
       const { data, error, response } = await api.POST('/api/v1/users/{user_id}/avatar', {
         params: { path: { user_id: userId } },
-        // The generated type says `file: string`; multipart sends the File itself.
-        body: { file: '' },
-        bodySerializer: () => {
-          const form = new FormData();
-          form.append('file', file);
-          return form;
-        },
+        ...fileBody(file),
       });
       if (!data) throw apiError(response.status, error);
       if (typeof data.avatar_url !== 'string' || !data.avatar_url) throw apiError(500, undefined);

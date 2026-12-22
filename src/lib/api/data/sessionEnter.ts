@@ -1,8 +1,7 @@
-import createClient from 'openapi-fetch';
 import type { paths } from '@/lib/api/generated/schema';
-import { proxySecretHeaders } from '@/lib/backend';
-import { serverBackend as backend } from './serverBackend';
+import { serverClient } from './serverBackend';
 import { safeMeetingUrl } from '@/lib/utils/bookings';
+import { isProblem } from '@/lib/utils/problem';
 import { meetLink, type EnterProblem } from '@/lib/utils/sessionEnter';
 
 /**
@@ -73,27 +72,22 @@ async function asMember(
   failedAs: (s: EnterStatuses) => EnterProblem = () => 'failed',
 ): Promise<EnterResult> {
   const statuses: EnterStatuses = {};
-  const target = backend(origin);
-  if (target?.mock) {
+  const client = serverClient(origin, { token: accessToken, timeoutMs: ENTER_TIMEOUT_MS });
+  if (client?.mock) {
     // The mock viewer stands in for sign-in; a guest has none.
     if (process.env.NEXT_PUBLIC_MOCK_VIEWER === 'guest') return { to: 'login', statuses };
   } else if (!accessToken) {
     return { to: 'login', statuses };
   }
-  if (!target) return { to: 'page', problem: 'failed', statuses };
+  if (!client) return { to: 'page', problem: 'failed', statuses };
 
-  // The server's own instance, per request, as in home.ts.
-  const api = createClient<paths>({ baseUrl: target.base });
-  // The origin-lock header (backend #426) on the real backend: this call skips
-  // the proxy. Never to the mock, which is this app's own origin.
-  const headers: Record<string, string> = {
-    ...(target.mock ? {} : proxySecretHeaders()),
-    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-  };
-  let deadline = AbortSignal.timeout(ENTER_TIMEOUT_MS);
+  // The origin-lock header and the Bearer, by serverClient's one rule. Read
+  // once, before the try, as before: every step sends the same.
+  const headers = client.headers();
+  let deadline = client.signal();
   const call: Call = async (step, leg = { fresh: false }) => {
-    if (leg.fresh) deadline = AbortSignal.timeout(ENTER_TIMEOUT_MS);
-    const { data, error, response } = await api.POST(PATHS[step], {
+    if (leg.fresh) deadline = client.signal();
+    const { data, error, response } = await client.api.POST(PATHS[step], {
       params: { path: { session_id: sessionId } },
       headers,
       cache: 'no-store',
@@ -203,5 +197,3 @@ function moveRefused(a: Answer): EnterOutcome {
   if (a.status >= 500) return { to: 'page', problem: 'movefailed' };
   return answered(a, false);
 }
-
-const isProblem = (a: Answer, slug: string) => !!a.type?.endsWith(`/problems/${slug}`);

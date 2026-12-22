@@ -7,7 +7,7 @@ import type { EducationRow } from '@/lib/utils/educationLine';
 import { personCover, personInitials } from '@/lib/utils/person';
 import { safeSocialUrl } from '@/lib/utils/socialUrl';
 import { weeklyHoursLines } from '@/lib/utils/weeklyHoursSummary';
-import { ApiError, apiError, retryOnce } from './errors';
+import { ApiError, apiError, isProblem, retryOnce } from './errors';
 import { api } from './http';
 import { DELETED_NAME } from './bookings';
 import { keys } from './keys';
@@ -388,7 +388,7 @@ function useAdminWrite<V, R>(fn: (v: V) => Promise<R>) {
 
 /** Resuming a mentor who paused themselves: only they can (A8, 409). */
 export const isSelfPausedError = (e: unknown) =>
-  e instanceof ApiError && e.status === 409 && e.type === '/problems/mentor-paused-themselves';
+  e instanceof ApiError && e.status === 409 && isProblem(e, 'mentor-paused-themselves');
 
 async function ensure(res: { error?: unknown; response: Response }) {
   if (!res.response.ok) throw apiError(res.response.status, res.error, res.response);

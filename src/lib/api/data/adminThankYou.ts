@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { personInitials, shortName } from '@/lib/utils/person';
 import { within } from '@/lib/utils/within';
-import { ApiError, apiError, retryOnce } from './errors';
+import { ApiError, apiError, isProblem, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { loadMoreOf, useStaleCursorRestart } from './loadMore';
@@ -191,7 +191,7 @@ export const isVideoGone = (e: unknown) => e instanceof ApiError && e.status ===
 
 /** 409 `/problems/video-not-reviewable`: someone else got there first (or it was deleted). */
 export const isNotReviewable = (e: unknown) =>
-  e instanceof ApiError && e.status === 409 && !!e.type?.endsWith('/problems/video-not-reviewable');
+  e instanceof ApiError && e.status === 409 && isProblem(e, 'video-not-reviewable');
 
 /** 502 on withdraw: the video host didn't delete the clip; nothing changed. */
 export const isHostFailed = (e: unknown) => e instanceof ApiError && e.status === 502;
@@ -251,9 +251,7 @@ export const REMIND_CATCH_UP_MS = 60_000;
 
 /** 503 `/problems/reminders-unavailable`: switched off, or the campaign isn't set up. */
 export const isRemindersOff = (e: unknown) =>
-  e instanceof ApiError &&
-  e.status === 503 &&
-  !!e.type?.endsWith('/problems/reminders-unavailable');
+  e instanceof ApiError && e.status === 503 && isProblem(e, 'reminders-unavailable');
 
 /** No answer within REMIND_TIMEOUT_MS. */
 export class RemindTimeout extends Error {}
