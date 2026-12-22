@@ -3,6 +3,7 @@ import { KpiCard } from '@/components/molecules/KpiCard/KpiCard';
 import type { MentorSummary } from '@/lib/api/data/admin';
 import type { MentorTab } from '@/lib/api/data/adminMentors';
 import { MENTOR_CARDS, MENTOR_TAB_LABELS } from '@/lib/copy/adminMentors';
+import { formatCount } from '@/lib/utils/format';
 import styles from './MentorSummaryCards.module.css';
 
 /**
@@ -65,7 +66,7 @@ export function MentorSummaryCards({
           key={c.key}
           size="lg"
           label={c.label}
-          value={String(c.value)}
+          value={formatCount(c.value)}
           valueTone={c.red ? 'danger' : undefined}
           note={c.note ?? undefined}
           onClick={() => onOpen(c.tab)}

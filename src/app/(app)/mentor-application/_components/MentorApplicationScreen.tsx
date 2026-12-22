@@ -25,6 +25,7 @@ import {
   reapplyMailto,
 } from '@/lib/copy/mentorApplication';
 import { NEW_MENTEE_HOME, ONBOARDING_LIVE } from '@/lib/config/auth';
+import { formatShortDate } from '@/lib/utils/format';
 import { isStarterName } from '@/lib/utils/starterSession';
 import { weeklyHoursSummary } from '@/lib/utils/weeklyHoursSummary';
 import { useAppShell } from '@/app/_shell/useAppShell';
@@ -39,11 +40,9 @@ export const SEEN_HREF = '/dashboard?toast=approved';
 /** Mentee onboarding when it's on (its own flag), else the mentee's Home. */
 const MENTEE_HREF = ONBOARDING_LIVE ? '/onboarding/mentee' : NEW_MENTEE_HOME;
 
-/** "Oct 14, 2026", in the viewer's zone. */
+/** "Oct 14, 2026", in this device's zone. */
 const reviewDate = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-    : null;
+  iso ? formatShortDate(iso, undefined, { year: 'always' }) : null;
 
 /** Where the page goes instead of rendering: the PRD's "Where people land". */
 function redirectFor(app: MentorApplication): string | null {

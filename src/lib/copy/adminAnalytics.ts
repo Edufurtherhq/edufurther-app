@@ -10,6 +10,7 @@ import type {
   StageKey,
 } from '@/lib/api/data/adminAnalytics';
 import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendingAnalytics';
+import { formatCount } from '@/lib/utils/format';
 import { STAGE_LABELS } from '@/lib/utils/sessionTypeDraft';
 import { SESSION_STATUS_LABELS } from './adminSessions';
 
@@ -113,13 +114,13 @@ export const OVERVIEW = {
   minutes: {
     unit: 'minutes',
     point: (unit: 'day' | 'week', i: number, n: number, prev: number | null) =>
-      `${unit === 'day' ? 'Day' : 'Week'} ${i}: ${n.toLocaleString('en-US')} minutes${
-        prev === null ? '' : ` (previous period ${prev.toLocaleString('en-US')})`
+      `${unit === 'day' ? 'Day' : 'Week'} ${i}: ${formatCount(n)} minutes${
+        prev === null ? '' : ` (previous period ${formatCount(prev)})`
       }`,
     chartLabel: (unit: 'day' | 'week', window: string, first: number, last: number) =>
       `Minutes of completed sessions per ${unit}, ${window.replace(/^Last /, 'last ').replace(/^On /, 'on ')}, ${
         last > first ? 'rising' : last < first ? 'falling' : 'flat'
-      } from ${first.toLocaleString('en-US')} to ${last.toLocaleString('en-US')}`,
+      } from ${formatCount(first)} to ${formatCount(last)}`,
     quarter: 'This quarter',
     year: 'This year',
     /** A window that ends in an earlier period names it, so an old verdict never reads as today's. */

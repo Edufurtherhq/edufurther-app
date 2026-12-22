@@ -14,6 +14,7 @@ import type {
   WireFunnelFigure,
 } from '@/lib/api/data/pendingAnalytics';
 import { FUNNEL_COPY } from '@/lib/copy/adminAnalytics';
+import { dayKey } from '@/lib/utils/slots';
 
 /**
  * MOCK of Admin Analytics (PRD 31). PENDING BACKEND. The numbers are the
@@ -49,8 +50,8 @@ export function mockWindow(
 ): { days: number; compare: boolean; window: WireAnalyticsWindow } | null {
   const tz = q.tz ?? 'UTC';
   if (!validZone(tz)) return null;
-  // "Today" is the viewer's date in that zone (en-CA formats as YYYY-MM-DD).
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(now);
+  // "Today" is the viewer's date in that zone.
+  const today = dayKey(now, tz);
   let from: string;
   let to: string;
   if (q.from || q.to) {

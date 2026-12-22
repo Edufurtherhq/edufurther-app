@@ -1,5 +1,6 @@
 import { approvalShort } from '@/lib/copy/mentorSettings';
-import { addDays } from './slots';
+import { dayLabel } from './format';
+import { addDays, dayKey } from './slots';
 import {
   DAY_NAMES,
   MONDAY_FIRST,
@@ -104,7 +105,7 @@ export function bookingRulesSummary(
 
 /** Today's date (YYYY-MM-DD) in `timeZone`. */
 export function todayIn(timeZone: string, now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+  return dayKey(now, timeZone);
 }
 
 export type MonthCell =
@@ -226,14 +227,12 @@ export function runsOf(days: readonly string[]): { start: string; end: string }[
   return runs;
 }
 
-/** "Mon, Oct 12" (Calendar v2 `short`), for a calendar date. */
+/**
+ * "Mon, Oct 12" (Calendar v2 `short`), for a calendar date: `dayLabel` read
+ * at noon UTC, so it never moves a day.
+ */
 export function shortDay(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  return dayLabel(`${iso}T12:00:00Z`, 'UTC');
 }
 
 /** "When will you be back?" choices (Calendar v2 `opts`). */

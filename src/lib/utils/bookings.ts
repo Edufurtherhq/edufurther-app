@@ -3,7 +3,14 @@
  * generated types. Everything here is decided from a `Booking` and `now`, so
  * the same rule can be tested directly and used in a row, a hero or a panel.
  */
-import { dayLabel, timeSpan } from '@/lib/utils/format';
+import {
+  calendarDaysBetween,
+  dayLabel,
+  formatShortDate,
+  minutesBetween,
+  timeSpan,
+} from '@/lib/utils/format';
+import { isRenderableZone } from '@/lib/utils/timezones';
 import { dayKey, hourIn } from '@/lib/utils/slots';
 import type { Booking, BookingStatus, BookingParty } from '@/types/booking';
 import { STATUS_WORDS as W } from '@/lib/copy/bookings';
@@ -247,7 +254,7 @@ export function nextSessionWhen(
     };
   // Counted in calendar days in the viewer's zone, not in 24-hour blocks:
   // on Saturday afternoon, a Monday session is "In 2 days", never "Tomorrow".
-  const days = daysBetween(now, new Date(b.startsAt), timeZone);
+  const days = calendarDaysBetween(now, b.startsAt, timeZone);
   if (days === 0)
     return {
       label: `Starts in ${Math.max(1, Math.round(ms / HOUR))} h`,
@@ -256,13 +263,6 @@ export function nextSessionWhen(
     };
   if (days === 1) return { label: 'Tomorrow', icon: 'event', live: false };
   return { label: `In ${days} days`, icon: 'event', live: false };
-}
-
-/** Whole calendar days from `a` to `b`, counted in `zone`. */
-export function daysBetween(a: Date, b: Date, zone: string): number {
-  const day = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(d);
-  const utc = (key: string) => Date.parse(`${key}T00:00:00Z`);
-  return Math.round((utc(day(b)) - utc(day(a))) / (24 * HOUR));
 }
 
 /**
@@ -447,21 +447,6 @@ export function timeRange(b: Pick<Booking, 'startsAt' | 'endsAt'>, timeZone: str
 }
 
 /**
- * Whether Intl will accept this zone. Another account's profile field reaches
- * us here, and `Intl.DateTimeFormat` throws a RangeError on anything that is
- * not a real IANA name — which would take the whole row down over one line of
- * nice-to-have context.
- */
-function isRenderableZone(zone: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: zone });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * A meeting link we are willing to send someone to. The join response is an
  * untyped object, and a `custom` venue is a mentor's own typed URL — someone
  * else's text on our page — so it gets the same check as a profile link
@@ -522,12 +507,7 @@ export function otherTimeLine(
  * badge alone, since everything there is within weeks.
  */
 export function fullDate(isoInstant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone,
-  }).format(new Date(isoInstant));
+  return formatShortDate(isoInstant, timeZone, { year: 'always' });
 }
 
 /** Nobody may cancel once the session is this close (product, 2026-10-02). */
@@ -543,7 +523,7 @@ const CANCEL_LOCK_MIN = 10;
 const FALLBACK_REFUND_HOURS = 12;
 
 function minutesUntil(b: Booking, now: Date): number {
-  return (new Date(b.startsAt).getTime() - now.getTime()) / 60_000;
+  return minutesBetween(now, b.startsAt);
 }
 
 /** The mentor may take a request that is still waiting. */

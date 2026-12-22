@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
 import { monthCells, monthStart, monthsBetween, type MonthCell } from '@/lib/utils/calendar';
+import { formatLongDay } from '@/lib/utils/format';
 import { addDays } from '@/lib/utils/slots';
 import { cx } from '@/lib/utils/cx';
 import styles from './MonthPicker.module.css';
@@ -83,12 +84,7 @@ const monthLabel = (month: string) =>
 
 const dayLabel = (c: Extract<MonthCell, { kind: 'day' }>, selectedLabel: string | null) =>
   [
-    new Date(`${c.iso}T12:00:00Z`).toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }),
+    formatLongDay(c.iso, { weekday: true }),
     c.selected && selectedLabel,
     c.booked && 'session booked',
     c.open && 'available',

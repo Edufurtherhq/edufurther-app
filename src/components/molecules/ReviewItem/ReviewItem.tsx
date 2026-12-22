@@ -3,6 +3,7 @@ import { Button } from '@/components/atoms/Button/Button';
 import { Star } from '@/components/atoms/Star/Star';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { cx } from '@/lib/utils/cx';
+import { formatShortDate } from '@/lib/utils/format';
 import type { Review } from '@/types/mentor';
 import styles from './ReviewItem.module.css';
 
@@ -15,13 +16,6 @@ type ReviewItemProps = {
   /** Still editable: "Editable until 4:32 pm" + Edit, under the text (`r.canEdit`). */
   edit?: { until: string; onEdit: () => void };
 };
-
-const DATE = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 /** Mentor Profile.dc.html: one review in the Reviews tab. */
 export function ReviewItem({ review: r, redacted = false, mine = false, edit }: ReviewItemProps) {
@@ -40,7 +34,7 @@ export function ReviewItem({ review: r, redacted = false, mine = false, edit }: 
             ))}
           </span>
           <time className={styles.meta} dateTime={r.createdAt}>
-            {DATE.format(new Date(r.createdAt))}
+            {formatShortDate(r.createdAt, 'UTC', { year: 'always' })}
           </time>
         </div>
       </div>

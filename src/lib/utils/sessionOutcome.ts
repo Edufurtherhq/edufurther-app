@@ -2,6 +2,7 @@ import type { Booking } from '@/types/booking';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { MISSED_WAIT_FALLBACK_MIN, OUTCOME_COPY as C } from '@/lib/copy/session';
 import { showedUp } from './bookings';
+import { minutesBetween } from './format';
 
 /**
  * Who missed a session that settled as missed, from the viewer's side. Read
@@ -38,9 +39,7 @@ export function missedTone(b: Booking): 'red' | 'green' | 'grey' {
  */
 export function missedWaitMin(b: Booking): number {
   if (!b.joinClosesAt) return MISSED_WAIT_FALLBACK_MIN;
-  const min = Math.round(
-    (new Date(b.joinClosesAt).getTime() - new Date(b.startsAt).getTime()) / 60_000,
-  );
+  const min = Math.round(minutesBetween(b.startsAt, b.joinClosesAt));
   // A window at or before the start, or one that doesn't parse, says nothing true.
   return Number.isFinite(min) && min > 0 ? min : MISSED_WAIT_FALLBACK_MIN;
 }

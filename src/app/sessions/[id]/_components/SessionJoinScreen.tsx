@@ -52,7 +52,7 @@ import { useBookingAnswers } from '@/lib/api/data/sessionAnswers';
 import { useSessionRoom } from '@/lib/api/data/sessionRoom';
 import { useViewer } from '@/lib/api/data/viewer';
 import { canCancel } from '@/lib/utils/bookings';
-import { dayLabel, viewerZone } from '@/lib/utils/format';
+import { dayLabel, minutesBetween, viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import {
   ENTER_PARAM,
@@ -162,7 +162,7 @@ function spokenTrouble(trouble: Trouble, room: SessionRoom): string | null {
  * late is negative (backend decision, 10 Nov: its card reads "minutes before").
  */
 export const minutesBeforeStart = (startsAt: string, now = Date.now()) =>
-  Math.round((Date.parse(startsAt) - now) / 60_000);
+  Math.round(minutesBetween(now, startsAt));
 
 /** `/sessions/{id}` — Session Join.dc.html, `layout=lobby`. */
 export function SessionJoinScreen({ id }: { id: string }) {

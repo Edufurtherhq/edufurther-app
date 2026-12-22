@@ -5,6 +5,7 @@ import { usePendingBookings } from '@/lib/api/data/bookings';
 import type { MentorStage } from '@/lib/api/data/dashboard';
 import { useOpenTimesCount } from '@/lib/api/data/openTimes';
 import { HERO_COPY, STATUS_COPY } from '@/lib/copy/dashboard';
+import { formatShortDate } from '@/lib/utils/format';
 import type { Booking } from '@/types/booking';
 import type { AppError, Remote } from '@/types/mentor';
 import type { MoveKey } from '@/lib/utils/weekMoves';
@@ -62,11 +63,7 @@ export function NewMentorHero({
   const requests = pending.data ? pending.data.filter((b) => b.side === 'mentor').length : null;
 
   const listedValue = approvedAt
-    ? STATUS_COPY.listedSince(
-        new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone }).format(
-          new Date(approvedAt),
-        ),
-      )
+    ? STATUS_COPY.listedSince(formatShortDate(approvedAt, timeZone))
     : STATUS_COPY.listedNoDate;
 
   return (

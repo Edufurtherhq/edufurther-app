@@ -1,6 +1,8 @@
 import type { AdminMentorRow, MentorTab, ShowUpTier } from '@/lib/api/data/adminMentors';
 import { pauseReasonAdminLabel, type PauseReason } from '@/lib/copy/pauseReasons';
 import { todayIn } from '@/lib/utils/calendar';
+import { daysAgo } from '@/lib/utils/messageTime';
+import { norm } from '@/lib/utils/text';
 
 /**
  * Search, filters and sort for one loaded Mentors tab (Admin.dc.html
@@ -43,14 +45,6 @@ export function tabDate(tab: MentorTab, m: AdminMentorRow): string | null {
   return m.decidedAt;
 }
 
-const DAY = 86_400_000;
-const dayNumber = (ymd: string) => Date.parse(`${ymd}T00:00:00Z`) / DAY;
-
-/** Whole calendar days from the instant to today, in the viewer's zone. */
-export function daysAgo(iso: string, zone: string, now = new Date()): number {
-  return Math.round(dayNumber(todayIn(zone, now)) - dayNumber(todayIn(zone, new Date(iso))));
-}
-
 export function filtersActive(tab: MentorTab, f: MentorFilters): boolean {
   return (
     f.date !== 'all' ||
@@ -88,8 +82,8 @@ const showUpOk = (s: ShowUpFilter, m: AdminMentorRow) =>
   s === 'all' ? true : s === 'none' ? m.showUpTier === null : m.showUpTier === s;
 
 export function matchesSearch(m: AdminMentorRow, q: string): boolean {
-  const needle = q.trim().toLowerCase();
-  return !needle || m.name.toLowerCase().includes(needle) || m.email.toLowerCase().includes(needle);
+  const needle = norm(q.trim());
+  return !needle || norm(m.name).includes(needle) || norm(m.email).includes(needle);
 }
 
 /** The rows to show, in order. Search and filters run on the whole loaded tab. */

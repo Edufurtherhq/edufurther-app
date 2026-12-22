@@ -6,7 +6,7 @@ import { Chip } from '@/components/atoms/Chip/Chip';
 import { MonthPicker } from '@/components/molecules/MonthPicker/MonthPicker';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { todayIn } from '@/lib/utils/calendar';
-import { formatTime } from '@/lib/utils/format';
+import { formatLongDay, formatTime } from '@/lib/utils/format';
 import { dayKey, groupSlotsByDay } from '@/lib/utils/slots';
 import styles from './PickDayDialog.module.css';
 
@@ -25,13 +25,7 @@ type PickDayDialogProps = {
 };
 
 /** "Monday, Oct 12", for a calendar date (PRD fix 5: "Open on {Weekday, Mon D}"). */
-const dayHeading = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+const dayHeading = (iso: string) => formatLongDay(iso, { weekday: true, month: 'short' });
 
 /**
  * "Pick another day" (SuggestTime.dc.html `dayPicker`): a month calendar over

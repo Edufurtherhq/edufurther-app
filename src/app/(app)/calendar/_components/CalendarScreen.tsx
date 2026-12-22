@@ -56,7 +56,7 @@ import { supportMailto } from '@/lib/utils/mailto';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useOnline } from '@/lib/utils/useOnline';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
-import { zoneLabel } from '@/lib/utils/timezones';
+import { isRenderableZone, zoneLabel } from '@/lib/utils/timezones';
 import { lockedPageGate, memberGate, type MemberGateCopy } from '@/app/_shell/MentorGate';
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { useCalendarReconnect } from '@/app/_shell/useCalendarReconnect';
@@ -843,12 +843,6 @@ function Panel({ title, body, children }: { title: string; body: string; childre
 
 /** Today in the account's zone; a zone the browser can't read falls back to the hours' zone. */
 function safeToday(zone: string | undefined, fallback: string): string {
-  if (zone) {
-    try {
-      return todayIn(zone);
-    } catch {
-      // A legacy or unknown zone name: RangeError from Intl.
-    }
-  }
-  return todayIn(fallback);
+  // A legacy or unknown zone name would throw a RangeError from Intl.
+  return todayIn(zone && isRenderableZone(zone) ? zone : fallback);
 }
