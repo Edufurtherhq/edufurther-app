@@ -285,6 +285,34 @@ describe('the call page: why a call didn’t start', () => {
     expect(sentry).not.toHaveBeenCalled();
   });
 
+  it('a frame that never loads: after 30 s the call didn’t load, never stuck on Starting', async () => {
+    await started();
+    await act(() => vi.advanceTimersByTimeAsync(29_000));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Starting your call…' })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    const alert = screen.getByRole('alert');
+    expect(
+      within(alert).getByRole('heading', { name: 'The call didn’t load' }),
+    ).toBeInTheDocument();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(reports()).toEqual([{ outcome: 'load_failed', type: 'load_failed' }]);
+    expect(tracked).toHaveBeenCalledWith('session_call_load_timeout', { session_id: 'b1' });
+    // Daily stops trying behind the message.
+    expect(frame().destroy).toHaveBeenCalled();
+  });
+
+  it('a frame that loads in time is never timed out', async () => {
+    await started();
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
+    emit({ kind: 'loaded' });
+    emit({ kind: 'camera_started' });
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(reports()).toEqual([]);
+    expect(tracked).not.toHaveBeenCalledWith('session_call_load_timeout', expect.anything());
+  });
+
   it('no camera and no join 12 s after the frame loads: our message steps aside', async () => {
     await started();
     emit({ kind: 'loaded' });

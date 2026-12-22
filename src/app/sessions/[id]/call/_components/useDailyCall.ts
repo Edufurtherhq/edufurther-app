@@ -34,6 +34,14 @@ export const PERMISSION_DELAY_MS = 1000;
  */
 export const UNBLOCK_DELAY_MS = 12_000;
 
+/**
+ * How long the frame may take to load before we say the call didn't load.
+ * daily-js keeps trying its addresses for about two minutes on a blocked or
+ * very slow network; nobody should watch "Starting your call…" that long
+ * (staging QA, 22 Dec). Try again or Google Meet is the better offer by then.
+ */
+export const LOAD_TIMEOUT_MS = 30_000;
+
 /** What Sentry sees: the reason code only, never Daily's text. */
 class SessionCallError extends Error {
   constructor(reason: CallReason) {
@@ -105,6 +113,7 @@ export function useDailyCall({
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let unblock: ReturnType<typeof setTimeout> | undefined;
+    let loadTimer: ReturnType<typeof setTimeout> | undefined;
     const abort = new AbortController();
     // This attempt's own object: a late signal never reads the next attempt's.
     const s: Sent = { joined: false, failed: null, left: false, out: false };
@@ -113,6 +122,7 @@ export function useDailyCall({
     const stopTimers = () => {
       clearTimeout(timer);
       clearTimeout(unblock);
+      clearTimeout(loadTimer);
     };
 
     const dropFrame = () => {
@@ -255,6 +265,13 @@ export function useDailyCall({
         const f = api.create(parent);
         frame.current = f;
         f.on(onSignal);
+        // Never loaded in time: stop Daily's retries and say so. `loaded` clears it.
+        loadTimer = setTimeout(() => {
+          if (cancelled || s.failed || s.out || s.joined) return;
+          track('session_call_load_timeout', { session_id: sessionId });
+          fail('load_failed');
+          dropFrame();
+        }, LOAD_TIMEOUT_MS);
         f.join(token.roomUrl, token.token).catch(() => {
           if (!s.joined) fail('load_failed');
         });

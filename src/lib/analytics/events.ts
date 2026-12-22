@@ -124,6 +124,7 @@ export type AnalyticsEvents = {
   session_call_error: { session_id: string; type: CallReason };
   /** The call page: one of Daily's load attempts failed and it tried the next (not a failure). */
   session_call_load_retry: { session_id: string };
+  session_call_load_timeout: { session_id: string };
   /** The call page: no camera or join 12 s after the frame loaded, so our message stepped aside. */
   session_call_unblocked: { session_id: string };
 
