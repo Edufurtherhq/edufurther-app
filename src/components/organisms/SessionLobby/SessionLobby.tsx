@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
 import { followLinkProps, type FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
@@ -6,6 +6,7 @@ import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { AddToCalendarMenu } from '@/components/molecules/AddToCalendarMenu/AddToCalendarMenu';
 import { PresencePerson } from '@/components/molecules/PresencePerson/PresencePerson';
 import { SessionClock } from '@/components/molecules/SessionClock/SessionClock';
+import { SupportLine } from '@/components/molecules/SupportLine/SupportLine';
 import { TimezonePicker } from '@/components/molecules/TimezonePicker/TimezonePicker';
 import {
   SessionStatusPill,
@@ -21,7 +22,7 @@ export type LobbyPerson = {
   person: BookingParty;
   name: string;
   presence: string;
-  tone: 'here' | 'joined' | 'absent' | 'away';
+  tone: ComponentProps<typeof PresencePerson>['tone'];
 };
 
 export type LobbyLink = {
@@ -42,7 +43,8 @@ export type LobbyJoin =
   | (FollowLink & {
       enabled: true;
       label: string;
-      hint: string;
+      /** None under Try again (decision 392): the line under it says the rest. */
+      hint?: string;
     });
 
 type SessionLobbyProps = {
@@ -50,15 +52,22 @@ type SessionLobbyProps = {
    * The hero's ground: white before the door opens, blue once it has, green
    * while running and once completed; for a missed session, the outcome's own.
    */
-  ground: 'white' | 'blue' | 'green' | 'red' | 'grey';
-  status: { tone: SessionStatusTone; label: string; live?: boolean };
+  ground: 'white' | 'blue' | 'green' | 'red' | 'grey' | 'yellow';
+  status: { tone: SessionStatusTone; label: string; live?: boolean; onTint?: boolean };
   /** "1:1 call with Gbenga Ogundipe". */
   title: string;
   /** "Mon, Sep 28 · 6:00 – 6:30 pm · EduFurther video". */
   meta: string;
   /** The time zone switcher under the date line: every time on the page follows it. */
   zone?: { value: string; onChange: (zone: string) => void; deviceZone: string };
-  clock: { label: string; value: string } | null;
+  clock: ComponentProps<typeof SessionClock> | null;
+  /**
+   * In the clock's place: the call didn't open for the viewer (decision 392,
+   * Session Join.dc.html `showTroubleHead`): an alert with what to do.
+   */
+  troubleHead?: { title: string; body: string };
+  /** Under Join and its hint: another way in (Move to Google Meet, or Try again), on a divider. */
+  quiet?: ComponentProps<typeof SupportLine>;
   /** Always you first, then the other person (lobbyModel): the Message button goes on `them`. */
   people: [you: LobbyPerson, them: LobbyPerson];
   /** Join and the line under it. Absent once nobody can join. */
@@ -98,6 +107,8 @@ export function SessionLobby({
   notice,
   onMessage,
   actions,
+  troubleHead,
+  quiet,
 }: SessionLobbyProps) {
   // Join can vanish under someone's focus (the window shuts, or the session
   // ends and settles, on a clock tick). Removing a focused element sends focus
@@ -146,6 +157,14 @@ export function SessionLobby({
       </div>
 
       {clock && <SessionClock {...clock} />}
+      {troubleHead && (
+        // Not an alert: it arrives holding its text, so the page's LiveRegion says it.
+        <div className={styles.trouble}>
+          <Icon name="error" size={36} className={styles.troubleIcon} />
+          <h2 className={styles.troubleTitle}>{troubleHead.title}</h2>
+          <span className={styles.troubleBody}>{troubleHead.body}</span>
+        </div>
+      )}
 
       <div className={styles.people}>
         {people.map((p, i) => (
@@ -166,7 +185,7 @@ export function SessionLobby({
       {join && (
         <div
           ref={joinRef}
-          className={styles.join}
+          className={cx(styles.join, troubleHead && styles.troubleJoin)}
           onFocus={() => (joinHadFocus.current = true)}
           onBlur={() => (joinHadFocus.current = false)}
         >
@@ -182,7 +201,8 @@ export function SessionLobby({
               {join.label}
             </Button>
           )}
-          <span className={styles.hint}>{join.hint}</span>
+          {join.hint && <span className={styles.hint}>{join.hint}</span>}
+          {quiet && <SupportLine variant="stacked" {...quiet} />}
         </div>
       )}
       {!join && actions && <div className={styles.join}>{actions}</div>}

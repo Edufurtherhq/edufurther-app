@@ -16,12 +16,9 @@ import { BOUNCE_MS } from './useJoinBounce';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
-// The installed iPhone app, where a Meet join opens in this window (ADR 0013).
-const standalone = vi.hoisted(() => ({ safari: false }));
-vi.mock('@/lib/utils/standalone', async (orig) => ({
-  ...(await orig<typeof import('@/lib/utils/standalone')>()),
-  canHandOffToSafari: () => standalone.safari,
-}));
+vi.mock('@/lib/utils/standalone', async (orig) =>
+  (await import('./sessionJoin.harness')).mocks.standalone(await orig()),
+);
 
 // The setup lock's flags, switchable per test (lockedPage.harness).
 vi.mock('@/lib/config/auth', async (orig) =>
@@ -76,7 +73,6 @@ function show(state: DocumentVisibilityState) {
   document.dispatchEvent(new Event('visibilitychange'));
 }
 beforeEach(() => {
-  standalone.safari = false;
   visibility = 'visible';
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
 });
@@ -194,7 +190,7 @@ describe('Join’s tab came straight back', () => {
   });
 
   it('the installed iPhone app’s Meet join (this window already) is never watched', () => {
-    standalone.safari = true;
+    h.safari = true;
     h.room = remote(sessionRoom({}, {}, 'google_meet'));
     renderAt('16:56:00');
     const join = screen.getByRole('link', { name: 'Join on Google Meet' });

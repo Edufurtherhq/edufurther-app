@@ -1,63 +1,79 @@
 import { isPreviewing } from '@/lib/api/data/previewStore';
 
 /**
- * How many times `/enter` has come back with "no way in" (`?enter=nolink`)
- * for one session, on this device.
+ * How many times something went wrong getting into one session's call, on this
+ * device, by kind. The one counter for the join page:
  *
- * Why it's stored: each nolink lands in a new tab (Join opens one), so a count
- * kept in page state never reaches 2. localStorage, not sessionStorage: a
- * `noopener` tab doesn't inherit sessionStorage. A count and a time only, no
- * personal data, keyed by the session's opaque id; gone after NOLINK_TTL_MS.
- * It goes after NOLINK_TTL_MS or when the session ends (clearNolinks).
- * Storage that is missing or throws (a private window, blocked site data)
- * reads as 0 and writes nothing.
+ * - `nolink`: `/enter` came back with "no way in" (`?enter=nolink`). Each
+ *   lands in a new tab (Join opens one), so a count kept in page state never
+ *   reaches 2.
+ * - `trouble`: Try again pressed while the call wasn't opening for this
+ *   person (`entry_trouble`, decision 392). Two, still with the trouble, and
+ *   the page offers Google Meet first.
+ *
+ * localStorage, not sessionStorage: a `noopener` tab doesn't inherit
+ * sessionStorage. A count and a time only, no personal data, keyed by kind and
+ * the session's opaque id; gone after ENTRY_COUNT_TTL_MS or when cleared (the
+ * session ends, or the trouble clears). Storage that is missing or throws (a
+ * private window, blocked site data) reads as 0 and writes nothing.
  */
-export const NOLINK_TTL_MS = 15 * 60_000;
+export const ENTRY_COUNT_TTL_MS = 15 * 60_000;
 
-const keyFor = (sessionId: string) => `ef-join-nolink:${sessionId}`;
+export type EntryCountKind = 'nolink' | 'trouble';
+const KINDS: readonly EntryCountKind[] = ['nolink', 'trouble'];
+
+const keyFor = (kind: EntryCountKind, sessionId: string) => `ef-join-${kind}:${sessionId}`;
 
 type Entry = { n: number; at: number };
 
-function read(sessionId: string, now: number): Entry | null {
+function read(kind: EntryCountKind, sessionId: string, now: number): Entry | null {
   try {
-    const raw = window.localStorage.getItem(keyFor(sessionId));
+    const key = keyFor(kind, sessionId);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return null;
     const e = JSON.parse(raw) as Partial<Entry>;
-    if (!Number.isInteger(e.n) || (e.n as number) < 0 || !Number.isFinite(e.at)) return null;
+    const valid = Number.isInteger(e.n) && (e.n as number) >= 0 && Number.isFinite(e.at);
     // Older than the window: a different attempt, so it no longer counts.
-    if (now - (e.at as number) > NOLINK_TTL_MS || (e.at as number) > now) return null;
-    return e as Entry;
+    if (valid && now - (e.at as number) <= ENTRY_COUNT_TTL_MS && (e.at as number) <= now) {
+      return e as Entry;
+    }
+    // Stale or unreadable: gone, so the device keeps nothing that no longer counts.
+    window.localStorage.removeItem(key);
+    return null;
   } catch {
     return null;
   }
 }
 
-/** The nolinks counted so far (0 when none, stale, or storage is blocked). */
-export function nolinkCount(sessionId: string, now = Date.now()): number {
-  return read(sessionId, now)?.n ?? 0;
+/** The count so far (0 when none, stale, or storage is blocked). */
+export function entryCount(kind: EntryCountKind, sessionId: string, now = Date.now()): number {
+  return read(kind, sessionId, now)?.n ?? 0;
 }
 
-/** One more nolink. A stale or unreadable entry is overwritten from 1. */
-export function recordNolink(sessionId: string, now = Date.now()): void {
+/** One more. A stale or unreadable entry is overwritten from 1. */
+export function recordEntry(kind: EntryCountKind, sessionId: string, now = Date.now()): void {
   // Preview as user: an admin's device keeps nothing for the previewed person.
   if (isPreviewing()) return;
   try {
-    const n = nolinkCount(sessionId, now) + 1;
-    window.localStorage.setItem(keyFor(sessionId), JSON.stringify({ n, at: now }));
+    const n = entryCount(kind, sessionId, now) + 1;
+    window.localStorage.setItem(keyFor(kind, sessionId), JSON.stringify({ n, at: now }));
   } catch {
     // Storage refused: the count stays 0, as if never stored.
   }
 }
 
 /**
- * The session is over: nothing left to count. Otherwise the count only
- * expires with NOLINK_TTL_MS. Never on a press that seemed to work: a nolink
- * keeps its new tab on our page, so the tab that pressed sees no return.
+ * Nothing left to count: the session is over (every kind), or the trouble has
+ * cleared (`trouble`). Otherwise a count only expires with
+ * ENTRY_COUNT_TTL_MS. A nolink is never cleared on a press that seemed to
+ * work: it keeps its new tab on our page, so the tab that pressed sees no return.
  */
-export function clearNolinks(sessionId: string): void {
-  try {
-    window.localStorage.removeItem(keyFor(sessionId));
-  } catch {
-    // Nothing stored, or storage refused: nothing to clear.
+export function clearEntries(sessionId: string, kind?: EntryCountKind): void {
+  for (const k of kind ? [kind] : KINDS) {
+    try {
+      window.localStorage.removeItem(keyFor(k, sessionId));
+    } catch {
+      // Nothing stored, or storage refused: nothing to clear.
+    }
   }
 }

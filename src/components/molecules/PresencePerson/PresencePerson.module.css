@@ -1,4 +1,29 @@
-/* Session Join.dc.html lobby person. */
+/* Session Join.dc.html lobby person. Each tone sets the ring and the ink
+   (and the dot where it differs from the ink); one rule each reads them. */
+.person,
+.row {
+  --presence-ring: var(--ink-200);
+  --presence-ink: var(--ink-600);
+}
+.away {
+  --presence-dot: var(--ink-300);
+}
+.green {
+  --presence-ring: var(--green-700);
+  --presence-ink: var(--green-700);
+}
+/* Recorded as not joining (Session Join.dc.html's completed and missed rings). */
+.absent {
+  --presence-ring: var(--red-500);
+  --presence-ink: var(--red-700);
+  --presence-dot: var(--red-500);
+}
+/* The call isn't opening for them (Session Join.dc.html `trouble`). */
+.trouble {
+  --presence-ring: var(--warning-subtle-ring);
+  --presence-ink: var(--warning-text);
+}
+
 .person {
   width: 140px;
   display: flex;
@@ -13,12 +38,7 @@
   border-radius: var(--radius-full);
   box-shadow:
     0 0 0 3px var(--white),
-    0 0 0 5px var(--ink-200);
-}
-.green .ring {
-  box-shadow:
-    0 0 0 3px var(--white),
-    0 0 0 5px var(--green-700);
+    0 0 0 5px var(--presence-ring);
 }
 
 /* In the call right now: the design's efPulseRing around the ring, its rgba
@@ -63,33 +83,14 @@
   gap: var(--space-1);
   font-size: var(--text-p-xs);
   font-weight: var(--weight-semibold);
-  color: var(--ink-600);
-}
-.green .presence {
-  color: var(--green-700);
+  color: var(--presence-ink);
 }
 .dot {
   width: 8px;
   height: 8px;
   flex: none;
   border-radius: var(--radius-full);
-  background: var(--ink-300);
-}
-.green .dot {
-  background: var(--green-700);
-}
-
-/* Recorded as not joining (Session Join.dc.html's completed and missed rings). */
-.absent .ring {
-  box-shadow:
-    0 0 0 3px var(--white),
-    0 0 0 5px var(--red-500);
-}
-.absent .presence {
-  color: var(--red-700);
-}
-.absent .dot {
-  background: var(--red-500);
+  background: var(--presence-dot, var(--presence-ink));
 }
 
 /* `layout="row"`: the call panel's "In this call" (Session Join.dc.html `callPeople`). */

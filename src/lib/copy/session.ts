@@ -9,6 +9,8 @@ import type { MissedReasonCode } from '@/lib/api/data/missedReason';
 import type { SupportPerson } from '@/lib/utils/mailto';
 
 export const LOBBY_COPY = {
+  /** Someone not in the call; the call page says "Not here yet" (CALL_COPY.panel.notYet). */
+  notInCall: 'Not in the call yet',
   /** Under the locked Join button. */
   joinLockedHint: (min: number) => `The button becomes active ${min} minutes before the start.`,
   /** Join again, for someone who has been in. */
@@ -346,7 +348,8 @@ export const TROUBLE_COPY = {
   },
   /** Moving while the other person is in the EduFurther call. */
   confirm: {
-    title: 'Move to Google Meet in a new tab?',
+    /** `sameWindow`: the installed iPhone app, where it opens in this window. */
+    title: (sameWindow: boolean) => (sameWindow ? `${MOVE}?` : `${MOVE} in a new tab?`),
     body: (first: string) =>
       `${first} is in the EduFurther call now. If you move, we’ll ask ${first} to join you on Google Meet.`,
     /** The session page's safe choice. */

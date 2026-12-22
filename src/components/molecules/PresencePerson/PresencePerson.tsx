@@ -14,9 +14,10 @@ type PresencePersonProps = {
    * `here`: in the call right now (green ring with the design's pulse; live
    * presence, backend #394). `joined`: has been in the call (green ring, no
    * pulse: the design's completed ring). `absent`: recorded as not joining (red
-   * ring). `away`: grey.
+   * ring). `away`: grey. `trouble`: the call isn't opening for them (decision
+   * 392; Session Join.dc.html `trouble`): the warning ink and ring.
    */
-  tone: 'here' | 'joined' | 'absent' | 'away';
+  tone: 'here' | 'joined' | 'absent' | 'away' | 'trouble';
   /** "Message {First}" under the other person (theirs only), opening SendMessage. */
   message?: { label: string; onClick: () => void };
   /** On a tinted ground: the Message button darkens to keep 4.5:1 (Button `onTint`). */
