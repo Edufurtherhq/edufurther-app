@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import type { Booking } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
+import { firstNameOf } from '@/lib/utils/person';
 import { useNewMentee } from './useNewMentee';
 
 const remote = <T,>(data: T | null, over: Partial<Remote<T>> = {}): Remote<T> => ({
@@ -37,7 +38,7 @@ vi.mock('@/lib/api/data/settings', () => ({
 }));
 
 const row = (id: string, name: string, startsAt: string, side: 'mentee' | 'mentor' = 'mentee') =>
-  ({ id, side, startsAt, other: { name } }) as unknown as Booking;
+  ({ id, side, startsAt, other: { name, firstName: firstNameOf(name) } }) as unknown as Booking;
 
 const goals = (status: 'ready' | 'loading' | 'error' = 'ready') =>
   ({

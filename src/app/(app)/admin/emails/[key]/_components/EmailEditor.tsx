@@ -25,6 +25,7 @@ import { EMAIL_EDITOR as C, EMAIL_STATUS, goesTo } from '@/lib/copy/adminEmails'
 import { ApiError, isProblem } from '@/lib/api/data/errors';
 import { LINE_LIMITS, VARIANT_CASES, type LineKey } from '@/lib/utils/emailLines';
 import { timeAgo } from '@/lib/utils/format';
+import { firstNameOf } from '@/lib/utils/person';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { EmailPreview } from './EmailPreview';
@@ -222,7 +223,7 @@ export function EmailEditor({ email, known, save, saving, onReload }: Props) {
                 ? C.conflict(
                     conflict.updatedByName,
                     timeAgo(conflict.updatedAt),
-                    conflict.updatedByName.trim().split(/\s+/)[0]!,
+                    firstNameOf(conflict.updatedByName),
                   )
                 : C.conflictUnknown(timeAgo(conflict.updatedAt))}
             </span>

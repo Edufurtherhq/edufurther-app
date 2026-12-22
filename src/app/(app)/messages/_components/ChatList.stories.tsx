@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
+import { firstNameOf, nameInitials } from '@/lib/utils/person';
 import type { ChatPerson, ChatRow } from '@/types/messages';
 import { ChatList, ChatListSkeleton } from './ChatList';
 import { rowView } from './chatRows';
@@ -9,11 +10,8 @@ const ago = (min: number) => new Date(NOW.getTime() - min * 60_000).toISOString(
 const who = (id: string, name: string, institution: string): ChatPerson => ({
   id,
   name,
-  firstName: name.split(' ')[0]!,
-  initials: name
-    .split(' ')
-    .map((w) => w[0])
-    .join(''),
+  firstName: firstNameOf(name),
+  initials: nameInitials(name),
   avatarUrl: null,
   avatarFocus: null,
   cover: 'sky',

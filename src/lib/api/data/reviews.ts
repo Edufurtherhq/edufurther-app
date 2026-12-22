@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { DELETED_NAME } from '@/lib/copy/bookings';
 import { personInitials, shortName } from '@/lib/utils/person';
 import type { AppError, Review, ReviewPrompt } from '@/types/mentor';
 import { ApiError, apiError, normaliseError } from './errors';
@@ -29,7 +30,7 @@ export function toReview(r: MentorReviewRead, guest = false): Review {
   const deleted = r.author_deleted || !first;
   return {
     id: r.id,
-    author: deleted ? 'Deleted user' : shortName(first, last),
+    author: deleted ? DELETED_NAME : shortName(first, last),
     initials: deleted ? '' : personInitials(first, last),
     institution: deleted ? null : r.author_institution?.trim() || null,
     createdAt: r.created_at,

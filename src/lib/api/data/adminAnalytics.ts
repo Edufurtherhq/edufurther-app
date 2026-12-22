@@ -3,6 +3,7 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { windowKey, windowParams, type AnalyticsWindow, type Metric } from '@/lib/utils/analytics';
 import { UNNAMED_MENTOR } from '@/lib/copy/adminAnalytics';
+import { fullName } from '@/lib/utils/person';
 import { ApiError, apiError, isProblem, retryOnce } from './errors';
 import { keys } from './keys';
 import { api } from './http';
@@ -296,7 +297,7 @@ export const toSessions = (w: WireSessions): Sessions => ({
     w.least_reliable?.map((r) => ({
       mentorId: r.mentor_id,
       // No name on file isn't a deleted account: the drawer says which it is.
-      name: [r.first_name?.trim(), r.last_name?.trim()].filter(Boolean).join(' ') || UNNAMED_MENTOR,
+      name: fullName(r.first_name, r.last_name) || UNNAMED_MENTOR,
       score: r.score,
       kept: r.kept,
       missed: r.missed,

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import { MENTOR_EXPERTISE_COPY, MENTOR_PROFILE_COPY } from '@/lib/copy/mentorSettings';
 import { tidyName } from '@/lib/utils/name';
+import { fullName } from '@/lib/utils/person';
 import { HEADLINE_MAX } from '@/lib/utils/profileLimits';
 import type { MentorProfileValues } from '@/types/mentorSettings';
 import type { MentorProfile } from '@/types/mentor';
@@ -29,7 +30,7 @@ export function headlineProblem(saved: string, now: string): HeadlineProblem | n
 /** The form's values from the owner's own profile read, plus the gender /me holds. */
 export function toMentorProfileValues(p: MentorProfile, gender: string): MentorProfileValues {
   return {
-    name: [p.names.first, p.names.last].filter(Boolean).join(' '),
+    name: fullName(p.names.first, p.names.last),
     headline: p.headline ?? '',
     about: p.about ?? '',
     aboutDrafted: p.aboutDrafted,

@@ -13,7 +13,7 @@ import { DELETED_NAME } from '@/lib/copy/bookings';
 import { entryWording, type CreditKind, type CreditLogType } from '@/lib/copy/adminCredits';
 import { coverKey, type CoverKey } from '@/lib/utils/cover';
 import { resetsOnFor } from '@/lib/utils/credits';
-import { personCover, personInitials } from '@/lib/utils/person';
+import { fullName, personCover, personInitials } from '@/lib/utils/person';
 import { useDebouncedValue } from '@/lib/utils/useDebouncedValue';
 import { keyForAttempt } from './attempt';
 import { toCredits } from './credits';
@@ -63,9 +63,6 @@ export type CreditEntry = {
   what: string;
   by: string;
 };
-
-const fullName = (first?: string | null, last?: string | null) =>
-  [first?.trim(), last?.trim()].filter(Boolean).join(' ');
 
 export function toMenteeBalance(c: Schemas['CreditsRead'], now = new Date()): MenteeBalance {
   const credits = toCredits(c);

@@ -11,8 +11,6 @@ import {
   upcomingOnClock,
   wantsLapsed,
 } from '@/lib/utils/bookings';
-import { coverKey } from '@/lib/utils/cover';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
 import { dayKey } from '@/lib/utils/slots';
 import type { Booking, BookingParty, BookingSide, BookingStatus } from '@/types/booking';
 import type { AppError, Remote } from '@/types/mentor';
@@ -22,6 +20,7 @@ import { remote } from './remote';
 import { keys } from './keys';
 import { isStaleCursor } from './loadMore';
 import { sessionKey, useSession } from './session';
+import { toPersonFace } from './personFace';
 import { DELETED_NAME } from '@/lib/copy/bookings';
 
 type SessionRead = components['schemas']['SessionRead'];
@@ -63,25 +62,11 @@ export function toApiStatuses(statuses: readonly BookingStatus[]): ApiStatus[] {
 export { DELETED_NAME };
 
 export function toParty(p: PartyRead): BookingParty {
-  const first = (!p.deleted && p.first_name?.trim()) || '';
-  const last = (!p.deleted && p.last_name?.trim()) || '';
-  const name = [first, last].filter(Boolean).join(' ');
   return {
-    id: p.id,
-    // A deleted account keeps its row — the session still happened — but loses
-    // its name, as the reviews list already does.
-    name: p.deleted || !name ? DELETED_NAME : name,
-    // A live account with only a surname keeps it: the row says "Waiting for
-    // Okafor to confirm", not "Waiting for Deleted user".
-    firstName: p.deleted ? DELETED_NAME : first || name || DELETED_NAME,
-    initials: p.deleted ? '' : personInitials(first, last),
-    avatarUrl: p.deleted ? null : (p.avatar_url ?? null),
-    avatarFocus: p.deleted ? null : clampFocus(p.avatar_focus),
+    // Name, initials, photo and colour, blanked on a deleted account (one mapper with chats).
+    ...toPersonFace(p),
     deleted: p.deleted ?? false,
     timeZone: p.deleted ? null : (p.timezone ?? null),
-    // Their chosen cover (backend #511), else the one their id gives.
-    // Redacted with the rest for a deleted account: the id's colour, never their chosen one.
-    cover: personCover(p.id, coverKey(p.deleted ? null : p.cover_color)),
     // Redacted here like the name and the avatar, not merely expected to
     // arrive null: every other identifying field on a deleted account is
     // dropped locally rather than trusted to the server.

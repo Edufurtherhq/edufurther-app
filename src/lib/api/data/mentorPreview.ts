@@ -1,6 +1,6 @@
 import type { components } from '@/lib/api/generated/schema';
 import { coverKey, type CoverKey } from '@/lib/utils/cover';
-import { personCover, personInitials } from '@/lib/utils/person';
+import { fullName, personCover, personInitials } from '@/lib/utils/person';
 import { publicPhoto } from '@/lib/utils/publicPhoto';
 import { serverRead } from './serverBackend';
 
@@ -45,7 +45,7 @@ export function toMentorPreview(
 ): MentorPreview | null {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ');
+  const name = fullName(first, last);
   if (!name) return null;
   return {
     id: r.id,

@@ -13,7 +13,7 @@ import { VoteButton } from '@/components/molecules/VoteButton/VoteButton';
 import { COMMENT_MAX, COMMENT_MIN } from '@/lib/api/data/helpRequests';
 import { REQUESTS_COPY, REQUEST_DETAIL_COPY as C } from '@/lib/copy/helpRequests';
 import { formatShortDate } from '@/lib/utils/format';
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import type { FeatureRequestDetail } from '@/types/help';
 import styles from './FeatureRequests.module.css';
 
@@ -142,12 +142,7 @@ export function RequestDetailView({
           <ul className={styles.commentList}>
             {comments.map((c) => (
               <li key={c.id} className={styles.comment}>
-                <Avatar
-                  size="sm"
-                  initials={personInitials(...splitName(c.author))}
-                  tone="plain"
-                  alt=""
-                />
+                <Avatar size="sm" initials={nameInitials(c.author)} tone="plain" alt="" />
                 <div className={styles.commentBody}>
                   <span className={styles.commentHead}>
                     <span className={styles.author}>{c.author}</span>
@@ -166,12 +161,6 @@ export function RequestDetailView({
       </section>
     </article>
   );
-}
-
-/** "Kemi O." → ["Kemi", "O."], for the initials. */
-function splitName(name: string): [string, string] {
-  const [first = '', ...rest] = name.trim().split(/\s+/);
-  return [first, rest.join(' ')];
 }
 
 function AddComment({

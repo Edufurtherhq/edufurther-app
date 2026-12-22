@@ -1,4 +1,5 @@
 import 'server-only';
+import { fullName } from '@/lib/utils/person';
 import { mockOrigin, serverClient } from './serverBackend';
 
 /** A server call made while the member waits on a write: short. */
@@ -23,10 +24,7 @@ export async function fetchMemberName(accessToken: string | null): Promise<strin
       cache: 'no-store',
       signal: client.signal(),
     });
-    const name = [data?.first_name, data?.last_name]
-      .map((n) => n?.trim() ?? '')
-      .filter(Boolean)
-      .join(' ');
+    const name = fullName(data?.first_name, data?.last_name);
     return name || null;
   } catch {
     return null;

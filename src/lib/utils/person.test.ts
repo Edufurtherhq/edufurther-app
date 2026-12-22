@@ -1,5 +1,80 @@
 import { coverFor } from './cover';
-import { clampFocus, focusVars, personCover, personInitials, shortName } from './person';
+import {
+  clampFocus,
+  firstNameOf,
+  focusVars,
+  fullName,
+  nameInitials,
+  nameShort,
+  personCover,
+  personInitials,
+  shortName,
+} from './person';
+
+describe('fullName', () => {
+  it('joins first and last with one space', () => {
+    expect(fullName('Kemi', 'Okafor')).toBe('Kemi Okafor');
+  });
+  it('trims each part, so no double or trailing space', () => {
+    expect(fullName('  Kemi ', ' Okafor  ')).toBe('Kemi Okafor');
+    expect(fullName('Kemi ', ' ')).toBe('Kemi');
+  });
+  it('drops an empty or missing part', () => {
+    expect(fullName('', 'Okafor')).toBe('Okafor');
+    expect(fullName('Kemi', null)).toBe('Kemi');
+    expect(fullName(undefined, 'Okafor')).toBe('Okafor');
+  });
+  it('both empty: an empty string', () => {
+    expect(fullName('', '')).toBe('');
+    expect(fullName('  ', null)).toBe('');
+    expect(fullName(null, undefined)).toBe('');
+  });
+});
+
+describe('nameInitials', () => {
+  it('first word and the rest, as a saved name splits', () => {
+    expect(nameInitials('Kemi Okafor')).toBe('KO');
+    expect(nameInitials('Chiamaka Ngozi Obi')).toBe('CN');
+    expect(nameInitials('Kemi O.')).toBe('KO');
+  });
+  it('matches personInitials on the saved first and last names', () => {
+    expect(nameInitials('  chiamaka   ngozi obi ')).toBe(personInitials('Chiamaka', 'Ngozi Obi'));
+  });
+  it('one word: its letter; blank: the fallback, else empty', () => {
+    expect(nameInitials('Kemi')).toBe('K');
+    expect(nameInitials('  ', 'ada@x.test')).toBe('A');
+    expect(nameInitials(null)).toBe('');
+  });
+});
+
+describe('nameShort', () => {
+  it('first word, then the first letter of the rest, as saved names shorten', () => {
+    expect(nameShort('Kemi Okafor')).toBe('Kemi O.');
+    expect(nameShort('Kemi Ngozi Okafor')).toBe('Kemi N.');
+    expect(nameShort('  kemi   okafor ')).toBe('kemi O.');
+  });
+  it('one word: that word; blank or missing: empty', () => {
+    expect(nameShort('Kemi')).toBe('Kemi');
+    expect(nameShort('   ')).toBe('');
+    expect(nameShort(null)).toBe('');
+  });
+});
+
+describe('firstNameOf', () => {
+  it('the first word of a full name', () => {
+    expect(firstNameOf('Kemi Okafor')).toBe('Kemi');
+    expect(firstNameOf('Chiamaka Ngozi Obi')).toBe('Chiamaka');
+  });
+  it('ignores outer and repeated spaces', () => {
+    expect(firstNameOf('  Kemi   Okafor ')).toBe('Kemi');
+  });
+  it('one word: that word; blank or missing: empty', () => {
+    expect(firstNameOf('Kemi')).toBe('Kemi');
+    expect(firstNameOf('   ')).toBe('');
+    expect(firstNameOf('')).toBe('');
+    expect(firstNameOf(null)).toBe('');
+  });
+});
 
 describe('personInitials', () => {
   it('first and last: two letters, upper case', () => {

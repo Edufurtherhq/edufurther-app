@@ -1,4 +1,5 @@
 import { supportEmail } from '@/lib/config/support';
+import { firstNameOf } from './person';
 
 /** A mail to support, with the subject and body prefilled when given. */
 export function supportMailto(subject?: string, body?: string): string {
@@ -20,7 +21,7 @@ export function supportHref(
   request: { subject: (name: string) => string; body: (p: SupportPerson) => string },
 ): string {
   const name = p.name.trim() || p.email;
-  const firstName = name.split(/\s+/)[0] ?? name;
+  const firstName = firstNameOf(name) || name;
   return supportMailto(
     request.subject(name),
     request.body({ name, firstName, email: p.email, mentor: p.mentor }),

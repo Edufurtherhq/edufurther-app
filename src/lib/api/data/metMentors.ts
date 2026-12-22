@@ -10,7 +10,7 @@ import { keys } from './keys';
 import { bookableMentor } from '@/lib/utils/bookableMentor';
 import { coverKey } from '@/lib/utils/cover';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
+import { clampFocus, firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
 import { sessionKey, useSession } from './session';
 
 /**
@@ -55,12 +55,12 @@ type MetMentorRead = components['schemas']['MetMentorRead'];
 export function toMetMentor(r: MetMentorRead): MetMentor {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ') || 'Your mentor';
+  const name = fullName(first, last) || 'Your mentor';
   return {
     id: r.id,
     slug: r.slug ?? null,
     name,
-    firstName: first || name.split(' ')[0] || name,
+    firstName: first || firstNameOf(name) || name,
     initials: personInitials(first, last, name),
     // Their chosen cover (backend #511), else the one their id gives.
     cover: personCover(r.id, coverKey(r.cover_color)),

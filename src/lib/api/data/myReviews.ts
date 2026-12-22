@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { DELETED_NAME } from '@/lib/copy/bookings';
 import { shortName } from '@/lib/utils/person';
 import type { Remote } from '@/types/mentor';
 import { apiError, normaliseError, retryOnce } from './errors';
@@ -31,7 +32,7 @@ const MAX_PAGES = 25;
 function quoteBy(r: OwnReviewRead): string {
   const first = r.author_first_name?.trim() || '';
   const deleted = r.author_deleted || !first;
-  const name = deleted ? 'Deleted user' : shortName(first, r.author_last_initial);
+  const name = deleted ? DELETED_NAME : shortName(first, r.author_last_initial);
   const topic = r.session_type?.name ? ` · ${r.session_type.name}` : '';
   return `${name}${topic}`;
 }

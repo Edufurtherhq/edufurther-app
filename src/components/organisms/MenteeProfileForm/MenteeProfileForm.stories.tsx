@@ -1,4 +1,4 @@
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
@@ -54,8 +54,7 @@ const FILLED: MenteeProfileValues = {
 
 const photo = (name: string) => ({
   person: {
-    initials:
-      personInitials(name.trim().split(/\s+/)[0], name.trim().split(/\s+/).slice(1).at(-1)) || '?',
+    initials: nameInitials(name) || '?',
     cover: 'sky' as const,
     src: null,
   },
