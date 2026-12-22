@@ -1,19 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import {
   useCalendarConnection,
   useDisconnectCalendar,
   useStartCalendarConnect,
 } from './calendarConnection';
+import { queryWrapper } from '@/test-utils/query';
 
 const { get, del } = vi.hoisted(() => ({ get: vi.fn(), del: vi.fn() }));
 vi.mock('./http', () => ({ api: { GET: get, DELETE: del } }));
 
-function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 const ok = (data: unknown) => ({ data, error: undefined, response: { ok: true, status: 200 } });
 

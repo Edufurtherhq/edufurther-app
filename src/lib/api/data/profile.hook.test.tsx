@@ -1,6 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...a: unknown[]) => GET(...a) } }));
@@ -11,9 +10,7 @@ vi.mock('./session', () => ({
 
 const { useMentorProfile, useMentorTopics, useOwnMentorProfile } = await import('./profile');
 
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-);
+const wrapper = queryWrapper();
 
 beforeEach(() => {
   GET.mockReset();

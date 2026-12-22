@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { GOALS_COPY } from '@/lib/copy/settings';
 import type { MenteeGoalValues } from '@/types/settings';
 import { goalsBody, toGoalValues, useSaveGoals, type GoalsRead } from './goals';
 import { keys } from './keys';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const calls: { method: string; path: string; body: unknown }[] = [];
 let failPut = false;
@@ -131,11 +130,9 @@ describe('goalsBody', () => {
 
 describe('useSaveGoals', () => {
   const setup = () => {
-    const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const qc = testQueryClient();
     const spy = vi.spyOn(qc, 'invalidateQueries');
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useSaveGoals('u1'), { wrapper });
     return { result, spy };
   };

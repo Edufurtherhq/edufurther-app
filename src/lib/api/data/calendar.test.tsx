@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { onlineManager } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { blockedDaysOf, fetchBookedSessions, planBlockSave, useSaveBlockedDays } from './calendar';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const DELETE = vi.fn();
@@ -184,9 +184,7 @@ describe('planBlockSave', () => {
 
 describe('useSaveBlockedDays', () => {
   const reply = (status: number) => Promise.resolve({ response: new Response(null, { status }) });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper();
   const split = {
     exceptions: [
       {
@@ -250,12 +248,10 @@ describe('useSaveBlockedDays', () => {
   it('refreshes bookability: the own lists, the cards and the booking modal', async () => {
     DELETE.mockImplementation(() => reply(204));
     POST.mockImplementation(() => reply(201));
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useSaveBlockedDays('m1'), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     await result.current.save(split);
     const hit = invalidate.mock.calls.map((c) => JSON.stringify(c[0]!.queryKey));

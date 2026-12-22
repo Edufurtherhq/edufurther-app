@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import {
   clipLength,
@@ -27,6 +25,7 @@ import type { components } from '@/lib/api/generated/schema';
 
 type WireAdminThankYouVideo = components['schemas']['AdminThankYouVideoRead'];
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -68,10 +67,8 @@ const wire = (over: Partial<WireAdminThankYouVideo> = {}): WireAdminThankYouVide
 });
 
 function setup() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const qc = testQueryClient();
+  const wrapper = queryWrapper(qc);
   return { qc, wrapper };
 }
 

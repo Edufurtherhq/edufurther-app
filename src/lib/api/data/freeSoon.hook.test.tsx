@@ -1,6 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { queryWrapper } from '@/test-utils/query';
 
 const get = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...a: unknown[]) => get(...a) } }));
@@ -12,10 +11,7 @@ vi.mock('./session', () => ({
 
 const { FREE_SOON, useMentorsFreeSoon } = await import('./freeSoon');
 
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 const row = (n: number) => ({
   id: `m${n}`,

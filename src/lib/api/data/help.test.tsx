@@ -1,6 +1,4 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
 import {
   useFeatureRequest,
   useFeatureRequests,
@@ -9,13 +7,11 @@ import {
   useHelpSearch,
   useWhatsNew,
 } from './help';
+import { queryWrapper } from '@/test-utils/query';
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 const urls = () => fetchMock.mock.calls.map(([u]) => String(u));

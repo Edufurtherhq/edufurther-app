@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { userRead } from './_test/meEntry';
 import type { UserRead } from './me';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 /**
  * The one GET /me (me.ts): every reader of it on Home and Settings, mounted
@@ -84,12 +83,8 @@ const goal = (field: string) =>
   }) as unknown as UserRead['goal'];
 
 function setup() {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
-  });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const qc = testQueryClient({ queries: { retryDelay: 0 } });
+  const wrapper = queryWrapper(qc);
   const hook = renderHook(
     () => ({
       viewer: useViewer(),
@@ -133,9 +128,7 @@ describe('the one /me', () => {
     const { qc, result } = setup();
     await waitFor(() => expect(result.current.goals.status).toBe('ready'));
     expect(meReads()).toBe(1);
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const status = renderHook(() => useApplicationStatus('u1'), { wrapper });
     // The cached /me (from earlier in the visit) isn't taken as the answer.
     expect(status.result.current.fresh).toBe(false);

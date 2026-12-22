@@ -1,7 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
 import { SECURITY_COPY } from '@/lib/copy/settings';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const user = vi.fn();
 vi.mock('./auth', () => ({ signedInUser: () => user() }));
@@ -10,10 +9,7 @@ vi.mock('./http', () => ({ api: { DELETE: (...a: unknown[]) => del(...a) } }));
 
 const { useDeleteAccount, useLoginProvider } = await import('./account');
 
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 describe('useLoginProvider', () => {
   it('reads Google from the session', async () => {
@@ -23,10 +19,8 @@ describe('useLoginProvider', () => {
   });
 
   it('signed out or unreadable: the email code, and not cached (asked again next time)', async () => {
-    const qc = new QueryClient();
-    const own = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const qc = testQueryClient();
+    const own = queryWrapper(qc);
     user.mockRejectedValueOnce(new Error('network'));
     const first = renderHook(() => useLoginProvider('u1'), { wrapper: own });
     await waitFor(() => expect(first.result.current.provider).toBe('email'));

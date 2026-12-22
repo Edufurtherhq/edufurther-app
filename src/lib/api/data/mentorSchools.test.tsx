@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { toSchoolNames, useMentorSchools } from './mentorSchools';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const get = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...a: unknown[]) => get(...a) } }));
@@ -13,13 +13,11 @@ const resp = (status: number, data: unknown) => ({
 });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 beforeEach(() => {
   get.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = testQueryClient();
 });
 
 describe('toSchoolNames', () => {

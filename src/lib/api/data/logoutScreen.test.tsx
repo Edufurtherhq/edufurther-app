@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import type { SessionState } from '@/lib/vendor/supabase/browser';
+import { queryWrapper } from '@/test-utils/query';
 
 // The real session store and the real Logout; only the SDK and the page load
 // are stand-ins. Regression (product, 2026-10-01): the page redrew signed out
@@ -50,10 +50,11 @@ function Screen() {
     </>
   );
 }
+const Query = queryWrapper();
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={new QueryClient()}>
+  <Query>
     <SessionHintProvider hint={{ status: 'present', userId: 'u1' }}>{children}</SessionHintProvider>
-  </QueryClientProvider>
+  </Query>
 );
 
 describe('Logout on a signed-in screen', () => {

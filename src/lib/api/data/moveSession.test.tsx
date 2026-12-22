@@ -1,11 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import { ApiError } from './errors';
 import { keys } from './keys';
 import { moveError, useMoveSession, type MoveRequest } from './moveSession';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 // Mocked at the client's edge (`./http`), as the other data-layer suites do:
 // the move is one request, so its path, key and body are the assertions.
@@ -41,11 +40,9 @@ const booking = sampleBookingFor({
 const req: MoveRequest = { booking, startsAt: NEW_TIME, message: 'See you then.' };
 
 function setup() {
-  const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const qc = testQueryClient();
   const invalidate = vi.spyOn(qc, 'invalidateQueries');
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(qc);
   return { ...renderHook(() => useMoveSession(), { wrapper }), invalidate };
 }
 

@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { keys } from './keys';
 import { cachedMe, type UserRead } from './me';
@@ -13,6 +11,7 @@ import {
   useSaveMentorStep,
   useSubmitMentorApplication,
 } from './mentorApplication';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -100,10 +99,7 @@ const savedEntry = (id: string) => ({
   is_most_recent: true,
 });
 
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 beforeEach(() => {
   levels = { status: 'ready', levels: [{ id: 'dl-bachelors', code: 'bachelors' }] };
@@ -216,13 +212,11 @@ describe('useSaveMentorStep: hours', () => {
   });
 
   it('the time zone saved with the hours is in the one /me at once, and /me is read again', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const qc = testQueryClient();
     seedMe(qc, 'auth-1', meEntry({ timezone: 'UTC' }));
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useSaveMentorStep('u1'), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     await result.current.save('hours', answers({ timeZone: 'Africa/Lagos' }), state);
     expect(PATCH).toHaveBeenCalledWith('/api/v1/users/{user_id}/profile', {
@@ -334,7 +328,7 @@ describe('useSubmitMentorApplication', () => {
     POST.mockImplementation(() =>
       ok(200, { submitted_at: '2026-10-18T10:00:00Z', approval_status: 'pending' }),
     );
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const qc = testQueryClient();
     seedMe(
       qc,
       'auth-1',
@@ -348,9 +342,7 @@ describe('useSubmitMentorApplication', () => {
     expect(toMentorApplication(cachedMe(qc)!).stage).toBe('unsubmitted');
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useSubmitMentorApplication(), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     await result.current.submit();
     expect(cachedMe(qc)!.mentor_profile!.submitted_at).toBe('2026-10-18T10:00:00Z');

@@ -1,13 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import {
-  focusManager,
-  onlineManager,
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { focusManager, onlineManager, useQuery } from '@tanstack/react-query';
 import { addSeenHere, seenHere, SEEN_HERE_KEY } from '@/lib/utils/seenHere';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const order: string[] = [];
 const endSessionHere = vi.fn();
@@ -42,10 +36,7 @@ vi.mock('./preview', () => ({
 const { useSignOut, useSignOutHere, markAccountDeleted, takeAccountDeleted } =
   await import('./auth');
 
-const withClient = (qc = new QueryClient()) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-  };
+const withClient = (qc = testQueryClient()) => queryWrapper(qc);
 
 describe('useSignOut (Logout)', () => {
   beforeEach(() => {
@@ -117,7 +108,7 @@ describe('useSignOut (Logout)', () => {
       window.addEventListener('online', l);
       return () => window.removeEventListener('online', l);
     });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const me = vi.fn(async () => ({ id: 'u1' }));
     const { result } = renderHook(
       () => {
@@ -164,11 +155,9 @@ describe('the deleted-account flag (one-shot, this tab)', () => {
 
 describe('useSignOutHere (sign out, stay on the sign-in screen)', () => {
   function setup() {
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     qc.setQueryData(['viewer'], { id: 'u1' });
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useSignOutHere(), { wrapper });
     return { qc, result };
   }

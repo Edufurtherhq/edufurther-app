@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
+import { queryWrapper } from '@/test-utils/query';
 
 // The dev mock viewer (NEXT_PUBLIC_MOCK_VIEWER) follows Preview as user, as the real /me does.
 const h = vi.hoisted(() => ({ pathname: '/admin/mentors' }));
@@ -9,9 +8,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => h.pathname }));
 vi.mock('./http', () => ({ api: { GET: vi.fn() } }));
 const { useViewer } = await import('./viewer');
 
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_MOCK_VIEWER', 'mentee');
