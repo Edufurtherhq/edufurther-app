@@ -3,6 +3,7 @@ import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
 import { RadioCards } from '@/components/molecules/RadioCards/RadioCards';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
 import { zoneLabel } from '@/lib/utils/timezones';
 import { BookingRulesRows } from '@/components/organisms/BookingRulesRows/BookingRulesRows';
@@ -166,7 +167,7 @@ export function SchedulingStep({
           </div>
         </div>
       )}
-      {errors.rules && <p className={styles.fieldError}>{errors.rules}</p>}
+      {errors.rules && <FieldError>{errors.rules}</FieldError>}
 
       <div className={styles.sectionRuled}>
         <span className={styles.sectionTitle}>{RULES_COPY.hoursTitle}</span>
@@ -225,7 +226,7 @@ export function SchedulingStep({
             />
           </div>
         )}
-        {errors.hours && <p className={styles.fieldError}>{errors.hours}</p>}
+        {errors.hours && <FieldError>{errors.hours}</FieldError>}
       </div>
 
       {/* Both modes: "Use my defaults" covers the rules, not where the call happens.
@@ -259,11 +260,7 @@ export function SchedulingStep({
             }))}
           />
         </div>
-        {errors.venue && (
-          <p id={`${videoId}-error`} className={styles.fieldError}>
-            {errors.venue}
-          </p>
-        )}
+        {errors.venue && <FieldError id={`${videoId}-error`}>{errors.venue}</FieldError>}
         {/* As the rules and hours rows say theirs: always mounted and live, so the
             words are announced when the read fails after the step is open. */}
         <p className={videoFailed ? styles.videoFailed : 'sr-only'}>

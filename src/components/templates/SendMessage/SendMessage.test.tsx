@@ -145,6 +145,17 @@ describe('SendMessage: one file', () => {
     expect(screen.getByRole('button', { name: 'Attach a file' })).toHaveFocus();
   });
 
+  it('a failed send and a refused file: one alert each, never two for one error', () => {
+    view({
+      failure: 'Not sent. Check your connection and try again.',
+      fileError: 'That file is over 5 MB. Choose a smaller one.',
+    });
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0]).toHaveTextContent('Not sent. Check your connection and try again.');
+    expect(alerts[1]).toHaveTextContent('That file is over 5 MB. Choose a smaller one.');
+  });
+
   it('a refused file says why', () => {
     view({ fileError: 'That file is over 5 MB. Choose a smaller one.' });
     expect(screen.getByRole('alert')).toHaveTextContent(

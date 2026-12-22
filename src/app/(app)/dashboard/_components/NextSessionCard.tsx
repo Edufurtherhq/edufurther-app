@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- static decorative SVG; next/image adds nothing for vector art */
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { DateChip } from '@/components/molecules/DateChip/DateChip';
 import { DashboardNextSession } from '@/components/organisms/DashboardNextSession/DashboardNextSession';
@@ -11,6 +11,7 @@ import type { Booking } from '@/types/booking';
 import type { AppError } from '@/types/mentor';
 import { cx } from '@/lib/utils/cx';
 import styles from './NextSessionCard.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type NextSessionCardProps = {
   isLoading: boolean;
@@ -121,11 +122,13 @@ export function NextSessionCard({
           </div>
         </div>
       ) : error ? (
-        <div className={styles.state} role="alert">
-          <p className={styles.stateText}>We couldn’t load your next session.</p>
-          <Button variant="secondary-outlined" size="small" onClick={onRetry}>
-            Try again
-          </Button>
+        <div className={styles.state}>
+          <LoadError
+            compact
+            title="We couldn’t load your next session."
+            retryLabel="Try again"
+            onRetry={onRetry}
+          />
         </div>
       ) : booking ? (
         <SessionRow booking={booking} timeZone={timeZone} now={now} note={note} hero={hero} />

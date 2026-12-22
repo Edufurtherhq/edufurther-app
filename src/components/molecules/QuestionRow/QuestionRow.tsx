@@ -4,6 +4,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import styles from './QuestionRow.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type QuestionRowProps = {
   /** 1-based position mentees see. */
@@ -93,12 +94,7 @@ export function QuestionRow({
             <span>{note}</span>
           </span>
         )}
-        {error && (
-          <span className={styles.error}>
-            <Icon name="error" size={14} />
-            {error}
-          </span>
-        )}
+        {error && <FieldError>{error}</FieldError>}
       </div>
       {onUp && (
         <IconButton

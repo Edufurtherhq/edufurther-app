@@ -7,6 +7,7 @@ import { SwitchRow } from '@/components/molecules/SwitchRow/SwitchRow';
 import { COVER_KEYS, coverVars, type CoverKey } from '@/lib/utils/cover';
 import { cx } from '@/lib/utils/cx';
 import styles from './CoverPicker.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type CoverSaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -246,11 +247,7 @@ export function CoverPicker(props: CoverPickerProps) {
                   ? 'Remove image'
                   : 'Upload an image instead'}
           </button>
-          {props.imageError && (
-            <p id={imageErrorId} role="alert" className={styles.error}>
-              {props.imageError}
-            </p>
-          )}
+          {props.imageError && <FieldError id={imageErrorId}>{props.imageError}</FieldError>}
           <HiddenFileInput
             ref={fileRef}
             accept={props.accept}

@@ -60,11 +60,6 @@
   flex-wrap: wrap;
   padding: var(--space-4) var(--space-5);
 }
-.stateText {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  color: var(--text-secondary);
-}
 
 /* A loading line: the text's own line height, the bone beside its no-break space. */
 .boneLine {

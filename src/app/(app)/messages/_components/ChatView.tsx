@@ -5,7 +5,6 @@ import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { HiddenInPreview } from '@/components/molecules/HiddenInPreview/HiddenInPreview';
 import { FileViewerLauncher } from '@/app/_shell/FileViewerLauncher';
 import { useAttachedFile } from '@/lib/api/data/attachedFile';
@@ -25,6 +24,7 @@ import { newDivider, newestTheirs, threadItems, type NewDivider } from './thread
 import { usePageVisible } from './usePageVisible';
 import composerStyles from './Composer.module.css';
 import styles from './Thread.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /**
  * The open chat's body: the thread and the composer (or the read-only line).
@@ -195,15 +195,12 @@ export function ChatView({
     if (thread.error.status === 404) return <GoneState />;
     return (
       <div className={styles.state}>
-        <EmptyState
+        <LoadError
           illustration="chat"
-          size={120}
+          headingLevel={2}
           title={CHAT_COPY.loadError}
-          actions={
-            <Button size="large" onClick={thread.retry}>
-              {CHAT_COPY.tryAgain}
-            </Button>
-          }
+          retryLabel={CHAT_COPY.tryAgain}
+          onRetry={thread.retry}
         />
       </div>
     );

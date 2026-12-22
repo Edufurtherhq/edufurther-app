@@ -7,7 +7,8 @@ import styles from './StateCard.module.css';
 type StateCardProps = {
   illustration: Illustration;
   title: string;
-  body: ReactNode;
+  /** The line under the title; a compact one-line failure has none. */
+  body?: ReactNode;
   /** 1 when it is the whole page (an email that failed to load). */
   headingLevel?: 1 | 2 | 3;
   /** In its own card, where the list was. */
@@ -22,6 +23,12 @@ type StateCardProps = {
    * a loading body the person is already looking at.
    */
   compact?: boolean;
+  /**
+   * Said as it appears (`role="alert"`), the name Notice uses: a failed read
+   * that replaces what the person was waiting for (Explore's matches). Defaults
+   * to `compact`; false when a live region on the page already says it.
+   */
+  live?: boolean;
 };
 
 /**
@@ -37,17 +44,20 @@ export function StateCard({
   radius = 'xl',
   actions,
   compact = false,
+  live = compact,
 }: StateCardProps) {
+  const role = live ? 'alert' : undefined;
   if (compact)
     return (
-      <div className={styles.compact} role="alert">
+      <div className={styles.compact} role={role}>
         <p className={styles.compactTitle}>{title}</p>
-        <p className={styles.compactBody}>{body}</p>
+        {body && <p className={styles.compactBody}>{body}</p>}
         {actions && <div className={styles.compactActions}>{actions}</div>}
       </div>
     );
   return (
     <div
+      role={role}
       className={cx(
         styles.state,
         framed && styles.framed,
@@ -77,7 +87,7 @@ type LoadErrorProps = Omit<StateCardProps, 'illustration' | 'actions'> & {
   illustration?: Illustration;
 };
 
-/** A read that failed, with Try again. One for every screen: admin lists, Help. */
+/** A read that failed, with Try again. One for every screen: admin lists, Help, Explore, Settings. */
 export function LoadError({
   retryLabel,
   onRetry,

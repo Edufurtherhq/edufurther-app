@@ -16,14 +16,6 @@
 .invalid {
   border-color: var(--border-danger);
 }
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-medium);
-  color: var(--text-danger);
-}
 .dragging {
   opacity: 0.5;
 }

@@ -6,6 +6,7 @@ import { Button } from '@/components/atoms/Button/Button';
 import { AiField, type AiChange, type AssistMode } from '@/components/molecules/AiField/AiField';
 import { ABOUT_MAX } from '@/lib/utils/profileLimits';
 import styles from './AboutEditor.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** What a writing-assist call gives back: the text, and the prompt it came from. */
 export type AboutAssist = (
@@ -118,11 +119,7 @@ export function AboutEditor({
         onBusyChange={setAssisting}
         onAiChange={onAiChange}
       />
-      {error && (
-        <p id={errorId} role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
       <div className={styles.actions}>
         <Button
           type="submit"

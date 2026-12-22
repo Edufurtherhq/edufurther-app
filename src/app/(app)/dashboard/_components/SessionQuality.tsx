@@ -17,6 +17,7 @@ import { useMyReviewQuote, type ReviewQuote } from '@/lib/api/data/myReviews';
 import { cx } from '@/lib/utils/cx';
 import styles from './SessionQuality.module.css';
 import { plural } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /** Default fetch window (days) when the dashboard doesn't sync one to the chart. */
 const WINDOW_DAYS = 90;
@@ -217,12 +218,14 @@ function Loading() {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <section className={styles.card} role="alert">
+    <section className={styles.card}>
       <h2 className={styles.title}>Session quality</h2>
-      <p className={styles.errorText}>We couldn’t load your session quality.</p>
-      <Button variant="secondary-outlined" size="small" onClick={onRetry}>
-        Try again
-      </Button>
+      <LoadError
+        compact
+        title="We couldn’t load your session quality."
+        retryLabel="Try again"
+        onRetry={onRetry}
+      />
     </section>
   );
 }

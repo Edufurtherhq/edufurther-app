@@ -56,6 +56,7 @@ import { supportMailto } from '@/lib/utils/mailto';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useOnline } from '@/lib/utils/useOnline';
 import { SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
 import { isRenderableZone, zoneLabel } from '@/lib/utils/timezones';
 import { lockedPageGate, memberGate, type MemberGateCopy } from '@/app/_shell/MentorGate';
@@ -392,26 +393,27 @@ export function CalendarScreen() {
     (!online && isMentor && loading && !ready)
   )
     panel = (
-      <Panel
-        title="We couldn’t load your calendar"
-        body={
-          !online ? 'You’re offline. Your hours will load when you’re back online.' : SERVER_FAILED
-        }
-      >
-        <Button
-          size="large"
-          busy={viewer.kind === 'error' && viewer.retrying}
-          onClick={() => {
+      <section className={styles.panel}>
+        <LoadError
+          illustration="calendar-grey"
+          headingLevel={2}
+          title="We couldn’t load your calendar"
+          body={
+            !online
+              ? 'You’re offline. Your hours will load when you’re back online.'
+              : SERVER_FAILED
+          }
+          retryLabel="Try again"
+          retrying={viewer.kind === 'error' && viewer.retrying}
+          onRetry={() => {
             if (viewer.kind === 'error') return viewer.retry();
             weekly.retry();
             defaults.retry();
             status.retry();
             own.retry();
           }}
-        >
-          Try again
-        </Button>
-      </Panel>
+        />
+      </section>
     );
 
   // The setup lock after the shared states (guest, a failed /me), before this
@@ -830,7 +832,7 @@ export function CalendarScreen() {
   );
 }
 
-/** Load failed / Guest: the grey calendar, the message and one action. */
+/** Guest: the grey calendar, the message and one action (a failed load is LoadError). */
 function Panel({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <section className={styles.panel}>

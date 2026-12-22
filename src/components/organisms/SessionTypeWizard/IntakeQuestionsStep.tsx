@@ -24,6 +24,7 @@ import {
   type QuestionKind,
 } from '@/lib/utils/sessionTypeDraft';
 import styles from './SessionTypeWizard.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export const KIND_ICON: Record<QuestionKind, IconName> = {
   free_text: 'short_text',
@@ -204,7 +205,7 @@ export function IntakeQuestionsStep({
         </ol>
       )}
       {qs.length === 0 && <span className={styles.noQuestions}>{QUESTIONS_COPY.none}</span>}
-      {errors.questions && <p className={styles.fieldError}>{errors.questions}</p>}
+      {errors.questions && <FieldError>{errors.questions}</FieldError>}
 
       {showEditor && (
         <div className={cx(styles.editor, editing !== null && styles.editorEditing)}>
@@ -260,9 +261,10 @@ export function IntakeQuestionsStep({
             }}
           />
           {questionErr && (
-            <p id={questionErrId} className={styles.fieldError}>
+            // Said by the step's live region (`said`), so not announced here too.
+            <FieldError id={questionErrId} live={false}>
               {questionErr}
-            </p>
+            </FieldError>
           )}
           {q.synced && (
             <p className={styles.syncedNote}>
@@ -289,9 +291,9 @@ export function IntakeQuestionsStep({
                 }}
               />
               {optionsErr && (
-                <p id={optionsErrId} className={styles.fieldError}>
+                <FieldError id={optionsErrId} live={false}>
                   {optionsErr}
-                </p>
+                </FieldError>
               )}
               <button
                 type="button"

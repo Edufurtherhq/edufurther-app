@@ -5,7 +5,6 @@ import { Button } from '@/components/atoms/Button/Button';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { IntegrationRow } from '@/components/molecules/IntegrationRow/IntegrationRow';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
@@ -35,6 +34,7 @@ import { IntegrationsSkeleton } from './IntegrationsSkeleton';
 import { useCalendarConnect } from '@/app/_shell/useCalendarConnect';
 import styles from './IntegrationsScreen.module.css';
 import { SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /** PROVISIONAL — Integrations.dc.html draws no gate (docs/handoff/integrations-design-request.md). */
 const INTEGRATIONS_GATE: MemberGateCopy = {
@@ -369,20 +369,18 @@ export function IntegrationsScreen() {
   // now, and one failing must not hide the other's working controls.
   else if (!video.data && (!calendar.data || calendar.error))
     content = (
-      <EmptyState
+      <LoadError
         illustration="subscriptions"
         headingLevel={2}
         title="We couldn’t load your integrations"
-        description={
+        body={
           !online
             ? 'You’re offline. Your integrations will load when you’re back online.'
             : SERVER_FAILED
         }
-        actions={
-          <Button size="large" busy={video.retrying} onClick={video.retry}>
-            Try again
-          </Button>
-        }
+        retryLabel="Try again"
+        onRetry={video.retry}
+        retrying={video.retrying}
       />
     );
   else

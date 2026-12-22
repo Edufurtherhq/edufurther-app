@@ -3,6 +3,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { cx } from '@/lib/utils/cx';
 import styles from './LanguagePicker.module.css';
 import { plural } from '@/lib/copy/common';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type LanguageOption = { id: string; label: string };
 
@@ -86,12 +87,7 @@ export function LanguagePicker({
           aria-invalid={!!error || undefined}
         />
       </div>
-      {error && (
-        <p id={`${id}-error`} className={styles.error}>
-          <Icon name="error" size={16} />
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
       <p role="status" className="sr-only">
         {announce}
       </p>

@@ -8,6 +8,7 @@ import { Select } from '@/components/atoms/Select/Select';
 import { SwitchRow } from '@/components/molecules/SwitchRow/SwitchRow';
 import { DURATIONS } from '@/lib/utils/sessionTypeDraft';
 import styles from './SessionTypeQuickEdit.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type QuickEditValues = { durationMin: number; visible: boolean };
 
@@ -91,9 +92,9 @@ export function SessionTypeQuickEdit({
           <Icon name="arrow_forward" size={16} />
         </Link>
       </div>
-      {/* Visual only: a region that arrives full is often not read out, so the
+      {/* Not announced: a region that arrives full is often not read out, so the
           page's always-present live region says it (Codex on PR 119). */}
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <FieldError live={false}>{error}</FieldError>}
       <div className={styles.actions}>
         <Button type="button" variant="secondary-outlined" size="large" onClick={onCancel}>
           Cancel

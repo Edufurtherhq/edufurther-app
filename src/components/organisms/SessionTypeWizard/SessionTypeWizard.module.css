@@ -87,7 +87,7 @@
 }
 
 /* Step 1's gaps, at the foot of the card (design `stepError`; actions top: no footer).
-   red-600 is the markup's, a step darker than the field errors' --text-danger. */
+   red-600 is the markup's, the same as FieldError's field lines. */
 .stepError {
   display: flex;
   align-items: center;
@@ -190,11 +190,6 @@
   font-size: var(--text-p-xs);
   line-height: var(--lh-p);
   color: var(--ink-500);
-}
-.fieldError {
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-medium);
-  color: var(--text-danger);
 }
 
 /* ---- step 2 ---- */

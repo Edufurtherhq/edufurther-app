@@ -19,13 +19,6 @@
   border-radius: var(--radius-md);
 }
 
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}
-
 .actions {
   display: flex;
   justify-content: flex-end;

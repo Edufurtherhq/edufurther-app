@@ -4,6 +4,7 @@ import { Textarea } from '@/components/atoms/Input/Input';
 import { ChoiceChips } from '@/components/molecules/ChoiceChips/ChoiceChips';
 import { reasonsFor } from '@/lib/utils/reasons';
 import styles from './ReasonField.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** The 2000 the contract allows. */
 export const REASON_MAX = 2000;
@@ -114,10 +115,12 @@ export function ReasonField({
       </span>
       {/* Before the chips, so a screen reader meets the problem on the way in
           rather than after choosing. */}
+      {/* Not an alert: the dialog moves focus to the first chip, and the group's
+          description already speaks it (an alert too would say it twice). */}
       {reasonBad && (
-        <p id={`${id}-reason-err`} className={styles.error}>
+        <FieldError id={`${id}-reason-err`} live={false}>
           {error.message}
-        </p>
+        </FieldError>
       )}
       <ChoiceChips
         label={label}
@@ -159,10 +162,11 @@ export function ReasonField({
           <label htmlFor={`${id}-note`} className={styles.label}>
             {custom ? custom.noteLabel : 'What happened?'}
           </label>
+          {/* Not an alert: focus goes to the box, whose description reads it. */}
           {noteBad && (
-            <p id={`${id}-note-err`} className={styles.error}>
+            <FieldError id={`${id}-note-err`} live={false}>
               {error.message}
-            </p>
+            </FieldError>
           )}
           <Textarea
             id={`${id}-note`}

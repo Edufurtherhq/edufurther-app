@@ -1,10 +1,9 @@
 import type { Ref } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/atoms/Badge/Badge';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { MatchReason } from '@/components/molecules/MatchReason/MatchReason';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { GUEST_COPY, MATCH_COPY } from '@/lib/copy/onboarding';
@@ -14,6 +13,7 @@ import type { MentorMatch } from '@/types/onboarding';
 import { MentorCard } from '../MentorCard/MentorCard';
 import { cx } from '@/lib/utils/cx';
 import styles from './MatchResults.module.css';
+import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
 
 export type MatchResultsProps = {
   matches: MentorMatch[];
@@ -119,21 +119,22 @@ export function MatchResults({ headingRef, ...p }: MatchResultsProps) {
           <MatchSkeleton />
         </div>
       ) : p.error ? (
-        <div role="alert" className={styles.error}>
-          <EmptyState
-            illustration="forms"
+        <div className={styles.state}>
+          <LoadError
+            live
+            headingLevel={2}
             title={MATCH_COPY.errorTitle}
-            description={MATCH_COPY.errorBody}
+            body={MATCH_COPY.errorBody}
+            retryLabel={MATCH_COPY.retry}
+            onRetry={p.onRetry}
           />
-          <Button size="medium" onClick={p.onRetry}>
-            {MATCH_COPY.retry}
-          </Button>
         </div>
       ) : matches.length === 0 ? (
-        <EmptyState
+        <StateCard
           illustration="team"
+          headingLevel={2}
           title={MATCH_COPY.emptyTitle}
-          description={MATCH_COPY.emptyBody}
+          body={MATCH_COPY.emptyBody}
           actions={
             <ButtonLink href={p.browseHref} size="large" prefetch={false}>
               {MATCH_COPY.emptyAction}

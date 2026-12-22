@@ -11,6 +11,7 @@ import { INTRO_ERRORS } from '@/lib/copy/profile';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import { HEADLINE_MAX, NAME_MAX } from '@/lib/utils/profileLimits';
 import styles from './IntroEditForm.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type IntroValues = { firstName: string; lastName: string; headline: string };
 export type IntroErrors = Partial<Record<keyof IntroValues | 'general', string>>;
@@ -134,11 +135,7 @@ export function IntroEditForm({
           )}
         </FormField>
       </div>
-      {errors.general && (
-        <p role="alert" className={styles.general}>
-          {errors.general}
-        </p>
-      )}
+      {errors.general && <FieldError>{errors.general}</FieldError>}
       <div className={styles.actions}>
         {/* Busy, not disabled: a disabled button drops the focus it has. */}
         <Button type="submit" size="medium" busy={saving}>

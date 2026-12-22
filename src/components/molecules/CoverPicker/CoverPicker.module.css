@@ -168,12 +168,6 @@
 .uploadIcon {
   color: var(--ink-600);
 }
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}
 .file {
   display: none;
 }

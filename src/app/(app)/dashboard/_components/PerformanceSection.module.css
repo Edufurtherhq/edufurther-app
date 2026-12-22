@@ -13,8 +13,3 @@
   font-weight: var(--weight-semibold);
   color: var(--ink-900);
 }
-.errorText {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  color: var(--text-secondary);
-}
