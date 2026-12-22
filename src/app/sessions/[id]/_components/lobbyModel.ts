@@ -116,6 +116,11 @@ export function standingLook(s: Standing, away: string, you = false): StandingLo
   return { words, tone: s };
 }
 
+/** Past the scheduled end, ruled on or not. */
+export function isOver(p: SessionPhase): boolean {
+  return p === 'settling' || p === 'completed' || p === 'missed';
+}
+
 /** Over and ruled on: the outcome block shows under the lobby. */
 export function isSettled(p: DrawnPhase): p is 'completed' | 'missed' {
   return p === 'completed' || p === 'missed';
@@ -131,6 +136,18 @@ const STATUS: Record<DrawnPhase, LobbyProps['status']> = {
   completed: { tone: 'neutral', label: 'Completed' },
   missed: { tone: 'red', label: 'Missed' },
 };
+
+/**
+ * The call page's pill (ADR 0016): the session page's own STATUS for the same
+ * phase, so both pages say the same thing at the same moment. Once the
+ * scheduled end has passed, rejoining may stay open for a grace
+ * (`call_grace_after_end_minutes`), and settled or not, the call page says
+ * "Ended" (owner, QA D2). Null for a status this page does not draw.
+ */
+export function callStatus(p: SessionPhase): LobbyProps['status'] | null {
+  if (!isDrawnPhase(p)) return null;
+  return isOver(p) ? STATUS.settling : STATUS[p];
+}
 
 const GROUND: Record<Exclude<DrawnPhase, 'missed'>, LobbyProps['ground']> = {
   upcoming: 'white',
@@ -397,6 +414,7 @@ export function lobbyModel({
   let troubleHead: LobbyProps['troubleHead'];
   let quiet: LobbyProps['quiet'];
   let clock = lobbyClock(b, phase, now);
+  const started = phase !== 'upcoming' && phase !== 'soon';
   if (trouble === 'mine' && move) {
     troubleHead = T.mine;
     join = { label: T.tryAgain, enabled: true, ...tryLink };
@@ -423,9 +441,13 @@ export function lobbyModel({
     // The hint is the one Google Meet's Join already has (the venue is Meet now).
     if (join?.enabled)
       join = { ...join, label: followLabel(join, providerJoin('google_meet').join) };
-    // The page keeps the time once the call has moved (Session Join.dc.html `trouble=moved`).
+    // The page keeps the time once the call has moved (Session Join.dc.html
+    // `trouble=moved`). Moved before the start, it is still the countdown, with
+    // why under it: never "In session 00:00" before the start (QA D6).
     const why = T.moved.why(movedWho, b.other.firstName);
-    clock = inSessionClock(b, now, T.moved.sub(minutesLeft(b, now), why));
+    clock = started
+      ? inSessionClock(b, now, T.moved.sub(minutesLeft(b, now), why))
+      : clock && { ...clock, sub: why };
   }
   const mine = isMine(trouble);
 
@@ -434,7 +456,7 @@ export function lobbyModel({
       ? 'yellow'
       : trouble === 'other'
         ? 'blue'
-        : trouble === 'moved'
+        : trouble === 'moved' && started
           ? 'green'
           : phase === 'missed'
             ? missedTone(b)

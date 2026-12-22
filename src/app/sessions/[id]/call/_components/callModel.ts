@@ -1,6 +1,10 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
-import { CALL_COPY, TROUBLE_COPY } from '@/lib/copy/session';
+import { CALL_COPY, minLeft, TROUBLE_COPY } from '@/lib/copy/session';
 import type { CallReason } from '@/types/sessionCall';
+import type { Booking } from '@/types/booking';
+import { formatTime } from '@/lib/utils/format';
+import { minutesLeft, type SessionPhase } from '@/lib/utils/sessionPhase';
+import { callStatus } from '../../_components/lobbyModel';
 import type { CallStage } from './useDailyCall';
 
 /** Our message over the call area (Session Join.dc.html `CM`), or none while Daily shows. */
@@ -89,4 +93,42 @@ export function callMessage(stage: CallStage, ctx: Ctx): CallMessageView | null 
     default:
       return null;
   }
+}
+
+/**
+ * The call's header, from the session's phase (QA D2, D3): the session page's
+ * own pill (`callStatus`), and the line beside it. Before the start, when it
+ * starts; while it runs, when it ends and the minutes left; after the end,
+ * that it ended and rejoining stays open a while (the backend's grace). `phone`:
+ * the shorter line under the other person's name.
+ */
+export type CallHeader = {
+  status: ReturnType<typeof callStatus>;
+  line: string;
+  phone: string;
+};
+
+export function callHeader(
+  b: Pick<Booking, 'startsAt' | 'endsAt'>,
+  phase: SessionPhase,
+  now: Date,
+  timeZone: string,
+): CallHeader {
+  const status = callStatus(phase);
+  // A status this page doesn't draw (canceled, pending): no claim about the time.
+  if (!status) return { status, line: '', phone: '' };
+  const H = CALL_COPY.header;
+  if (phase === 'upcoming' || phase === 'soon') {
+    const line = H.starts(formatTime(b.startsAt, timeZone));
+    return { status, line, phone: line };
+  }
+  if (phase === 'ongoing' || phase === 'closed') {
+    const left = minutesLeft(b, now);
+    return { status, line: H.ends(formatTime(b.endsAt, timeZone), left), phone: minLeft(left) };
+  }
+  return {
+    status,
+    line: H.ended(formatTime(b.endsAt, timeZone)),
+    phone: status.label,
+  };
 }
