@@ -208,8 +208,8 @@ export const RECONNECT_FAILURES = {
    */
   nothingConnected:
     'Nothing was reconnected. The window closed, or the calendar permission wasn’t ticked. Google asks for that on a separate step.',
-  // Not the house's "try again when you reconnect": on this screen "reconnect"
-  // means the calendar, so using it for the internet is genuinely ambiguous.
+  // The house line ends "…when you’re back online"; "reconnect" stays here
+  // because on this screen it means the calendar, never the internet.
   offline: 'You’re offline. Try reconnecting when you’re back online.',
   failed: 'We couldn’t start reconnecting. Try again in a moment.',
   /**

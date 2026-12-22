@@ -74,7 +74,7 @@ export const noticeLabel = (hours: number) => {
   if (hours >= 48 && hours % 24 === 0) return `${hours / 24} days`;
   // Judged on the shown number: 61 minutes reads "1 hour", not "1 hours".
   const n = Number(hours.toFixed(1));
-  return `${plural(n, 'hour')}`;
+  return plural(n, 'hour');
 };
 
 /** The summary's short notice: "24 hrs", "1 hr", "2 days". */

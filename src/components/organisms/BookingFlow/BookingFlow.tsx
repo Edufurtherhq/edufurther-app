@@ -36,6 +36,7 @@ import type { FirstReason, GuestSignIn } from './types';
 import styles from './BookingFlow.module.css';
 import { DEFAULT_HORIZON_DAYS } from '@/lib/utils/slots';
 import type { SlotsRead } from '@/lib/api/data/booking';
+import { plural } from '@/lib/copy/common';
 
 export type { FirstReason, GuestSignIn };
 
@@ -410,7 +411,7 @@ export function BookingFlow(p: BookingFlowProps) {
   const proof = p.ratingUnknown
     ? ''
     : m.reviewCount > 0 && m.rating !== null
-      ? `★ ${formatRating(m.rating)} (${m.reviewCount} ${m.reviewCount === 1 ? 'review' : 'reviews'})`
+      ? `★ ${formatRating(m.rating)} (${plural(m.reviewCount, 'review')})`
       : 'New to EduFurther';
   const mentorMeta = [m.degreeLine, m.institution, proof].filter(Boolean).join(' · ');
 

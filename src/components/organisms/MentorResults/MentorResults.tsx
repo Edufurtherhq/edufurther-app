@@ -78,7 +78,7 @@ export function MentorResults(p: MentorResultsProps) {
           description={
             offline
               ? // PROVISIONAL copy — offline with nothing cached is not designed.
-                'You’re offline. Your filters are saved, so try again when you reconnect.'
+                'You’re offline. Your filters are saved, so try again when you’re back online.'
               : 'Something went wrong on our side. Your filters are saved, so try again in a moment.'
           }
           actions={
@@ -153,7 +153,8 @@ export function MentorResults(p: MentorResultsProps) {
     <section aria-labelledby="results-count" className={styles.results}>
       {p.offline && (
         <Notice tone="neutral" icon="cloud_off" title="You’re offline.">
-          These are mentors from your last visit. Filters and booking come back when you reconnect.
+          These are mentors from your last visit. Filters and booking work again when you’re back
+          online.
         </Notice>
       )}
       {p.restarted && (

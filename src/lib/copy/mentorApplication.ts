@@ -1,6 +1,7 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { supportMailBody, supportMailto } from '@/lib/utils/mailto';
 import { APPLICATION_LOAD_COPY, ONBOARDING_FLOW_COPY } from './onboardingFlow';
+import { OFFLINE_RETRY } from './common';
 
 /**
  * /mentor-application, word for word from the Mentor Onboarding PRD ("Flow
@@ -73,7 +74,7 @@ export const CALENDAR_ROW_COPY = {
   blocked: 'Your browser blocked the pop-up. Allow pop-ups for EduFurther, then try again.',
   nothingConnected:
     'Nothing was connected. The window closed, or the calendar permission wasn’t ticked on Google’s second step.',
-  offline: 'You’re offline. Reconnect to the internet, then try again.',
+  offline: OFFLINE_RETRY,
   failed: 'We couldn’t start connecting. Try again in a moment.',
   unavailable: 'Connecting a calendar isn’t available yet.',
   checkFailed: 'We couldn’t check whether your calendar is connected.',

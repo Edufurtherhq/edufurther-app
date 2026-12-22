@@ -26,6 +26,7 @@ import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { loadZoneData, type ZoneData } from '@/lib/vendor/tz/zoneData';
 import styles from './TimezonePicker.module.css';
+import { pluralWord } from '@/lib/copy/common';
 
 export { zoneLabel };
 
@@ -116,7 +117,7 @@ export function TimezonePicker({
         .map((id) => rows.find((r) => r.id === id))
         .filter((r): r is ZoneRow => !!r);
   const head = needle
-    ? `${list.length}${list.length === MAX_RESULTS ? '+' : ''} result${list.length === 1 ? '' : 's'}`
+    ? `${list.length}${list.length === MAX_RESULTS ? '+' : ''} ${pluralWord(list.length, 'result')}`
     : 'Common zones · search for any city';
 
   const pick = (zone: string) => {

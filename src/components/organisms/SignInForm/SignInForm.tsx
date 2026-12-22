@@ -21,8 +21,9 @@ import { StartStep } from './StartStep';
 import { SuspendedStep } from './SuspendedStep';
 import type { CodeProblem, SignInMode, SignInRole, SignInStep, StartError } from './types';
 import styles from './SignInForm.module.css';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 
-const OFFLINE = 'You’re offline. Connect to the internet to get your code.';
+const OFFLINE = OFFLINE_RETRY;
 const noop = () => {};
 
 /**

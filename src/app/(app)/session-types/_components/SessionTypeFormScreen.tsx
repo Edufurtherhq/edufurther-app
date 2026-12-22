@@ -18,7 +18,7 @@ import {
   type Created,
 } from '@/lib/api/data/sessionTypes';
 import { useWeeklyHours } from '@/lib/api/data/weeklyHours';
-import { OFFLINE_RETRY } from '@/lib/copy/common';
+import { OFFLINE_RETRY, SERVER_FAILED } from '@/lib/copy/common';
 import { VIDEO_LABELS } from '@/lib/copy/integrations';
 import { LEAVE_COPY } from '@/lib/copy/leave';
 import { SESSIONS_COPY, WIZARD_COPY } from '@/lib/copy/sessionTypes';
@@ -195,11 +195,7 @@ export function SessionTypeFormScreen({
               size={120}
               headingLevel={1}
               title="We couldn’t load this form"
-              description={
-                topicsError.kind === 'offline'
-                  ? OFFLINE_RETRY
-                  : 'Something went wrong on our side. Try again in a moment.'
-              }
+              description={topicsError.kind === 'offline' ? OFFLINE_RETRY : SERVER_FAILED}
               actions={
                 <Button size="large" onClick={retryTopics}>
                   Try again

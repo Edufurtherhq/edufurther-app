@@ -63,7 +63,7 @@ export const UNLISTED_COPY = {
 
 /** Going busy or back while offline (PRD Calendar, Busy and back errors). */
 export const statusOffline = (pausing: boolean) =>
-  `You’re offline, so we couldn’t set you as ${pausing ? 'busy' : 'available'}. Try again when you reconnect.`;
+  `You’re offline, so we couldn’t set you as ${pausing ? 'busy' : 'available'}. Try again when you’re back online.`;
 
 /** Calendar v2 video row and picker (copy research: "Video for sessions: …"). */
 export const VIDEO_ROW_COPY = {

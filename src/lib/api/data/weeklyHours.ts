@@ -213,7 +213,7 @@ export function hoursError(none: boolean): AppError {
     kind: offline ? 'offline' : 'server',
     partial: !offline && !none,
     message: offline
-      ? 'You’re offline. Your hours didn’t save. Try again when you reconnect.'
+      ? 'You’re offline. Your hours didn’t save. Try again when you’re back online.'
       : none
         ? 'Your hours didn’t save. Try again in a moment.'
         : 'Some of your hours didn’t save. Check them, then try again.',

@@ -1,4 +1,5 @@
 import { plural, pluralWord } from './common';
+import { WRAP_PAGER_COPY } from './wrapPager';
 
 /**
  * The mentor's LinkedIn carousel (PRD 32, CarouselV2/V3.dc.html). Its pages
@@ -142,8 +143,8 @@ export const WRAP_BOARD_COPY = {
   saved: (n: number) => `Carousel saved · ${plural(n, 'page')}, 1080 × 1350 PDF`,
   downloadFailed: "Couldn't make the PDF. Try again.",
   howTo: 'On LinkedIn: Start a post → Add a document → upload the PDF → paste the text.',
-  prev: 'Previous page',
-  next: 'Next page',
+  prev: WRAP_PAGER_COPY.prev,
+  next: WRAP_PAGER_COPY.next,
   allPages: 'All pages',
   showPage: (n: number, label: string) => `Show page ${n}: ${label}`,
   postLabel: 'Post text · edit before posting',

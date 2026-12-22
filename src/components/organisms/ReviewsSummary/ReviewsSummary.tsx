@@ -6,6 +6,7 @@ import { Tag } from '@/components/atoms/Tag/Tag';
 import { formatRating } from '@/lib/utils/format';
 import type { ReviewAttribute, ReviewSummary } from '@/types/mentor';
 import styles from './ReviewsSummary.module.css';
+import { pluralWord } from '@/lib/copy/common';
 
 /** The design's order: the bars list them this way, and ties keep it. */
 const ATTRIBUTES: { key: ReviewAttribute; label: string; icon: IconName }[] = [
@@ -54,7 +55,7 @@ export function ReviewsSummary({ summary: s, firstName }: ReviewsSummaryProps) {
           </>
         )}
         <span className={styles.count}>
-          from {s.count} verified {s.count === 1 ? 'review' : 'reviews'}
+          from {s.count} verified {pluralWord(s.count, 'review')}
         </span>
       </div>
       <div className={styles.detail}>

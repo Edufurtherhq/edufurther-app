@@ -147,7 +147,8 @@ describe('useDisconnectCalendar', () => {
     del.mockRejectedValue(new TypeError('Failed to fetch'));
     const { result } = renderHook(() => useDisconnectCalendar('m1'), { wrapper });
     await expect(result.current.disconnect()).rejects.toMatchObject({
-      message: expect.stringContaining('offline'),
+      message:
+        'You’re offline, so we couldn’t disconnect Google Calendar. Try again when you’re back online.',
     });
   });
 });

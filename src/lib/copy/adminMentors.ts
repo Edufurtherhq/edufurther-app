@@ -6,9 +6,8 @@
  * case, no em dashes).
  */
 import type { MentorTab } from '@/lib/api/data/adminMentors';
-import { plural } from './common';
+import { CHECK_CONNECTION, plural } from './common';
 import { PAUSE_REASON_ADMIN_LABELS } from './pauseReasons';
-import { CHECK_CONNECTION } from './common';
 
 export const MENTOR_SEARCH = { label: 'Search mentors', placeholder: 'Search by name or email' };
 

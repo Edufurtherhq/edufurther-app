@@ -369,7 +369,7 @@ describe('CalendarScreen', () => {
     h.weekly = remote<WeeklyHours>(null, { isLoading: true });
     render(<CalendarScreen />);
     expect(
-      screen.getByText('You’re offline. Your hours will load when you reconnect.'),
+      screen.getByText('You’re offline. Your hours will load when you’re back online.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Loading your calendar' })).toBeNull();
     nav.mockRestore();
@@ -383,7 +383,7 @@ describe('CalendarScreen', () => {
     render(<CalendarScreen />);
     expect(screen.queryByText('We couldn’t load your calendar')).toBeNull();
     expect(
-      screen.queryByText('You’re offline. Your hours will load when you reconnect.'),
+      screen.queryByText('You’re offline. Your hours will load when you’re back online.'),
     ).toBeNull();
     nav.mockRestore();
   });

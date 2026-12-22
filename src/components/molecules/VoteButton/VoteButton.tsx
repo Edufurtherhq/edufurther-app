@@ -1,6 +1,7 @@
 import { cx } from '@/lib/utils/cx';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import styles from './VoteButton.module.css';
+import { plural } from '@/lib/copy/common';
 
 type VoteButtonProps = {
   /** The count, this member's vote included. */
@@ -15,7 +16,7 @@ type VoteButtonProps = {
   disabled?: boolean;
 };
 
-const votesLabel = (n: number) => (n === 1 ? '1 vote' : `${n} votes`);
+const votesLabel = (n: number) => plural(n, 'vote');
 
 /**
  * Feature requests.dc.html vote button: a toggle (aria-pressed) with the up

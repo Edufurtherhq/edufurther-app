@@ -47,7 +47,7 @@ function videoError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline, so we couldn’t save your video setting. Try again when you reconnect.'
+        ? 'You’re offline, so we couldn’t save your video setting. Try again when you’re back online.'
         : 'We couldn’t save your video setting. Try again.',
   };
 }

@@ -7,6 +7,7 @@ import { MonthPicker } from '@/components/molecules/MonthPicker/MonthPicker';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { shortDay } from '@/lib/utils/calendar';
 import styles from './BlockOutForm.module.css';
+import { plural } from '@/lib/copy/common';
 
 type BlockOutFormProps = {
   /** The picker's month changed: the page loads booked days that far. */
@@ -35,7 +36,7 @@ export function saveBlockLabel(initial: readonly string[], draft: readonly strin
   const added = draft.filter((d) => !initial.includes(d)).length;
   const removed = initial.filter((d) => !draft.includes(d)).length;
   if (!added && !removed) return 'Select dates to block';
-  if (added && !removed) return `Block ${added} date${added > 1 ? 's' : ''}`;
+  if (added && !removed) return `Block ${plural(added, 'date')}`;
   return 'Save blocked dates';
 }
 

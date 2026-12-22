@@ -59,7 +59,7 @@ function toEditError(error: unknown, body: unknown): EditError {
 /** The general line when the names saved but the headline didn't. */
 function partialCopy(general: string): string {
   return /offline/i.test(general)
-    ? 'Your name saved. The headline didn’t: you’re offline. Try again when you’re connected.'
+    ? 'Your name saved. The headline didn’t: you’re offline. Try again when you’re back online.'
     : 'Your name saved. The headline didn’t: try again.';
 }
 
