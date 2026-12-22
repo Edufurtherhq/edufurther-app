@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { MenteeProfileValues } from '@/types/settings';
 import { SAVE_COPY } from '@/lib/copy/settings';
-import { personInitials } from '@/lib/utils/person';
+import { fullName, personInitials } from '@/lib/utils/person';
 import { countriesQuery, type CatalogOption } from './catalog';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
@@ -47,7 +47,7 @@ export function toMenteeProfile(
   >,
   countries: CatalogOption[] = [],
 ): MenteeProfile {
-  const name = [me.first_name, me.last_name].filter(Boolean).join(' ').trim();
+  const name = fullName(me.first_name, me.last_name);
   const idOf = (code: string | undefined) =>
     (code && countries.find((c) => c.code === code)?.id) || '';
   const savedOriginId = idOf(me.profile?.origin_country?.code);

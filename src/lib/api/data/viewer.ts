@@ -9,7 +9,7 @@ import { isUnder, mentorStageOf, routeRole } from '@/lib/utils/access';
 import { coverKey } from '@/lib/utils/cover';
 import { readMockParam } from '@/lib/utils/mockViewerParam';
 import { useHydrated } from '@/lib/utils/useHydrated';
-import { clampFocus, personInitials } from '@/lib/utils/person';
+import { clampFocus, fullName as nameOf, personInitials } from '@/lib/utils/person';
 import { toCredits } from './credits';
 import {
   ACCOUNT_EXISTS,
@@ -30,10 +30,7 @@ import { previewStore } from './previewStore';
  */
 export function toViewer(me: UserRead): Extract<Viewer, { kind: 'member' }> {
   const name = me.first_name?.trim() || me.email.split('@')[0] || '';
-  const fullName = [me.first_name, me.last_name]
-    .map((p) => p?.trim())
-    .filter(Boolean)
-    .join(' ');
+  const fullName = nameOf(me.first_name, me.last_name);
   // A declined applicant who chose mentee is mentee-side: no mentor nav, badge or home.
   const mentor = me.mentor_profile && !menteeByChoice(me) ? me.mentor_profile : null;
   return {

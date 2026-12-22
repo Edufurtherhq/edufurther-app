@@ -12,6 +12,7 @@ import type { BookingHistoryResult } from '@/lib/api/data/bookings';
 import { resetReviewAndRebook } from '@/app/_sessions/reviewAndRebook.harness';
 import { cancelMoveMocks, resetCancelMove } from '@/app/_sessions/cancelMove.harness';
 import { accessFor } from '@/lib/utils/access';
+import { firstNameOf } from '@/lib/utils/person';
 import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import type { Booking, BookingAnswer, BookingParty } from '@/types/booking';
 import type { AppError, Remote, Viewer } from '@/types/mentor';
@@ -39,7 +40,7 @@ export const hist = (over: Partial<BookingHistoryResult> = {}): BookingHistoryRe
 export const NOW = new Date('2026-10-03T12:00:00Z');
 export const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 export const party = (name = 'Amara Okafor'): BookingParty =>
-  sampleParty({ id: 'p1', name, firstName: name.split(' ')[0]! });
+  sampleParty({ id: 'p1', name, firstName: firstNameOf(name) });
 
 export const booking = (over: Partial<Booking> = {}): Booking =>
   sampleBookingFor({

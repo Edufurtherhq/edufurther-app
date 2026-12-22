@@ -60,7 +60,6 @@ export const INTRO_ERRORS = {
 
 /** A mentor who can't be booked now: the profile, Explore, Similar mentors and Home all say it. */
 export const NOT_TAKING_TITLE = 'Not taking bookings';
-
 /**
  * How booking a session works (Mentor Profile.dc.html `cfLabel`, `cfAria`): the
  * label, then what it means, read after it by screen readers.

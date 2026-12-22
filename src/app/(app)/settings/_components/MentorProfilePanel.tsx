@@ -1,6 +1,6 @@
 'use client';
 
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import Link from 'next/link';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
@@ -212,9 +212,7 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
       return hit ? [{ id: hit.id, label: hit.label }] : [];
     });
     // The draft name, so the circle follows typing; the one initials rule (lib/utils/person).
-    const [firstName = '', ...rest] = draft.name.trim().split(/\s+/);
-    const initial =
-      personInitials(firstName, rest.at(-1), profile.mentor.name) || profile.mentor.initials;
+    const initial = nameInitials(draft.name, profile.mentor.name) || profile.mentor.initials;
 
     return (
       <>

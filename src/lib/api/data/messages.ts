@@ -8,8 +8,6 @@ import {
   type Query,
   type QueryClient,
 } from '@tanstack/react-query';
-import { coverKey } from '@/lib/utils/cover';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
 import type {
   ChatPerson,
   ChatRow,
@@ -29,6 +27,7 @@ import { api } from './http';
 import { isPreviewing } from './previewStore';
 import type { components } from '@/lib/api/generated/schema';
 import { sessionKey, useSession } from './session';
+import { toPersonFace } from './personFace';
 
 // ---- Wire shapes (the generated schemas, named for this module) --------------
 
@@ -50,23 +49,12 @@ export const THREAD_POLL_MS = 5_000;
 /** How often the list and the nav badge refresh (PRD: 30 s). */
 export const LIST_POLL_MS = 30_000;
 
-const DELETED_NAME = 'Deleted user';
-
 // ---- Mappers ----------------------------------------------------------------
 
 export function toChatPerson(p: WireChatPerson): ChatPerson {
-  const first = (!p.deleted && p.first_name?.trim()) || '';
-  const last = (!p.deleted && p.last_name?.trim()) || '';
-  const name = [first, last].filter(Boolean).join(' ');
   return {
-    id: p.id,
     // A closed account keeps its chat but loses its name, as booking parties do.
-    name: p.deleted || !name ? DELETED_NAME : name,
-    firstName: p.deleted ? DELETED_NAME : first || name || DELETED_NAME,
-    initials: p.deleted ? '' : personInitials(first, last),
-    avatarUrl: p.deleted ? null : (p.avatar_url ?? null),
-    avatarFocus: p.deleted ? null : clampFocus(p.avatar_focus),
-    cover: personCover(p.id, coverKey(p.deleted ? null : p.cover_color)),
+    ...toPersonFace(p),
     role: p.role,
     institution: p.deleted ? null : p.institution?.trim() || null,
     handle: p.deleted ? null : (p.handle ?? null),

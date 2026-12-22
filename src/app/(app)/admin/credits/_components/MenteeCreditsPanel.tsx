@@ -12,7 +12,7 @@ import { CREDITS_STATES, PANEL_COPY, signedChange } from '@/lib/copy/adminCredit
 import { ADMIN_GRANT_MAX } from '@/lib/config/adminCredits';
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import { CreditsError } from './CreditsError';
 import styles from './MenteeCreditsPanel.module.css';
 
@@ -21,7 +21,7 @@ export const MAX_CREDITS = ADMIN_GRANT_MAX;
 
 /** Avatar, name and "{email} · {short id}": the panel's head row. */
 export function MenteeHeader({ name, mentee }: { name: string; mentee: AdminMentee | null }) {
-  const initials = mentee?.initials ?? personInitials(name.split(' ')[0], name.split(' ')[1]);
+  const initials = mentee?.initials ?? nameInitials(name);
   return (
     <div className={styles.who}>
       <Avatar

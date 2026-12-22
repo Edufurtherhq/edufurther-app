@@ -8,9 +8,10 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { MENTOR_NAME_FALLBACK } from '@/lib/copy/people';
 import { coverKey } from '@/lib/utils/cover';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
+import { clampFocus, firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
 import type { AppError, FeaturedMentor, Mentor, NextAvailableState, Topic } from '@/types/mentor';
 import { api } from './http';
 import { ApiError, normaliseError } from './errors';
@@ -76,17 +77,52 @@ export function joinPages(pages: Mentor[][]): Mentor[] {
   return out;
 }
 
-export function toMentor(r: MentorSummaryRead): Mentor {
+/** What a mentor card reads: a summary row, or the public profile (`toMentorProfile`). */
+export type MentorCardRead = Pick<
+  MentorSummaryRead,
+  | 'id'
+  | 'slug'
+  | 'first_name'
+  | 'last_name'
+  | 'avatar_url'
+  | 'avatar_focus'
+  | 'cover_color'
+  | 'completed_sessions'
+  | 'offerings'
+  | 'taking_bookings'
+  | 'next_available_at'
+  | 'next_available_state'
+  | 'origin_country'
+  | 'primary_study_country'
+>;
+
+/**
+ * The card fields a summary row carries at the top level and the profile
+ * reads elsewhere (its latest education, its review summary).
+ */
+export type MentorCardExtras = Partial<
+  Pick<
+    MentorSummaryRead,
+    'degree' | 'study_course' | 'institution' | 'review_count' | 'session_value'
+  >
+>;
+
+/**
+ * One Mentor card mapper for every screen. One argument, so `.map(toMentor)`
+ * stays safe: the profile spreads its latest education and review summary in.
+ */
+export function toMentor(r: MentorCardRead & MentorCardExtras): Mentor {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ') || 'EduFurther mentor';
+  const name = fullName(first, last) || MENTOR_NAME_FALLBACK;
   const degreeLine = [r.degree, r.study_course].filter(Boolean).join(', ') || null;
   const rating = r.session_value ?? null;
+  const reviewCount = r.review_count ?? 0;
   return {
     id: r.id,
     profileHref: mentorProfilePath(r),
     name,
-    firstName: first || name.split(' ')[0] || name,
+    firstName: first || firstNameOf(name) || name,
     initials: personInitials(first, last, name),
     photoUrl: r.avatar_url ?? null,
     photoFocus: clampFocus(r.avatar_focus),
@@ -95,11 +131,11 @@ export function toMentor(r: MentorSummaryRead): Mentor {
     degreeLine,
     institution: r.institution ?? null,
     completedSessions: r.completed_sessions,
-    reviewCount: r.review_count,
+    reviewCount,
     rating,
     label: deriveLabel({
       rating,
-      reviewCount: r.review_count,
+      reviewCount,
       completedSessions: r.completed_sessions,
     }),
     // PRODUCT RULE (2026-09-27): every session is free until paid sessions ship,

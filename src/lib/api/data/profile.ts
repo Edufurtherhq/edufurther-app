@@ -3,7 +3,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import { coverArt, coverKey } from '@/lib/utils/cover';
-import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { stageText } from '@/lib/utils/stageText';
 import { markOf } from '@/lib/utils/socialLinks';
 import { safeSocialUrl } from '@/lib/utils/socialUrl';
@@ -24,10 +23,8 @@ import { toSessionType } from './sessionTypeRead';
 import { ApiError, apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import { deriveLabel } from './labels';
 import { useMeSlice, type MeRead } from './me';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
-import { nextAvailable } from './mentors';
+import { nextAvailable, toMentor } from './mentors';
 import { sessionKey, useSession } from './session';
 import { stagesOf } from './sessionTypes';
 
@@ -99,34 +96,16 @@ function toProfileSessionType(r: SessionTypeRead): ProfileSessionType {
 export function toMentorProfile(r: MentorPublicRead): MentorProfile {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ') || 'EduFurther mentor';
   const latest = r.education?.[0];
-  const reviewCount = r.reviews?.count ?? 0;
-  const rating = r.reviews?.session_value ?? null;
-
-  const mentor: Mentor = {
-    id: r.id,
-    profileHref: mentorProfilePath(r),
-    name,
-    firstName: first || name.split(' ')[0] || name,
-    initials: personInitials(first, last, name),
-    photoUrl: r.avatar_url ?? null,
-    photoFocus: clampFocus(r.avatar_focus),
-    cover: personCover(r.id, coverKey(r.cover_color)),
-    degreeLine: [latest?.degree, latest?.study_course].filter(Boolean).join(', ') || null,
-    institution: latest?.institution ?? null,
-    completedSessions: r.completed_sessions,
-    reviewCount,
-    rating,
-    label: deriveLabel({ rating, reviewCount, completedSessions: r.completed_sessions }),
-    // PRODUCT RULE (2026-09-27): every session is free until paid sessions ship.
-    offer: 'free',
-    ...nextAvailable(r.next_available_state, r.next_available_at),
-    takingBookings: r.taking_bookings ?? true,
-    originCountry: r.origin_country ?? null,
-    studyCountry: r.primary_study_country ?? null,
-    topics: (r.offerings ?? []).map((o) => ({ slug: o.slug, label: o.display_name })),
-  };
+  // The same card as Explore's, from the latest education and the review summary.
+  const mentor: Mentor = toMentor({
+    ...r,
+    degree: latest?.degree,
+    study_course: latest?.study_course,
+    institution: latest?.institution,
+    review_count: r.reviews?.count ?? 0,
+    session_value: r.reviews?.session_value ?? null,
+  });
 
   const education: ProfileItem[] = (r.education ?? []).flatMap((e) => {
     const title = [e.degree, e.study_course].filter(Boolean).join(', ') || e.institution;

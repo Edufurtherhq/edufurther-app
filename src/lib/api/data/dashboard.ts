@@ -5,6 +5,7 @@ import type { Booking } from '@/types/booking';
 import type { AppError, Remote } from '@/types/mentor';
 import { formatCount, formatRating, MINUS } from '@/lib/utils/format';
 import { minutesInfo, monthTrend } from '@/lib/utils/kpiMonth';
+import { fullName } from '@/lib/utils/person';
 import { useUpcomingBookings } from './bookings';
 import { useCalendarConnection } from './calendarConnection';
 import { useMentorStats, type StatBlock } from './mentorStats';
@@ -396,7 +397,7 @@ export function useMentorDashboard(
       calendarConnected: !!calendar.data,
       shared,
       firstName: member.firstName,
-      fullName: [p.names.first, p.names.last].filter(Boolean).join(' '),
+      fullName: fullName(p.names.first, p.names.last),
       profileHref: p.mentor.profileHref,
       origin: typeof window !== 'undefined' ? window.location.origin : '',
     });

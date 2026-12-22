@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import { coverKey, type CoverKey } from '@/lib/utils/cover';
 import type { EducationRow } from '@/lib/utils/educationLine';
-import { personCover, personInitials } from '@/lib/utils/person';
+import { firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
 import { safeSocialUrl } from '@/lib/utils/socialUrl';
 import { weeklyHoursLines } from '@/lib/utils/weeklyHoursSummary';
 import { ApiError, apiError, isProblem, retryOnce } from './errors';
@@ -73,11 +73,11 @@ export type AdminPerson = {
 export function toAdminPerson(p: WireAdminPerson, fallback = ''): AdminPerson {
   const first = p.first_name?.trim() ?? '';
   const last = p.last_name?.trim() ?? '';
-  const name = [first, last].filter(Boolean).join(' ') || fallback || DELETED_NAME;
+  const name = fullName(first, last) || fallback || DELETED_NAME;
   return {
     id: p.user_id,
     name,
-    firstName: first || name.split(' ')[0] || name,
+    firstName: first || firstNameOf(name) || name,
     // No name and no fallback: no initials, so the avatar draws the DS person glyph.
     initials: personInitials(first, last, fallback),
     cover: personCover(p.user_id, coverKey(p.cover_color)),
@@ -276,11 +276,11 @@ export function toAdminMentorDetail(w: WireMentorDetail): AdminMentorDetail {
     },
     recentBookings: w.recent_bookings.slice(0, 5).map((b) => {
       const first = b.mentee_first_name?.trim() ?? '';
-      const name = [first, b.mentee_last_name?.trim()].filter(Boolean).join(' ');
+      const name = fullName(first, b.mentee_last_name);
       return {
         id: b.id,
         mentee: name || DELETED_NAME,
-        menteeFirstName: first || name.split(' ')[0] || '',
+        menteeFirstName: first || firstNameOf(name),
         startsAt: b.starts_at,
         outcome: b.outcome,
       };
