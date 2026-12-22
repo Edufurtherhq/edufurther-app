@@ -77,7 +77,11 @@ vi.mock('@/lib/vendor/errors', () => ({ reportError: sentry }));
 
 setupSessionJoinHarness();
 
+// jsdom has no scrolling: the left screen's scroll to the top lands here.
+let scrollTo: ReturnType<typeof vi.spyOn>;
+
 beforeEach(() => {
+  scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   daily.supported = true;
   daily.throwOnCreate = false;
   daily.frames.length = 0;
@@ -146,6 +150,44 @@ describe('the call page: starting', () => {
     expect(reports()).toEqual([{ outcome: 'joined' }]);
     expect(tracked).toHaveBeenCalledWith('session_call_joined', { session_id: 'b1' });
     expect(screen.getByRole('region', { name: 'Video call' })).toBeInTheDocument();
+  });
+
+  it('before the start: the session page’s phase, never "Live now" (QA D3)', async () => {
+    vi.setSystemTime(at('16:26:00'));
+    await started();
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('Upcoming')).toBeInTheDocument();
+    expect(within(header).getByText('Starts at 6:00 pm')).toBeInTheDocument();
+    expect(within(header).queryByText('Live now')).not.toBeInTheDocument();
+    expect(within(header).queryByText(/min left/)).not.toBeInTheDocument();
+  });
+
+  it('while it runs: Live now and the minutes left', async () => {
+    vi.setSystemTime(at('17:05:00'));
+    await started();
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('Live now')).toBeInTheDocument();
+    expect(within(header).getByText('Ends 6:30 pm · 25 min left')).toBeInTheDocument();
+  });
+
+  it('after the end, in the rejoin grace: Ended, and the call stays usable (QA D2)', async () => {
+    vi.setSystemTime(at('17:40:00'));
+    const data = sessionRoom();
+    h.room = remote({
+      ...data,
+      booking: { ...data.booking, doorClosesAt: '2026-10-04T18:15:00Z' },
+    });
+    await started();
+    emit({ kind: 'joined' });
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('Ended')).toBeInTheDocument();
+    expect(
+      within(header).getByText('Ended at 6:30 pm · You can still rejoin for a short while.'),
+    ).toBeInTheDocument();
+    expect(within(header).queryByText('Live now')).not.toBeInTheDocument();
+    expect(within(header).queryByText(/0 min left/)).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Video call' })).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('the header’s session title is the page’s h1', async () => {
@@ -285,6 +327,34 @@ describe('the call page: why a call didn’t start', () => {
     expect(sentry).not.toHaveBeenCalled();
   });
 
+  it('a frame that never loads: after 30 s the call didn’t load, never stuck on Starting', async () => {
+    await started();
+    await act(() => vi.advanceTimersByTimeAsync(29_000));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Starting your call…' })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    const alert = screen.getByRole('alert');
+    expect(
+      within(alert).getByRole('heading', { name: 'The call didn’t load' }),
+    ).toBeInTheDocument();
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(reports()).toEqual([{ outcome: 'load_failed', type: 'load_failed' }]);
+    expect(tracked).toHaveBeenCalledWith('session_call_load_timeout', { session_id: 'b1' });
+    // Daily stops trying behind the message.
+    expect(frame().destroy).toHaveBeenCalled();
+  });
+
+  it('a frame that loads in time is never timed out', async () => {
+    await started();
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
+    emit({ kind: 'loaded' });
+    emit({ kind: 'camera_started' });
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(reports()).toEqual([]);
+    expect(tracked).not.toHaveBeenCalledWith('session_call_load_timeout', expect.anything());
+  });
+
   it('no camera and no join 12 s after the frame loads: our message steps aside', async () => {
     await started();
     emit({ kind: 'loaded' });
@@ -406,6 +476,8 @@ describe('the call page: leaving', () => {
   });
 
   it('Daily’s Leave: "You left the call", Rejoin, and I’m done', async () => {
+    // Before the scheduled end: rejoin until it ends.
+    vi.setSystemTime(at('17:05:00'));
     const data = sessionRoom();
     h.room = remote({
       ...data,
@@ -428,7 +500,44 @@ describe('the call page: leaving', () => {
     expect(screen.queryByRole('button', { name: 'Rejoin call' })).not.toBeInTheDocument();
   });
 
+  it('the left screen opens at the top: focus on its heading without scrolling (QA D4)', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await started();
+    emit({ kind: 'joined' });
+    emit({ kind: 'left' });
+    const heading = screen.getByRole('heading', { level: 1, name: 'You left the call' });
+    expect(heading).toHaveFocus();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    const onHeading = focus.mock.contexts.flatMap((el, i) =>
+      el === heading ? [focus.mock.calls[i]] : [],
+    );
+    expect(onHeading).toEqual([[{ preventScroll: true }]]);
+    focus.mockRestore();
+  });
+
+  it('left after the end, in the rejoin grace: rejoin for a short while (QA D2)', async () => {
+    vi.setSystemTime(at('17:40:00'));
+    const data = sessionRoom();
+    h.room = remote({
+      ...data,
+      booking: {
+        ...data.booking,
+        doorClosesAt: '2026-10-04T18:15:00Z',
+        other: { ...data.booking.other, inRoom: true },
+      },
+    });
+    await started();
+    emit({ kind: 'joined' });
+    emit({ kind: 'left' });
+    expect(
+      screen.getByText('Amara is still in the call. You can still rejoin for a short while.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/until the session ends/)).not.toBeInTheDocument();
+  });
+
   it('left with the other person gone too: no "still in the call", and Not here yet', async () => {
+    // Before the scheduled end: rejoin until it ends.
+    vi.setSystemTime(at('17:05:00'));
     const data = sessionRoom();
     h.room = remote({
       ...data,

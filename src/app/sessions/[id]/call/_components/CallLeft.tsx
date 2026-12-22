@@ -1,8 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
 import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { SessionLobby } from '@/components/organisms/SessionLobby/SessionLobby';
 import { CALL_COPY } from '@/lib/copy/session';
-import { LIVE_NOW } from '@/lib/copy/sessionLive';
 import { formatTime } from '@/lib/utils/format';
 import type { SessionRoom } from '@/types/booking';
 import { standingLook, standingOf } from '../../_components/lobbyModel';
@@ -10,6 +9,10 @@ import joinStyles from '../../_components/SessionJoinScreen.module.css';
 
 type CallLeftProps = {
   room: SessionRoom;
+  /** The call page's pill for the session's phase (callStatus); null for one it doesn't draw. */
+  status: ComponentProps<typeof SessionLobby>['status'] | null;
+  /** Past the scheduled end (isOver): rejoining stays open only for the grace. */
+  over: boolean;
   /** When they left. */
   at: string;
   timeZone: string;
@@ -27,25 +30,34 @@ const L = CALL_COPY.left;
  * session has ended for them and the way to Bookings. Focus moves to its
  * title: the frame that had it is gone.
  */
-export function CallLeft({ room, at, timeZone, done, onRejoin, onDone }: CallLeftProps) {
+export function CallLeft({
+  room,
+  status,
+  over,
+  at,
+  timeZone,
+  done,
+  onRejoin,
+  onDone,
+}: CallLeftProps) {
   const other = room.booking.other;
   const standing = standingLook(standingOf(other, room), CALL_COPY.panel.notYet);
   const otherHere = standing.tone === 'here';
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('h1')?.focus();
+    // At the top, whatever the call page's scroll was (QA D4); the focus
+    // itself must not scroll the page back down.
+    window.scrollTo({ top: 0 });
+    ref.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }, [done]);
+  const ended = { tone: 'neutral', label: L.ended } as const;
   return (
     <section ref={ref} className={joinStyles.card}>
       <SessionLobby
         ground={done ? 'white' : 'green'}
-        status={
-          done
-            ? { tone: 'neutral', label: L.ended }
-            : { tone: 'green', label: LIVE_NOW, live: true }
-        }
+        status={done ? ended : (status ?? ended)}
         title={done ? L.endedTitle : L.title}
-        meta={done ? L.endedBody : otherHere ? L.body(other.firstName) : L.bodyAlone}
+        meta={done ? L.endedBody : otherHere ? L.body(other.firstName, over) : L.bodyAlone(over)}
         clock={null}
         people={[
           {

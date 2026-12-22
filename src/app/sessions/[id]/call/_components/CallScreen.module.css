@@ -107,14 +107,23 @@
   border-radius: var(--radius-xs);
 }
 
-/* Over the call, top right, while the other person can't get in (decision
-   392, `tile.hasMove`): clear of Daily's own controls at the bottom. */
+/* Over the call, bottom centre, while the other person can't get in (decision
+   392, `tile.hasMove`; owner, 22 Dec, canvas joinfix3 B): 12px above Daily
+   Prebuilt's control bar, so the bar and its Leave stay clear. The bar is 58px
+   on desktop and phone (measured on the real call page for board B), and
+   the stage already ends above the consent card (--ef-consent-h, #938). */
 .moveCard {
+  --call-daily-bar-h: 58px;
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  bottom: calc(var(--call-daily-bar-h) + var(--space-3));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2;
-  max-width: 360px;
+  /* Left at 50% would cap a shrink-to-fit card at half the call (180px on a
+     tablet with the panel open): size it to its content, up to 360px, and
+     never wider than the call less 12px each side. */
+  width: max-content;
+  max-width: min(360px, calc(100% - 2 * var(--space-3)));
   box-sizing: border-box;
   display: flex;
   gap: var(--space-3);
@@ -284,8 +293,13 @@
   .messageTitle {
     text-wrap: balance;
   }
+  /* Too narrow to centre: the width of the call less 12px each side, still
+     right on top of Daily's bar (board B, phone). */
   .moveCard {
     left: var(--space-3);
+    right: var(--space-3);
+    transform: none;
+    width: auto;
     max-width: none;
   }
 }

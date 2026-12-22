@@ -85,9 +85,13 @@
 }
 
 /* The call page (Session Join.dc.html `callDesk`): the whole window, the
-   header carrying the session, the call and its panel filling the rest. */
+   header carrying the session, the call and its panel filling the rest.
+   100dvh, never 100vh (a phone's browser bars), less the band the consent
+   card covers while it shows: AnalyticsRoot measures it into --ef-consent-h
+   and pads the body by the same amount, so the call ends above the card,
+   Daily's own controls clear of it, and the page never scrolls (QA D4, D5). */
 .call {
-  height: 100vh;
+  height: calc(100dvh - var(--ef-consent-h, 0px));
   min-height: 600px;
 }
 .divider {
@@ -120,7 +124,7 @@
 @media (max-width: 767px) {
   /* `callMob`: full screen and dark, no header; the call draws its own top row. */
   .call {
-    height: 100dvh;
+    height: calc(100dvh - var(--ef-consent-h, 0px));
     min-height: 0;
     background: var(--ink-900);
   }

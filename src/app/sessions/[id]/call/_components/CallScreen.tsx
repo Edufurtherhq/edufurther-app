@@ -15,11 +15,10 @@ import { lockedPageGate, memberGate, SESSION_GATE } from '@/app/_shell/MentorGat
 import { useBookingAnswers } from '@/lib/api/data/sessionAnswers';
 import { useSessionRoom } from '@/lib/api/data/sessionRoom';
 import { useViewer } from '@/lib/api/data/viewer';
-import { CALL_COPY, minLeft, TROUBLE_COPY } from '@/lib/copy/session';
-import { LIVE_NOW } from '@/lib/copy/sessionLive';
+import { CALL_COPY, TROUBLE_COPY } from '@/lib/copy/session';
 import { accessFor, memberHome } from '@/lib/utils/access';
-import { formatTime, viewerZone } from '@/lib/utils/format';
-import { minutesLeft as minutesTo, sessionPhase } from '@/lib/utils/sessionPhase';
+import { viewerZone } from '@/lib/utils/format';
+import { sessionPhase } from '@/lib/utils/sessionPhase';
 import { useTabTitle } from '@/lib/utils/useTabTitle';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { useIsNarrow } from '@/lib/utils/narrow';
@@ -30,6 +29,7 @@ import {
   answersTitle,
   guideTips,
   isDrawnPhase,
+  isOver,
   joiningClosedNote,
   lobbyTitle,
   showsLivePresence,
@@ -42,7 +42,7 @@ import joinStyles from '../../_components/SessionJoinScreen.module.css';
 import { CallInfo } from './CallInfo';
 import { CallLeft } from './CallLeft';
 import { CallMessage, CallMessageActions } from './CallMessage';
-import { callMessage } from './callModel';
+import { callHeader, callMessage } from './callModel';
 import { MoveCard } from './MoveCard';
 import { useDailyCall } from './useDailyCall';
 import styles from './CallScreen.module.css';
@@ -104,6 +104,8 @@ export function CallScreen({ id }: { id: string }) {
   }, [away, router]);
 
   const title = data ? lobbyTitle(data) : null;
+  // The pill and the line say the session's phase, as the session page does (QA D2, D3).
+  const header = data && phase ? callHeader(data.booking, phase, now, timeZone) : null;
   useTabTitle(title && `Call · ${title} · EduFurther`, moved ? TROUBLE_COPY.moved.tabPrefix : '');
 
   const tr = useEntryTrouble({
@@ -184,6 +186,8 @@ export function CallScreen({ id }: { id: string }) {
         <FocusPage back={BACK} home={home} offline={!online}>
           <CallLeft
             room={data}
+            status={header?.status ?? null}
+            over={!!phase && isOver(phase)}
             at={call.stage.at}
             timeZone={timeZone}
             done={done}
@@ -198,7 +202,6 @@ export function CallScreen({ id }: { id: string }) {
   // The other person's row and the phone's line, in the call's words.
   const otherStanding = standingLook(data && other ? standingOf(other, data) : 'away', P.notYet);
   const myStanding = standingLook(call.joined ? 'here' : 'away', P.notYet, true);
-  const minutesLeft = data ? minutesTo(data.booking, now) : 0;
   const inCall = !moved && ['starting', 'permission', 'call'].includes(call.stage.kind);
   const hasAnswers = answers.data?.some((a) => a.answered) ?? false;
   const info = data && (
@@ -251,13 +254,11 @@ export function CallScreen({ id }: { id: string }) {
             : undefined
         }
         bar={
-          data ? (
+          header ? (
             <>
-              <SessionStatusPill tone="green" label={LIVE_NOW} live />
+              {header.status && <SessionStatusPill {...header.status} />}
               <h1 className={styles.title}>{title}</h1>
-              <span className={styles.time}>
-                {CALL_COPY.header.ends(formatTime(data.booking.endsAt, timeZone), minutesLeft)}
-              </span>
+              {header.line && <span className={styles.time}>{header.line}</span>}
             </>
           ) : (
             <Skeleton width="280px" height="20px" />
@@ -283,9 +284,9 @@ export function CallScreen({ id }: { id: string }) {
             <div className={styles.phoneTop}>
               <div className={styles.phoneWho}>
                 <span className={styles.phoneName}>{other?.name}</span>
-                {data && (
+                {header && (
                   <span className={styles.phoneSub}>
-                    {`${otherStanding.words} · ${minLeft(minutesLeft)}`}
+                    {[otherStanding.words, header.phone].filter(Boolean).join(' · ')}
                   </span>
                 )}
               </div>

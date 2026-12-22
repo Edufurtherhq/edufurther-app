@@ -1,5 +1,6 @@
 import { sampleParty } from '@/lib/utils/bookingTestFixtures';
 import {
+  callStatus,
   isMine,
   lobbyModel,
   standingLook,
@@ -182,5 +183,32 @@ describe('troubleOf and standingOf (decision 392)', () => {
     );
     expect(m.troubleHead).toBeUndefined();
     expect(m.ground).toBe('green');
+  });
+});
+
+describe('one phase rule for both pages (QA D2, D3, D6)', () => {
+  it('callStatus: the session page’s pill before and during, "Ended" once it is over', () => {
+    expect(callStatus('upcoming')).toEqual({ tone: 'blue', label: 'Upcoming' });
+    expect(callStatus('soon')).toEqual({ tone: 'blue', label: 'Starting soon' });
+    for (const p of ['ongoing', 'closed'] as const)
+      expect(callStatus(p)).toEqual({ tone: 'green', label: 'Live now', live: true });
+    // In the rejoin grace after the end, settled or not: never "Live now".
+    for (const p of ['settling', 'completed', 'missed'] as const)
+      expect(callStatus(p)).toEqual({ tone: 'neutral', label: 'Ended' });
+    expect(callStatus('elsewhere')).toBeNull();
+  });
+
+  it('moved to Google Meet before the start: the countdown, never "In session 00:00"', () => {
+    const m = lobbyModel(
+      input({ room: movedRoom(), phase: 'soon', now: at('16:56:00'), trouble: 'moved' }),
+    );
+    expect(m.clock).toEqual({
+      label: 'Starts in',
+      value: '04:00',
+      sub: 'The EduFurther call didn’t open',
+    });
+    // The soon ground, not the live one.
+    expect(m.ground).toBe('blue');
+    expect(m.status).toEqual({ tone: 'green', label: 'Now on Google Meet', onTint: true });
   });
 });
