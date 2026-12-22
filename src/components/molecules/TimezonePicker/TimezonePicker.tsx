@@ -23,7 +23,7 @@ import {
 } from '@/lib/utils/timezones';
 import { cx } from '@/lib/utils/cx';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { loadZoneData, type ZoneData } from '@/lib/vendor/tz/zoneData';
 import styles from './TimezonePicker.module.css';
 import { pluralWord } from '@/lib/copy/common';
@@ -82,7 +82,7 @@ export function TimezonePicker({
   const wrapRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
 
   const close = (restoreFocus = true) => {
     setOpen(false);

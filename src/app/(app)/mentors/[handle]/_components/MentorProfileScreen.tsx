@@ -40,7 +40,7 @@ import { SIMILAR_SHOWN, useSimilarMentors } from '@/lib/api/data/similar';
 import { personCover } from '@/lib/utils/person';
 import { movedBetween, viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { CompletenessCode } from '@/types/mentor';
 import { useOnline } from '@/lib/utils/useOnline';
 import styles from './MentorProfileScreen.module.css';
@@ -229,7 +229,7 @@ export function MentorProfileScreen({ handle }: { handle: string }) {
   // The owner, editing, always has it for the controls.
   // A mentor not taking bookings keeps it at 3+, saying so ("Sessions (0)"):
   // as built and as drawn (PRD: not taking bookings, no change).
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
   const phoneCard = isPhone && asMentee && !notTaking;
   const sessionsTab =
     editing ||

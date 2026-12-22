@@ -33,7 +33,7 @@ import { bookingRecipient, recipientFromMetMentor } from '@/lib/utils/messageRec
 import { useDeviceFlag } from '@/lib/utils/deviceFlag';
 import { viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { useOnline } from '@/lib/utils/useOnline';
 import type { Mentor } from '@/types/mentor';
@@ -88,7 +88,7 @@ export function MenteeHomeScreen() {
   const { viewer, member } = useAppShell();
   const router = useRouter();
   const browserZone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
 
   // A minute tick so the next-session card's pill and choice advance while the
   // tab stays open (as on Bookings).

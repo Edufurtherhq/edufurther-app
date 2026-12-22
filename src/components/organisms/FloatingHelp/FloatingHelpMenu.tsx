@@ -5,8 +5,8 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import type { AccountMenuLeaf } from '@/components/molecules/AccountMenu/AccountMenu';
 import { AccountMenuAction } from '@/components/molecules/AccountMenu/AccountMenuAction';
 import { moveMenuFocus } from '@/lib/utils/focus';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
-import { DESKTOP_BASE, EDGE_RIGHT, MOBILE_BASE, PHONE, sheetBottom } from './placement';
+import { useIsNarrow } from '@/lib/utils/narrow';
+import { DESKTOP_BASE, EDGE_RIGHT, MOBILE_BASE, sheetBottom } from './placement';
 import styles from './FloatingHelp.module.css';
 
 export type FloatingHelpMenuProps = {
@@ -35,7 +35,7 @@ export function FloatingHelpMenu({ show, menu, mobile }: FloatingHelpMenuProps) 
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
-  const isPhone = useMediaQuery(PHONE);
+  const isPhone = useIsNarrow();
   const base = (mobile ?? isPhone) ? MOBILE_BASE : DESKTOP_BASE;
 
   useEffect(() => {

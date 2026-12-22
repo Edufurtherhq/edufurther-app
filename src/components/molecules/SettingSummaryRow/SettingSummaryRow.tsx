@@ -7,7 +7,7 @@ import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { useFocusAcrossLayouts } from '@/lib/utils/focus';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import styles from './SettingSummaryRow.module.css';
 
 type SettingSummaryRowProps = {
@@ -35,7 +35,7 @@ export const SettingSummaryRow = forwardRef<HTMLButtonElement, SettingSummaryRow
     ref,
   ) {
     // One control at a time, so the ref (focus on close) is always the shown one.
-    const editIcon = useMediaQuery('(max-width: 767px)') && !actionText;
+    const editIcon = useIsNarrow() && !actionText;
     // Crossing the breakpoint swaps the control: focus follows it to the new one.
     const swapRef = useFocusAcrossLayouts<HTMLButtonElement>(editIcon);
     const actionRef = useCallback(

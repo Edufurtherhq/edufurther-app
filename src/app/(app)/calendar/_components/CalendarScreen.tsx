@@ -53,7 +53,7 @@ import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZo
 import { focusIfShown } from '@/lib/utils/focus';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { supportMailto } from '@/lib/utils/mailto';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { useOnline } from '@/lib/utils/useOnline';
 import { SERVER_FAILED } from '@/lib/copy/common';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
@@ -169,7 +169,7 @@ export function CalendarScreen() {
   const hoursTitle = useRef<HTMLHeadingElement>(null);
   const invalid = draft.slotErrors || !!draft.clash;
   // `mobileCollapse=on`: weekly availability collapses on phones only.
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
   // The Session Types modal's copy (confirmed by design, reply 2026-09-29, #7).
   const invalidReason =
     draft.clash && !draft.slotErrors

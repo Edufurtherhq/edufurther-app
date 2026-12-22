@@ -4,9 +4,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { FloatingHelpMenu, type FloatingHelpMenuProps } from './FloatingHelpMenu';
-import { DESKTOP_BASE, EDGE_RIGHT, MOBILE_BASE, PHONE, sheetBottom } from './placement';
+import { DESKTOP_BASE, EDGE_RIGHT, MOBILE_BASE, sheetBottom } from './placement';
 import styles from './FloatingHelp.module.css';
 
 type FloatingHelpNudgeProps = {
@@ -62,7 +62,7 @@ function FloatingHelpNudge({
 
   // The app detects phones by media query (it never sets the dc.html's
   // `data-ef-mobile`); `mobile` is a test/override.
-  const isPhone = useMediaQuery(PHONE);
+  const isPhone = useIsNarrow();
   const mob = mobile ?? isPhone;
 
   // Escape closes the sheet and returns focus to the icon that opened it.
