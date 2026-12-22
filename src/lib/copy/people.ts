@@ -6,3 +6,6 @@
 
 /** A mentor card's name when the mentor has none on file (Explore, the profile). */
 export const MENTOR_NAME_FALLBACK = 'EduFurther mentor';
+
+/** A mentor the mentee has met, on Home's "Book again" list, when no name came back. */
+export const MET_MENTOR_FALLBACK = 'Your mentor';

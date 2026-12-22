@@ -1,3 +1,6 @@
+import { plural, pluralWord } from './common';
+import { WRAP_PAGER_COPY } from './wrapPager';
+
 /**
  * Year-end wrap copy (PRD 32; LetterV2.dc.html chrome). The letter's own words
  * (paragraphs, stamps, archetype) come from the edition's content file; only
@@ -5,13 +8,7 @@
  */
 export const WRAP_COPY = {
   dialog: (year: number) => `Your ${year} mentor letter`,
-  page: (n: number, of: number) => `Page ${n} of ${of}`,
-  prev: 'Previous page',
-  next: 'Next page',
-  // A toggle: one name, its state is aria-pressed.
-  sound: 'Sound',
-  pause: 'Pause',
-  play: 'Play',
+  ...WRAP_PAGER_COPY,
   close: 'Close letter',
   download: 'Download your letter',
   share: 'Share your letter',
@@ -79,7 +76,7 @@ export const WRAP_COPY = {
   ratingKicker: 'Rating',
   ratingLabel: 'average rating',
   ratingStars: (value: string, count: number) =>
-    `Rated ${value} out of 5 from ${count} ${count === 1 ? 'review' : 'reviews'}`,
+    `Rated ${value} out of 5 from ${plural(count, 'review')}`,
   ratingNumbers: "But numbers alone can't tell the whole story.",
   kindLead: (many: boolean) => (many ? 'Your mentees had ' : 'Your mentee had '),
   kindWords: 'kind words',
@@ -111,23 +108,23 @@ export const WRAP_COPY = {
   reachCaption: "People don't book a second and third session unless the first one helped.",
   reachDots: (mentees: number, returning: number) =>
     returning > 0
-      ? `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}, ${returning} of whom came back`
-      : `${mentees} ${mentees === 1 ? 'mentee' : 'mentees'}`,
+      ? `${plural(mentees, 'mentee')}, ${returning} of whom came back`
+      : `${plural(mentees, 'mentee')}`,
   reachCards: (n: number) =>
-    `${n} mentee ${n === 1 ? 'card' : 'cards'}, Mentee 01 to Mentee ${String(n).padStart(2, '0')}`,
+    `${n} mentee ${pluralWord(n, 'card')}, Mentee 01 to Mentee ${String(n).padStart(2, '0')}`,
   // The design says "Future"; the owner chose plain "Mentee" (15 Dec).
   cardLabel: 'Mentee',
   // Consistency.
   consistencyKicker: 'Monthly consistency',
-  showedUp: (n: number) => `you showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year.`,
+  showedUp: (n: number) => `you showed up in ${plural(n, 'month')} of the year.`,
   // Ties (owner, 15 Dec): every tied month is named; all months equal, a steady pace.
   busiestMonth: (months: string) => `And ${months} was your busiest month.`,
   busiestMonths: (months: string) => `And ${months} were your busiest months.`,
   steadyPace: (n: number) =>
-    `You kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} every month you showed up.`,
+    `You kept a steady pace: ${plural(n, 'session')} every month you showed up.`,
   // Four or more months tied at the top, others lower: true without "every".
   steadyMonths: (n: number, months: number) =>
-    `You kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} different months.`,
+    `You kept a steady pace: ${plural(n, 'session')} a month, in ${months} different months.`,
   // Which stretch of the year was busiest: the line before the stamp.
   stretch: {
     early: 'That early rush in the year',
@@ -149,8 +146,7 @@ export const WRAP_COPY = {
     steady: 'The same every month you showed up.',
     steadyMonths: (n: number) => `The same in ${n} different months.`,
     stronger: 'You finished the year stronger than you started it.',
-    other: (n: number) =>
-      `${n} ${n === 1 ? 'session' : 'sessions'} that month, your most all year.`,
+    other: (n: number) => `${plural(n, 'session')} that month, your most all year.`,
   },
   busiestNode: (month: string) => `${month} · busiest`,
   // The stamp line: a late surge only when the busiest month is September to December.
@@ -188,24 +184,24 @@ export const WRAP_COPY = {
   mentorSince: (monthYear: string) => `Mentor since ${monthYear}`,
   recapCaption: ['This was ', 'your', ' '] as const,
   tileMemberSince: 'member since',
-  tileMinutes: (n: number) => (n === 1 ? 'minute given' : 'minutes given'),
-  tileMentees: (n: number) => (n === 1 ? 'mentee mentored' : 'mentees mentored'),
-  tileMonths: (n: number) => (n === 1 ? 'month you showed up' : 'months you showed up'),
+  tileMinutes: (n: number) => pluralWord(n, 'minute given', 'minutes given'),
+  tileMentees: (n: number) => pluralWord(n, 'mentee mentored', 'mentees mentored'),
+  tileMonths: (n: number) => pluralWord(n, 'month you showed up', 'months you showed up'),
   tileBusiestMonth: 'your busiest month',
   tileBusiestMonths: 'your busiest months',
   tileTiedMonths: 'tied as your busiest',
   tileMonthsCount: (n: number) => `${n} months`,
   tileSteadyStat: 'Steady',
-  tileSteady: (n: number) => `${n} ${n === 1 ? 'session' : 'sessions'} every month you showed up`,
+  tileSteady: (n: number) => `${plural(n, 'session')} every month you showed up`,
   tileSteadyMonths: (n: number, months: number) =>
-    `${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} months`,
+    `${plural(n, 'session')} a month, in ${months} months`,
   tileSignature: 'your mentor signature',
   tileDay: (pct: number) => `busiest day · ${pct}%`,
   // One session: the day, with no count or share (owner, 17 Dec).
   tileDaySingle: 'the day of your session',
   recapShare: 'of all mentoring time',
-  tileStamps: (n: number) => (n === 1 ? 'stamp earned' : 'stamps earned'),
-  tileSessions: (n: number) => (n === 1 ? 'session this year' : 'sessions this year'),
+  tileStamps: (n: number) => pluralWord(n, 'stamp earned', 'stamps earned'),
+  tileSessions: (n: number) => pluralWord(n, 'session this year', 'sessions this year'),
   tileReturning: 'came back for more',
 
   // Goals (next year's three goals).
@@ -238,7 +234,7 @@ export const WRAP_COPY = {
   letterLabel: 'Letter of recommendation',
   withGratitude: 'With gratitude,',
   signedBy: 'The EduFurther team',
-  thanksFrom: (n: number) => `With thanks from ${n} ${n === 1 ? 'mentee' : 'mentees'}`,
+  thanksFrom: (n: number) => `With thanks from ${plural(n, 'mentee')}`,
   ps: 'P.S.',
   sealHint: 'Press and hold the seal to make it official.',
   sealAction: 'Press and hold to seal your letter',
@@ -286,14 +282,14 @@ export const WRAP_COPY = {
   // Minutes: the ticket's unit by the mentor's year, as drawn (LetterV2
   // lectures, LetterV3 class periods), when the server's comparison is not that unit.
   tierUnit: {
-    active: (n: number) => (n === 1 ? 'university lecture' : 'university lectures'),
-    light: (n: number) => (n === 1 ? 'class period' : 'class periods'),
+    active: (n: number) => pluralWord(n, 'university lecture'),
+    light: (n: number) => pluralWord(n, 'class period'),
   },
   tierClosing: {
     active: (n: number, count: string) =>
-      `Time you could have spent in ${count} ${n === 1 ? 'lecture' : 'lectures'} of your own, you gave to someone else's future.`,
+      `Time you could have spent in ${count} ${pluralWord(n, 'lecture')} of your own, you gave to someone else's future.`,
     light: (n: number, count: string) =>
-      `Time you could have spent in ${count} ${n === 1 ? 'class' : 'classes'} of your own, you gave to someone else's future.`,
+      `Time you could have spent in ${count} ${pluralWord(n, 'class', 'classes')} of your own, you gave to someone else's future.`,
   },
   minutesSaid: (n: string) => `You gave ${n} minutes of mentoring this year.`,
 
@@ -301,15 +297,14 @@ export const WRAP_COPY = {
   memberSinceSaid: (monthYear: string) => `You have been on EduFurther since ${monthYear}.`,
 
   // Reach.
-  reachSaid: (n: number) =>
-    `${n} ${n === 1 ? 'mentee' : 'mentees'} trusted you with their academic goals.`,
+  reachSaid: (n: number) => `${plural(n, 'mentee')} trusted you with their academic goals.`,
 
   // Consistency as a calendar (rules.month_view 'calendar').
   calendarMonth: (month: string, days: string) =>
     days ? `${month}: sessions on ${days}` : `${month}: no dates`,
   calendarChart: (parts: string) => `Your sessions by date. ${parts}.`,
   consistencySaid: (n: number, rest: string) =>
-    `You showed up in ${n} ${n === 1 ? 'month' : 'months'} of the year. ${rest}`,
+    `You showed up in ${plural(n, 'month')} of the year. ${rest}`,
 
   // Rhythm with no guess (rules.day_guess false).
   dayLead: 'The day you mentored most:',
@@ -317,7 +312,7 @@ export const WRAP_COPY = {
 
   // Recap tile (v2): the top topic and its sessions.
   tileTopTopic: (n: number, topic: string) =>
-    `${n === 1 ? 'session' : 'sessions'} on ${topic.toLowerCase()}`,
+    `${pluralWord(n, 'session')} on ${topic.toLowerCase()}`,
 
   // Archetype.
   archetypeSaid: (article: string, word: string, line: string) =>

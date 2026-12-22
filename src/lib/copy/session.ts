@@ -6,7 +6,7 @@
  */
 
 import type { MissedReasonCode } from '@/lib/api/data/missedReason';
-import type { SupportPerson } from '@/lib/utils/mailto';
+import { roleWord, supportMailBody, type SupportPerson } from '@/lib/utils/mailto';
 
 export const LOBBY_COPY = {
   /** Someone not in the call; the call page says "Not here yet" (CALL_COPY.panel.notYet). */
@@ -74,21 +74,15 @@ export function sessionSupportRequest(session: { sessionName: string; when: stri
   return {
     subject: (name: string) => `Session: please help (${name})`,
     body: (p: SupportPerson) =>
-      [
-        'Hi EduFurther team,',
-        '',
-        'I had a problem with my session.',
-        '',
-        'What happened:',
-        '- ',
-        '',
-        `Session: ${session.sessionName}, ${session.when}`,
-        `Name: ${p.name}`,
-        `Role: ${p.mentor ? 'Mentor' : 'Mentee'}`,
-        '',
-        'Thanks,',
-        p.firstName,
-      ].join('\n'),
+      supportMailBody(
+        ['I had a problem with my session.', '', 'What happened:', '- '],
+        [
+          `Session: ${session.sessionName}, ${session.when}`,
+          `Name: ${p.name}`,
+          `Role: ${roleWord(p.mentor)}`,
+        ],
+        p,
+      ),
   };
 }
 

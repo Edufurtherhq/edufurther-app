@@ -9,7 +9,8 @@ import {
   windowLabel,
   type Draft,
 } from '@/lib/utils/sessionTypeDraft';
-import { BOOKING_COPY, approvalShort } from '@/lib/copy/mentorSettings';
+import { approvalShort } from '@/lib/copy/approval';
+import { BOOKING_COPY } from '@/lib/copy/mentorSettings';
 import {
   DETAILS_COPY,
   REVIEW_COPY,

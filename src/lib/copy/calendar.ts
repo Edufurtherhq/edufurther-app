@@ -9,6 +9,7 @@ import {
   VIDEO_LINK_LINE,
   type VideoChoice,
 } from './integrations';
+import { supportMailBody } from '@/lib/utils/mailto';
 /** The page header (Calendar v2 `copy` research). */
 export const CALENDAR_PAGE_COPY = {
   lede: 'Set your availability, manage days off and choose how you’ll meet with mentees.',
@@ -53,15 +54,11 @@ export const UNLISTED_COPY = {
   subject: (firstName: string) =>
     firstName ? `My profile was unlisted (${firstName})` : 'My profile was unlisted',
   mailBody: (firstName: string) =>
-    [
-      'Hi EduFurther team,',
-      '',
-      'My mentor profile was taken off the listing. Could you tell me why, and what I can do?',
-      '',
-      'Thanks,',
-      firstName,
-      // CRLF: line breaks in a mailto body (RFC 6068).
-    ].join('\r\n'),
+    supportMailBody(
+      ['My mentor profile was taken off the listing. Could you tell me why, and what I can do?'],
+      [],
+      { firstName },
+    ),
 } as const;
 
 /** Going busy or back while offline (PRD Calendar, Busy and back errors). */

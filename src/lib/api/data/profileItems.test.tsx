@@ -139,7 +139,7 @@ describe('useProfileItems — background', () => {
     act(() => result.current.saveBackground(before, { ...before, originId: 'gh' }, vi.fn()));
     await waitFor(() =>
       expect(result.current.backgroundError).toBe(
-        'You’re offline. Your changes are still here; try again when you’re connected.',
+        'You’re offline. Your changes are still here. Try again when you’re back online.',
       ),
     );
   });

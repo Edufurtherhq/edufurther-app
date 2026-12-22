@@ -74,3 +74,12 @@ export const MOVES_COPY = {
     action: 'Add hours',
   },
 } as const;
+
+/** Mentor Home's setup banner: each step's title and its button (`buildNext`). */
+export const SETUP_STEP_COPY = {
+  profile: { title: 'Complete your profile', action: 'Edit profile' },
+  sessionType: { title: 'Create your first session', action: 'Create session' },
+  hours: { title: 'Open your weekly hours', action: 'Set hours' },
+  google: { title: 'Connect Google Calendar', action: 'Connect' },
+  share: { title: 'Share your profile', action: 'Copy link' },
+} as const;

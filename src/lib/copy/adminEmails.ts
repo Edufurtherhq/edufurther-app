@@ -1,4 +1,5 @@
 import type { EmailRecipient } from '@/lib/api/data/adminEmails';
+import { CHECK_CONNECTION, plural } from './common';
 
 /**
  * Admin Emails (PRD 28; Admin Emails.dc.html): the list and Values tabs.
@@ -35,15 +36,14 @@ export function goesTo(recipients: readonly EmailRecipient[]): string {
 
 export const EMAIL_LIST = {
   columns: { email: 'Email', to: 'Goes to', template: 'Template', edited: 'Last edited' },
-  groupMeta: (n: number, template: string) =>
-    `${n} ${n === 1 ? 'email' : 'emails'} · Template “${template}”`,
+  groupMeta: (n: number, template: string) => `${plural(n, 'email')} · Template “${template}”`,
   defaultWording: 'Default wording',
   row: (name: string, status: string) => `${name}, ${status}. Edit wording`,
   loading: 'Loading emails',
   error: {
     title: 'We couldn’t load emails',
     // The list holds no edits, so the design's 'Nothing you changed was lost.' is dropped (ux-writer).
-    body: 'Check your connection and try again.',
+    body: CHECK_CONNECTION,
     retry: 'Try again',
   },
   noMatch: { title: 'No emails match', body: 'Try a different search or clear the filters.' },
@@ -72,13 +72,12 @@ export const EMAIL_VALUES = {
   none: 'No values yet. They show up here once engineering adds them.',
   error: {
     title: 'We couldn’t load values',
-    body: 'Check your connection and try again.',
+    body: CHECK_CONNECTION,
     retry: 'Try again',
   },
 } as const;
 
-const others = (n: number) =>
-  n === 0 ? 'no other emails' : n === 1 ? '1 other email' : `${n} other emails`;
+const others = (n: number) => (n === 0 ? 'no other emails' : plural(n, 'other email'));
 
 /** Admin Emails.dc.html "2. Edit an email" (PRD 28 "Edit an email"). */
 export const EMAIL_EDITOR = {
@@ -162,7 +161,7 @@ export const EMAIL_EDITOR = {
   },
   error: {
     title: 'We couldn’t load this email',
-    body: 'Check your connection and try again.',
+    body: CHECK_CONNECTION,
     retry: 'Try again',
   },
   leaveLabel: 'this email',

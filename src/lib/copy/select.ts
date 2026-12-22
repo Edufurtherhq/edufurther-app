@@ -1,3 +1,5 @@
+import { plural } from './common';
+
 /**
  * The shared dropdown's own words (atoms/Select, PRD fix 9). A caller with a
  * remote list passes its own (e.g. the school search strings); these are the
@@ -11,7 +13,7 @@ export const SELECT_COPY = {
   retry: 'Try again',
   noMatch: (typed: string) => `No matches for “${typed}”.`,
   /** Heard after each keystroke in a searchable list. */
-  count: (n: number) => (n === 1 ? '1 match' : `${n} matches`),
+  count: (n: number) => plural(n, 'match', 'matches'),
 };
 
 export type SelectCopy = Partial<typeof SELECT_COPY>;

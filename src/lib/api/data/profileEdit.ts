@@ -6,6 +6,7 @@ import { INTRO_ERRORS } from '@/lib/copy/profile';
 import { ApiError, apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
+import { OFFLINE_KEPT, SAVE_FAILED } from '@/lib/copy/common';
 
 export type IntroEdit = { firstName: string; lastName: string; headline: string };
 type IntroField = keyof IntroEdit;
@@ -49,10 +50,7 @@ function toEditError(error: unknown, body: unknown): EditError {
   const e = normaliseError(error);
   return new EditError(
     {
-      general:
-        e.kind === 'offline'
-          ? 'You’re offline. Your changes are still here; try again when you’re connected.'
-          : 'That didn’t save. Try again.',
+      general: e.kind === 'offline' ? OFFLINE_KEPT : SAVE_FAILED,
     },
     error,
   );
@@ -123,7 +121,7 @@ export function useProfileEdit(userId: string | null) {
   const intro = useMutation<void, EditError, { before: IntroEdit; after: IntroEdit }>({
     networkMode: 'always',
     mutationFn: async ({ before, after }) => {
-      if (!userId) throw new EditError({ general: 'That didn’t save. Try again.' });
+      if (!userId) throw new EditError({ general: SAVE_FAILED });
       const early = introProblems(after);
       if (Object.keys(early).length) throw new EditError(early);
       const first = after.firstName.trim();
@@ -170,7 +168,7 @@ export function useProfileEdit(userId: string | null) {
   const about = useMutation<void, EditError, { text: string; provenance?: AboutProvenance }>({
     networkMode: 'always',
     mutationFn: async ({ text, provenance }) => {
-      if (!userId) throw new EditError({ general: 'That didn’t save. Try again.' });
+      if (!userId) throw new EditError({ general: SAVE_FAILED });
       try {
         const { error, response } = await api.PATCH('/api/v1/users/{user_id}/profile', {
           params: { path: { user_id: userId } },

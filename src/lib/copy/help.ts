@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
+import { plural } from './common';
 
 /** The three Help pages (Design decisions 2026-12-10): one each, no tabs. */
 export type HelpPage = 'help' | 'requests' | 'whatsnew';
@@ -66,7 +67,7 @@ export const HELP_COPY = {
     ],
   },
   results: 'Search results',
-  count: (n: number) => (n === 1 ? '1 article' : `${n} articles`),
+  count: (n: number) => plural(n, 'article'),
   noneFound: 'No articles found',
   noResults: {
     title: (q: string) => `No results for “${q}”`,

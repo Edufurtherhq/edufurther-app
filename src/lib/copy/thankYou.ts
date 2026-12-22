@@ -6,6 +6,7 @@
  * The copy says 60 seconds (owner); the check is the server's `max_seconds`.
  */
 import { formatLongDay } from '@/lib/utils/format';
+import { plural } from './common';
 
 /** Sent with the upload: names the consent wording below. A new wording is a new version. */
 export const THANK_YOU_CONSENT_VERSION = 'thank-you-2026-v1';
@@ -63,7 +64,7 @@ export const THANK_YOU_COPY = {
       'Your video didn’t upload. Check your connection and try again. Your video is still on your phone.',
     rateLimited: (minutes: number | null) =>
       minutes
-        ? `Too many tries in a short time. Please wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}, then try again.`
+        ? `Too many tries in a short time. Please wait ${plural(minutes, 'minute')}, then try again.`
         : 'Too many tries in a short time. Please wait a few minutes, then try again.',
     unavailable: 'Video uploads aren’t working right now. Please try again later today.',
   },

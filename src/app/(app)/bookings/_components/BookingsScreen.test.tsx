@@ -153,7 +153,7 @@ describe('Upcoming', () => {
   it('offline says to come back, not that something broke', () => {
     h.upcoming = remote<Booking[]>(null, { error: { kind: 'offline', message: 'x' } as AppError });
     render(<BookingsScreen />);
-    expect(screen.getByText('You’re offline. Try again when you reconnect.')).toBeVisible();
+    expect(screen.getByText('You’re offline. Try again when you’re back online.')).toBeVisible();
   });
 
   it('empty invites a mentor to open their calendar', () => {

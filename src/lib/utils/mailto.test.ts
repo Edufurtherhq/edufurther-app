@@ -1,5 +1,5 @@
 import { DEFAULT_SUPPORT_EMAIL } from '@/lib/config/support';
-import { mailtoHref, supportMailto } from './mailto';
+import { mailtoHref, roleWord, supportMailBody, supportMailto } from './mailto';
 
 describe('supportMailto', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -35,5 +35,50 @@ describe('mailtoHref', () => {
     expect(mailtoHref('a?cc=x@evil.com&b@example.com')).toBe(
       'mailto:a%3Fcc%3Dx%40evil.com%26b@example.com',
     );
+  });
+});
+
+describe('supportMailBody', () => {
+  it('greets, says the request, lists the details and signs with the first name, in CRLF', () => {
+    expect(
+      supportMailBody(
+        ['I had a problem.', '', 'What happened:', '- '],
+        ['Name: Amara Okafor', 'Role: Mentee'],
+        {
+          firstName: 'Amara',
+        },
+      ),
+    ).toBe(
+      [
+        'Hi EduFurther team,',
+        '',
+        'I had a problem.',
+        '',
+        'What happened:',
+        '- ',
+        '',
+        'Name: Amara Okafor',
+        'Role: Mentee',
+        '',
+        'Thanks,',
+        'Amara',
+      ].join('\r\n'),
+    );
+  });
+
+  it('leaves out the details block when there are none, and the name when there is no sender', () => {
+    expect(supportMailBody(['Please help.'])).toBe(
+      'Hi EduFurther team,\r\n\r\nPlease help.\r\n\r\nThanks,',
+    );
+    expect(supportMailBody(['Please help.'], [], { firstName: 'Ade' })).toBe(
+      'Hi EduFurther team,\r\n\r\nPlease help.\r\n\r\nThanks,\r\nAde',
+    );
+  });
+});
+
+describe('roleWord', () => {
+  it('names the role as support reads it', () => {
+    expect(roleWord(true)).toBe('Mentor');
+    expect(roleWord(false)).toBe('Mentee');
   });
 });

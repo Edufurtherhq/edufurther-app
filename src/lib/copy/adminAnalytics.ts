@@ -13,6 +13,7 @@ import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendi
 import { formatCount } from '@/lib/utils/format';
 import { STAGE_LABELS } from '@/lib/utils/sessionTypeDraft';
 import { SESSION_STATUS_LABELS } from './adminSessions';
+import { CHECK_CONNECTION, plural } from './common';
 
 /** A year without targets (all of 2026); quarter targets start in 2027. */
 export const noTargetLine = (year: string) =>
@@ -54,7 +55,7 @@ export const DATE_PICKER = {
 export const ANALYTICS_STATES = {
   loading: 'Loading analytics',
   errorTitle: 'We couldn’t load analytics',
-  errorBody: 'Check your connection and try again.',
+  errorBody: CHECK_CONNECTION,
   retry: 'Try again',
   emptyTitle: 'No data for this period',
   emptyBody: 'Nothing happened in these dates yet. Try a longer window.',
@@ -68,9 +69,9 @@ export const SOURCE_BADGE = { db: 'Database', posthog: 'PostHog' } as const;
 /** The alerts beside the title (owner, 10 Nov: replaces the banner). */
 export const ALERTS = {
   heading: 'Alerts',
-  count: (n: number) => (n === 1 ? '1 alert' : `${n} alerts`),
+  count: (n: number) => plural(n, 'alert'),
   /** Said once when a new set fires: the count beside the title is quiet. */
-  firing: (n: number) => `${n === 1 ? '1 alert' : `${n} alerts`} firing`,
+  firing: (n: number) => `${plural(n, 'alert')} firing`,
 } as const;
 
 /** What an alert's link says, by the view it opens. */

@@ -15,6 +15,7 @@
  * the level, not bonus).
  */
 import { formatShortDate } from './format';
+import { plural, pluralWord } from '@/lib/copy/common';
 
 export type CreditsView = {
   left: number;
@@ -149,7 +150,7 @@ export const isOut = (v: CreditsView) => v.left === 0;
 
 export function creditsTitle(v: CreditsView): string {
   // Design (creditSplit on): the total leads; Monthly/Bonus rows break it down.
-  return isOut(v) ? 'No credits left' : `${v.left} ${v.left === 1 ? 'credit' : 'credits'} left`;
+  return isOut(v) ? 'No credits left' : `${plural(v.left, 'credit')} left`;
 }
 
 /**
@@ -219,7 +220,7 @@ export function creditRows(v: CreditsView): CreditRow[] {
       label: 'Bonus',
       sub: !g.expires ? 'Never expires' : g.expiresOn ? `Expires ${g.expiresOn}` : '',
       value: String(g.count),
-      unit: g.count === 1 ? 'credit' : 'credits',
+      unit: pluralWord(g.count, 'credit'),
     })),
   ];
 }
@@ -260,7 +261,7 @@ export function creditsAria(v: CreditsView): string {
   const bonus = v.bonus.reduce((n, g) => n + g.count, 0);
   const head = isOut(v)
     ? 'No credits left'
-    : `${v.left} ${v.left === 1 ? 'credit' : 'credits'} left` +
+    : `${plural(v.left, 'credit')} left` +
       (bonus > 0 && v.showMonthly ? `: ${v.monthlyLeft} monthly, ${bonus} bonus` : '');
   return v.resetsOn ? `${head}, monthly resets ${v.resetsOn}` : head;
 }

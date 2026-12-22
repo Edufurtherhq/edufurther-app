@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
+import { OFFLINE_KEPT, SAVE_FAILED } from '@/lib/copy/common';
 
 export type BackgroundSave = { originId: string; studyId: string; languageIds: string[] };
 
@@ -20,10 +21,7 @@ export class ItemSaveError extends Error {
 
 const offline = (e: unknown) => normaliseError(e).kind === 'offline';
 /** Our line for a failed save: offline, or try again. */
-export const generalCopy = (e: unknown) =>
-  offline(e)
-    ? 'You’re offline. Your changes are still here; try again when you’re connected.'
-    : 'That didn’t save. Try again.';
+export const generalCopy = (e: unknown) => (offline(e) ? OFFLINE_KEPT : SAVE_FAILED);
 
 const PARTS = {
   origin: 'where you’re from',

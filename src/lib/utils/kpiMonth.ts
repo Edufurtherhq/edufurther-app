@@ -1,5 +1,6 @@
 import type { KpiTrend } from '@/components/molecules/KpiCard/KpiCard';
 import { formatCount, formatDecimal } from './format';
+import { KPI_COPY } from '@/lib/copy/kpi';
 
 /**
  * A KPI card's "+N this month" from the UTC calendar month the backend sends
@@ -10,9 +11,8 @@ import { formatCount, formatDecimal } from './format';
  */
 export function monthTrend(n: number | null | undefined, unit?: string): KpiTrend | undefined {
   if (n == null || n <= 0) return undefined;
-  const count = formatCount(n);
   return {
-    text: unit ? `+${count} ${unit} this month` : `+${count} this month`,
+    text: KPI_COPY.thisMonth(formatCount(n), unit),
     icon: 'trending_up',
     tone: 'positive',
   };
@@ -20,7 +20,5 @@ export function monthTrend(n: number | null | undefined, unit?: string): KpiTren
 
 /** The ⓘ under a time shown in minutes: "≈ 12.5 hours in total, shown in minutes for precision". */
 export function minutesInfo(minutes: number): string {
-  const hours = formatDecimal(minutes / 60);
-  // Singular off the shown figure: 59 min rounds to "1" and reads "1 hour".
-  return `≈ ${hours} ${hours === '1' ? 'hour' : 'hours'} in total, shown in minutes for precision`;
+  return KPI_COPY.minutesInfo(formatDecimal(minutes / 60));
 }

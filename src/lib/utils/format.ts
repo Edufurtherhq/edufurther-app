@@ -1,5 +1,6 @@
 /** Formatting shared by several levels. Pure; no components, no data. */
 import { dayKey, zoneDate } from './slots';
+import { plural } from '@/lib/copy/common';
 
 export function sessionsLabel(n: number): string {
   if (n === 0) return 'No sessions yet';
@@ -330,7 +331,7 @@ export function timeAgo(isoInstant: string, now = new Date()): string {
       : mins < 1440
         ? [Math.floor(mins / 60), 'hour']
         : [Math.floor(mins / 1440), 'day'];
-  return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+  return `${plural(n, unit)} ago`;
 }
 
 /**

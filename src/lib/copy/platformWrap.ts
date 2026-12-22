@@ -5,6 +5,8 @@
  * here. Scenes add their lines as they land.
  */
 import { COPY_TEXT } from './copyText';
+import { pluralWord } from './common';
+import { WRAP_PAGER_COPY } from './wrapPager';
 
 export const PLATFORM_WRAP_COPY = {
   /** Before launch, while a member's read loads: names nothing. */
@@ -15,13 +17,7 @@ export const PLATFORM_WRAP_COPY = {
     `A year of mentorship on EduFurther: the mentors, the mentees and the sessions that made ${year}.`,
   /** The page's name for screen readers (one story per page). */
   label: (year: number) => `EduFurther’s ${year}, in pages`,
-  page: (n: number, of: number) => `Page ${n} of ${of}`,
-  prev: 'Previous page',
-  next: 'Next page',
-  // A toggle: one name, its state is aria-pressed.
-  sound: 'Sound',
-  pause: 'Pause',
-  play: 'Play',
+  ...WRAP_PAGER_COPY,
   /** The status card's Close (the story itself has none: it is a page). */
   close: 'Close',
   /** The frame's label, top right (PlatformWrap.dc.html). */
@@ -88,25 +84,24 @@ export const PLATFORM_WRAP_COPY = {
   // Minutes (scene 5). Figures arrive formatted ("6,435", "4½").
   minutesKicker: 'Time given',
   minutesUnit: 'minutes of mentoring',
-  minutesHours: (hours: string, n: number) => `That’s ${hours} ${n === 1 ? 'hour' : 'hours'}.`,
+  minutesHours: (hours: string, n: number) => `That’s ${hours} ${pluralWord(n, 'hour')}.`,
   minutesDays: (days: string, n: number) =>
     n === 0.5
       ? 'Or half a day of nonstop mentoring.'
-      : `Or ${days} ${n === 1 ? 'day' : 'days'} of nonstop mentoring.`,
+      : `Or ${days} ${pluralWord(n, 'day')} of nonstop mentoring.`,
   minutesHeading: (minutes: string, hoursLine: string, daysLine: string | null) =>
     `${minutes} minutes of mentoring given. ${hoursLine}${daysLine ? ` ${daysLine}` : ''}`,
   // Sessions (scene 6): booked sessions only (owner).
   sessionsKicker: 'Sessions',
-  sessionsUnit: (year: number, n: number) =>
-    `${n === 1 ? 'session' : 'sessions'} booked in ${year}.`,
+  sessionsUnit: (year: number, n: number) => `${pluralWord(n, 'session')} booked in ${year}.`,
   sessionsShare: 'That’s ',
   sessionsShareEnd: ' of every',
   sessionsShareLine: 'session ever booked on EduFurther.',
-  sessionsAvgUnit: (n: number) => (n === 1 ? 'minute' : 'minutes'),
+  sessionsAvgUnit: (n: number) => pluralWord(n, 'minute'),
   sessionsAvgLine: 'in the average session.',
   sessionsCaption: 'Focused time, helping someone move their applications forward.',
   sessionsHeading: (booked: string, n: number, year: number, pct: number, avg: string) =>
-    `${booked} ${n === 1 ? 'session' : 'sessions'} booked in ${year}: ${pct}% of every session ever booked on EduFurther. The average session was ${avg} minutes. Focused time, helping someone move their applications forward.`,
+    `${booked} ${pluralWord(n, 'session')} booked in ${year}: ${pct}% of every session ever booked on EduFurther. The average session was ${avg} minutes. Focused time, helping someone move their applications forward.`,
   // Topics (scene 7).
   topicsKicker: 'What mentees needed most',
   topicsTop: '#1 most booked',
@@ -145,7 +140,7 @@ export const PLATFORM_WRAP_COPY = {
   winsUnit: (n: number) => (n === 1 ? 'admission or scholarship ' : 'admissions & scholarships '),
   winsUnitEnd: 'won.',
   winsCaption: (wins: string, n: number) =>
-    `${wins} ${n === 1 ? 'future' : 'futures'}, officially unlocked.`,
+    `${wins} ${pluralWord(n, 'future')}, officially unlocked.`,
   winsStamp: (year: number) => `${year} win`,
   winsHeading: (wins: string, n: number, caption: string) =>
     `The ones that count. ${wins} ${n === 1 ? 'admission or scholarship' : 'admissions & scholarships'} won. ${caption}`,
@@ -154,7 +149,7 @@ export const PLATFORM_WRAP_COPY = {
   // dropped: no em dash reaches a user (check-copy).
   voicesKicker: 'In their words',
   voicesReviews: (count: string, n: number) =>
-    `average rating · ${count} ${n === 1 ? 'review' : 'reviews'}`,
+    `average rating · ${count} ${pluralWord(n, 'review')}`,
   voicesMark: '“',
   voicesBy: (year: number) => `A mentee, ${year}`,
   voicesHeading: (
@@ -165,7 +160,7 @@ export const PLATFORM_WRAP_COPY = {
     [
       'In their words.',
       rating &&
-        `An average rating of ${rating.value} out of 5, from ${rating.count} ${rating.n === 1 ? 'review' : 'reviews'}.`,
+        `An average rating of ${rating.value} out of 5, from ${rating.count} ${pluralWord(rating.n, 'review')}.`,
       ...quotes.map((q) => `“${q}” A mentee, ${year}.`),
     ]
       .filter(Boolean)
