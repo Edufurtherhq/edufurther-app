@@ -14,7 +14,8 @@ import { keys } from './keys';
 import { toWeeklyHours } from './weeklyHours';
 
 type Schemas = components['schemas'];
-type EducationRead = Schemas['app__api__schemas__profile__EducationRead'];
+// By shape, not component name: the spec renames this component (backend audit PR 12).
+type EducationRead = NonNullable<Schemas['AdminMentorRead']['education']>[number];
 type WireMentorRow = Schemas['AdminMentorRowRead'];
 type WireMentorDetail = Schemas['AdminMentorRead'];
 type WireMentorTab = Schemas['AdminMentorTab'];
