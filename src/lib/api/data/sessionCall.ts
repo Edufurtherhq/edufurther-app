@@ -1,9 +1,10 @@
+import type { components } from '@/lib/api/generated/schema';
 import type { CallOutcome, CallReason } from '@/types/sessionCall';
+import { api } from './http';
 import { isPreviewing } from './previewStore';
-import { pendingCall } from './pendingCall';
 
 /**
- * **PENDING BACKEND** (Join fix Part 2, ADR 0016): the call page's two calls.
+ * The call page's two calls (Join fix Part 2, ADR 0016; backend #868).
  * Neither counts a press toward entry trouble, so the call page never sends
  * /join or /door.
  *
@@ -28,8 +29,13 @@ export type CallTokenProblem =
 export type CallTokenResult =
   { ok: true; roomUrl: string; token: string } | { ok: false; problem: CallTokenProblem };
 
-const TOKEN = 'POST /api/v1/sessions/{session_id}/call-token' as const;
-const REPORT = 'POST /api/v1/sessions/{session_id}/call-report' as const;
+type Schemas = components['schemas'];
+/** Both ways equal, or `never`: the page's closed lists must be the spec's. */
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+const sameOutcomes: Same<CallOutcome, Schemas['CallOutcome']> = true;
+const sameReasons: Same<CallReason, Schemas['CallProblem']> = true;
+void sameOutcomes;
+void sameReasons;
 
 const CONFLICTS: [string, CallTokenProblem][] = [
   ['/problems/room-not-open', 'room_not_open'],
@@ -53,7 +59,7 @@ export async function requestCallToken(
   signal?: AbortSignal,
 ): Promise<CallTokenResult> {
   try {
-    const { data, error, response } = await pendingCall(TOKEN, {
+    const { data, error, response } = await api.POST('/api/v1/sessions/{session_id}/call-token', {
       params: { path: { session_id: sessionId } },
       signal,
     });
@@ -84,7 +90,7 @@ export function reportCall(
   const body = report.type
     ? { outcome: report.outcome, type: report.type }
     : { outcome: report.outcome };
-  void pendingCall(REPORT, {
+  void api.POST('/api/v1/sessions/{session_id}/call-report', {
     params: { path: { session_id: sessionId } },
     body,
     ...(keepalive && { keepalive: true }),
