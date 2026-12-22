@@ -1,24 +1,13 @@
 import { useEffect, useRef, type FormEvent } from 'react';
 import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { Input } from '@/components/atoms/Input/Input';
-import { GoogleButton } from '@/components/molecules/GoogleButton/GoogleButton';
-import { LegalLine } from '@/components/molecules/LegalLine/LegalLine';
-import { CodeStep } from '@/components/organisms/SignInForm';
-import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { CodeStep, StartStep } from '@/components/organisms/SignInForm';
 import { FullNameField } from '@/components/molecules/FullNameField/FullNameField';
-import { GOOGLE_SIGN_IN_FAILED } from '@/lib/copy/auth';
 import { supportMailto } from '@/lib/utils/mailto';
 import { isEmail } from '@/lib/utils/emailTypo';
 import { checkFullName } from '@/lib/utils/name';
 import type { GuestPick, GuestSignIn } from './types';
 import styles from './SignupStep.module.css';
-
-const ERROR: Record<NonNullable<GuestSignIn['error']>, string> = {
-  sendFailed: 'We couldn’t send your code. Check your connection and try again.',
-  sendUnavailable: 'We couldn’t send your code right now. Try again in a few minutes.',
-  googleError: GOOGLE_SIGN_IN_FAILED,
-};
 
 type Props = {
   guest: GuestSignIn;
@@ -96,29 +85,21 @@ export function SignupStep({ guest: g, pick, firstName }: Props) {
       </div>
 
       {g.stage === 'email' && (
-        <div className={styles.email}>
-          <label className={styles.label}>
-            Email
-            <Input
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              fieldSize="xl"
-              value={g.email}
-              onChange={(e) => g.onEmailChange(e.target.value)}
-              readOnly={g.sending || g.googleBusy}
-            />
-          </label>
-          {g.error && <FieldError>{ERROR[g.error]}</FieldError>}
-          <p className={styles.or}>or</p>
-          <GoogleButton
-            onClick={() => pick && g.onGoogle(pick)}
-            busy={g.googleBusy}
-            disabled={g.offline || g.sending || !pick}
-          />
-          <LegalLine />
-        </div>
+        // The sign-in page's start step; the name comes after the code, for a
+        // new account only (the name stage), and the footer sends the code.
+        <StartStep
+          mode="login"
+          context="booking"
+          legal
+          email={g.email}
+          onEmailChange={g.onEmailChange}
+          sending={g.sending}
+          error={g.error}
+          offline={g.offline}
+          googleBusy={g.googleBusy}
+          googleDisabled={!pick}
+          onGoogle={() => pick && g.onGoogle(pick)}
+        />
       )}
 
       {g.stage === 'code' && (

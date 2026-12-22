@@ -1,0 +1,100 @@
+/* A chip with a ×: Mentee Settings.dc.html `gSchools` (lg), Calendar v2 blocked
+   dates (md, outline), ProfileItemModal.dc.html `isBackground` languages (sm). */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  color: var(--blue-700);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-medium);
+}
+.fill {
+  background: var(--blue-50);
+}
+.outline {
+  background: var(--white);
+  border: var(--border-hairline) solid var(--blue-100);
+}
+.sm {
+  gap: 2px;
+  height: 24px;
+  padding: 0 2px 0 var(--space-2);
+  border-radius: var(--radius-md);
+}
+.md {
+  height: 28px;
+  padding: 0 2px 0 var(--space-2);
+}
+.lg {
+  height: var(--button-compact-h);
+  padding: 0 var(--space-1) 0 var(--space-3);
+}
+
+/* A long typed name stays on one line, cut short (the × says it in full). */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+  color: var(--blue-700);
+}
+.sm .remove {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+}
+.md .remove {
+  width: 22px;
+  height: 22px;
+}
+.lg .remove {
+  width: 24px;
+  height: 24px;
+}
+.fill .remove:hover {
+  background: var(--blue-100);
+}
+.outline .remove:hover {
+  background: var(--blue-50);
+}
+.remove[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.5;
+}
+.remove:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 0;
+}
+
+/* Phones: a 44px tap area around the drawn ×. Not sm: inside a field's box it
+   would reach over the next pill and the search field. */
+@media (max-width: 767px) {
+  .md .remove::after,
+  .lg .remove::after {
+    content: '';
+    position: absolute;
+  }
+  .md .remove::after {
+    inset: -11px;
+  }
+  .lg .remove::after {
+    inset: calc(var(--space-2) * -1 - 2px);
+  }
+}
