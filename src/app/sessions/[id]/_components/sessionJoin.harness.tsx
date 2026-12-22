@@ -183,7 +183,7 @@ export const answer = (text: string): BookingAnswer => ({
 export function setupSessionJoinHarness() {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    // The "no way in" count lives in localStorage (nolinkCount.ts).
+    // The "no way in" count lives in localStorage (entryCount.ts).
     window.localStorage.clear();
     h.search = new URLSearchParams();
     h.phone = false;
