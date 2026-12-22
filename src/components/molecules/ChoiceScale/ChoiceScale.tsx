@@ -5,6 +5,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import styles from './ChoiceScale.module.css';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 export type ScaleOption<V extends string | number> = {
   value: V;
@@ -50,18 +51,12 @@ export function ChoiceScale<V extends string | number>({
   const endsId = useId();
   const at = options.findIndex((o) => o.value === value);
   const focusable = at < 0 ? 0 : at;
-  const move = (i: number) => {
-    const n = (i + options.length) % options.length;
-    onChange(options[n]!.value);
-    refs.current[n]?.focus();
-  };
   const onKey = (e: KeyboardEvent, i: number) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(i + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') move(i - 1);
-    else if (e.key === 'Home') move(0);
-    else if (e.key === 'End') move(options.length - 1);
-    else return;
+    const to = radioKeyTarget(e.key, i, options.length);
+    if (to === null) return;
     e.preventDefault();
+    onChange(options[to]!.value);
+    refs.current[to]?.focus();
   };
   return (
     <div className={styles.wrap}>

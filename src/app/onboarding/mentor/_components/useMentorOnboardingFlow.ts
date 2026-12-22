@@ -21,6 +21,7 @@ import { FLOW_COPY, STEP_ORDER } from '@/lib/copy/mentorOnboarding';
 import { FIELD_SUGGESTIONS } from '@/lib/copy/onboarding';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
+import { useStepHeadingFocus } from '@/lib/utils/focus';
 import { useDeviceFlag } from '@/lib/utils/deviceFlag';
 import {
   DEFAULT_FROM,
@@ -304,17 +305,7 @@ export function useMentorOnboardingFlow() {
   }, [step, hasForm, assistOutcome]);
 
   // Focus moves to the step heading on every step change, never on the first render.
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const shown = useRef<string | null>(null);
-  const view = form?.step ?? null;
-  useEffect(() => {
-    if (!view) return;
-    if (shown.current !== null && shown.current !== view) {
-      window.scrollTo({ top: 0 });
-      headingRef.current?.focus({ preventScroll: true });
-    }
-    shown.current = view;
-  }, [view]);
+  const headingRef = useStepHeadingFocus(form?.step ?? null);
 
   const dirty = !!form && baseline !== null && snapshot(form.answers) !== snapshot(baseline);
   useLeaveGuard(dirty, FLOW_COPY.leaveLabel);

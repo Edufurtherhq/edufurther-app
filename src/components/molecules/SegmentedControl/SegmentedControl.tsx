@@ -5,6 +5,7 @@ import { cx } from '@/lib/utils/cx';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import styles from './SegmentedControl.module.css';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 export type Segment<V extends string> = {
   value: V;
@@ -95,27 +96,13 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
     0,
     options.findIndex((o) => o.value === value),
   );
-  const move = (i: number) => {
-    if (disabled) return;
-    const n = options.length;
-    const at = (i + n) % n;
-    onChange(options[at]!.value);
-    refs.current[at]?.focus();
-  };
   const onKey = (e: KeyboardEvent, i: number) => {
-    const to =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? i + 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? i - 1
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? options.length - 1
-              : null;
+    const to = radioKeyTarget(e.key, i, options.length);
     if (to === null) return;
     e.preventDefault();
-    move(to);
+    if (disabled) return;
+    onChange(options[to]!.value);
+    refs.current[to]?.focus();
   };
   const group = (
     <div

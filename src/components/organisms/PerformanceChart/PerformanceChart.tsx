@@ -7,6 +7,8 @@ import { Select } from '@/components/atoms/Select/Select';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { SegmentedControl } from '@/components/molecules/SegmentedControl/SegmentedControl';
 import { cx } from '@/lib/utils/cx';
+import { moveMenuFocus } from '@/lib/utils/focus';
+import { useDismiss } from '@/lib/utils/useDismiss';
 import { buildChartModel, type ChartRange, type ChartSeries } from './model';
 import styles from './PerformanceChart.module.css';
 
@@ -183,17 +185,10 @@ export function PerformanceChart({
     return () => ro.disconnect();
   }, []);
 
-  // On open, move focus into the menu; a click outside closes it.
+  // On open, move focus into the menu.
   useEffect(() => {
-    if (!menuOpen) return;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]')?.focus();
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (menuRef.current?.contains(target) || menuTriggerRef.current?.contains(target)) return;
-      setMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown, true);
-    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+    if (menuOpen)
+      menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]')?.focus();
   }, [menuOpen]);
 
   // Report the active range up (the session-quality card follows it). Fires on
@@ -209,34 +204,24 @@ export function PerformanceChart({
     setMenuOpen(false);
     menuTriggerRef.current?.focus();
   };
+  // A press outside closes it where it is; Escape closes it back to the trigger.
+  const onEscape = useDismiss(menuOpen, [menuRef, menuTriggerRef], (why) =>
+    why === 'escape' ? closeMenu() : setMenuOpen(false),
+  );
 
   // Roving focus inside the menu: arrows move, Home/End jump, Escape closes and
   // returns to the trigger, Tab closes and lets focus leave.
   const onMenuKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      closeMenu();
-      return;
-    }
+    if (onEscape(e)) return;
     if (e.key === 'Tab') {
       // Return focus to the trigger so the browser's Tab continues from there;
       // closing alone would unmount the focused item and drop focus to <body>.
       closeMenu();
       return;
     }
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]') ?? [],
-    );
-    if (items.length === 0) return;
-    const cur = items.findIndex((el) => el === document.activeElement);
-    let next = -1;
-    if (e.key === 'ArrowDown') next = (cur + 1) % items.length;
-    else if (e.key === 'ArrowUp') next = (cur - 1 + items.length) % items.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = items.length - 1;
-    if (next < 0) return;
-    e.preventDefault();
-    items[next]?.focus();
+    moveMenuFocus(e, [
+      ...(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemcheckbox"]') ?? []),
+    ]);
   };
 
   // ArrowDown/Up opens the menu from the trigger (menu-button pattern).

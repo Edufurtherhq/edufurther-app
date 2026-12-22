@@ -4,6 +4,7 @@ import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
+import { focusOffSaveBar } from '@/components/molecules/SaveBar/saveBarFocus';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { MenteeProfileForm } from '@/components/organisms/MenteeProfileForm/MenteeProfileForm';
@@ -110,11 +111,7 @@ export const ProfilePanel = forwardRef<PanelHandle, ProfilePanelProps>(function 
 
   // The save bar goes when the form is clean again: focus it held moves to
   // the section's heading rather than falling to the page (WCAG 2.4.3).
-  const keepFocus = () => {
-    const at = document.activeElement;
-    if (!at || at === document.body || at.closest('[data-save-bar]'))
-      requestAnimationFrame(() => heading.current?.focus());
-  };
+  const keepFocus = () => focusOffSaveBar(() => heading.current);
 
   const discard = () => {
     if (base) setDraft(base);

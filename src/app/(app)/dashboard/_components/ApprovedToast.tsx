@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { ALREADY_APPROVED_TOAST } from '@/lib/copy/mentorApplication';
+import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
+import { patchQuery } from '@/lib/utils/queryParams';
 import styles from './ApprovedToast.module.css';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
 
 /** Mentor Dashboard v2.dc.html: the toast stays 4s. */
 export const APPROVED_TOAST_MS = 4000;
@@ -21,23 +22,17 @@ export function ApprovedToast() {
   const path = usePathname();
   const asked = params.get('toast') === 'approved';
   // Once per arrival: closing doesn't reopen it while the address catches up.
-  const [phase, setPhase] = useState<'idle' | 'open' | 'done'>('idle');
-  if (asked && phase === 'idle') setPhase('open');
-  const open = phase === 'open';
+  const [taken, setTaken] = useState(false);
+  const [shown, setShown] = useTimedToast<true>(APPROVED_TOAST_MS);
+  if (asked && !taken) {
+    setTaken(true);
+    setShown(true);
+  }
+  const open = shown !== null;
 
   useEffect(() => {
-    if (!asked) return;
-    const rest = new URLSearchParams(params.toString());
-    rest.delete('toast');
-    const q = rest.toString();
-    replaceQuery(q ? `${path}?${q}` : path);
+    if (asked) patchQuery(path, params, { toast: null });
   }, [asked, params, path]);
-
-  useEffect(() => {
-    if (!open) return;
-    const t = setTimeout(() => setPhase('done'), APPROVED_TOAST_MS);
-    return () => clearTimeout(t);
-  }, [open]);
 
   return (
     <div role="status" className={styles.region}>

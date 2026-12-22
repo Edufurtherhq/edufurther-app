@@ -3,6 +3,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { Chip } from '@/components/atoms/Chip/Chip';
 import styles from './RadioChips.module.css';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 type RadioChipsProps = {
   /** Names the group for assistive tech, e.g. "Applying for". */
@@ -21,8 +22,6 @@ type RadioChipsProps = {
   /** A choice the form needs (default). A filter isn't one. */
   required?: boolean;
 };
-
-const NEXT: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /**
  * One required choice of several, drawn as DS choice chips (Settings › Goals
@@ -44,18 +43,12 @@ export function RadioChips({
   const chosen = options.findIndex((o) => o.value === value);
   const stop = chosen === -1 ? 0 : chosen;
 
-  const move = (to: number) => {
-    const i = (to + options.length) % options.length;
-    onChange(options[i]!.value);
-    refs.current[i]?.focus();
-  };
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const step = NEXT[e.key];
-    if (step !== undefined) move(i + step);
-    else if (e.key === 'Home') move(0);
-    else if (e.key === 'End') move(options.length - 1);
-    else return;
+    const to = radioKeyTarget(e.key, i, options.length);
+    if (to === null) return;
     e.preventDefault();
+    onChange(options[to]!.value);
+    refs.current[to]?.focus();
   };
 
   return (

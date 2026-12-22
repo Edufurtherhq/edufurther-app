@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 
 /**
  * Focus, unless the element is inside something hidden: a tab panel kept in
@@ -60,6 +60,54 @@ export function moveMenuFocus(e: KeyboardEvent, items: readonly HTMLElement[]): 
   const at = move(items.indexOf(document.activeElement as HTMLElement));
   items[(at + items.length) % items.length]!.focus();
   return true;
+}
+
+/**
+ * A WAI-ARIA radio group's keys (RadioChips, SegmentedControl, ChoiceScale,
+ * the pickers): Right / Down go to the next option, Left / Up to the previous,
+ * both wrapping; Home / End jump to the ends. Returns the index to move to and
+ * choose, or null for any other key. `upIsNext` reads Up as more, as a star
+ * rating does.
+ */
+export function radioKeyTarget(
+  key: string,
+  at: number,
+  count: number,
+  { upIsNext = false }: { upIsNext?: boolean } = {},
+): number | null {
+  if (count === 0) return null;
+  const step: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowDown: upIsNext ? -1 : 1,
+    ArrowLeft: -1,
+    ArrowUp: upIsNext ? 1 : -1,
+  };
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  const s = step[key];
+  return s === undefined ? null : (((at + s) % count) + count) % count;
+}
+
+/**
+ * A stepped flow (onboarding): each step change scrolls to the top and puts
+ * focus on the step's heading, so a screen reader hears where it is. Never on
+ * the first render, which would pull focus from the page's own start. `step`
+ * null (the form not loaded yet) is not a step. Put the ref on the heading.
+ */
+export function useStepHeadingFocus<T extends HTMLElement = HTMLHeadingElement>(
+  step: string | null,
+) {
+  const heading = useRef<T>(null);
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (step === null) return;
+    if (shown.current !== null && shown.current !== step) {
+      window.scrollTo({ top: 0 });
+      heading.current?.focus({ preventScroll: true });
+    }
+    shown.current = step;
+  }, [step]);
+  return heading;
 }
 
 /**

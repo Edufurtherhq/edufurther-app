@@ -13,6 +13,7 @@ import {
 import { SELECT_COPY, type SelectCopy } from '@/lib/copy/select';
 import { cx } from '@/lib/utils/cx';
 import { stopEscape } from '@/lib/utils/focus';
+import { useDismiss } from '@/lib/utils/useDismiss';
 import { Icon } from '../Icon/Icon';
 import { norm, rankByMatch } from '@/lib/utils/text';
 import { typeaheadIndex } from './typeahead';
@@ -220,14 +221,8 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(props
   }, [shown, active, listId]);
 
   // Safari doesn't focus a clicked button, so blur alone can't close the list.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (e.target instanceof Node && !wrapRef.current?.contains(e.target)) leave();
-    };
-    document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
-  });
+  // Escape is the list's own key handling (it also clears a typed search).
+  useDismiss(open, [wrapRef], () => leave());
 
   const selectedIndex = () =>
     rows.findIndex((r) => r.kind === 'option' && r.option.value === value);

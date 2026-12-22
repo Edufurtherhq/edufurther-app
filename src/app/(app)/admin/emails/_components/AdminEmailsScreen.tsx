@@ -12,7 +12,7 @@ import { EMAIL_TABS } from '@/lib/copy/adminEmails';
 import { EmailList } from './EmailList';
 import { EmailValues } from './EmailValues';
 import styles from './AdminEmailsScreen.module.css';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 
 type Tab = 'list' | 'variables';
 const panelId = (t: Tab) => `admin-emails-${t}`;
@@ -35,13 +35,8 @@ export function AdminEmailsScreen() {
   const emails = useAdminEmails(adminId);
   const values = useEmailValues(adminId);
 
-  const setTab = (t: string) => {
-    const next = new URLSearchParams(params.toString());
-    if (t === 'variables') next.set('view', 'variables');
-    else next.delete('view');
-    const qs = next.toString();
-    replaceQuery(qs ? `${pathname}?${qs}` : pathname);
-  };
+  const setTab = (t: string) =>
+    patchQuery(pathname, params, { view: t === 'variables' ? 'variables' : null });
 
   const items = (['list', 'variables'] as const).map((t) => ({
     value: t,
