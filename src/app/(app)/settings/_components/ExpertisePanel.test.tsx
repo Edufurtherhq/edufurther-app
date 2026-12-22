@@ -27,8 +27,18 @@ const profile = {
   ],
 } as unknown as MentorProfile;
 
-let settings: { status: string; profile: MentorProfile | null; retry: () => void };
-let guide: { countries: GuideCountry[] | null; status: string; retry: () => void };
+let settings: {
+  status: string;
+  profile: MentorProfile | null;
+  retry: () => void;
+  retrying?: boolean;
+};
+let guide: {
+  countries: GuideCountry[] | null;
+  status: string;
+  retry: () => void;
+  retrying?: boolean;
+};
 const saveGuide = vi.fn();
 
 vi.mock('@/lib/api/data/mentorSettings', async (orig) => ({
@@ -245,6 +255,21 @@ describe('ExpertisePanel', () => {
     expect(region).toHaveTextContent('We couldn’t load countries.');
   });
 
+  it('a failed countries read: announced in its card, Try again busy while out, focus kept', async () => {
+    guide = { countries: null, status: 'error', retry: vi.fn() };
+    const { rerender } = render(<ExpertisePanel userId="u1" />);
+    const card = within(screen.getByText('We couldn’t load your countries.').closest('section')!);
+    expect(card.getByRole('alert')).toHaveTextContent('We couldn’t load your countries.');
+    const retry = card.getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    expect(guide.retry).toHaveBeenCalled();
+    guide = { ...guide, retrying: true };
+    rerender(<ExpertisePanel userId="u1" />);
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+    expect(retry).toHaveFocus();
+  });
+
   it('a failed countries read stays in its card; topics and awards still show', async () => {
     guide = { countries: null, status: 'error', retry: vi.fn() };
     render(<ExpertisePanel userId="u1" />);
@@ -287,6 +312,19 @@ describe('ExpertisePanel', () => {
     await user.click(screen.getByRole('button', { name: 'Add your first award' }));
     await user.click(screen.getByRole('button', { name: 'editor:award:new' }));
     expect(await screen.findByText('Award added')).toBeInTheDocument();
+  });
+
+  it('a failed read: Try again shows busy while the retry is out, and keeps focus', async () => {
+    settings = { ...settings, status: 'error', profile: null };
+    const { rerender } = render(<ExpertisePanel userId="u1" />);
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    settings = { ...settings, retrying: true };
+    rerender(<ExpertisePanel userId="u1" />);
+    // LoadError's busy pattern: still there, still enabled, focus kept.
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+    expect(retry).toHaveFocus();
   });
 
   it('error before content: a failed load offers Try again', async () => {

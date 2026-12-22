@@ -133,6 +133,8 @@ export function useMeSlice<T>(
     retry: () => void query.refetch(),
     /** /me is being read now (a retry, or a refetch of a cached slice). */
     retrying: query.isFetching,
+    /** Moves on each failed read, so a repeat failure is announced again. */
+    failures: query.errorUpdateCount,
   };
 }
 

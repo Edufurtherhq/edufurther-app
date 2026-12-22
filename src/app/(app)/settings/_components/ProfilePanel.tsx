@@ -1,9 +1,8 @@
 'use client';
 
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
@@ -177,15 +176,13 @@ export const ProfilePanel = forwardRef<PanelHandle, ProfilePanelProps>(function 
   // Error before content: a failed first load says so, with Try again.
   if (status === 'error')
     return (
-      <EmptyState
-        illustration="forms"
+      <LoadError
+        headingLevel={2}
         title={SETTINGS_COPY.loadError}
-        description={SETTINGS_COPY.loadErrorBody}
-        actions={
-          <Button variant="secondary-outlined" size="large" onClick={retry} busy={retrying}>
-            {SETTINGS_COPY.retry}
-          </Button>
-        }
+        body={SETTINGS_COPY.loadErrorBody}
+        retryLabel={SETTINGS_COPY.retry}
+        onRetry={retry}
+        retrying={retrying}
       />
     );
   if (status === 'loading' || !profile || !draft) return <ProfileSkeleton />;

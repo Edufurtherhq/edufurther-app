@@ -234,7 +234,7 @@ export function toCompleteness(r: MentorPublicRead): Completeness | undefined {
  */
 export function useMentorProfile(
   handle: string | null,
-): Remote<MentorProfile> & { notFound: boolean; updatedAt: number } {
+): Remote<MentorProfile> & { notFound: boolean; updatedAt: number; fetching: boolean } {
   const session = useSession();
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -269,6 +269,8 @@ export function useMentorProfile(
     notFound,
     /** When the read last landed (0: never), so a caller can tell a refetch from the same data. */
     updatedAt: query.dataUpdatedAt,
+    /** A read is out now (a retry, or a refetch). */
+    fetching: query.isFetching,
   };
 }
 
@@ -299,6 +301,8 @@ export function useOwnMentorProfile(userId: string | null) {
     error,
     /** When /me last landed (0: never). */
     meUpdatedAt: me.dataUpdatedAt,
+    /** Either read is out now: Try again shows busy. */
+    retrying: me.retrying || profile.fetching,
     retry: () => {
       if (me.status === 'error') me.retry();
       // Only with a handle: a disabled query's refetch would ask for /mentors/null.

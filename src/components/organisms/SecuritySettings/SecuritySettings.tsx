@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Badge } from '@/components/atoms/Badge/Badge';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Input } from '@/components/atoms/Input/Input';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { ConfirmActions, confirmClose } from '@/components/molecules/ConfirmActions/ConfirmActions';
+import { IntegrationRow } from '@/components/molecules/IntegrationRow/IntegrationRow';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { SwitchRow } from '@/components/molecules/SwitchRow/SwitchRow';
 import { CONSENT_COPY } from '@/lib/copy/consent';
@@ -86,36 +86,36 @@ export function SecuritySettings(p: SecuritySettingsProps) {
   return (
     <div className={styles.root}>
       <section className={styles.card}>
-        <div className={styles.row}>
-          <Tile icon="mail" />
-          <div className={styles.text}>
-            <span className={styles.label}>
-              {C.email}
-              {p.verified && (
-                <Badge type="accent" color="green" size="sm">
-                  {C.verified}
-                </Badge>
+        <IntegrationRow
+          variant="setting"
+          icon="mail"
+          tone="ink"
+          label={C.email}
+          badge={p.verified ? C.verified : undefined}
+          badgeColor="green"
+          value={<span className={styles.value}>{p.email}</span>}
+          description={C.emailHint}
+          actions={
+            <ButtonAnchor
+              variant="secondary-outlined"
+              size="medium"
+              href={supportHref(
+                { name: p.name, email: p.email, mentor },
+                { subject: C.supportSubject, body: C.supportBody },
               )}
-            </span>
-            <span className={styles.value}>{p.email}</span>
-            <span className={styles.hint}>{C.emailHint}</span>
-          </div>
-          <ButtonAnchor
-            variant="secondary-outlined"
-            size="medium"
-            href={supportHref(
-              { name: p.name, email: p.email, mentor },
-              { subject: C.supportSubject, body: C.supportBody },
-            )}
-          >
-            {C.contactSupport}
-          </ButtonAnchor>
-        </div>
-        <div className={`${styles.row} ${styles.divided}`}>
-          <Tile icon="key" />
-          <div className={styles.text}>
-            <span className={styles.rowTitle}>{C.howYouLogIn}</span>
-            {p.provider === null ? (
+            >
+              {C.contactSupport}
+            </ButtonAnchor>
+          }
+        />
+        <IntegrationRow
+          variant="setting"
+          className={styles.divided}
+          icon="key"
+          tone="ink"
+          label={C.howYouLogIn}
+          value={
+            p.provider === null ? (
               <span className={styles.meta} aria-busy="true">
                 <Skeleton width="60%" height="12px" />
               </span>
@@ -123,10 +123,10 @@ export function SecuritySettings(p: SecuritySettingsProps) {
               <span className={styles.meta}>
                 {p.provider === 'google' ? C.viaGoogle(p.email) : C.viaCode(p.email)}
               </span>
-            )}
-            {p.provider === 'google' && <span className={styles.metaSoft}>{C.alsoCode}</span>}
-          </div>
-        </div>
+            )
+          }
+          description={p.provider === 'google' ? C.alsoCode : undefined}
+        />
       </section>
 
       {p.notifications && <NotificationsCard {...p.notifications} />}

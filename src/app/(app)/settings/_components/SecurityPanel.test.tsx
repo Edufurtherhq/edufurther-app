@@ -9,9 +9,13 @@ import { resetConsentStoreForTests } from '@/lib/analytics/consentStore';
 import { SecurityPanel } from './SecurityPanel';
 
 const order: string[] = [];
-let read: { profile: MenteeProfile | null; status: 'loading' | 'error' | 'ready' };
+let read: {
+  profile: MenteeProfile | null;
+  status: 'loading' | 'error' | 'ready';
+  retrying?: boolean;
+};
 vi.mock('@/lib/api/data/settings', () => ({
-  useMenteeProfile: () => ({ ...read, retry: vi.fn(), retrying: false }),
+  useMenteeProfile: () => ({ retry: vi.fn(), retrying: false, ...read }),
 }));
 let provider: 'email' | 'google' = 'email';
 const signOutTo: string[] = [];
@@ -89,6 +93,25 @@ describe('SecurityPanel', () => {
     read = { profile: null, status: 'loading' };
     setup();
     expect(screen.getByLabelText('Loading your login details')).toBeInTheDocument();
+  });
+
+  it('a failed /me: Try again shows busy while the retry is out, and keeps focus', async () => {
+    read = { profile: null, status: 'error' };
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const tree = () => (
+      <QueryClientProvider client={qc}>
+        <SecurityPanel userId="u1" />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tree());
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    read = { ...read, retrying: true };
+    rerender(tree());
+    // Busy, not disabled: a disabled button would drop focus to the page.
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+    expect(retry).toHaveFocus();
   });
 
   it('a failed /me says so with Try again', () => {

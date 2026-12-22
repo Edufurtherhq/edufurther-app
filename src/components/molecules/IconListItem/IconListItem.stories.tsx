@@ -28,6 +28,40 @@ export const ProfileListRows: Story = {
   ),
 };
 
+/** Settings lists (Mentee and Mentor Settings.dc.html): `variant="setting"`, with a badge under the meta and after the text. */
+export const SettingRows: Story = {
+  render: () => (
+    <ul
+      style={{
+        maxWidth: 680,
+        listStyle: 'none',
+        margin: 0,
+        padding: 0,
+        border: '1px solid var(--border-subtle)',
+        borderRadius: 10,
+      }}
+    >
+      <IconListItem
+        as="li"
+        variant="setting"
+        icon="school"
+        tone="blue"
+        title="MSc, Public Health"
+        meta="University College London · 2023 – 2024"
+      />
+      <IconListItem
+        as="li"
+        variant="setting"
+        icon="workspace_premium"
+        tone="gold"
+        title="Chevening Scholarship"
+        meta="UK government · 2021"
+        under={<span style={{ fontSize: 12 }}>Fully funded</span>}
+      />
+    </ul>
+  ),
+};
+
 /** Invite Landing.dc.html benefits: `variant="feature"` as list items. */
 export const Features: Story = {
   render: () => (
