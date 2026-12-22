@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { Checkbox } from '@/components/atoms/Checkbox/Checkbox';
 import { Chip } from '@/components/atoms/Chip/Chip';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Select } from '@/components/atoms/Select/Select';
 import { CountryPicker } from '@/components/molecules/CountryPicker/CountryPicker';
 import { SchoolSelect } from '@/components/molecules/SchoolSelect/SchoolSelect';
@@ -68,14 +69,15 @@ export function SchoolFields({
         <div className={styles.head}>
           <span className={styles.headLabel}>{EDUCATION_COPY.schoolN(index + 1)}</span>
           {onRemove && (
-            <button
-              type="button"
+            <IconButton
+              icon="delete"
+              size="lg"
+              shape="square"
+              glyph={20}
               className={styles.remove}
               aria-label={EDUCATION_COPY.removeSchool(index + 1)}
               onClick={onRemove}
-            >
-              <Icon name="delete" size={20} />
-            </button>
+            />
           )}
         </div>
       )}

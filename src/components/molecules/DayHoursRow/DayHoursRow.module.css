@@ -153,27 +153,13 @@
   align-items: center;
   margin-left: auto;
 }
+/* IconButton sm (18px glyph, its quiet ink-500 → ink-900 on ink-100), drawn
+   at the availability design's 36px rounded square, phones included. Round
+   shape on purpose: the square's phone rule would redraw it at 32px. */
 .cIcon {
-  flex: none;
   width: 36px;
   height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
   border-radius: var(--radius-md);
-  background: none;
-  color: var(--ink-500);
-  cursor: pointer;
-}
-.cIcon:hover {
-  background: var(--ink-100);
-  color: var(--ink-900);
-}
-.cIcon:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
 }
 
 @media (max-width: 767px) {

@@ -5,6 +5,7 @@ import { Button } from '@/components/atoms/Button/Button';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
+import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { IntegrationRow } from '@/components/molecules/IntegrationRow/IntegrationRow';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
@@ -252,7 +253,7 @@ export function IntegrationsScreen() {
           // `busy` on a Button is cursor-only (divergence row 375), and the
           // pending span covers the POST plus its refetch.
           <span className={styles.waiting}>
-            <Icon name="progress_activity" size={16} className={styles.spin} />
+            <Spinner size={16} tone="current" />
             Signing you up…
           </span>
         ) : register.error ? (
@@ -347,7 +348,7 @@ export function IntegrationsScreen() {
           // `busy` on the Button is cursor-only, so without this the mentor
           // sees an unchanged button that swallows every press for 3 minutes.
           <span className={styles.waiting}>
-            <Icon name="progress_activity" size={16} className={styles.spin} />
+            <Spinner size={16} tone="current" />
             Waiting for Google… finish in the window that opened, or close it to stop.
           </span>
         ) : (

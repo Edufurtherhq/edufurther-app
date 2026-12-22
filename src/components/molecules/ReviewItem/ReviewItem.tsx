@@ -1,26 +1,46 @@
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Button } from '@/components/atoms/Button/Button';
-import { Star } from '@/components/atoms/Star/Star';
+import { StarRow } from '@/components/atoms/Star/StarRow';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import type { Review } from '@/types/mentor';
 import styles from './ReviewItem.module.css';
 
-type ReviewItemProps = {
-  review: Review;
-  /** Guests: three grey lines in place of the text (Mentor Profile.dc.html `redacted`). */
-  redacted?: boolean;
-  /** The viewer's own review: a "Your review" tag (`r.isMine`). */
-  mine?: boolean;
-  /** Still editable: "Editable until 4:32 pm" + Edit, under the text (`r.canEdit`). */
-  edit?: { until: string; onEdit: () => void };
-};
+/** A review not yet posted: what the writer sees before it is saved. */
+export type ReviewDraft = Pick<Review, 'author' | 'initials' | 'institution' | 'rating' | 'text'>;
 
-/** Mentor Profile.dc.html: one review in the Reviews tab. */
-export function ReviewItem({ review: r, redacted = false, mine = false, edit }: ReviewItemProps) {
+type ReviewItemProps =
+  | {
+      /** list: an item of the Reviews tab (the default). */
+      look?: 'list';
+      review: Review;
+      /** Guests: three grey lines in place of the text (Mentor Profile.dc.html `redacted`). */
+      redacted?: boolean;
+      /** The viewer's own review: a "Your review" tag (`r.isMine`). */
+      mine?: boolean;
+      /** Still editable: "Editable until 4:32 pm" + Edit, under the text (`r.canEdit`). */
+      edit?: { until: string; onEdit: () => void };
+    }
+  | {
+      /**
+       * preview: the review as it will appear, in ReviewModal.dc.html's done
+       * step: framed, 14px stars, no date or tags yet. `institution` is the
+       * line under the name (school · session).
+       */
+      look: 'preview';
+      review: ReviewDraft;
+      redacted?: never;
+      mine?: never;
+      edit?: never;
+    };
+
+/** Mentor Profile.dc.html: one review in the Reviews tab, or its preview before posting. */
+export function ReviewItem(props: ReviewItemProps) {
+  const { review: r, redacted = false, mine = false, edit } = props;
+  const listed = props.look !== 'preview' ? props.review : null;
   return (
-    <article className={styles.item}>
+    <article className={cx(styles.item, !listed && styles.preview)}>
       <div className={styles.head}>
         <Avatar size="md" tone="plain" initials={r.initials} alt="" />
         <div className={styles.who}>
@@ -28,27 +48,25 @@ export function ReviewItem({ review: r, redacted = false, mine = false, edit }: 
           {r.institution && <span className={styles.meta}>{r.institution}</span>}
         </div>
         <div className={styles.side}>
-          <span className={styles.stars} role="img" aria-label={`Rated ${r.rating} out of 5`}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star key={i} size={12} className={cx(styles.star, i > r.rating && styles.off)} />
-            ))}
-          </span>
-          <time className={styles.meta} dateTime={r.createdAt}>
-            {formatShortDate(r.createdAt, 'UTC', { year: 'always' })}
-          </time>
+          <StarRow rating={r.rating} size={listed ? 12 : 14} label={`Rated ${r.rating} out of 5`} />
+          {listed && (
+            <time className={styles.meta} dateTime={listed.createdAt}>
+              {formatShortDate(listed.createdAt, 'UTC', { year: 'always' })}
+            </time>
+          )}
         </div>
       </div>
-      {(r.topics.length > 0 || r.sessionType || mine) && (
+      {listed && (listed.topics.length > 0 || listed.sessionType || mine) && (
         // The design's tag row: what it was about, and "Your review". A
         // migrated review has no topics, so its session type stands in.
         <div className={styles.tags}>
-          {r.topics.length > 0
-            ? r.topics.map((t) => (
+          {listed.topics.length > 0
+            ? listed.topics.map((t) => (
                 <Tag key={t.slug} tone="neutral">
                   {t.name}
                 </Tag>
               ))
-            : r.sessionType && <Tag tone="neutral">{r.sessionType}</Tag>}
+            : listed.sessionType && <Tag tone="neutral">{listed.sessionType}</Tag>}
           {mine && <Tag tone="mine">Your review</Tag>}
         </div>
       )}

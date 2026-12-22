@@ -2,9 +2,11 @@ import type { CSSProperties } from 'react';
 import { cx } from '@/lib/utils/cx';
 import styles from './Star.module.css';
 
+/** px. Mentor Profile.dc.html: 10 (rating tile), 12 (reviews), 14 (header), 16 (reviews summary); ReviewModal.dc.html: 32 (the rating input). */
+export type StarSize = 10 | 12 | 14 | 16 | 32;
+
 type StarProps = {
-  /** px. Mentor Profile.dc.html: 10 (rating tile), 12 (reviews), 14 (header), 16 (reviews summary); ReviewModal.dc.html: 32 (the rating input). */
-  size?: 10 | 12 | 14 | 16 | 32;
+  size?: StarSize;
   className?: string;
 };
 

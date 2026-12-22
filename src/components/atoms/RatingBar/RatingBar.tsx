@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { ProgressBar } from '../ProgressBar/ProgressBar';
 import styles from './RatingBar.module.css';
 
 type RatingBarProps = {
@@ -19,9 +19,7 @@ export function RatingBar({ label, percent }: RatingBarProps) {
         {label}
         <strong className={styles.value}>{p}%</strong>
       </span>
-      <span className={styles.track} aria-hidden>
-        <span className={styles.fill} style={{ '--fill': `${p}%` } as CSSProperties} />
-      </span>
+      <ProgressBar value={p} size="xs" semantics="decorative" />
     </div>
   );
 }

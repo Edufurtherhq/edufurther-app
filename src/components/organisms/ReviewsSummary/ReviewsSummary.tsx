@@ -1,7 +1,7 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { RatingBar } from '@/components/atoms/RatingBar/RatingBar';
-import { Star } from '@/components/atoms/Star/Star';
+import { StarRow } from '@/components/atoms/Star/StarRow';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { formatRating } from '@/lib/utils/format';
 import type { ReviewAttribute, ReviewSummary } from '@/types/mentor';
@@ -32,7 +32,6 @@ export function ReviewsSummary({ summary: s, firstName }: ReviewsSummaryProps) {
     return percent === null ? [] : [{ ...a, percent }];
   });
   const praised = [...rated].sort((a, b) => b.percent - a.percent).slice(0, 2);
-  const filled = s.rating === null ? 0 : Math.round(s.rating);
 
   return (
     <section className={styles.card} aria-labelledby="reviews-summary">
@@ -43,15 +42,7 @@ export function ReviewsSummary({ summary: s, firstName }: ReviewsSummaryProps) {
         {s.rating !== null && (
           <>
             <span className={styles.rating}>{formatRating(s.rating)}</span>
-            <span
-              className={styles.stars}
-              role="img"
-              aria-label={`${formatRating(s.rating)} out of 5`}
-            >
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Star key={i} size={16} className={i <= filled ? styles.star : styles.starOff} />
-              ))}
-            </span>
+            <StarRow rating={s.rating} size={16} label={`${formatRating(s.rating)} out of 5`} />
           </>
         )}
         <span className={styles.count}>

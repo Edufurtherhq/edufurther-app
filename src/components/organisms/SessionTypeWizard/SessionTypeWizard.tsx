@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, type ComponentType } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { IconPicker } from '@/components/molecules/IconPicker/IconPicker';
@@ -157,14 +157,13 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
     <div className={styles.page}>
       <div className={styles.bar}>
         <div className={styles.barLead}>
-          <button
-            type="button"
-            className={styles.back}
+          <IconButton
+            variant="ring"
+            size="sm"
+            icon="arrow_back"
             aria-label={p.step === 1 ? SESSIONS_COPY.backToList : WIZARD_COPY.back}
             onClick={p.onBack}
-          >
-            <Icon name="arrow_back" size={20} />
-          </button>
+          />
           <div className={styles.barTitles}>
             <h1 className={styles.title}>{p.title}</h1>
             <span className={styles.stepLine}>{WIZARD_COPY.stepLine(p.step, def.title)}</span>
