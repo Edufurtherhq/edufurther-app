@@ -131,7 +131,7 @@
   --cover-sage-ink: oklch(0.4 0.08 135);
   --cover-lemon-bg: oklch(0.97 0.04 100);
   --cover-lemon-ink: oklch(0.42 0.08 95);
-  --cover-sand-bg: #fef6e7;
+  --cover-sand-bg: var(--warning-subtle);
   --cover-sand-ink: var(--yellow-900);
   --cover-peach-bg: oklch(0.95 0.03 55);
   --cover-peach-ink: oklch(0.45 0.11 50);

@@ -20,7 +20,8 @@
     "spec:pull": "node scripts/pull-spec.mjs",
     "icons:pull": "node scripts/fonts/pull-icons.mjs",
     "check:icons": "node scripts/check-icons.mjs",
-    "check:copy": "node scripts/check-copy.mjs"
+    "check:copy": "node scripts/check-copy.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs"
   },
   "checkBoundaries": {
     "root": "src",

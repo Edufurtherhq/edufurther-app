@@ -88,6 +88,12 @@ fix a bug.
   must be dropped in the data layer).
 - A secret appears in a `NEXT_PUBLIC_*` variable.
 
+**Duplication** (DRY, CLAUDE.md 14)
+- The diff adds a component, hook, helper, counter, confirm, domain mapping
+  (status to label or tone, copy, date or duration format) or token that repeats
+  one already in the repo. Name the existing path. A second implementation is a
+  defect: consolidate onto the existing one and migrate every copy in this PR.
+
 **Product rules**
 - A viewer with a mentor profile sees a Book control or can open `BookingFlow`.
 - A star rating appears for a mentor with no reviews ("★ 0" reads as a bad
