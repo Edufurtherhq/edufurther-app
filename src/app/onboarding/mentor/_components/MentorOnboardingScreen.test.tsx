@@ -5,6 +5,7 @@ import type { MentorApplicationState, MentorAnswers } from '@/types/mentorOnboar
 import type { Viewer } from '@/types/mentor';
 import { MentorOnboardingScreen } from './MentorOnboardingScreen';
 import { pickOption } from '@/test-utils/select';
+import { member } from '@/test-utils/roles';
 
 // Both flows on, before access.ts reads them: step 1 may offer the mentee flow.
 vi.hoisted(() => {
@@ -156,17 +157,11 @@ const stateWith = (s: Partial<MentorApplicationState> = {}): MentorApplicationSt
 });
 
 beforeEach(() => {
-  viewer = {
-    kind: 'member',
+  viewer = member({
     id: 'u1',
     firstName: 'Gbenga',
     initials: 'G',
-    isMentee: false,
-    isApprovedMentor: false,
-    isMentor: false,
-    completedSessions: 0,
-    credits: null,
-  };
+  });
   appState = stateWith();
   submitError = null;
   save.mockReset().mockResolvedValue(undefined);

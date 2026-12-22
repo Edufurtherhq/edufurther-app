@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { blankDraft, type Draft } from '@/lib/utils/sessionTypeDraft';
 import {
@@ -8,6 +7,7 @@ import {
   useSaveSessionType,
   type SavedSessionType,
 } from './sessionTypeEdit';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const PATCH = vi.fn();
 const POST = vi.fn();
@@ -172,12 +172,10 @@ describe('toDraft (a saved type as the form opens it)', () => {
 
 describe('useSaveSessionType', () => {
   let qc: QueryClient;
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(() => qc);
   beforeEach(() => {
     for (const f of [PATCH, POST, DELETE, PUT]) f.mockReset();
-    qc = new QueryClient();
+    qc = testQueryClient();
   });
   const base = (): Draft => toDraft(saved(), defaults);
   const vars = (draft: Draft) => ({
@@ -257,11 +255,9 @@ describe('useSavedSessionType', () => {
         ? reply(200, { data: [read()], next_cursor: null })
         : reply(200, { data: [], next_cursor: null }),
     );
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const qc = testQueryClient();
     const { result } = renderHook(() => useSavedSessionType('someone-elses', true), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     await waitFor(() => expect(result.current.error?.kind).toBe('notFound'));
     expect(GET).toHaveBeenCalledTimes(1);
@@ -270,12 +266,10 @@ describe('useSavedSessionType', () => {
 
 describe('useSaveSessionType — a retry after a partial save (review of #67)', () => {
   let qc: QueryClient;
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(() => qc);
   beforeEach(() => {
     for (const f of [PATCH, POST, DELETE, PUT, GET]) f.mockReset();
-    qc = new QueryClient();
+    qc = testQueryClient();
   });
 
   it('the second Save sends no question again when only the hours failed', async () => {
@@ -501,11 +495,9 @@ describe('useDuplicateSessionType', () => {
         : reply(500),
     );
     PATCH.mockImplementation(() => reply(200, { updated: true }));
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const { result } = renderHook(() => useDuplicateSessionType(), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     const d = await result.current.duplicate({
       id: 'st1',
@@ -529,12 +521,7 @@ describe('useDuplicateSessionType', () => {
 });
 
 describe('useDuplicateSessionType — review of #74', () => {
-  const wrap = () => {
-    const qc = new QueryClient();
-    return function Wrapper({ children }: { children: ReactNode }) {
-      return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-    };
-  };
+  const wrap = () => queryWrapper();
   const list = (over: Partial<SavedSessionType['read']> = {}) => ({
     data: [read(over)],
     next_cursor: null,

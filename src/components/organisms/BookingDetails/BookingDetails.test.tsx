@@ -1,11 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, sampleParty, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import type { BookingStatus } from '@/types/booking';
 import { BookingDetails } from './BookingDetails';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
 const panel = (props: Partial<Parameters<typeof BookingDetails>[0]> = {}) =>
   render(

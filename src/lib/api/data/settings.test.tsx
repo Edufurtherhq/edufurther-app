@@ -11,6 +11,7 @@ import {
   useSaveMenteeProfile,
 } from './settings';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { fail } from '@/test-utils/client';
 
 // The one /me is keyed by the session's user id (me.ts).
 vi.mock('./session', () => ({
@@ -37,7 +38,6 @@ const values = {
   bioDrafted: false,
 };
 const ok = { response: { ok: true, status: 204 } };
-const fail = (status: number) => ({ response: { ok: false, status }, error: {} });
 
 beforeEach(() => {
   PUT.mockReset();

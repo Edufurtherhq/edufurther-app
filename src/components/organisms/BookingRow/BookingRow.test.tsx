@@ -2,11 +2,8 @@ import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Button } from '@/components/atoms/Button/Button';
-import { sampleBookingFor } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import { BookingRow } from './BookingRow';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
 const row = (props: Partial<Parameters<typeof BookingRow>[0]> = {}) =>
   render(

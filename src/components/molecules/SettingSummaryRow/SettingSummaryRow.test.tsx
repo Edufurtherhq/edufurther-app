@@ -2,17 +2,9 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { SettingSummaryRow } from './SettingSummaryRow';
+import { spyMedia } from '@/test-utils/media';
 
-const phone = (on: boolean) =>
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        media: query,
-        matches: on && query === '(max-width: 767px)',
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  );
+const phone = (on: boolean) => spyMedia((query) => on && query === '(max-width: 767px)');
 
 afterEach(() => vi.restoreAllMocks());
 

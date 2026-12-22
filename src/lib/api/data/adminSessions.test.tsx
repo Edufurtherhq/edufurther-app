@@ -10,16 +10,10 @@ import {
   type SessionListQuery,
 } from './adminSessions';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok as okRes, fail as failRes } from '@/test-utils/client';
 
 const GET = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...args: unknown[]) => GET(...args) } }));
-
-const okRes = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });
-const failRes = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
 
 const wrapper = () => queryWrapper();
 

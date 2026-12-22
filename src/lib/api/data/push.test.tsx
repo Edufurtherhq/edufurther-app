@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { forgetPushForSignOut, usePushNotifications } from './push';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
@@ -37,8 +38,6 @@ vi.mock('./previewStore', () => ({ isPreviewing: () => device.previewing }));
 const auth = vi.hoisted(() => ({ userId: 'auth-1' as string | null }));
 vi.mock('@/lib/vendor/supabase/browser', () => ({ sessionUserId: async () => auth.userId }));
 
-const ok = (data: unknown, status = 200) => ({ data, response: { ok: true, status } });
-const fail = (status: number) => ({ data: undefined, error: {}, response: { ok: false, status } });
 const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc';
 
 const wrap = () => queryWrapper();

@@ -4,6 +4,8 @@ import { cachedViewer, meEntry, seedMe } from '@/lib/api/data/_test/meEntry';
 import type { ViewerPatch } from '@/lib/api/data/me';
 import type { Viewer } from '@/types/mentor';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok } from '@/test-utils/client';
+import { member } from '@/test-utils/roles';
 
 // The lifecycle email's role links (owner, 2026-12-16): both flows on, as in production.
 vi.hoisted(() => {
@@ -30,20 +32,14 @@ vi.mock('@/lib/api/data/viewer', async (orig) => ({
 }));
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-const fresh = (over: Partial<Member> = {}): Member => ({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Ada',
-  initials: 'AO',
-  isMentee: false,
-  isApprovedMentor: false,
-  isMentor: false,
-  onboardingStarted: false,
-  onboardingComplete: false,
-  completedSessions: 0,
-  credits: null,
-  ...over,
-});
+const fresh = (over: Partial<Member> = {}): Member =>
+  member({
+    id: 'u1',
+    initials: 'AO',
+    onboardingStarted: false,
+    onboardingComplete: false,
+    ...over,
+  });
 
 function open(viewer: Member, query: string) {
   search = query;
@@ -52,8 +48,6 @@ function open(viewer: Member, query: string) {
   const wrapper = queryWrapper(() => qc);
   return render(<OnboardingEntry />, { wrapper });
 }
-
-const ok = () => ({ response: new Response(null, { status: 200 }) });
 
 beforeEach(() => {
   PATCH.mockReset();

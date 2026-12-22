@@ -7,6 +7,7 @@ import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { toBooking, useBookingHistory, usePendingBookings, useUpcomingBookings } from './bookings';
 import { useUnsettledRejoins } from './unsettledRejoins';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 type SessionRead = components['schemas']['SessionRead'];
 
@@ -59,12 +60,6 @@ const row = (over: Partial<SessionRead> = {}, myJoin: string | null = null): Ses
   created_at: '2026-09-20T09:00:00Z',
   mentee_attendance_rate: null,
   ...over,
-});
-const ok = (data: unknown) => ({ data, error: undefined, response: { ok: true, status: 200 } });
-const fail = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: { ok: false, status, headers: new Headers() },
 });
 
 let client: QueryClient;

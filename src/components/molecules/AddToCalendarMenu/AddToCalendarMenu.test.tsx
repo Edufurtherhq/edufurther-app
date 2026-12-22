@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CalendarEvent } from '@/lib/utils/calendarLinks';
 import { AddToCalendarChoices, AddToCalendarMenu } from './AddToCalendarMenu';
+import { stubMedia } from '@/test-utils/media';
 
 const download = vi.fn();
 vi.mock('@/lib/utils/calendarLinks', async (orig) => ({
@@ -23,16 +24,7 @@ let phone = false;
 beforeEach(() => {
   download.mockReset();
   phone = false;
-  window.matchMedia = vi.fn().mockImplementation((q: string) => ({
-    matches: phone,
-    media: q,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
+  stubMedia(() => phone);
 });
 
 describe('AddToCalendarMenu', () => {

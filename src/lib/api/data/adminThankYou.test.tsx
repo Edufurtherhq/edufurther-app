@@ -26,6 +26,7 @@ import type { components } from '@/lib/api/generated/schema';
 type WireAdminThankYouVideo = components['schemas']['AdminThankYouVideoRead'];
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok as okRes, fail as failRes } from '@/test-utils/client';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -35,13 +36,6 @@ vi.mock('./http', () => ({
     POST: (...args: unknown[]) => POST(...args),
   },
 }));
-
-const okRes = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) });
-const failRes = (status: number, error: unknown = {}) => ({
-  data: undefined,
-  error,
-  response: new Response(null, { status }),
-});
 
 const wire = (over: Partial<WireAdminThankYouVideo> = {}): WireAdminThankYouVideo => ({
   id: 'v1',

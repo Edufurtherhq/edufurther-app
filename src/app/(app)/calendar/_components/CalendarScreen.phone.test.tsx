@@ -11,6 +11,7 @@ import {
   shortMonday,
   tuesdaySwitch,
 } from './calendarScreen.harness';
+import { spyMedia } from '@/test-utils/media';
 
 // The data hooks, mocked (hoisted above the imports; state lives in the harness).
 vi.mock('next/navigation', async () =>
@@ -47,15 +48,7 @@ beforeEach(resetCalendar);
 
 describe('CalendarScreen: weekly availability on a phone (mobileCollapse=on)', () => {
   beforeEach(() => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query: string) =>
-        ({
-          media: query,
-          matches: query === '(max-width: 767px)',
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
+    spyMedia((query) => query === '(max-width: 767px)');
   });
   afterEach(() => vi.restoreAllMocks());
 

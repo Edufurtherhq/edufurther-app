@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Viewer } from '@/types/mentor';
 import { AppShell } from './AppShell';
+import { member } from '@/test-utils/roles';
 
 // The mentor pages switched on, before access.ts reads them.
 vi.hoisted(() => {
@@ -15,18 +16,7 @@ const { accessFor } = await import('@/lib/utils/access');
 
 const nav = (i: 0 | 1) => within(screen.getAllByRole('navigation', { name: 'Main' })[i]!);
 // A mentor in review: Bookings is locked, with the reason in its name.
-const REVIEW = accessFor({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Ada',
-  initials: 'A',
-  isMentee: false,
-  isApprovedMentor: false,
-  isMentor: true,
-  mentorStage: 'pending',
-  completedSessions: 0,
-  credits: null,
-} as Extract<Viewer, { kind: 'member' }>);
+const REVIEW = accessFor(member({ id: 'u1', isMentor: true, mentorStage: 'pending' }));
 const AV = { initials: 'G', cover: 'sky' as const };
 const ITEMS = [{ key: 'logout', label: 'Logout', icon: 'logout' as const, onSelect: () => {} }];
 

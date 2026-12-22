@@ -1,10 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
-import { sampleBookingFor } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
 /**
  * The confirm step for a decline, a withdrawal or a cancellation. **The design

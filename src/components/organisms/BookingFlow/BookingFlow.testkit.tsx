@@ -1,28 +1,10 @@
 import type { Mentor, Remote, SessionType } from '@/types/mentor';
 import type { BookingFlowProps, GuestSignIn } from './BookingFlow';
+import { stubMedia } from '@/test-utils/media';
+import { sampleMentor } from '@/lib/utils/mentorTestFixtures';
 
 /** Shared by the BookingFlow test files: fixtures, props, the pinned clock and the phone switch. */
-export const mentor: Mentor = {
-  id: 'm1',
-  profileHref: '/mentors/m1',
-  name: 'Olajuwon Samuel',
-  firstName: 'Olajuwon',
-  initials: 'OS',
-  photoUrl: null,
-  photoFocus: null,
-  cover: 'sky',
-  degreeLine: 'MSc, Computer Science',
-  institution: 'University of London',
-  completedSessions: 23,
-  reviewCount: 11,
-  rating: 4.9,
-  label: 'top-rated',
-  offer: 'free',
-  nextAvailableAt: null,
-  nextAvailableState: 'open',
-  takingBookings: true,
-  topics: [],
-};
+export const mentor: Mentor = sampleMentor({ nextAvailableAt: null, topics: [] });
 // st1 has a question (the shape the backend will ship); st2 has none, as today.
 export const sessionTypes: SessionType[] = [
   {
@@ -129,12 +111,7 @@ export function pinToday() {
 }
 
 export function setPhone(phone: boolean) {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: phone && query.includes('max-width: 767px'),
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia((query) => phone && query.includes('max-width: 767px'));
 }
 
 /** A guest-step sign-in as the page would hand it over, at a given stage. */

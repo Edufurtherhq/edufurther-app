@@ -1,13 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { Booking, BookingParty } from '@/types/booking';
 import { Button } from '@/components/atoms/Button/Button';
-import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, sampleParty, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import { firstNameOf, nameInitials } from '@/lib/utils/person';
 import { BookingList } from '../BookingList/BookingList';
 import { BookingRow } from './BookingRow';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
 export const party = (name = 'Amara Okafor', over: Partial<BookingParty> = {}): BookingParty =>
   sampleParty({

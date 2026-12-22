@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Confetti, CONFETTI_MS } from './Confetti';
+import { stubMedia } from '@/test-utils/media';
 
 const original = window.matchMedia;
 afterEach(() => {
@@ -18,10 +19,7 @@ describe('Confetti', () => {
   });
 
   it('never renders under reduced motion', () => {
-    window.matchMedia = ((q: string) => ({
-      ...original(q),
-      matches: q.includes('prefers-reduced-motion'),
-    })) as typeof window.matchMedia;
+    stubMedia((q) => q.includes('prefers-reduced-motion'));
     render(<Confetti />);
     expect(screen.queryByTestId('confetti')).toBeNull();
   });

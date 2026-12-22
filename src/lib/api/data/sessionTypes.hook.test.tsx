@@ -1,11 +1,4 @@
-import type { ReactNode } from 'react';
-import {
-  QueryClient,
-  QueryClientProvider,
-  onlineManager,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { QueryClient, onlineManager, useMutation, useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import {
   useCreateSessionType,
@@ -21,6 +14,8 @@ import {
   rowWrite,
 } from './sessionTypes';
 import { keys } from './keys';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const GET = vi.fn();
 const PATCH = vi.fn();
@@ -55,24 +50,10 @@ const row = (id: string, is_active = true) => ({
   last_booked_ends_at: null as string | null,
   question_count: 1,
 });
-const ok = (data: unknown, status = 200) => ({
-  data,
-  error: undefined,
-  response: new Response(null, { status }),
-});
-const fail = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
 
 function setup() {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const qc = testQueryClient();
+  const wrapper = queryWrapper(qc);
   return wrapper;
 }
 
@@ -581,11 +562,9 @@ describe('useCreateSessionType', () => {
 
   it('a create whose reply is lost still refreshes the list and its counts', async () => {
     POST.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const qc = testQueryClient();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useCreateSessionType(), { wrapper });
     act(() => result.current.create({ body, windows: [] }));
     await waitFor(() => expect(result.current.error).not.toBeNull());
@@ -677,13 +656,11 @@ describe('useMentorDefaults (booking window, backend #309)', () => {
             );
         }),
     );
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const qc = testQueryClient();
     // A copy cached before the platform cap was lowered.
     qc.setQueryData(['mentorDefaults', 'm1'], { windowDays: 56, maxWindowDays: 56 });
     const { result } = renderHook(() => useMentorDefaults('m1'), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     expect(result.current.data).toBeNull();
     expect(result.current.isLoading).toBe(true);
@@ -748,11 +725,9 @@ describe('useMentorDefaults (booking window, backend #309)', () => {
 describe('useRetryWindows (#146)', () => {
   it('a retried window refreshes the session-type list, so the Calendar minimum follows', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 201 }) });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useRetryWindows(), { wrapper });
     const window = {
       day_of_week: 1,
@@ -773,7 +748,7 @@ describe('useRetryWindows (#146)', () => {
 describe('useRetryWindows: the cards', () => {
   it('refreshes the cards too, without the button waiting on them', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 201 }) });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const real = qc.invalidateQueries.bind(qc);
     // The cards' refetch never settles: the retry must resolve anyway.
     const invalidate = vi
@@ -781,9 +756,7 @@ describe('useRetryWindows: the cards', () => {
       .mockImplementation((f) =>
         f?.queryKey === keys.mentors.all ? new Promise<void>(() => {}) : real(f),
       );
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useRetryWindows(), { wrapper });
     await act(async () => {
       expect(await result.current.retry({ id: 't1', windows: [] })).toEqual([]);
@@ -801,11 +774,9 @@ describe('useSaveMentorDefaults (Booking preferences, review of #60)', () => {
       data: { updated: true },
       response: new Response(null, { status: 200 }),
     });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useSaveMentorDefaults('m1'), { wrapper });
     await act(() =>
       result.current.save({
@@ -841,11 +812,9 @@ describe('useSaveMentorDefaults (Booking preferences, review of #60)', () => {
       error: { title: 'server words', status: 422 },
       response: new Response(null, { status: 422 }),
     });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     qc.setQueryData(['mentorDefaults', 'm1'], { durationMin: 60 });
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useSaveMentorDefaults('m1'), { wrapper });
     const e = await result.current
       .save({

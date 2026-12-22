@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Mentor } from '@/types/mentor';
 import { ExploreScreen } from './ExploreScreen';
+import { stubMedia } from '@/test-utils/media';
+import { sampleMentor } from '@/lib/utils/mentorTestFixtures';
 
 // The booking modal's Finish setup navigates with the router.
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -29,27 +31,7 @@ vi.mock('@/lib/api/data/invite', () => ({
   },
 }));
 
-const mentor: Mentor = {
-  id: 'm1',
-  profileHref: '/mentors/m1',
-  name: 'Olajuwon Samuel',
-  firstName: 'Olajuwon',
-  initials: 'OS',
-  photoUrl: null,
-  photoFocus: null,
-  cover: 'sky',
-  degreeLine: 'MSc, Computer Science',
-  institution: 'University of London',
-  completedSessions: 23,
-  reviewCount: 11,
-  rating: 4.9,
-  label: 'top-rated',
-  offer: 'free',
-  nextAvailableAt: '2026-09-28T12:00:00Z',
-  nextAvailableState: 'open',
-  takingBookings: true,
-  topics: [],
-};
+const mentor: Mentor = sampleMentor({ topics: [] });
 vi.mock('@/lib/api/data/mentors', () => ({
   useTopics: () => ({ topics: [], isLoading: false, error: null, retry: vi.fn() }),
   useFeaturedMentor: () => ({ featured: null, isLoading: false }),
@@ -111,16 +93,7 @@ vi.mock('@/lib/api/data/booking', () => ({
 
 beforeAll(() => {
   // jsdom has neither; Explore reads both (one card per row, the floating prompt).
-  window.matchMedia = vi.fn().mockImplementation((q: string) => ({
-    matches: false,
-    media: q,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
+  stubMedia(() => false);
   window.IntersectionObserver = vi.fn().mockImplementation(() => ({
     observe: vi.fn(),
     unobserve: vi.fn(),

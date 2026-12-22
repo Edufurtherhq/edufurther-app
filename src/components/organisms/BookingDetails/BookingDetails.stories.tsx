@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
-import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, sampleParty, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import { BookingDetails } from './BookingDetails';
 
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 const past = (h: number) => ({ startsAt: at(-h), endsAt: at(-h + 1) });
 
 /**

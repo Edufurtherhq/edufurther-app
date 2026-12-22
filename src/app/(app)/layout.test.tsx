@@ -56,6 +56,7 @@ vi.mock('@/components/templates/AppShell/AppShell', () => ({
 }));
 
 import AppGroupLayout, { activeFor } from './layout';
+import { member } from '@/test-utils/roles';
 
 beforeEach(() => {
   h.pathname = '/bookings';
@@ -101,18 +102,14 @@ describe('activeFor', () => {
 describe('AppGroupLayout', () => {
   it('renders the shell once, with active derived from the pathname', () => {
     h.pathname = '/calendar';
-    h.viewer = {
-      kind: 'member',
+    h.viewer = member({
       id: 'm1',
       firstName: 'Gbenga',
       initials: 'GE',
-      isMentee: false,
       isApprovedMentor: true,
       isMentor: true,
       mentorStage: 'approved',
-      completedSessions: 0,
-      credits: null,
-    };
+    });
     render(
       <AppGroupLayout>
         <h1>Your calendar</h1>
@@ -142,17 +139,10 @@ describe('AppGroupLayout', () => {
 describe('the role redirect (owner, 2026-10-20)', () => {
   it('a mentee on a mentor page keeps the shell, sees nothing of the page, and goes to /home', () => {
     h.pathname = '/calendar';
-    h.viewer = {
-      kind: 'member',
+    h.viewer = member({
       id: 'u1',
-      firstName: 'Ada',
-      initials: 'A',
       isMentee: true,
-      isApprovedMentor: false,
-      isMentor: false,
-      completedSessions: 0,
-      credits: null,
-    };
+    });
     render(
       <AppGroupLayout>
         <h1>Your calendar</h1>

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { render } from '@testing-library/react';
+import { stubMedia } from '@/test-utils/media';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
@@ -43,7 +44,7 @@ describe('ServiceWorkerRegistration: pwa_installed (PRD 30)', () => {
     track.mockClear();
     localStorage.clear();
     resetInstallForTests();
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as never;
+    stubMedia(() => true);
     render(
       <StrictMode>
         <ServiceWorkerRegistration />

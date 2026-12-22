@@ -10,6 +10,7 @@ import { HelpAreaPicker } from './HelpAreaPicker/HelpAreaPicker';
 import { MatchResults, type MatchResultsProps } from './MatchResults/MatchResults';
 import { MentorCard } from './MentorCard/MentorCard';
 import { StudyPlansForm } from './StudyPlansForm/StudyPlansForm';
+import { sampleMentor } from '@/lib/utils/mentorTestFixtures';
 
 const meta: Meta = { title: 'Organisms/Onboarding' };
 export default meta;
@@ -95,30 +96,19 @@ export const StudyPlansFilled: Story = {
 };
 
 const soon = new Date(Date.now() + 26 * 3600_000).toISOString();
-const mentor = (over: Partial<Mentor>): Mentor => ({
-  id: 'm1',
-  profileHref: '/mentors/jesuah-mica',
-  name: 'Jesuah Mica',
-  firstName: 'Jesuah',
-  initials: 'JM',
-  photoUrl: null,
-  photoFocus: null,
-  cover: 'lilac',
-  degreeLine: 'MSc, Computer Science',
-  institution: 'University of London',
-  completedSessions: 23,
-  reviewCount: 11,
-  rating: 4.9,
-  label: 'top-rated',
-  originCountry: 'Ghana',
-  studyCountry: 'United Kingdom',
-  offer: 'free',
-  nextAvailableAt: soon,
-  nextAvailableState: 'open',
-  takingBookings: true,
-  topics: TOPICS.slice(0, 5),
-  ...over,
-});
+const mentor = (over: Partial<Mentor>): Mentor =>
+  sampleMentor({
+    profileHref: '/mentors/jesuah-mica',
+    name: 'Jesuah Mica',
+    firstName: 'Jesuah',
+    initials: 'JM',
+    cover: 'lilac',
+    originCountry: 'Ghana',
+    studyCountry: 'United Kingdom',
+    nextAvailableAt: soon,
+    topics: TOPICS.slice(0, 5),
+    ...over,
+  });
 
 const MATCHES: MentorMatch[] = [
   {

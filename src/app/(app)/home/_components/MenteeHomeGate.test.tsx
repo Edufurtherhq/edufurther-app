@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import type { Viewer } from '@/types/mentor';
+import { member } from '@/test-utils/roles';
 
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_ONBOARDING_ENABLED = 'true';
@@ -13,18 +14,12 @@ vi.mock('./MenteeHomeScreen', () => ({ MenteeHomeScreen: () => <p>Mentee home</p
 const { MenteeHomeGate } = await import('./MenteeHomeGate');
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-const mentee = (over: Partial<Member>): Member => ({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Ada',
-  initials: 'A',
-  isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
-  completedSessions: 0,
-  credits: null,
-  ...over,
-});
+const mentee = (over: Partial<Member>): Member =>
+  member({
+    id: 'u1',
+    isMentee: true,
+    ...over,
+  });
 
 beforeEach(() => replace.mockClear());
 

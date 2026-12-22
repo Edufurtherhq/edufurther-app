@@ -5,13 +5,12 @@ import {
   useStartCalendarConnect,
 } from './calendarConnection';
 import { queryWrapper } from '@/test-utils/query';
+import { ok } from '@/test-utils/client';
 
 const { get, del } = vi.hoisted(() => ({ get: vi.fn(), del: vi.fn() }));
 vi.mock('./http', () => ({ api: { GET: get, DELETE: del } }));
 
 const wrapper = queryWrapper();
-
-const ok = (data: unknown) => ({ data, error: undefined, response: { ok: true, status: 200 } });
 
 beforeEach(() => {
   get.mockReset();

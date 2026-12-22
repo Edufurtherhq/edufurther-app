@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import type { AccountMenuItem } from '@/components/molecules/AccountMenu/AccountMenu';
+import { member } from '@/test-utils/roles';
 
 const signOut = vi.fn();
 let unsaved = false;
@@ -16,17 +17,14 @@ vi.mock('@/lib/api/data/helpUpdates', () => ({ useHasUnseenUpdates: () => false 
 vi.mock('@/lib/utils/leaveGuard', () => ({ hasUnsavedChanges: () => unsaved }));
 vi.mock('@/lib/api/data/admin', () => ({ useAdminSummary: () => ({ data: undefined }) }));
 vi.mock('@/lib/api/data/viewer', () => ({
-  useViewer: () => ({
-    kind: 'member',
-    id: 'u1',
-    firstName: 'Gbenga',
-    initials: 'G',
-    isMentee: false,
-    isApprovedMentor: true,
-    isMentor: true,
-    completedSessions: 0,
-    credits: null,
-  }),
+  useViewer: () =>
+    member({
+      id: 'u1',
+      firstName: 'Gbenga',
+      initials: 'G',
+      isApprovedMentor: true,
+      isMentor: true,
+    }),
 }));
 
 const { useAppShell } = await import('./useAppShell');

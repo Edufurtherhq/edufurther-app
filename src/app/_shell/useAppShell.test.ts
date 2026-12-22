@@ -5,6 +5,7 @@ import type {
 } from '@/components/molecules/AccountMenu/AccountMenu';
 import { accountItems, countsFor, isMenteeSide } from './useAppShell';
 import { creditsView } from '@/lib/utils/credits';
+import { member as baseMember } from '@/test-utils/roles';
 
 vi.mock('./useCreditLadder', () => ({
   useCreditLadder: () => ({
@@ -18,18 +19,15 @@ vi.mock('@/lib/analytics/track', () => ({ track: vi.fn() }));
 vi.mock('@/lib/api/data/viewer', () => ({ useViewer: () => ({ kind: 'guest' }) }));
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-const member = (over: Partial<Member> = {}): Member => ({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Gbenga',
-  initials: 'G',
-  isMentee: false,
-  isApprovedMentor: true,
-  isMentor: true,
-  completedSessions: 0,
-  credits: null,
-  ...over,
-});
+const member = (over: Partial<Member> = {}): Member =>
+  baseMember({
+    id: 'u1',
+    firstName: 'Gbenga',
+    initials: 'G',
+    isApprovedMentor: true,
+    isMentor: true,
+    ...over,
+  });
 
 describe('accountItems (AppShell.dc.html account menu)', () => {
   // A failed assertion must not leak the stubbed env into later tests.

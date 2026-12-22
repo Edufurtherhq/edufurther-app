@@ -10,14 +10,10 @@ import {
   searchMentees,
 } from '@/lib/api/mock/adminCredits';
 import { AdminCreditsScreen } from './AdminCreditsScreen';
+import { ok, fail } from '@/test-utils/client';
+import { stubMedia } from '@/test-utils/media';
 
 // The real hooks over the mock ledger: the client answers as the mock routes do.
-const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });
-const fail = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
 const postFails = { on: false };
 const rulesFail = { on: false };
 const gone = new Set<string>();
@@ -60,13 +56,7 @@ beforeEach(() => {
   rulesFail.on = false;
   gone.clear();
   phone = false;
-  window.matchMedia = (query: string) =>
-    ({
-      media: query,
-      matches: phone && query.includes('max-width: 767px'),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }) as unknown as MediaQueryList;
+  stubMedia((query) => phone && query.includes('max-width: 767px'));
 });
 
 const renderScreen = () => renderAdmin(<AdminCreditsScreen />);

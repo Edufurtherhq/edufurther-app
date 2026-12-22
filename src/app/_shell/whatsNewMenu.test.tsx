@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { AppShell } from '@/components/templates/AppShell/AppShell';
 import type { Access } from '@/lib/utils/access';
 import type { Viewer } from '@/types/mentor';
+import { member } from '@/test-utils/roles';
 
 // The "What's new" item in the account menu (desktop) and More sheet (phones),
 // offered until the release's replay window ends (23 Dec) (owner, 2026-11-20).
@@ -25,19 +26,13 @@ const { accountItems } = await import('./useAppShell');
 const { replayLinks, tourReplay } = await import('./useWhatsNew');
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-const mentee = {
-  kind: 'member',
+const mentee = member({
   id: 'u1',
-  firstName: 'Ada',
   initials: 'AO',
   isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
-  completedSessions: 0,
-  credits: null,
   isMigrated: true,
   seenItems: ['whats-new:2026-11-migration'],
-} as Member;
+}) as Member;
 const IN_WINDOW = Date.parse('2026-11-25T09:00:00Z');
 const AFTER = Date.parse('2026-12-23T00:00:00Z');
 const setup = {

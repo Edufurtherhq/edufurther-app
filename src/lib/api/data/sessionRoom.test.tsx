@@ -10,6 +10,7 @@ import {
   useSessionRoom,
 } from './sessionRoom';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok } from '@/test-utils/client';
 
 type SessionRead = components['schemas']['SessionRead'];
 
@@ -59,8 +60,6 @@ const row = (myJoin: string | null = null): SessionRead => ({
   mentee_attendance_rate: null,
   mentee_attendance_sessions: 0,
 });
-
-const ok = (data: unknown) => ({ data, error: undefined, response: { ok: true, status: 200 } });
 
 let client: QueryClient;
 const wrapper = queryWrapper(() => client);

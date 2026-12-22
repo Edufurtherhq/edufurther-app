@@ -1,5 +1,10 @@
 import type { Booking, BookingParty } from '@/types/booking';
 
+/** The fixtures' clock: Saturday 3 October 2026, noon UTC. */
+export const NOW = new Date('2026-10-03T12:00:00Z');
+/** `h` hours from `NOW` (negative for before), as an ISO time. */
+export const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
+
 /** A booking to hang a test or a story on. Shared so fixtures can't drift. */
 export function sampleParty(over: Partial<BookingParty> = {}): BookingParty {
   return {

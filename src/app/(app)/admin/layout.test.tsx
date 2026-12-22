@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import type { Viewer } from '@/types/mentor';
+import { member as baseMember } from '@/test-utils/roles';
 
 const h = vi.hoisted(() => ({ viewer: { kind: 'loading', signedIn: true } as Viewer }));
 const notFound = vi.hoisted(() =>
@@ -15,16 +16,10 @@ vi.mock('@/lib/api/data/viewer', () => ({ useViewer: () => h.viewer }));
 const { default: AdminLayout } = await import('./layout');
 
 const member = (over: object): Viewer =>
-  ({
-    kind: 'member',
+  baseMember({
     id: 'u1',
-    firstName: 'Ada',
     initials: 'AO',
     isMentee: true,
-    isApprovedMentor: false,
-    isMentor: false,
-    completedSessions: 0,
-    credits: null,
     ...over,
   }) as Viewer;
 

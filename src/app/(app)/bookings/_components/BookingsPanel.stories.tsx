@@ -4,9 +4,8 @@ import { BOOKINGS_COPY } from '@/lib/copy/bookings';
 import { sampleBooking } from '@/components/organisms/BookingRow/BookingRow.stories';
 import type { AppError } from '@/types/mentor';
 import { BookingsPanel } from './BookingsPanel';
+import { NOW, at } from '@/lib/utils/bookingTestFixtures';
 
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 const rows = (n: number, over: Parameters<typeof sampleBooking>[0] = {}) =>
   Array.from({ length: n }, (_, i) =>
     sampleBooking({ id: `r${i}`, startsAt: at(26 + i * 6), endsAt: at(27 + i * 6), ...over }),

@@ -2,28 +2,19 @@ import { render, screen } from '@testing-library/react';
 import type { AppError, Mentor } from '@/types/mentor';
 import type { MentorMatch } from '@/types/onboarding';
 import { MatchResults, type MatchResultsProps } from './MatchResults';
+import { sampleMentor } from '@/lib/utils/mentorTestFixtures';
 
-const mentor = (id: string, name: string): Mentor => ({
-  id,
-  profileHref: `/mentors/${id}`,
-  name,
-  firstName: name.split(' ')[0]!,
-  initials: 'XX',
-  photoUrl: null,
-  photoFocus: null,
-  cover: 'sky',
-  degreeLine: 'MSc, Computer Science',
-  institution: 'University of London',
-  completedSessions: 23,
-  reviewCount: 11,
-  rating: 4.9,
-  label: null,
-  offer: 'free',
-  nextAvailableAt: '2026-10-20T12:00:00Z',
-  nextAvailableState: 'open',
-  takingBookings: true,
-  topics: [],
-});
+const mentor = (id: string, name: string): Mentor =>
+  sampleMentor({
+    id,
+    profileHref: `/mentors/${id}`,
+    name,
+    firstName: name.split(' ')[0]!,
+    initials: 'XX',
+    label: null,
+    nextAvailableAt: '2026-10-20T12:00:00Z',
+    topics: [],
+  });
 
 const match = (id: string, name: string, reasons: MentorMatch['reasons'] = []): MentorMatch => ({
   mentor: mentor(id, name),

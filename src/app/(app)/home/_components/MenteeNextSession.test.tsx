@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { Booking, BookingParty } from '@/types/booking';
 import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import { MenteeNextSession } from './MenteeNextSession';
+import { stubMedia } from '@/test-utils/media';
 
 const NOW = new Date('2026-10-13T12:00:00Z');
 const at = (min: number) => new Date(NOW.getTime() + min * 60_000).toISOString();
@@ -28,21 +29,13 @@ describe('MenteeNextSession', () => {
   it('keeps focus on the action when the layout crosses 768px', () => {
     const real = window.matchMedia;
     let phone = false;
-    const listeners = new Set<() => void>();
-    window.matchMedia = ((q: string) => ({
-      ...real(q),
-      get matches() {
-        return q.includes('max-width: 767px') ? phone : false;
-      },
-      addEventListener: (_: string, cb: () => void) => listeners.add(cb),
-      removeEventListener: (_: string, cb: () => void) => listeners.delete(cb),
-    })) as unknown as typeof window.matchMedia;
+    const media = stubMedia((q) => (q.includes('max-width: 767px') ? phone : false));
     try {
       render(<MenteeNextSession booking={booking()} timeZone="Africa/Lagos" now={NOW} />);
       screen.getByRole('link', { name: 'Join session' }).focus();
       act(() => {
         phone = true;
-        listeners.forEach((l) => l());
+        media.change();
       });
       expect(screen.getByRole('link', { name: 'Join session' })).toHaveFocus();
     } finally {

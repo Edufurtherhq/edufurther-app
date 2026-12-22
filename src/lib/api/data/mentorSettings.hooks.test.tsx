@@ -9,6 +9,7 @@ import {
   useSaveMentorProfile,
 } from './mentorSettings';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { fail } from '@/test-utils/client';
 
 const GET = vi.fn();
 const PATCH = vi.fn();
@@ -41,7 +42,6 @@ vi.mock('./profile', async (orig) => ({
 
 const wrap = () => queryWrapper();
 const ok = { response: { ok: true, status: 200 } };
-const fail = (status: number) => ({ response: { ok: false, status }, error: {} });
 
 const before: MentorProfileValues = {
   name: 'Ada Obi',
