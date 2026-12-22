@@ -13,8 +13,9 @@ import styles from './CallScreen.module.css';
 
 /**
  * The card over the call while the other person can't get in (decision 392,
- * Session Join.dc.html `tile.hasMove`): top right of the call area, clear of
- * Daily's own controls at the bottom. Said once by the page's LiveRegion, so
+ * Session Join.dc.html `tile.hasMove`): bottom centre of the call area, just
+ * above Daily's own control bar (owner, 22 Dec, canvas joinfix3 B); full width
+ * on phones. Said once by the page's LiveRegion, so
  * no live role of its own (it would be heard twice), and it never takes focus.
  *
  * Not a Notice: Notice is the legacy ringed notice the owner is removing from
