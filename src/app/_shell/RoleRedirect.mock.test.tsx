@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { queryWrapper } from '@/test-utils/query';
 
 // Dev and CI only: the mock viewer with `?mockViewer=`, which the server can't
 // see. Hydrated for real, so the first paint uses the server snapshots.
@@ -25,13 +25,13 @@ function Page() {
 async function hydrate(url: string) {
   window.history.replaceState(null, '', url);
   h.pathname = new URL(url, 'http://x').pathname;
-  const qc = new QueryClient();
+  const Wrapper = queryWrapper();
   const tree = (
-    <QueryClientProvider client={qc}>
+    <Wrapper>
       <RoleRedirect>
         <Page />
       </RoleRedirect>
-    </QueryClientProvider>
+    </Wrapper>
   );
   const container = document.createElement('div');
   serverHtml = renderToString(tree);

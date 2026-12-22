@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { ApiError } from './errors';
 import { keys } from './keys';
 import { useAuthoredReview, useSendReview } from './reviewWrite';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const PATCH = vi.fn();
@@ -43,15 +43,13 @@ const authored = (overall: number) => ({
 });
 
 let qc: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => qc);
 
 beforeEach(() => {
   GET.mockReset();
   PATCH.mockReset();
   POST.mockReset();
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
 });
 
 // Global state is put back even when an assertion fails (review r3 of #59).

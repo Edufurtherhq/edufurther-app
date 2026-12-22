@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { components } from '@/lib/api/generated/schema';
 import {
@@ -16,6 +15,7 @@ import {
 } from './adminCredits';
 import { viewStatus } from './queryStatus';
 import { ApiError } from './errors';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -72,14 +72,12 @@ const failRes = (status: number) => ({
 });
 
 let qc: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => qc);
 
 beforeEach(() => {
   GET.mockReset();
   POST.mockReset();
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
 });
 
 describe('mappers', () => {

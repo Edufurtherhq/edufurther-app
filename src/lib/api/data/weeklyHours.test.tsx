@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { hhmm } from '@/lib/utils/sessionTypeDraft';
 import { minutes, planHoursSave, toWeeklyHours, useSaveWeeklyHours } from './weeklyHours';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
@@ -125,14 +125,12 @@ describe('a tie between zones', () => {
 
 describe('useSaveWeeklyHours', () => {
   let qc: QueryClient;
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(() => qc);
   beforeEach(() => {
     DELETE.mockReset();
     POST.mockReset();
     track.mockClear();
-    qc = new QueryClient();
+    qc = testQueryClient();
   });
   const current = toWeeklyHours(
     [rule('a', 1, '17:00:00', '20:00:00'), rule('b', 2, '17:00:00', '20:00:00')],
@@ -252,10 +250,8 @@ describe('moving the hours to another zone (Calendar)', () => {
   });
 
   it('saves the new rules in the chosen zone', async () => {
-    const qc = new QueryClient();
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const qc = testQueryClient();
+    const wrapper = queryWrapper(() => qc);
     DELETE.mockReset();
     POST.mockReset();
     DELETE.mockImplementation(() => reply(200));

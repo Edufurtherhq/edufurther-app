@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { ApiError } from './errors';
 import { useMentorReviews } from './reviews';
+import { queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...args: unknown[]) => GET(...args) } }));
@@ -28,10 +27,7 @@ const page = (ids: string[], next: string | null) => ({
   response: new Response(null, { status: 200 }),
 });
 
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 beforeEach(() => GET.mockReset());
 

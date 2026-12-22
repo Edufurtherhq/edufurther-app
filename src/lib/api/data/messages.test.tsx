@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { Thread } from '@/types/messages';
 import { outboxItem, resetOutbox, useOutbox, useSendMessage } from './messageSend';
@@ -18,6 +17,7 @@ import {
 } from './messages';
 import type { WireChatPerson, WireMessage, WireThread } from './messages';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
@@ -93,12 +93,10 @@ const toThreadLike = (): Thread => ({
 });
 
 let qc: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => qc);
 
 beforeEach(() => {
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
   GET.mockReset();
   POST.mockReset();
   resetOutbox();

@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { usePreviewActions } from '@/lib/api/data/preview';
 import { previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewStore';
 import type { Viewer } from '@/types/mentor';
 import { useViewAsParam } from './useViewAsParam';
+import { queryWrapper } from '@/test-utils/query';
 
 const h = vi.hoisted(() => ({
   POST: vi.fn(),
@@ -22,9 +21,7 @@ const member = (over: object = {}): Viewer =>
   ({ kind: 'member', id: 'me-1', isAdmin: false, ...over }) as unknown as Viewer;
 const admin = member({ id: 'admin-1', isAdmin: true, canPreviewAsUser: true });
 
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 const visit = (url: string) => {
   window.history.replaceState(null, '', url);

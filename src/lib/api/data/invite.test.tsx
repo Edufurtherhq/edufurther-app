@@ -1,6 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import {
   claimInvite,
   toInviteLink,
@@ -12,6 +11,7 @@ import {
 } from './invite';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
 import { publicPhoto } from '@/lib/utils/publicPhoto';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const get = vi.fn();
 const post = vi.fn();
@@ -43,14 +43,12 @@ const referral = (over: Record<string, unknown> = {}) => ({
 });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 beforeEach(() => {
   get.mockReset();
   post.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+  client = testQueryClient({ queries: { retryDelay: 0 } });
 });
 
 describe('toInviteLink', () => {

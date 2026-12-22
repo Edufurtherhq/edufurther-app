@@ -1,6 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
 import type { Viewer } from '@/types/mentor';
 
 /**
@@ -31,8 +28,5 @@ export const res = (data: unknown, status = 200) => ({
   response: new Response(null, { status }),
 });
 
-export function renderScreen(ui: ReactNode) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  // The cache too, so a test can refetch as a window focus would.
-  return { ...render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>), qc };
-}
+/** The shared render (`test-utils/query`): the cache comes back too, so a test can refetch as a window focus would. */
+export { renderWithClient as renderScreen } from '@/test-utils/query';

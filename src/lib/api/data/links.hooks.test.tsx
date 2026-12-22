@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import { useMyLinks, useRemoveSocial, useSaveSocial } from './links';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const PATCH = vi.fn();
@@ -17,12 +16,7 @@ vi.mock('./http', () => ({
   },
 }));
 
-const wrap = () => {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-  };
-};
+const wrap = () => queryWrapper();
 const me = (linkedin: string | null, links: unknown[]) => ({
   data: { profile: { social_linkedin: linkedin }, links },
   response: { ok: true, status: 200 },

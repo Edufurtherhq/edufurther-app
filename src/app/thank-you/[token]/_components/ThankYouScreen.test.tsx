@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VideoUploadError } from '@/lib/vendor/mux/directUpload';
 import { POLL_FOR_MS, SLOW_AFTER_MS, ThankYouScreen } from './ThankYouScreen';
+import { renderWithClient } from '@/test-utils/query';
 
 const get = vi.fn();
 const post = vi.fn();
@@ -61,12 +61,7 @@ afterEach(() => {
 });
 
 function open() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const view = render(
-    <QueryClientProvider client={client}>
-      <ThankYouScreen token={TOKEN} />
-    </QueryClientProvider>,
-  );
+  const { qc: client, ...view } = renderWithClient(<ThankYouScreen token={TOKEN} />);
   return { ...view, client };
 }
 

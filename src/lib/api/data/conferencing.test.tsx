@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { useSaveConferencing } from './conferencing';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
@@ -10,13 +10,11 @@ vi.mock('./http', () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
 
 describe('useSaveConferencing', () => {
   let qc: QueryClient;
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(() => qc);
   beforeEach(() => {
     PATCH.mockReset();
     track.mockClear();
-    qc = new QueryClient();
+    qc = testQueryClient();
   });
 
   it('sends no URL unless the provider is a personal link; refreshes video and session types', async () => {

@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { clearSeenHere, seenHere, SEEN_HERE_KEY } from '@/lib/utils/seenHere';
 import { cachedViewer, meEntry, seedMe } from './_test/meEntry';
+import { testQueryClient } from '@/test-utils/query';
 
 const h = vi.hoisted(() => ({ put: vi.fn(), previewing: false }));
 vi.mock('./previewStore', () => ({ isPreviewing: () => h.previewing }));
@@ -14,7 +15,7 @@ const AUTH = 'auth-1';
 const res = (status: number) => ({ response: new Response(null, { status }) });
 
 function cacheWith(seenItems: string[]) {
-  const qc = new QueryClient();
+  const qc = testQueryClient();
   seedMe(qc, AUTH, meEntry({ id: ME, seen_items: seenItems }));
   return qc;
 }

@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { platformWrapFixture, publicPlatformWrapFixture } from '@/lib/api/mock/platformWrap';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const h = vi.hoisted(() => ({ GET: vi.fn() }));
 vi.mock('./http', () => ({ api: { GET: h.GET } }));
@@ -19,12 +19,10 @@ const fail = (status: number, headers: Record<string, string> = {}) => ({
 });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 beforeEach(() => {
-  client = new QueryClient();
+  client = testQueryClient();
   h.GET.mockReset();
 });
 

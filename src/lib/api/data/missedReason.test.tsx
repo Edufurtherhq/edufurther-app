@@ -1,10 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionRoom } from '@/types/booking';
 import { keys } from './keys';
 import { useSendMissedReason } from './missedReason';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const post = vi.fn();
 vi.mock('./http', () => ({ api: { POST: (...a: unknown[]) => post(...a) } }));
@@ -19,12 +19,10 @@ const room = { missedReasonSent: false } as SessionRoom;
 let client: QueryClient;
 beforeEach(() => {
   post.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = testQueryClient();
   client.setQueryData(ROOM, room);
 });
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 const created = () => ({
   data: { reason: 'forgot', note: null, created_at: '2026-10-25T10:00:00Z' },
