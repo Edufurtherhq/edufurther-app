@@ -1,9 +1,8 @@
 'use client';
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
@@ -180,14 +179,13 @@ export const ExpertisePanel = forwardRef<PanelHandle, { userId: string }>(functi
   // countries have their own read: its failure stays in its card.
   if (settings.status === 'error')
     return (
-      <EmptyState
-        illustration="forms"
+      <LoadError
+        headingLevel={2}
         title={C.loadError}
-        actions={
-          <Button variant="secondary-outlined" size="large" onClick={settings.retry}>
-            {C.retry}
-          </Button>
-        }
+        body={null}
+        retryLabel={C.retry}
+        onRetry={settings.retry}
+        retrying={settings.retrying}
       />
     );
   const profile = settings.profile;
@@ -255,7 +253,9 @@ export const ExpertisePanel = forwardRef<PanelHandle, { userId: string }>(functi
                   }
                 : undefined
             }
-            readFailed={guideFailed ? { onRetry: guide.retry } : undefined}
+            readFailed={
+              guideFailed ? { onRetry: guide.retry, retrying: guide.retrying } : undefined
+            }
             loading={!draft && guide.status === 'loading'}
           />
         </div>

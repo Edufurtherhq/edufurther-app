@@ -1,0 +1,48 @@
+/* Mentee Settings.dc.html `isMEdu` and Mentor Settings.dc.html `awardRows`
+   (the same values): every value from the markup's inline styles. */
+.card {
+  border: var(--border-hairline) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+
+/* The header's padding; its row is CardHeader's. */
+.head {
+  padding: var(--space-5);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Each row is an IconListItem (variant setting); the card draws the divider. */
+.row {
+  border-top: var(--border-hairline) solid var(--border-muted);
+}
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* The rows' shapes while the list loads. */
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-top: var(--border-hairline) solid var(--border-muted);
+}
+.skeletonText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* `noEdu` / `noAwards`; a failed load takes the same place. */
+.state {
+  padding: var(--space-4) var(--space-5) var(--space-8);
+  border-top: var(--border-hairline) solid var(--border-muted);
+}

@@ -1,15 +1,10 @@
 'use client';
 
-import { useId, type RefObject } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
-import { IconButton } from '@/components/atoms/IconButton/IconButton';
-import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import type { RefObject } from 'react';
+import { EditableListCard } from '@/components/organisms/EditableListCard/EditableListCard';
 import { EDUCATION_COPY, SETTINGS_COPY } from '@/lib/copy/settings';
 import { educationMeta, educationTitle, type EducationRow } from '@/lib/utils/educationLine';
 import styles from './EducationList.module.css';
-import { CardHeader } from '@/components/molecules/CardHeader/CardHeader';
 
 type Props = {
   status: 'loading' | 'error' | 'ready';
@@ -32,129 +27,25 @@ type Props = {
 
 /**
  * Settings › Education (Mentee Settings.dc.html `isMEdu`, menteeTabs=split):
- * one card, its own header, a row per degree with Edit and Delete. "Add
- * education" sits in the header once there's a degree, in the empty state
- * before. Loading and a failed load keep the header (ours: the design draws
- * neither).
+ * the shared editable list card, a row per degree.
  */
-export function EducationList({
-  status,
-  rows,
-  onAdd,
-  onEdit,
-  onDelete,
-  onRetry,
-  retrying = false,
-  errorKey = 0,
-  headingRef,
-  addRef,
-  copy,
-}: Props) {
-  const words = { ...EDUCATION_COPY, ...copy };
-  const headingId = useId();
-  const filled = status === 'ready' && rows.length > 0;
+export function EducationList({ rows, copy, ...card }: Props) {
   return (
     <div className={styles.wrap}>
-      <section className={styles.card} aria-labelledby={headingId}>
-        <CardHeader
-          className={styles.head}
-          id={headingId}
-          headingRef={headingRef}
-          title={EDUCATION_COPY.title}
-          sub={words.sub}
-          action={
-            filled && (
-              <Button ref={addRef} variant="text" size="small" icon="add" onClick={onAdd}>
-                {EDUCATION_COPY.add}
-              </Button>
-            )
-          }
-        />
-        {/* Always in the page, so what lands in it is read out. */}
-        <p role="status" className="sr-only">
-          {status === 'loading' && EDUCATION_COPY.loading}
-          {status === 'error' && (
-            <span key={errorKey}>
-              {SETTINGS_COPY.loadError} {SETTINGS_COPY.loadErrorBody}
-            </span>
-          )}
-        </p>
-        {status === 'loading' ? (
-          <div aria-busy="true">
-            {[0, 1].map((i) => (
-              <div key={i} className={styles.row}>
-                <Skeleton width="40px" height="40px" radius="lg" />
-                <div className={styles.text}>
-                  <Skeleton width="45%" height="16px" />
-                  <Skeleton width="60%" height="14px" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : status === 'error' ? (
-          // Error before empty: a failed load never reads as "nothing saved".
-          // Announced by the status region above, not by this block.
-          <div className={styles.state}>
-            <EmptyState
-              illustration="forms"
-              size={120}
-              headingLevel={3}
-              title={SETTINGS_COPY.loadError}
-              description={SETTINGS_COPY.loadErrorBody}
-            />
-            <Button variant="secondary-outlined" size="medium" onClick={onRetry} busy={retrying}>
-              {SETTINGS_COPY.retry}
-            </Button>
-          </div>
-        ) : rows.length === 0 ? (
-          <div className={styles.state}>
-            <EmptyState
-              illustration="forms"
-              size={120}
-              headingLevel={3}
-              title={words.emptyTitle}
-              description={words.emptyBody}
-            />
-            <Button variant="primary" size="medium" onClick={onAdd}>
-              {EDUCATION_COPY.add}
-            </Button>
-          </div>
-        ) : (
-          <ul className={styles.list}>
-            {rows.map((r) => {
-              const title = educationTitle(r);
-              return (
-                <li key={r.id} className={styles.row}>
-                  <span className={styles.tile}>
-                    <Icon name="school" size={22} />
-                  </span>
-                  <div className={styles.text}>
-                    <span className={styles.rowTitle}>{title}</span>
-                    <span className={styles.meta}>{educationMeta(r)}</span>
-                  </div>
-                  <div className={styles.actions}>
-                    <IconButton
-                      icon="edit"
-                      size="sm"
-                      shape="square"
-                      aria-label={EDUCATION_COPY.edit(title)}
-                      onClick={() => onEdit(r.id)}
-                    />
-                    <IconButton
-                      icon="delete"
-                      size="sm"
-                      shape="square"
-                      tone="danger"
-                      aria-label={EDUCATION_COPY.remove(title)}
-                      onClick={() => onDelete(r.id)}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      <EditableListCard
+        {...card}
+        icon="school"
+        tone="blue"
+        illustration="forms"
+        rows={rows.map((r) => ({ id: r.id, title: educationTitle(r), meta: educationMeta(r) }))}
+        copy={{
+          ...EDUCATION_COPY,
+          ...copy,
+          loadError: SETTINGS_COPY.loadError,
+          loadErrorBody: SETTINGS_COPY.loadErrorBody,
+          retry: SETTINGS_COPY.retry,
+        }}
+      />
     </div>
   );
 }

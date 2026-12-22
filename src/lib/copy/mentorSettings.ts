@@ -177,6 +177,8 @@ export const MENTOR_EXPERTISE_COPY = {
   awardsEmptyBody:
     'Scholarships, assistantships and fellowships show mentees you’ve done what they’re trying to do.',
   addFirstAward: 'Add your first award',
+  guideLoadError: 'We couldn’t load your countries.',
+  awardsLoading: 'Loading your awards',
   funding: { full: 'Fully funded', partial: 'Partial funding' },
   editAward: (title: string) => `Edit ${title}`,
   deleteAward: (title: string) => `Delete ${title}`,

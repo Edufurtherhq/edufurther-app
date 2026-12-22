@@ -5,8 +5,9 @@ import { BrandIcon } from '@/components/atoms/BrandIcon/BrandIcon';
 import { Button } from '@/components/atoms/Button/Button';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { PrefixedInput } from '@/components/molecules/PrefixedInput/PrefixedInput';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SOCIAL_LINKS_COPY as C } from '@/lib/copy/socialLinks';
 import { cx } from '@/lib/utils/cx';
 import {
@@ -27,6 +28,10 @@ type SocialLinksCardProps = {
   status: 'loading' | 'error' | 'ready';
   rows: SocialRow[];
   onRetry: () => void;
+  /** A retry is out: Try again shows busy (and stays focusable). */
+  retrying?: boolean;
+  /** Moves on each failed load, so a repeat failure is announced again. */
+  errorKey?: number;
   /** Saves one link; true once it's saved (the form then closes). */
   onSave: (save: SocialSave) => Promise<boolean>;
   saving: boolean;
@@ -55,6 +60,8 @@ export function SocialLinksCard({
   status,
   rows,
   onRetry,
+  retrying = false,
+  errorKey = 0,
   onSave,
   saving,
   saveError,
@@ -67,6 +74,7 @@ export function SocialLinksCard({
   const headingId = useId();
   const fieldId = useId();
   const noteId = useId();
+  const errorId = useId();
   const [form, setForm] = useState<Form | null>(null);
   const firstRadio = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -238,7 +246,7 @@ export function SocialLinksCard({
                 placeholder={plat.placeholder}
                 value={draft}
                 invalid={!!problem}
-                aria-describedby={noteId}
+                aria-describedby={saveError ? `${noteId} ${errorId}` : noteId}
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
@@ -261,9 +269,9 @@ export function SocialLinksCard({
           )}
           {saveError && (
             // Keyed by the try, so the same refusal twice is said twice.
-            <p key={saveErrorKey} role="alert" className={styles.error}>
+            <FieldError key={saveErrorKey} id={errorId}>
               {saveError}
-            </p>
+            </FieldError>
           )}
           <div className={styles.actions}>
             <Button
@@ -297,11 +305,19 @@ export function SocialLinksCard({
         </div>
       ) : status === 'error' ? (
         // Error before empty: a failed load never reads as "no links".
-        <div className={styles.state} role="alert">
-          <EmptyState illustration="forms" size={120} headingLevel={3} title={C.loadError} />
-          <Button variant="secondary-outlined" size="medium" onClick={onRetry}>
-            {C.retry}
-          </Button>
+        <div className={styles.state}>
+          {/* Keyed by the failure, so a retry that fails again is said again;
+              the button stays put, so focus does too. */}
+          <p role="alert" className="sr-only">
+            <span key={errorKey}>{C.loadError}</span>
+          </p>
+          <LoadError
+            title={C.loadError}
+            body={null}
+            retryLabel={C.retry}
+            onRetry={onRetry}
+            retrying={retrying}
+          />
         </div>
       ) : rows.length === 0 ? (
         <p className={styles.empty}>{C.empty}</p>

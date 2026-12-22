@@ -1,12 +1,13 @@
 'use client';
 
 import { useId } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import {
   LanguageChips,
   type LanguageOption,
 } from '@/components/molecules/LanguageChips/LanguageChips';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { CHECK_CONNECTION } from '@/lib/copy/common';
 import { MENTOR_EXPERTISE_COPY as C } from '@/lib/copy/mentorSettings';
 import { cx } from '@/lib/utils/cx';
 import styles from './MentorExpertise.module.css';
@@ -25,7 +26,7 @@ type GuideCountriesCardProps = {
   /** The country catalog didn't load: said in the group, with Try again. */
   catalogFailed?: { onRetry: () => void; at?: number };
   /** The saved countries didn't load: said in the card, with Try again. */
-  readFailed?: { onRetry: () => void };
+  readFailed?: { onRetry: () => void; retrying?: boolean };
   /** The saved countries are on their way. */
   loading?: boolean;
 };
@@ -60,12 +61,15 @@ export function GuideCountriesCard({
         </span>
       </span>
       {readFailed ? (
-        <div className={styles.failedRead} role="alert">
-          <span className={styles.sub}>{C.loadError}</span>
-          <Button variant="secondary-outlined" size="medium" onClick={readFailed.onRetry}>
-            {C.retry}
-          </Button>
-        </div>
+        // In the card, under its heading: the compact form, announced.
+        <LoadError
+          compact
+          title={C.guideLoadError}
+          body={CHECK_CONNECTION}
+          retryLabel={C.retry}
+          onRetry={readFailed.onRetry}
+          retrying={readFailed.retrying}
+        />
       ) : loading ? (
         <div className={styles.chipsLoading} aria-hidden>
           {[0, 1, 2].map((i) => (

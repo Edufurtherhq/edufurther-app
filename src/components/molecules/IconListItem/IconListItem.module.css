@@ -38,6 +38,19 @@
   color: var(--text-tertiary);
 }
 
+/* Settings lists (Mentee Settings.dc.html `eduRows`, Mentor Settings.dc.html
+   `awardRows`): wider sides, a darker meta, long words wrap. */
+.setting {
+  padding: var(--space-4) var(--space-5);
+}
+.setting .title {
+  overflow-wrap: anywhere;
+}
+.setting .meta {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
 /* Invite Landing.dc.html benefits: a round blue-50 tile with a blue-700
    glyph, a 16px semibold title and a 14px ink-600 line, top-aligned. */
 .feature {

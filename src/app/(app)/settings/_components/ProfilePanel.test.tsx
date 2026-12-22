@@ -108,6 +108,19 @@ describe('ProfilePanel', () => {
     expect(screen.getByLabelText('Loading your profile')).toHaveAttribute('aria-busy', 'true');
   });
 
+  it('a failed read: Try again shows busy while the retry is out, and keeps focus', async () => {
+    read = { profile: null, status: 'error', retry: vi.fn(), retrying: false };
+    const { rerender } = render(<ProfilePanel userId="u1" />);
+    const retry = screen.getByRole('button', { name: SETTINGS_COPY.retry });
+    await userEvent.click(retry);
+    read = { ...read, retrying: true };
+    rerender(<ProfilePanel userId="u1" />);
+    // LoadError's busy pattern: still there, still enabled, focus kept.
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+    expect(retry).toHaveFocus();
+  });
+
   it('a failed load says so, with Try again', async () => {
     const retry = vi.fn();
     read = { profile: null, status: 'error', retry, retrying: false };

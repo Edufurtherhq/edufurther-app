@@ -10,16 +10,22 @@ type IconListItemProps = {
   tone: 'blue' | 'gold';
   title: string;
   meta?: string | null;
+  /** Under the meta, in the text column: a badge that moves there on phones. */
+  under?: ReactNode;
   /** After the text: a badge, the owner's Edit (Mentor Profile.dc.html rows). */
   trailing?: ReactNode;
   /**
    * row: a profile list row (Mentor Profile.dc.html), a square tile, padded.
+   * setting: a Settings list row (Mentee Settings.dc.html `eduRows`, Mentor
+   * Settings.dc.html `awardRows`): 16/20 padding, a 22px glyph, ink-700 meta.
    * feature: a selling point (Invite Landing.dc.html benefits), a round tile,
    * a 16px title and a 14px line, unpadded: the list sets the gaps.
    */
-  variant?: 'row' | 'feature';
+  variant?: 'row' | 'setting' | 'feature';
   /** li when the item is one of a list's items. */
   as?: 'div' | 'li';
+  /** Placement only: the list's divider. */
+  className?: string;
 };
 
 /** One row of an icon list: a 40px icon tile, a title and a meta line. */
@@ -28,18 +34,21 @@ export function IconListItem({
   tone,
   title,
   meta,
+  under,
   trailing,
   variant = 'row',
   as: El = 'div',
+  className,
 }: IconListItemProps) {
   return (
-    <El className={cx(styles.row, variant === 'feature' && styles.feature)}>
+    <El className={cx(styles.row, variant !== 'row' && styles[variant], className)}>
       <span className={cx(styles.tile, styles[tone])}>
-        <Icon name={icon} size={20} />
+        <Icon name={icon} size={variant === 'setting' ? 22 : 20} />
       </span>
       <span className={styles.text}>
         <span className={styles.title}>{title}</span>
         {meta && <span className={styles.meta}>{meta}</span>}
+        {under}
       </span>
       {trailing}
     </El>

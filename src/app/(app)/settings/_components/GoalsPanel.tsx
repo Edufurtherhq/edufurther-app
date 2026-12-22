@@ -1,9 +1,8 @@
 'use client';
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
@@ -180,25 +179,18 @@ export const GoalsPanel = forwardRef<PanelHandle, { userId: string }>(function G
   const failed = ((status === 'error' || countries.status === 'error') && !draft) || listsFailed;
   if (failed)
     return (
-      <EmptyState
-        illustration="forms"
+      <LoadError
+        headingLevel={2}
         title={SETTINGS_COPY.loadError}
-        description={SETTINGS_COPY.loadErrorBody}
-        actions={
-          <Button
-            variant="secondary-outlined"
-            size="large"
-            busy={retrying || topics.isLoading}
-            onClick={() => {
-              retry();
-              countries.retry();
-              levels.retry();
-              topics.retry();
-            }}
-          >
-            {SETTINGS_COPY.retry}
-          </Button>
-        }
+        body={SETTINGS_COPY.loadErrorBody}
+        retryLabel={SETTINGS_COPY.retry}
+        retrying={retrying || topics.isLoading}
+        onRetry={() => {
+          retry();
+          countries.retry();
+          levels.retry();
+          topics.retry();
+        }}
       />
     );
   if (!read || !draft || !base || levels.status !== 'ready' || topics.isLoading)

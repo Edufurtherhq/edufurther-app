@@ -70,6 +70,8 @@ export function useMentorSettings(userId: string | null) {
     /** Moves each time either read lands, even with the same data. */
     version: `${own.meUpdatedAt}:${profile.updatedAt}`,
     retry: own.retry,
+    /** A retry is out: Try again shows busy. */
+    retrying: own.retrying || me.retrying,
   };
 }
 

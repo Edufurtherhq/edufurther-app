@@ -77,11 +77,6 @@
 .noteBad {
   color: var(--text-danger);
 }
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  color: var(--text-danger);
-}
 .actions {
   display: flex;
   gap: var(--space-3);
@@ -140,12 +135,8 @@
   line-height: var(--lh-p);
   color: var(--text-tertiary);
 }
-/* A failed load (ours: the design draws none), as Awards does. */
+/* A failed load (ours: the design draws none): the room around its LoadError. */
 .state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
   padding: var(--space-4) var(--space-5) var(--space-8);
   border-top: var(--border-hairline) solid var(--border-muted);
 }

@@ -1,9 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SecuritySettings } from '@/components/organisms/SecuritySettings/SecuritySettings';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { useDeleteAccount, useLoginProvider } from '@/lib/api/data/account';
@@ -56,15 +55,13 @@ export function SecurityPanel({
   // Error before content, as Profile does.
   if (status === 'error')
     return (
-      <EmptyState
-        illustration="forms"
+      <LoadError
+        headingLevel={2}
         title={SETTINGS_COPY.loadError}
-        description={SETTINGS_COPY.loadErrorBody}
-        actions={
-          <Button variant="secondary-outlined" size="large" onClick={retry} disabled={retrying}>
-            {SETTINGS_COPY.retry}
-          </Button>
-        }
+        body={SETTINGS_COPY.loadErrorBody}
+        retryLabel={SETTINGS_COPY.retry}
+        onRetry={retry}
+        retrying={retrying}
       />
     );
   // The provider comes from Supabase, not /me: its row waits on its own.

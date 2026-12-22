@@ -61,8 +61,8 @@ const linksOf = ({ me }: MeRead) => rowsOf(me.profile?.social_linkedin, me.links
  * (me.ts). Error before content: a failed refetch of a loaded list keeps it.
  */
 export function useMyLinks(userId: string | null) {
-  const { data, status, retry, retrying } = useMeSlice(userId !== null, linksOf);
-  return { rows: data, status, retry, retrying };
+  const { data, status, retry, retrying, failures } = useMeSlice(userId !== null, linksOf);
+  return { rows: data, status, retry, retrying, failures };
 }
 
 /** A refused save, in the page's words. */

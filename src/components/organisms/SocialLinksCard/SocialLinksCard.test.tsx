@@ -74,6 +74,37 @@ describe('SocialLinksCard', () => {
     expect(onRetry).toHaveBeenCalled();
   });
 
+  it('a retry that fails again is announced again, and focus stays on Try again', async () => {
+    const props = {
+      status: 'error' as const,
+      rows: [],
+      onRetry: vi.fn(),
+      onSave: vi.fn(async () => true),
+      saving: false,
+      saveError: null,
+      onRemove: vi.fn(),
+    };
+    const { rerender } = render(<SocialLinksCard {...props} errorKey={1} />);
+    const alert = screen.getByRole('alert');
+    const first = alert.firstElementChild;
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    rerender(<SocialLinksCard {...props} errorKey={1} retrying />);
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    rerender(<SocialLinksCard {...props} errorKey={2} />);
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(alert.firstElementChild).not.toBe(first);
+    expect(alert).toHaveTextContent('We couldn’t load your links');
+    expect(retry).toHaveFocus();
+  });
+
+  it('Try again shows busy while a retry is out, and stays focusable', () => {
+    setup({ status: 'error', rows: [], retrying: true });
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+  });
+
   it('adding: pick a platform, paste the full link, and it saves the handle', async () => {
     const { onSave, user } = setup();
     await user.click(screen.getByRole('button', { name: 'Add link' }));
@@ -301,5 +332,30 @@ describe('SocialLinksCard', () => {
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('didn’t save');
+  });
+
+  it('a refused save: the shared error line, tied to the field, said again on a second try', async () => {
+    const user = userEvent.setup();
+    const props = {
+      status: 'ready' as const,
+      rows: [YOUTUBE],
+      onRetry: vi.fn(),
+      onSave: vi.fn(async () => false),
+      saving: false,
+      onRemove: vi.fn(),
+    };
+    const { rerender } = render(<SocialLinksCard {...props} saveError={null} />);
+    await user.click(screen.getByRole('button', { name: 'Edit YouTube' }));
+    const field = screen.getByLabelText('YouTube handle');
+    expect(field.getAttribute('aria-describedby')!.split(' ')).toHaveLength(1);
+    const words = 'Your link didn’t save. Try again in a moment.';
+    rerender(<SocialLinksCard {...props} saveError={words} saveErrorKey={1} />);
+    const line = screen.getByRole('alert');
+    expect(line).toHaveTextContent(words);
+    // FieldError: its icon, then the words; the field names it.
+    expect(line.querySelector('[aria-hidden]')).not.toBeNull();
+    expect(field.getAttribute('aria-describedby')!.split(' ')).toContain(line.id);
+    rerender(<SocialLinksCard {...props} saveError={words} saveErrorKey={2} />);
+    expect(screen.getByRole('alert')).not.toBe(line);
   });
 });
