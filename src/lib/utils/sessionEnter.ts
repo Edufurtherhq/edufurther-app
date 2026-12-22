@@ -5,6 +5,8 @@
  * and the session page.
  */
 
+import { safeMeetingUrl } from '@/lib/utils/bookings';
+
 /**
  * A session id the route acts on: UUIDs on the real backend, short ids in the
  * mock. No dot on purpose: the proxy's matcher skips paths with a dot, and the
@@ -12,8 +14,11 @@
  */
 export const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
-/** The one path, exactly, that gets the access token besides `/`. */
-const ENTER_PATH = /^\/sessions\/[A-Za-z0-9_-]{1,128}\/enter$/;
+/**
+ * The entry routes, exactly, that get the access token besides `/`: Join's
+ * `/enter` and Move to Google Meet's `/meet` (decision 392).
+ */
+const ENTER_PATH = /^\/sessions\/[A-Za-z0-9_-]{1,128}\/(enter|meet)$/;
 
 export function isEnterPath(pathname: string): boolean {
   return ENTER_PATH.test(pathname);
@@ -28,6 +33,16 @@ export function enterPath(sessionId: string, { inSafari = false } = {}): string 
   return inSafari ? `${path}?${OPEN_PARAM}=${OPEN_IN_SAFARI}` : path;
 }
 
+/**
+ * Move to Google Meet (decision 392): a plain new-tab link to our route, which
+ * moves the session, records the arrival and redirects to the Meet. The same
+ * Safari hand-off as `enterPath`.
+ */
+export function meetPath(sessionId: string, { inSafari = false } = {}): string {
+  const path = `/sessions/${encodeURIComponent(sessionId)}/meet`;
+  return inSafari ? `${path}?${OPEN_PARAM}=${OPEN_IN_SAFARI}` : path;
+}
+
 /** The query parameter, and its one value, that ask for the Safari hand-off. */
 export const OPEN_PARAM = 'open';
 export const OPEN_IN_SAFARI = 'safari';
@@ -36,22 +51,28 @@ export const OPEN_IN_SAFARI = 'safari';
 const MEET_HOST = 'meet.google.com';
 
 /**
+ * The link, when it is a Google Meet: `safeMeetingUrl` (https, no sign-in
+ * part) on exactly meet.google.com, no port. Null for anything else. The one
+ * check for both the move route (decision 392: it only ever redirects to a
+ * Meet) and the Safari hand-off.
+ */
+export function meetLink(value: string | null): string | null {
+  const safe = safeMeetingUrl(value);
+  if (!safe) return null;
+  const url = new URL(safe);
+  return url.hostname === MEET_HOST && !url.port ? url.href : null;
+}
+
+/**
  * The server's own Meet link as `x-safari-https://…`, which iOS 17+ opens in
  * Safari (signed in, and the Meet app can take over) rather than the
- * installed app's in-app sheet (ADR 0013). Null for anything that isn't
- * exactly an https link on meet.google.com: the caller then redirects as
- * usual. Only ever given the backend's link, never anything from the request.
+ * installed app's in-app sheet (ADR 0013). Null for anything that isn't a
+ * Meet (`meetLink`): the caller then redirects as usual. Only ever given the
+ * backend's link, never anything from the request.
  */
 export function safariHandoff(callUrl: string): string | null {
-  let url: URL;
-  try {
-    url = new URL(callUrl);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== 'https:' || url.hostname !== MEET_HOST) return null;
-  if (url.username || url.password || url.port) return null;
-  return `x-safari-${url.href}`;
+  const meet = meetLink(callUrl);
+  return meet ? `x-safari-${meet}` : null;
 }
 
 /**
@@ -77,7 +98,22 @@ export const FROM_CALL = 'call';
 /** The query parameter the route sends the page back with when it couldn't open the call. */
 export const ENTER_PARAM = 'enter';
 
-export const ENTER_PROBLEMS = ['nolink', 'closed', 'notopen', 'failed'] as const;
+/**
+ * Back from the move to Google Meet (decision 392): `nomove`, refused for now
+ * (no entry trouble any more); `nomeet`, refused for good (no calendar event
+ * to add a Meet to); `movefailed`, Google failed it (a 5xx, safe to try
+ * again) or it gave no Meet; `moveunknown`, cut off before it answered.
+ */
+export const ENTER_PROBLEMS = [
+  'nolink',
+  'closed',
+  'notopen',
+  'failed',
+  'nomove',
+  'movefailed',
+  'nomeet',
+  'moveunknown',
+] as const;
 export type EnterProblem = (typeof ENTER_PROBLEMS)[number];
 
 export function isEnterProblem(value: string | null | undefined): value is EnterProblem {
