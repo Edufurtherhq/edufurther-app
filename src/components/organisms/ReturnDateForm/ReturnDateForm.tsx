@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent, useId } from 'react';
+import { useRef, useState, useId } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
-import { Chip } from '@/components/atoms/Chip/Chip';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { MonthPicker } from '@/components/molecules/MonthPicker/MonthPicker';
 import { Notice } from '@/components/molecules/Notice/Notice';
+import { RadioChips } from '@/components/molecules/RadioChips/RadioChips';
 import { ReasonField } from '@/components/molecules/ReasonField/ReasonField';
 import {
   PAUSE_NOTE_MAX,
@@ -26,6 +26,8 @@ import { addDays } from '@/lib/utils/slots';
 import styles from './ReturnDateForm.module.css';
 import { pluralWord } from '@/lib/copy/common';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
+
+const RETURN_OPTIONS = RETURN_CHOICES.map((c) => ({ value: c.key, label: c.label }));
 
 type ReturnDateFormProps = {
   /** The picker's month changed: the page loads booked days that far. */
@@ -50,8 +52,8 @@ type ReturnDateFormProps = {
 };
 
 /**
- * Calendar v2 "When will you be back?" (`returnOpen`): five chips (a
- * radiogroup: arrow keys move and pick), a one-line summary, the month for
+ * Calendar v2 "When will you be back?" (`returnOpen`): five chips (the
+ * shared RadioChips: arrow keys move and pick, Home and End jump), a one-line summary, the month for
  * "Pick a date", a note when booked sessions fall in the stretch, then
  * Cancel / Set as busy. The date only schedules a reminder: nothing switches
  * the mentor back (product 2026-10-01).
@@ -96,7 +98,6 @@ export function ReturnDateForm({
     onEdit?.();
     setPickedState(d);
   };
-  const chips = useRef<(HTMLButtonElement | null)[]>([]);
   const back = choice ? returnOnFor(choice, today, picked) : undefined;
   const dated = back !== undefined;
   const noteText = note.trim();
@@ -107,44 +108,20 @@ export function ReturnDateForm({
   const staying = dated ? sessionsWhileBusy(booked, today, back) : [];
   const days = [...new Set(staying.map((s) => s.day))].sort();
 
-  const onKey = (e: KeyboardEvent, i: number) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const n = RETURN_CHOICES.length;
-    const j = (i + step + n) % n;
-    setChoice(RETURN_CHOICES[j]!.key);
-    chips.current[j]?.focus();
-  };
-  const tabStop = Math.max(
-    0,
-    RETURN_CHOICES.findIndex((c) => c.key === choice),
-  );
-
   return (
     <div className={styles.body}>
       <p className={styles.intro}>
         While you’re busy, mentees can’t find or book you. Pick a return date and we’ll remind you
         to switch back.
       </p>
-      <div role="radiogroup" aria-label="Return date" className={styles.chips}>
-        {RETURN_CHOICES.map((c, i) => (
-          <Chip
-            key={c.key}
-            ref={(el) => {
-              chips.current[i] = el;
-            }}
-            role="radio"
-            look="choice"
-            pressed={choice === c.key}
-            tabIndex={i === tabStop ? 0 : -1}
-            onClick={() => setChoice(c.key)}
-            onKeyDown={(e) => onKey(e, i)}
-          >
-            {c.label}
-          </Chip>
-        ))}
-      </div>
+      <RadioChips
+        label="Return date"
+        options={RETURN_OPTIONS}
+        value={choice ?? ''}
+        onChange={(v) => setChoice(v as ReturnChoice)}
+        // Save says what is missing; the group itself isn't marked required.
+        required={false}
+      />
       {dated && (
         <div className={styles.summary}>
           <Icon name="event_available" size={16} className={styles.summaryIcon} />

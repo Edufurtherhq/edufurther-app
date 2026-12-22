@@ -2,8 +2,9 @@
 
 import { useId, useRef } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
+import { useKeptHighlight } from '@/components/atoms/Select/useKeptHighlight';
+import { RemovableChip } from '@/components/molecules/RemovableChip/RemovableChip';
 import type { GoalSchool } from '@/types/settings';
 import styles from './SchoolChips.module.css';
 
@@ -68,15 +69,9 @@ export function SchoolChips({
   // Here that would add a chip nobody asked for (and eat the Add button's
   // click), so only Enter or the Use row adds it.
   const asked = useRef(false);
-
-  // The row the list last highlighted, for Add. Pressing Add closes the list
-  // first (its closing null arrives before Add's own events), so that null
-  // is not taken: typing, Escape and leaving the field for anything but Add
-  // forget the row instead. A click reads it as the press starts (Safari doesn't
-  // focus a clicked button); Enter or Space after Tab reads it as kept.
-  const highlight = useRef<string | null>(null);
-  const pressed = useRef<string | null>(null);
+  // The row the list last highlighted, for Add.
   const addRow = useRef<HTMLButtonElement>(null);
+  const kept = useKeptHighlight(addRow);
 
   // The removed chip's button is gone: focus the next one, else the field.
   const remove = (i: number) => {
@@ -96,7 +91,7 @@ export function SchoolChips({
     } else if (typed && !has(typed)) {
       onAdd({ institutionId: null, raw: typed, label: typed });
     }
-    highlight.current = null;
+    kept.forget();
     onQueryChange('');
   };
 
@@ -105,18 +100,14 @@ export function SchoolChips({
       {schools.length > 0 && (
         <ul className={styles.chips}>
           {schools.map((s, i) => (
-            <li key={`${s.institutionId ?? ''}:${s.raw}`} className={styles.chip}>
-              <span className={styles.chipLabel}>{s.label}</span>
-              <button
-                type="button"
-                data-remove
-                className={styles.remove}
-                aria-label={copy.remove(s.label)}
-                onClick={() => remove(i)}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            </li>
+            <RemovableChip
+              key={`${s.institutionId ?? ''}:${s.raw}`}
+              as="li"
+              removeLabel={copy.remove(s.label)}
+              onRemove={() => remove(i)}
+            >
+              {s.label}
+            </RemovableChip>
           ))}
         </ul>
       )}
@@ -124,14 +115,14 @@ export function SchoolChips({
         className={styles.adder}
         onKeyDownCapture={(e) => {
           asked.current = e.key === 'Enter';
-          if (e.key === 'Escape') highlight.current = null;
+          if (e.key === 'Escape') kept.forget();
         }}
         onPointerDownCapture={(e) =>
           (asked.current = e.target instanceof Element && !!e.target.closest('[role="option"]'))
         }
         onBlurCapture={(e) => {
           asked.current = false;
-          if (e.relatedTarget !== addRow.current) highlight.current = null;
+          kept.onBlurCapture(e);
         }}
         // Enter with the list closed (after Escape), which the Select leaves alone.
         onKeyDown={(e) => {
@@ -161,13 +152,10 @@ export function SchoolChips({
           readOnly={full}
           query={query}
           onQueryChange={(q) => {
-            highlight.current = null;
+            kept.forget();
             onQueryChange(q);
           }}
-          onHighlight={(o, open) => {
-            // A null as the list closes is Add's own press: keep the row.
-            if (o || open) highlight.current = o?.value ?? null;
-          }}
+          onHighlight={kept.onHighlight}
           value=""
           options={matches.map((m) => ({ value: m.id, label: m.name }))}
           onChange={(e) => add(matches.find((m) => m.id === e.target.value))}
@@ -182,10 +170,9 @@ export function SchoolChips({
           size="medium"
           disabled={full || !typed}
           ref={addRow}
-          onPointerDown={() => (pressed.current = highlight.current)}
+          onPointerDown={kept.onAddPointerDown}
           onClick={(e) => {
-            const row = e.detail > 0 ? pressed.current : highlight.current;
-            pressed.current = null;
+            const row = kept.takeRow(e);
             add(matches.find((m) => m.id === row));
             // The button disables once the field empties: keep focus in the field.
             input.current?.focus();

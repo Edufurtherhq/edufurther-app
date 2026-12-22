@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LanguagePicker } from './LanguagePicker';
 
@@ -50,5 +51,32 @@ describe('LanguagePicker', () => {
     render(<LanguagePicker {...base} results={[]} status="error" onRetry={onRetry} />);
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalled();
+  });
+
+  it('removing a language by keyboard moves focus to the next pill, then to the field', async () => {
+    const user = userEvent.setup();
+    function Live() {
+      const [selected, setSelected] = useState([
+        { id: 'en', label: 'English' },
+        { id: 'fr', label: 'French' },
+      ]);
+      return (
+        <LanguagePicker
+          {...base}
+          selected={selected}
+          onToggle={(l) => setSelected((s) => s.filter((x) => x.id !== l.id))}
+        />
+      );
+    }
+    render(<Live />);
+    screen.getByRole('button', { name: 'Remove English' }).focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Remove French' })).toHaveFocus(),
+    );
+    await user.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(screen.getByRole('searchbox', { name: 'Search languages' })).toHaveFocus(),
+    );
   });
 });

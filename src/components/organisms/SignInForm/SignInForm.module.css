@@ -120,6 +120,14 @@
   color: var(--ink-600);
 }
 
+/* The booking modal's guest step (BookingModal.dc.html `isSignup`): tighter rows. */
+.step.compact {
+  gap: var(--space-3);
+}
+.compact .or {
+  gap: var(--space-2);
+}
+
 .or::before,
 .or::after {
   content: '';

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefCallback } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { RemovableChip } from '@/components/molecules/RemovableChip/RemovableChip';
 import { shortDay } from '@/lib/utils/calendar';
 import styles from './BlockedDatesPanel.module.css';
 
@@ -103,26 +104,24 @@ export function BlockedDatesPanel({
       </div>
       <ul className={styles.chips}>
         {days.map((d) => (
-          <li key={d} className={styles.chip}>
+          <RemovableChip
+            key={d}
+            as="li"
+            size="md"
+            tone="outline"
+            ref={(el) => {
+              if (el) chips.current.set(d, el);
+              else chips.current.delete(d);
+            }}
+            removeLabel={`Unblock ${shortDay(d)}`}
+            busy={busy}
+            onRemove={() => {
+              leaving.current = d;
+              onUnblock(d);
+            }}
+          >
             {shortDay(d)}
-            <button
-              ref={(el) => {
-                if (el) chips.current.set(d, el);
-                else chips.current.delete(d);
-              }}
-              type="button"
-              className={styles.remove}
-              aria-label={`Unblock ${shortDay(d)}`}
-              aria-disabled={busy || undefined}
-              onClick={() => {
-                if (busy) return;
-                leaving.current = d;
-                onUnblock(d);
-              }}
-            >
-              <Icon name="close" size={14} />
-            </button>
-          </li>
+          </RemovableChip>
         ))}
       </ul>
       {error && (
