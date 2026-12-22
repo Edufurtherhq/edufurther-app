@@ -163,7 +163,7 @@ describe('useAdminUsers (GET /admin/users)', () => {
     await waitFor(() => expect(result.current.users).toHaveLength(1));
     GET.mockResolvedValueOnce(fail(403));
     act(() => result.current.loadMore());
-    await waitFor(() => expect(result.current.loadMoreFailed).toBe(true));
+    await waitFor(() => expect(result.current.loadMoreError).not.toBeNull());
     // The list stays: data wins over the failed page.
     expect(viewStatus(result.current.query)).toBe('ready');
     expect(result.current.users).toHaveLength(1);
@@ -177,7 +177,7 @@ describe('useAdminUsers (GET /admin/users)', () => {
     GET.mockResolvedValueOnce(ok({ data: [row(), row({ user_id: 'u-9' })], next_cursor: null }));
     act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.users).toHaveLength(2));
-    expect(result.current.loadMoreFailed).toBe(false);
+    expect(result.current.loadMoreError).toBeNull();
     const last = GET.mock.calls.at(-1)![1] as { params: { query: { cursor?: string } } };
     expect(last.params.query.cursor).toBeUndefined();
   });

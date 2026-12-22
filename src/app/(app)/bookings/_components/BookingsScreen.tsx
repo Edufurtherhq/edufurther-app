@@ -672,7 +672,7 @@ export function BookingsScreen() {
                   total={history.hasMore ? undefined : history.bookings.length}
                   hasMore={history.hasMore}
                   loadMoreError={history.loadMoreError}
-                  isLoadingMore={history.isLoadingMore}
+                  loadingMore={history.loadingMore}
                   actionsFor={(b) => {
                     // First in the rail while the viewer's door is open after
                     // the scheduled end: the session left Upcoming, and this

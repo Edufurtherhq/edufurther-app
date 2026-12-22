@@ -11,11 +11,24 @@ describe('loadMoreOf', () => {
       hasNextPage: true,
       isFetchingNextPage: false,
       isFetchNextPageError: true,
+      error: new ApiError(500, 'x'),
       fetchNextPage,
     });
-    expect(more).toMatchObject({ hasMore: true, loadingMore: false, loadMoreFailed: true });
+    expect(more).toMatchObject({ hasMore: true, loadingMore: false });
+    expect(more.loadMoreError).toMatchObject({ kind: 'server' });
     expect(more.loadMore()).toBeUndefined();
     expect(fetchNextPage).toHaveBeenCalledOnce();
+  });
+
+  it('no failed next page, no load-more error (a first-page failure is the list’s own)', () => {
+    const more = loadMoreOf({
+      hasNextPage: false,
+      isFetchingNextPage: true,
+      isFetchNextPageError: false,
+      error: new ApiError(500, 'x'),
+      fetchNextPage: vi.fn(async () => undefined),
+    });
+    expect(more).toMatchObject({ hasMore: false, loadingMore: true, loadMoreError: null });
   });
 });
 
@@ -45,5 +58,24 @@ describe('useStaleCursorRestart', () => {
     expect(reset).not.toHaveBeenCalled();
     rerender({ q: { isFetchNextPageError: true, error: new ApiError(422, 'bad cursor') } });
     expect(reset).toHaveBeenCalledWith({ queryKey: ['list', { sort: 'new' }], exact: true });
+  });
+
+  it('tells a list that says why it restarted, only on a stale cursor', () => {
+    const qc = new QueryClient();
+    vi.spyOn(qc, 'resetQueries').mockResolvedValue();
+    const onRestart = vi.fn();
+    const Wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: qc }, children);
+    type Q = { isFetchNextPageError: boolean; error: unknown };
+    const { rerender } = renderHook<void, { q: Q }>(
+      ({ q }) => useStaleCursorRestart(q, ['list'], onRestart),
+      {
+        wrapper: Wrapper,
+        initialProps: { q: { isFetchNextPageError: true, error: new ApiError(500, 'x') } },
+      },
+    );
+    expect(onRestart).not.toHaveBeenCalled();
+    rerender({ q: { isFetchNextPageError: true, error: new ApiError(422, 'bad cursor') } });
+    expect(onRestart).toHaveBeenCalledOnce();
   });
 });

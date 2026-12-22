@@ -75,6 +75,6 @@ export const ENTRIES: CreditEntry[] = [
 export const NO_MORE = {
   hasMore: false,
   loadingMore: false,
-  loadMoreFailed: false,
+  loadMoreError: null,
   loadMore: () => {},
 };

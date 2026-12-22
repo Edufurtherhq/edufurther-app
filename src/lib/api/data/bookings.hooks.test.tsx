@@ -333,6 +333,17 @@ describe('an expired request belongs in History (owner, 2026-10-13)', () => {
     expect(result.current.history.hasMore).toBe(false);
   });
 
+  it('a stale cursor (422) starts History again from page 1, with no load-more error', async () => {
+    serve({ pages: [fullPage(0), fullPage(20)] });
+    const { result } = renderHook(() => useBookingHistory('me', ['completed']), { wrapper });
+    await waitFor(() => expect(result.current.hasMore).toBe(true));
+    get.mockResolvedValueOnce(fail(422));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(settledOnly()).toHaveLength(3));
+    expect(settledOnly()[2]!.cursor).toBeUndefined();
+    await waitFor(() => expect(result.current.loadMoreError).toBeNull());
+  });
+
   it('says so when the rescue read fails, rather than quietly dropping rows', async () => {
     get.mockImplementation((_path: string, init: { params: { query: Query } }) =>
       Promise.resolve(

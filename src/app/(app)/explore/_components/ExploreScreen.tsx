@@ -254,7 +254,7 @@ export function ExploreScreen() {
           restarted={results.restarted}
           onDismissRestarted={results.dismissRestarted}
           hasMore={results.hasMore}
-          isLoadingMore={results.isLoadingMore}
+          loadingMore={results.loadingMore}
           loadMoreError={results.loadMoreError}
           onLoadMore={results.loadMore}
           // Design default cardTopics=hide; topics show on the profile and when booking.

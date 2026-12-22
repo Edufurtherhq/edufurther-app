@@ -120,6 +120,15 @@ export type Remote<T> = {
   retry: () => void;
 };
 
+/** A cursor list's "show more" (`loadMoreOf`): offered only while a cursor came back. */
+export type LoadMoreState = {
+  hasMore: boolean;
+  loadingMore: boolean;
+  /** The next page failed; the list keeps what it has. */
+  loadMoreError: AppError | null;
+  loadMore: () => void;
+};
+
 // ---- Booking (lib/api/data/booking.ts) ---------------------------------------
 
 export type SessionType = {

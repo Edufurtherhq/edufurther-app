@@ -359,7 +359,7 @@ const list = {
   error: null,
   onRetry: fn(),
   hasMore: true,
-  isLoadingMore: false,
+  loadingMore: false,
   loadMoreError: null,
   onLoadMore: fn(),
   total: 7,

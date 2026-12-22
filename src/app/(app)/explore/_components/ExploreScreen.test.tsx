@@ -63,7 +63,7 @@ vi.mock('@/lib/api/data/mentors', () => ({
     restarted: false,
     dismissRestarted: vi.fn(),
     hasMore: false,
-    isLoadingMore: false,
+    loadingMore: false,
     loadMoreError: null,
     loadMore: vi.fn(),
   }),

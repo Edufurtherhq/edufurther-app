@@ -160,7 +160,7 @@ describe('useThankYouVideos', () => {
     await waitFor(() => expect(result.current.rows?.map((r) => r.id)).toEqual(['v3']));
     expect(GET).toHaveBeenCalledTimes(3);
     expect(GET.mock.calls[2]![1].params.query).toEqual({ limit: 20, status: 'uploaded' });
-    expect(result.current.more.loadMoreFailed).toBe(false);
+    expect(result.current.more.loadMoreError).toBeNull();
   });
 
   it('no admin yet: no call', () => {

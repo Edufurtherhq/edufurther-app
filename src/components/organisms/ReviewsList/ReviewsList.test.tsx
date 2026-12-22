@@ -12,7 +12,7 @@ const props = (over: Partial<Props> = {}): Props => ({
   error: null,
   onRetry: vi.fn(),
   hasMore: false,
-  isLoadingMore: false,
+  loadingMore: false,
   loadMoreError: null,
   onLoadMore: vi.fn(),
   total: null,
@@ -127,7 +127,7 @@ describe('ReviewsList', () => {
     expect(screen.getByText('Showing 5 of 6')).toBeInTheDocument();
     // No "Show fewer": the list only grows.
     expect(screen.queryByRole('button', { name: /fewer/i })).not.toBeInTheDocument();
-    rerender(<ReviewsList {...props({ hasMore: true, total: 6, isLoadingMore: true })} />);
+    rerender(<ReviewsList {...props({ hasMore: true, total: 6, loadingMore: true })} />);
     expect(screen.getByRole('button', { name: 'Show 1 more review' })).toHaveAttribute(
       'aria-busy',
       'true',

@@ -1,22 +1,24 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import { MENTOR_NAME_FALLBACK } from '@/lib/copy/people';
 import { coverKey } from '@/lib/utils/cover';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { clampFocus, firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
-import type { AppError, FeaturedMentor, Mentor, NextAvailableState, Topic } from '@/types/mentor';
+import type {
+  AppError,
+  FeaturedMentor,
+  LoadMoreState,
+  Mentor,
+  NextAvailableState,
+  Topic,
+} from '@/types/mentor';
 import { api } from './http';
 import { ApiError, normaliseError } from './errors';
 import { keys, type MentorFilters } from './keys';
-import { isStaleCursor } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import { deriveLabel } from './labels';
 import { sessionKey, useSession } from './session';
 
@@ -209,7 +211,7 @@ export function useFeaturedMentor(enabled: boolean) {
 
 // ---- mentors --------------------------------------------------------------
 
-export type MentorsResult = {
+export type MentorsResult = LoadMoreState & {
   mentors: Mentor[];
   /** Nothing on screen yet. */
   isLoading: boolean;
@@ -219,17 +221,12 @@ export type MentorsResult = {
   isRefreshing: boolean;
   error: AppError | null;
   retry: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  loadMoreError: AppError | null;
-  loadMore: () => void;
   /** The server rejected our cursor, so the list restarted from page 1. */
   restarted: boolean;
   dismissRestarted: () => void;
 };
 
 export function useMentors(filters: MentorFilters): MentorsResult {
-  const qc = useQueryClient();
   const [restarted, setRestarted] = useState(false);
   const session = useSession();
   const key = keys.mentors.list(filters, sessionKey(session));
@@ -271,19 +268,13 @@ export function useMentors(filters: MentorFilters): MentorsResult {
 
   const pages = query.data?.pages ?? [];
   const mentors = joinPages(pages.map((p) => p.mentors));
-  const pageCount = pages.length;
   const total = pages[0]?.total ?? null;
   const nextFailed = query.isFetchNextPageError;
 
-  const loadMore = useCallback(async () => {
-    const res = await query.fetchNextPage();
-    // A cursor the server no longer honours (422) — start again from the top
-    // and say why (Design decisions §5, "restarted").
-    if (isStaleCursor(res)) {
-      setRestarted(true);
-      await qc.resetQueries({ queryKey: key, exact: true });
-    }
-  }, [query, qc, key]);
+  // A cursor the server no longer honours (422) — start again from the top
+  // and say why (Design decisions §5, "restarted").
+  const markRestarted = useCallback(() => setRestarted(true), []);
+  useStaleCursorRestart(query, key, markRestarted);
 
   const firstPageError = query.isError && !nextFailed ? normaliseError(query.error) : null;
 
@@ -294,10 +285,7 @@ export function useMentors(filters: MentorFilters): MentorsResult {
     isRefreshing: query.isPlaceholderData && query.isFetching,
     error: firstPageError,
     retry: () => void query.refetch(),
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMoreError: nextFailed && pageCount > 0 ? normaliseError(query.error) : null,
-    loadMore: () => void loadMore(),
+    ...loadMoreOf(query),
     restarted,
     dismissRestarted: () => setRestarted(false),
   };
