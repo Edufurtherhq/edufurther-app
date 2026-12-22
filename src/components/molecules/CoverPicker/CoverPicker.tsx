@@ -8,6 +8,7 @@ import { COVER_KEYS, coverVars, type CoverKey } from '@/lib/utils/cover';
 import { cx } from '@/lib/utils/cx';
 import styles from './CoverPicker.module.css';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 export type CoverSaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -85,16 +86,9 @@ export function CoverPicker(props: CoverPickerProps) {
   };
 
   const onSwatchKey = (e: KeyboardEvent, i: number) => {
-    const n = COVER_KEYS.length;
-    const step =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? -1
-          : 0;
-    if (!step && e.key !== 'Home' && e.key !== 'End') return;
+    const to = radioKeyTarget(e.key, i, COVER_KEYS.length);
+    if (to === null) return;
     e.preventDefault();
-    const to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + step + n) % n;
     swatchRefs.current[to]?.focus();
     onPickColor(COVER_KEYS[to]!);
   };

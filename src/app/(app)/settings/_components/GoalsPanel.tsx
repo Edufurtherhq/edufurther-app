@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
+import { focusOffSaveBar } from '@/components/molecules/SaveBar/saveBarFocus';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { MenteeGoalsForm } from '@/components/organisms/MenteeGoalsForm/MenteeGoalsForm';
@@ -19,7 +20,6 @@ import {
   TAB_LABELS,
   type GoalsGap,
 } from '@/lib/copy/settings';
-import { focusIfShown } from '@/lib/utils/focus';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { fieldOk } from '@/lib/utils/onboardingAnswers';
 import { useRequiredFields } from '@/lib/utils/useRequiredFields';
@@ -115,11 +115,7 @@ export const GoalsPanel = forwardRef<PanelHandle, { userId: string }>(function G
 
   // The save bar goes when the form is clean again: focus it held moves to
   // the first card's heading rather than falling to the page (WCAG 2.4.3).
-  const keepFocus = () => {
-    const at = document.activeElement;
-    if (!at || at === document.body || at.closest('[data-save-bar]'))
-      requestAnimationFrame(() => focusIfShown(heading.current));
-  };
+  const keepFocus = () => focusOffSaveBar(() => heading.current);
 
   const discard = () => {
     if (base) setDraft(base);

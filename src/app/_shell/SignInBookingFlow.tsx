@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookingFlow, type BookingFlowProps } from '@/components/organisms/BookingFlow/BookingFlow';
 import { Toast } from '@/components/molecules/Toast/Toast';
+import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { FINISH_SETUP_COPY } from '@/lib/copy/booking';
 import { accessFor } from '@/lib/utils/access';
 import {
@@ -88,7 +89,7 @@ function MemberBookingFlow(props: FlowProps) {
       : null;
   });
   // Opened after mounting, so the status region is there first and it's read out.
-  const [creditToast, setCreditToast] = useState(false);
+  const [creditToast, setCreditToast] = useTimedToast<true>(CREDIT_TOAST_MS);
   const justFinished = !!draft?.finished && !setupUnfinished;
   useEffect(() => {
     if (!justFinished || !memberId || !draft) return;
@@ -96,12 +97,8 @@ function MemberBookingFlow(props: FlowProps) {
     saveBookingDraft(memberId, { ...draft, finished: false });
     // On the next tick, into the region already there; gone after a few seconds.
     const open = setTimeout(() => setCreditToast(true), 0);
-    const close = setTimeout(() => setCreditToast(false), CREDIT_TOAST_MS);
-    return () => {
-      clearTimeout(open);
-      clearTimeout(close);
-    };
-  }, [justFinished, memberId, draft]);
+    return () => clearTimeout(open);
+  }, [justFinished, memberId, draft, setCreditToast]);
   // Sent: nothing to come back to. Only this booking's draft.
   const sentDone = props.requestDone;
   useEffect(() => {
@@ -118,7 +115,7 @@ function MemberBookingFlow(props: FlowProps) {
         initialAnswers={draft?.answers}
         missedNote={draft ? FINISH_SETUP_COPY.taken : undefined}
       />
-      <Toast open={creditToast} icon="redeem" title={FINISH_SETUP_COPY.credit} />
+      <Toast open={creditToast !== null} icon="redeem" title={FINISH_SETUP_COPY.credit} />
     </>
   );
 }

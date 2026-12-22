@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { TopicGroups } from '@/components/molecules/TopicGroups/TopicGroups';
 import { useIsNarrow } from '@/lib/utils/narrow';
+import { useDismiss } from '@/lib/utils/useDismiss';
+import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import type { Mentor } from '@/types/mentor';
 import styles from './MentorCard.module.css';
 
@@ -35,32 +37,19 @@ export function MoreTopics({ mentor: m, hidden, onOpenSheet }: MoreTopicsProps) 
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    panel.current?.focus();
-    const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    if (open) panel.current?.focus();
   }, [open]);
 
   const close = () => {
     setOpen(false);
     toggle.current?.focus();
   };
+  // A press outside closes it where it is; Escape closes it back to "+N".
+  const onEscape = useDismiss(open, [wrap], (why) => (why === 'escape' ? close() : setOpen(false)));
 
   return (
     // The list's last item, so the chips keep a real list box (no display: contents).
-    <li
-      ref={wrap}
-      className={styles.moreWrap}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
-          e.stopPropagation();
-          close();
-        }
-      }}
-    >
+    <li ref={wrap} className={styles.moreWrap} onKeyDown={onEscape}>
       <button
         ref={toggle}
         type="button"

@@ -7,7 +7,7 @@ import { track } from '@/lib/analytics/track';
 import { recordProfileVisit } from '@/lib/api/data/profileLinks';
 import { VIA_PARAM } from '@/lib/utils/mentorPath';
 import { referralHost } from '@/lib/utils/ownHost';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { dropParams } from '@/lib/utils/queryParams';
 
 /**
  * `document.referrer` belongs to the page load, not to each profile opened in
@@ -71,10 +71,7 @@ function seenRecently(id: string, now = Date.now()): boolean {
  * navigation, so a re-share or a bookmark of this page doesn't carry it.
  */
 function dropVia() {
-  const url = new URL(window.location.href);
-  if (!url.searchParams.has(VIA_PARAM)) return;
-  url.searchParams.delete(VIA_PARAM);
-  replaceQuery(url.pathname + url.search + url.hash);
+  dropParams(VIA_PARAM);
 }
 
 type View = {

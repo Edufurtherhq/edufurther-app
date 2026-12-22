@@ -27,7 +27,7 @@ import { accountHome, signInOutcome, type Outcome } from './outcome';
 import { loadAccount, toAccount } from './account';
 import { useEmailCodeAuth } from './useEmailCodeAuth';
 import { useSignupStarted } from './useSignupStarted';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { dropParams } from '@/lib/utils/queryParams';
 
 export { CODE_LIFETIME_MS, RESEND_WAIT_MS } from './useEmailCodeAuth';
 
@@ -176,11 +176,7 @@ export function useSignInFlow({
 
   // A read error or return flag should not come back on reload.
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has('error') && !url.searchParams.has('auth')) return;
-    url.searchParams.delete('error');
-    url.searchParams.delete('auth');
-    replaceQuery(url.pathname + url.search + url.hash);
+    dropParams('error', 'auth');
   }, []);
 
   const finish = useCallback(

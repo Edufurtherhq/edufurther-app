@@ -64,9 +64,11 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, onClose: () => 
     const opener = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
     // A confirm opens on its safe choice (WAI-ARIA alertdialog): the caller
-    // marks it `data-autofocus`. Off (its request is running) or absent: the
+    // marks it `data-autofocus`. A dialog of things to read marks itself, so
+    // its name is heard first. Off (its request is running) or absent: the
     // first focusable, else the dialog itself.
     const first =
+      (dialog?.matches('[data-autofocus]') ? dialog : null) ??
       dialog?.querySelector<HTMLElement>('[data-autofocus]:not([disabled])') ??
       dialog?.querySelector<HTMLElement>(FOCUSABLE);
     // No scroll: a sheet is still below the screen while it rises, and
@@ -112,6 +114,10 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, onClose: () => 
       const at = traps.indexOf(ref);
       if (at >= 0) traps.splice(at, 1);
       unlock();
+      // Back to the opener, unless the caller has already put focus somewhere
+      // on purpose (the pill showing now, after the layout switched).
+      const now = document.activeElement;
+      if (now && now !== document.body && !dialog?.contains(now)) return;
       opener?.focus?.();
       // An opener hidden while the dialog is up (a floating pill under the
       // modal) can't take focus until the dialog has gone: once more then,

@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { CoverPicker } from '@/components/molecules/CoverPicker/CoverPicker';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
+import { focusOffSaveBar } from '@/components/molecules/SaveBar/saveBarFocus';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { MentorCoverCard } from '@/components/organisms/MentorCard/MentorCoverCard';
@@ -112,11 +113,7 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
 
     // The save bar goes when the form is clean again: focus it held moves to
     // "About you" rather than falling to the page (WCAG 2.4.3).
-    const keepFocus = () => {
-      const at = document.activeElement;
-      if (!at || at === document.body || at.closest('[data-save-bar]'))
-        requestAnimationFrame(() => heading.current?.focus());
-    };
+    const keepFocus = () => focusOffSaveBar(() => heading.current);
 
     const discard = () => {
       if (base) setDraft(base);

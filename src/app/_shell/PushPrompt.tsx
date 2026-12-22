@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Snackbar, toastHasFocus } from '@/components/molecules/Snackbar/Snackbar';
+import { useCallback, useEffect, useRef } from 'react';
+import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
+import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { usePushNotifications } from '@/lib/api/data/push';
 import { PUSH_COPY } from '@/lib/copy/push';
 import { markPushAsked, onPushMoment, pushAsked, type PushMoment } from '@/lib/utils/push';
@@ -40,38 +41,51 @@ export function PushPrompt({
   mentorWithBookings?: boolean;
 }) {
   const push = usePushNotifications(userId);
-  const [toast, setToast] = useState<Toast | null>(null);
+  // An ask already on its way or showing: a second moment changes nothing.
+  const pending = useRef(false);
+  // Waits while someone is on its button (keyboard, screen reader), as every
+  // timed toast does. Asked once it has been on screen its whole time, or
+  // tapped: never before, so an ask nobody saw doesn't use up the device's one ask.
+  const [toast, setToast] = useTimedToast<Toast>(
+    (t) => (t.ask ? ASK_MS : OUTCOME_MS),
+    (t) => {
+      if (!t.ask) return;
+      markPushAsked();
+      pending.current = false;
+    },
+  );
   // Read inside the moment listener without re-subscribing on every change.
   const askable = useRef(push.askable);
   useEffect(() => {
     askable.current = push.askable;
   }, [push.askable]);
 
-  // An ask already on its way or showing: a second moment changes nothing.
-  const pending = useRef(false);
-  const ask = useCallback((moment: Ask) => {
-    if (!askable.current || pushAsked() || pending.current) return;
-    pending.current = true;
-    setTimeout(async () => {
-      // One ask per visit with the install nudge (up, waiting, or shown): its
-      // rules load here, at the ask, not with the page.
-      let nudge: typeof import('@/lib/pwa/installNudge');
-      try {
-        nudge = await import('@/lib/pwa/installNudge');
-        if (!askable.current || pushAsked() || nudge.installNudgeBusy()) {
+  const ask = useCallback(
+    (moment: Ask) => {
+      if (!askable.current || pushAsked() || pending.current) return;
+      pending.current = true;
+      setTimeout(async () => {
+        // One ask per visit with the install nudge (up, waiting, or shown): its
+        // rules load here, at the ask, not with the page.
+        let nudge: typeof import('@/lib/pwa/installNudge');
+        try {
+          nudge = await import('@/lib/pwa/installNudge');
+          if (!askable.current || pushAsked() || nudge.installNudgeBusy()) {
+            pending.current = false;
+            return;
+          }
+        } catch {
+          // Its code didn't load (a deploy swapped it, or offline): skip this
+          // moment, and let a later one ask (review on PR 660).
           pending.current = false;
           return;
         }
-      } catch {
-        // Its code didn't load (a deploy swapped it, or offline): skip this
-        // moment, and let a later one ask (review on PR 660).
-        pending.current = false;
-        return;
-      }
-      nudge.notePushAskShown();
-      setToast({ text: PUSH_COPY.ask[moment], stamp: Date.now(), ask: true });
-    }, ASK_DELAY_MS);
-  }, []);
+        nudge.notePushAskShown();
+        setToast({ text: PUSH_COPY.ask[moment], stamp: Date.now(), ask: true });
+      }, ASK_DELAY_MS);
+    },
+    [setToast],
+  );
   useEffect(() => onPushMoment(ask), [ask]);
   // Once push can be offered here (its config has loaded), not before.
   useEffect(() => {
@@ -93,31 +107,7 @@ export function PushPrompt({
             ? PUSH_COPY.on
             : null;
     setToast(text ? { text, stamp: Date.now(), ask: false } : null);
-  }, [push.busy, push.failure, push.state]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const ms = toast.ask ? ASK_MS : OUTCOME_MS;
-    let t: ReturnType<typeof setTimeout>;
-    const dismiss = () => {
-      // Someone is on the toast's button (keyboard, screen reader): it stays
-      // until they leave it, as the Home Undo toast does, so focus never
-      // falls to the page.
-      if (toastHasFocus()) {
-        t = setTimeout(dismiss, ms);
-        return;
-      }
-      // Asked once it has been on screen its whole time, or tapped: never
-      // before, so an ask nobody saw doesn't use up the device's one ask.
-      if (toast.ask) {
-        markPushAsked();
-        pending.current = false;
-      }
-      setToast(null);
-    };
-    t = setTimeout(dismiss, ms);
-    return () => clearTimeout(t);
-  }, [toast]);
+  }, [push.busy, push.failure, push.state, setToast]);
 
   return (
     <Snackbar

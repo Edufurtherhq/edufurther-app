@@ -31,7 +31,7 @@ import { weeklyHoursSummary } from '@/lib/utils/weeklyHoursSummary';
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
 import { useCalendarConnect } from '@/app/_shell/useCalendarConnect';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 
 const SELF = '/mentor-application';
 const APPLY = '/onboarding/mentor';
@@ -64,11 +64,7 @@ export function MentorApplicationScreen() {
   // parameter below doesn't flip the heading back.
   const [justSent] = useState(() => params.get('sent') === '1');
   useEffect(() => {
-    if (params.get('sent') !== '1') return;
-    const rest = new URLSearchParams(params.toString());
-    rest.delete('sent');
-    const q = rest.toString();
-    replaceQuery(q ? `${path}?${q}` : path);
+    if (params.get('sent') === '1') patchQuery(path, params, { sent: null });
   }, [params, path]);
   const { viewer, member } = useAppShell();
   const userId = member?.id ?? null;

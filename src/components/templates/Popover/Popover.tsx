@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { BottomSheet } from '@/components/templates/BottomSheet/BottomSheet';
-import { stopEscape } from '@/lib/utils/focus';
 import { useIsNarrow } from '@/lib/utils/narrow';
+import { useDismiss } from '@/lib/utils/useDismiss';
+import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import styles from './Popover.module.css';
 
 type PopoverProps = {
@@ -59,30 +60,20 @@ export function Popover({
 function Panel({ title, id, triggerRef, onClose, children, align }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  // Through a ref, so a new `onClose` each render doesn't rebind the listener.
-  const close = useRef(onClose);
-  useEffect(() => {
-    close.current = onClose;
-  }, [onClose]);
-
   // Whether focus is in the panel, so closing knows to hand it back. Read at
   // cleanup, when the panel has already left the page and can't be asked.
   const focusInside = useRef(false);
 
+  const onEscape = useDismiss(true, [ref, triggerRef], (why) => {
+    // A press puts focus where it lands: don't pull it back to the trigger.
+    if (why === 'outside') focusInside.current = false;
+    onClose();
+  });
+
   useEffect(() => {
-    const panel = ref.current;
     const trigger = triggerRef.current;
-    panel?.focus({ preventScroll: true });
-    const outside = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (panel?.contains(t) || trigger?.contains(t)) return;
-      // The click puts focus where it lands: don't pull it back to the trigger.
-      focusInside.current = false;
-      close.current();
-    };
-    document.addEventListener('pointerdown', outside, true);
+    ref.current?.focus({ preventScroll: true });
     return () => {
-      document.removeEventListener('pointerdown', outside, true);
       // Closed with focus inside (Escape, an action in it): the panel is gone,
       // so focus would fall to the page. A trigger that went too has nothing to take it.
       if (focusInside.current && trigger?.isConnected) trigger.focus({ preventScroll: true });
@@ -98,11 +89,7 @@ function Panel({ title, id, triggerRef, onClose, children, align }: PopoverProps
       tabIndex={-1}
       className={styles.panel}
       data-align={align}
-      onKeyDown={(e) => {
-        if (e.key !== 'Escape') return;
-        stopEscape(e);
-        onClose();
-      }}
+      onKeyDown={onEscape}
       onFocus={() => {
         focusInside.current = true;
       }}

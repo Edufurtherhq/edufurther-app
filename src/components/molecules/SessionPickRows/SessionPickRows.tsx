@@ -4,6 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { cx } from '@/lib/utils/cx';
 import styles from './SessionPickRows.module.css';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 export type PickRow = { id: string; type: string; date: string };
 
@@ -55,17 +56,7 @@ export function SessionPickRows({
     refs.current[i]?.focus();
   };
   const onKeyDown = (e: KeyboardEvent, i: number) => {
-    const last = shown.length - 1;
-    const next =
-      e.key === 'ArrowDown' || e.key === 'ArrowRight'
-        ? (i + 1) % shown.length
-        : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
-          ? (i - 1 + shown.length) % shown.length
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? last
-              : null;
+    const next = radioKeyTarget(e.key, i, shown.length);
     if (next === null) return;
     e.preventDefault();
     move(next);
