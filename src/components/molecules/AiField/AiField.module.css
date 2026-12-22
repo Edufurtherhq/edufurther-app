@@ -29,7 +29,7 @@
 .box {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--ink-300);
+  border: var(--border-hairline) solid var(--ink-300);
   border-radius: var(--radius-md);
   background: var(--white);
   transition: box-shadow var(--duration-fast) var(--ease-standard);

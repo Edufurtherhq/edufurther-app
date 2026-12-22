@@ -1,7 +1,6 @@
-import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { CREDITS_STATES } from '@/lib/copy/adminCredits';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
-import styles from './CreditsStates.module.css';
+import { AdminSkeletonRows } from '../../_components/AdminTable';
 
 /**
  * Q12: a Credits read that failed, with Try again: the shared admin load
@@ -29,15 +28,7 @@ export function CreditsError({
 export function SkeletonRows({ label, count = 5 }: { label: string; count?: number }) {
   return (
     <div aria-busy="true" role="status" aria-label={label}>
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={styles.skelRow} aria-hidden>
-          <Skeleton width="32px" height="32px" radius="full" />
-          <span className={styles.skelText}>
-            <Skeleton width="40%" height="12px" />
-            <Skeleton width="24%" height="10px" />
-          </span>
-        </div>
-      ))}
+      <AdminSkeletonRows count={count} />
     </div>
   );
 }

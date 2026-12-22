@@ -7,6 +7,8 @@
  * Relative imports only: next.config.ts loads it outside the `@/` alias.
  */
 
+import { isHttpsOrLocal } from './secureUrl';
+
 /**
  * The origin lock's header. While the backend's EDGE_PROXY_SECRET is set, any
  * /api/ call without the matching value is refused with 403, so every call
@@ -38,7 +40,7 @@ export function backendOrigin(): string | null {
   } catch {
     throw new Error(`BACKEND_URL is not a URL: ${raw}`);
   }
-  if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+  if (!isHttpsOrLocal(url)) {
     throw new Error('BACKEND_URL must be https (http only for localhost).');
   }
   return url.origin;

@@ -5,7 +5,7 @@
   gap: var(--space-3);
   min-height: var(--touch-target-min);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--ink-200);
+  border: var(--border-hairline) solid var(--ink-200);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
   color: var(--ink-900);

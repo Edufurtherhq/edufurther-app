@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-6);
-  border: 1px solid var(--blue-100);
+  border: var(--border-hairline) solid var(--blue-100);
   border-radius: var(--radius-xl);
   background: var(--blue-50);
 }

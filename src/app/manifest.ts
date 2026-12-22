@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { BRAND_BLUE, BRAND_WHITE } from '@/styles/brand';
+import { tokenHex } from '@/lib/utils/imageColors';
 
 /**
  * From the design's manifest.webmanifest, except the start: `/`, not Explore
@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'EduFurther',
     start_url: '/',
     display: 'standalone',
-    background_color: BRAND_WHITE,
-    theme_color: BRAND_BLUE,
+    background_color: tokenHex('white'),
+    theme_color: tokenHex('blue-500'),
     // Android and desktop Chrome/Edge: a link to the app (an email's) opens in
     // the installed app, reusing its window. iPhone and iPad ignore both and
     // always open links in Safari.

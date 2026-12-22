@@ -1,0 +1,11 @@
+/* The grab handle that says "this came up from the bottom": BottomSheet,
+   ModalShell's phone sheet and AppShell's More sheet. Each host adds its own
+   spacing; a host that wants another colour sets --sheet-handle (AppShell),
+   so nothing depends on the order the stylesheets load in. */
+.handle {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--sheet-handle, var(--ink-300));
+}

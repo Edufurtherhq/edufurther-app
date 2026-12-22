@@ -43,13 +43,16 @@
   font-size: var(--text-p-sm);
   line-height: 20px;
 }
+/* Drawn at 40 / 32px: the shared 44px tap area on phones (design rule 5). */
 .medium {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   height: var(--button-h-medium);
   padding: var(--space-3) var(--space-5);
   font-size: var(--text-p-sm);
   line-height: 20px;
 }
 .small {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   height: var(--button-h-small);
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-p-xs);
@@ -59,17 +62,6 @@
 @media (max-width: 767px) {
   .large {
     padding: var(--space-4);
-  }
-  /* Drawn at 40 / 32px; an invisible 44px tap area around them (design rule 5). */
-  .medium::after,
-  .small::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, var(--touch-target-min));
-    height: var(--touch-target-min);
-    transform: translate(-50%, -50%);
   }
 }
 
@@ -187,7 +179,9 @@
 .text-destructive {
   position: relative;
 }
-.text-destructive::after {
+/* Doubled class: it outranks the shared tapArea's ::after on a small or
+   medium text-destructive button whatever order the stylesheets load in. */
+.text-destructive.text-destructive::after {
   content: '';
   position: absolute;
   inset: -14px -8px;

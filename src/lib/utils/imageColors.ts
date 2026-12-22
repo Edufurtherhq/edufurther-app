@@ -1,8 +1,9 @@
 import type { CoverKey } from './cover';
 
 /**
- * Colours for server-drawn images (next/og's ImageResponse), which can't read
- * CSS variables or oklch(). The values below are the token declarations
+ * Colours for server-drawn images (next/og's ImageResponse) and the other
+ * places that can't read a CSS variable or oklch(): the web manifest, the
+ * viewport's theme-color, the PWA icon and splash. The values below are the token declarations
  * verbatim (imageColors.test pins each one to src/styles/tokens), resolved and
  * converted to hex here, so an image never carries a colour of its own.
  */
@@ -10,6 +11,7 @@ const TOKENS = {
   'blue-50': '#e6f0ff',
   'blue-100': '#b0cfff',
   'blue-200': '#8ab8ff',
+  'blue-500': '#0064ff',
   'blue-700': '#0047b5',
   'blue-900': '#002a6b',
   'green-900': '#063f1a',

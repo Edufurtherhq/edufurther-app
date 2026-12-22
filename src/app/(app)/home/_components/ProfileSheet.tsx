@@ -2,8 +2,8 @@
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
 import { StepBars } from '@/components/atoms/StepBars/StepBars';
+import { TickRing } from '@/components/atoms/TickRing/TickRing';
 import { AboutEditor } from '@/components/molecules/AboutEditor/AboutEditor';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { PROFILE_SHEET as C } from '@/lib/copy/home';
@@ -99,9 +99,7 @@ export function ProfileSheet({
             return (
               <li key={f.key} className={styles.item}>
                 <div className={styles.row}>
-                  <span aria-hidden="true" className={cx(styles.dot, done && styles.dotDone)}>
-                    {done && <Icon name="check" size={16} />}
-                  </span>
+                  <TickRing done={done} />
                   <span className={styles.lines}>
                     <span className={styles.label}>{f.drafted ? C.drafted : f.label}</span>
                     <span className={cx(styles.value, !done && styles.valueEmpty)}>

@@ -95,7 +95,7 @@
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-4);
-  border: 1px solid var(--ink-200);
+  border: var(--border-hairline) solid var(--ink-200);
   border-radius: var(--radius-lg);
 }
 .statLabel {
@@ -137,11 +137,11 @@
   padding: 0;
   list-style: none;
   overflow: hidden;
-  border: 1px solid var(--ink-200);
+  border: var(--border-hairline) solid var(--ink-200);
   border-radius: var(--radius-lg);
 }
 .box > li + li {
-  border-top: 1px solid var(--ink-100);
+  border-top: var(--border-hairline) solid var(--ink-100);
 }
 .booking {
   display: flex;
@@ -271,7 +271,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1px solid var(--ink-200);
+  border: var(--border-hairline) solid var(--ink-200);
   border-radius: var(--radius-lg);
 }
 .relTop {
@@ -296,7 +296,7 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  border-top: 1px solid var(--ink-100);
+  border-top: var(--border-hairline) solid var(--ink-100);
 }
 .relRow {
   display: flex;
@@ -304,7 +304,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--ink-100);
+  border-bottom: var(--border-hairline) solid var(--ink-100);
 }
 .relRow dt {
   font-size: var(--text-p-xs);

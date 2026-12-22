@@ -7,7 +7,7 @@
   padding: var(--space-5);
   border-radius: var(--radius-xl);
   background: var(--ink-50);
-  border: 1px solid var(--ink-200);
+  border: var(--border-hairline) solid var(--ink-200);
 }
 
 .caption {

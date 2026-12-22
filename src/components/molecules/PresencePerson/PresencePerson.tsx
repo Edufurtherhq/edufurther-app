@@ -54,7 +54,7 @@ export function PresencePerson({
         <span className={styles.rowText}>
           <span className={styles.name}>{name}</span>
           <span className={styles.presence}>
-            <span aria-hidden className={styles.dot} />
+            <span aria-hidden className={cx(styles.dot, tone === 'here' && styles.liveDot)} />
             {presence}
           </span>
         </span>

@@ -126,7 +126,7 @@
   align-items: center;
   gap: var(--space-3);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--ink-100);
+  border-top: var(--border-hairline) solid var(--ink-100);
 }
 .artText {
   flex: 1;

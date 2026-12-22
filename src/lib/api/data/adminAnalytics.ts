@@ -393,13 +393,20 @@ export const toCredits = (w: WireCredits): Credits => ({
 });
 
 export type StageKey = WireStageKey;
+/** How a member found us, and through which channel: written once at sign-up. */
+export type SignupSource = WireGrowth['by_source'][number]['key'];
+export type SignupChannel = WireGrowth['by_channel'][number]['key'];
 /** `completedShare` null: no members to divide by. */
-export type SplitRow = { key: string; members: number; completedShare: number | null };
+export type SplitRow<K extends string = string> = {
+  key: K;
+  members: number;
+  completedShare: number | null;
+};
 
 export type Growth = AnalyticsHead & {
   signups: { all: Metric; mentees: Metric; mentors: Metric };
-  bySource: SplitRow[];
-  byChannel: SplitRow[];
+  bySource: SplitRow<SignupSource>[];
+  byChannel: SplitRow<SignupChannel>[];
   invites: {
     invited: number;
     joined: number;
@@ -416,9 +423,9 @@ export type Growth = AnalyticsHead & {
   byStage: { key: StageKey; count: number }[];
 };
 
-const toSplit = (
-  r: WireGrowth['by_source'][number] | WireGrowth['by_channel'][number],
-): SplitRow => ({
+const toSplit = <K extends string>(
+  r: Omit<WireGrowth['by_source'][number], 'key'> & { key: K },
+): SplitRow<K> => ({
   key: r.key,
   members: r.members,
   completedShare: r.completed_share,
