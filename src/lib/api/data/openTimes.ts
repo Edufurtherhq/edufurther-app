@@ -3,9 +3,8 @@
 import { useQueries } from '@tanstack/react-query';
 import { addDays, dayKey } from '@/lib/utils/slots';
 import type { Remote } from '@/types/mentor';
-import { fetchSlotStarts } from './booking';
+import { slotsQuery } from './booking';
 import { normaliseError, retryOnce } from './errors';
-import { keys } from './keys';
 import { useOwnSessionTypes } from './sessionTypes';
 
 /** The dashboard's "Available times, next 14 days" (PRD Mentor Home). */
@@ -22,9 +21,10 @@ export function countOpenTimes(startsByType: readonly (readonly string[])[]): nu
 /**
  * How many distinct start times the mentor has open from today through the
  * next 14 days, in their own zone, across every live session type. Each type's
- * slots are read in parallel (the same cache entry the booking picker uses for
- * that window), and the count waits for all of them: a partial sum would
- * understate it. A mentor with no live type has 0, with no slot request.
+ * slots are read in parallel through `slotsQuery`, as the booking picker reads
+ * them, so a window the two happen to share is one cache entry of one shape.
+ * The count waits for all of them: a partial sum would understate it. A mentor
+ * with no live type has 0, with no slot request.
  */
 export function useOpenTimesCount(mentorId: string, timeZone: string): Remote<number> {
   const types = useOwnSessionTypes(true);
@@ -34,10 +34,8 @@ export function useOpenTimesCount(mentorId: string, timeZone: string): Remote<nu
   const window = { start: today, end: addDays(today, OPEN_TIMES_DAYS) };
   const slots = useQueries({
     queries: live.map((t) => ({
-      queryKey: [...keys.booking.slots(mentorId, t.id), window.start, window.end],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchSlotStarts(mentorId, t.id, window, signal),
-      staleTime: 60 * 1000,
+      ...slotsQuery(mentorId, t.id, window),
+      select: (d: { starts: string[] }) => d.starts,
       // Like the other dashboard reads: one more go on a server error only, so
       // a failing row says so in seconds rather than after three backoffs.
       retry: retryOnce,

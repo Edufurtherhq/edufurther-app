@@ -79,9 +79,9 @@ export function useAdminUsers(adminId: string | null, q: string, role: RoleFilte
   const users = useMemo(() => query.data?.pages.flatMap((p) => p.users) ?? [], [query.data]);
   return {
     users,
-    isLoading: enabled && query.isPending,
-    // Error before empty (ui-states): a failed first page is the error state.
-    isError: query.isError && !query.data,
+    // What viewStatus reads: a failed first page is the error state, and a
+    // failed refetch keeps the list (data wins).
+    query,
     retry: () => void query.refetch(),
     ...loadMoreOf(query),
   };

@@ -6,6 +6,7 @@ import { previewSessionId, previewStore, type PreviewEndReason } from './preview
 export const PREVIEW_HEADER = 'X-EF-Preview';
 
 export const PROBLEM_READ_ONLY = '/problems/read-only-view-as';
+const CODE_READ_ONLY = 'read_only_view_as';
 export const PROBLEM_PREVIEW_ENDED = '/problems/preview-ended';
 /** Any unusable preview header (malformed, unknown, another admin's, no grant, flag off): one type, on any route. */
 export const PROBLEM_PREVIEW_NOT_FOUND = '/problems/preview-not-found';
@@ -25,6 +26,16 @@ export function isAdminCall(url: string): boolean {
 }
 
 type Problem = { type?: unknown; end_reason?: unknown };
+
+/**
+ * The read-only refusal of Preview as user: the server's 403 problem, or the
+ * same answered here. By its type, or by `code: read_only_view_as`.
+ */
+export function isReadOnlyViewAs(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const p = error as { type?: unknown; code?: unknown };
+  return isProblem(p, PROBLEM_READ_ONLY) || p.code === CODE_READ_ONLY;
+}
 
 async function problemOf(response: Response): Promise<Problem | null> {
   try {
@@ -48,7 +59,7 @@ function readOnlyRefusal(): Response {
       type: PROBLEM_READ_ONLY,
       title: 'Read only',
       status: 403,
-      code: 'read_only_view_as',
+      code: CODE_READ_ONLY,
     }),
     { status: 403, headers: { 'Content-Type': 'application/problem+json' } },
   );
@@ -108,7 +119,7 @@ export function createPreviewMiddleware(): Middleware {
         // The tab's preview isn't one the server will serve: it ends quietly, and
         // the cache (which may hold this answer, e.g. /me) is cleared (backend reply).
         previewStore.serverEnded(null);
-      } else if (response.status === 403 && isProblem(p, PROBLEM_READ_ONLY)) {
+      } else if (response.status === 403 && isReadOnlyViewAs(p)) {
         previewStore.blocked(true);
       }
       return response;

@@ -16,7 +16,8 @@ import {
 } from '@/lib/utils/sessionTypeDraft';
 import { deviceTimeZone } from '@/lib/utils/format';
 import { planQuestions, toPatchBody, type SavedQuestion } from '@/lib/utils/sessionTypeEdit';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import {
@@ -154,12 +155,7 @@ export function useSavedSessionType(id: string, enabled: boolean): Remote<SavedS
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && enabled,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /** What didn't save, when the type's own fields did. */

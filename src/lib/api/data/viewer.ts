@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import type { QueryClient } from '@tanstack/react-query';
 import { authConfigured } from '@/lib/vendor/supabase/config';
-import type { Viewer } from '@/types/mentor';
+import type { components } from '@/lib/api/generated/schema';
+import type { AdminRole, Viewer } from '@/types/mentor';
 import { isUnder, mentorStageOf, routeRole } from '@/lib/utils/access';
 import { coverKey } from '@/lib/utils/cover';
 import { readMockParam } from '@/lib/utils/mockViewerParam';
@@ -23,6 +24,10 @@ import {
 import { menteeByChoice } from './roles';
 import { useSession } from './session';
 import { previewStore } from './previewStore';
+import type { Same } from './typeGuards';
+
+const sameAdminRole: Same<AdminRole, components['schemas']['AdminRole']> = true;
+void sameAdminRole;
 
 /**
  * GET /api/v1/me → Viewer (backend auth reply #3). Roles come from rows, never

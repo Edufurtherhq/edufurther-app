@@ -8,7 +8,7 @@ import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { toBooking, toParty } from './bookings';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { sessionKey, useSession } from './session';
 import { sessionPhase } from '@/lib/utils/sessionPhase';
 
@@ -87,5 +87,5 @@ export function useSessionRoom(id: string, userId: string | null): Remote<Sessio
     networkMode: 'always',
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }

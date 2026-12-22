@@ -19,7 +19,7 @@ import type {
   Thread,
 } from '@/types/messages';
 import type { Remote } from '@/types/mentor';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { ApiError, apiError, retryOnce } from './errors';
 import { cleanFileName } from '@/lib/utils/files';
 import { keys } from './keys';
@@ -203,7 +203,7 @@ export function useChats(active = true): ChatsRemote {
     refetchInterval: LIST_POLL_MS,
     retry: retryOnce,
   });
-  return { ...remote(query, () => void query.refetch(), enabled), refreshing: query.isFetching };
+  return { ...toRemote(query, enabled, 'loading'), refreshing: query.isFetching };
 }
 
 /**
@@ -246,7 +246,7 @@ export function useMessagePeople(q: string, active: boolean): Remote<ChatPerson[
     placeholderData: (prev) => prev,
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 async function readThread(
@@ -322,7 +322,7 @@ export function useThread(withId: string | null): ThreadRemote {
     // The key's parts are its identity; spreading them keeps this stable per chat.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qc, withId, me]);
-  return { ...remote(query, () => void query.refetch(), enabled), loadOlder };
+  return { ...toRemote(query, enabled, 'loading'), loadOlder };
 }
 
 /**
@@ -338,7 +338,7 @@ export function useChatStatus(withId: string | null): Remote<Thread> {
     queryFn: ({ signal }) => readThread(withId!, { limit: 0 }, signal),
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 /**
@@ -411,7 +411,7 @@ export function useMessageSettings(active: boolean): Remote<MessageSettings> {
     },
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 /** PATCH /me/messages/settings: saves on flip, optimistic, rolled back on failure. */

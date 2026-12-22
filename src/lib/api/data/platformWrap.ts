@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Remote } from '@/types/mentor';
 import { publicPhoto } from '@/lib/utils/publicPhoto';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { keys } from './keys';
 import { api } from './http';
 import { isPreviewing } from './previewStore';
@@ -249,11 +250,8 @@ export function usePlatformWrap(key: string | null, userId: string | null): Plat
     },
   });
   return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
+    ...toRemote(query, enabled),
     none: query.data === null,
-    retry: () => void query.refetch(),
   };
 }
 

@@ -9,6 +9,7 @@ import { api } from './http';
 import { keys } from './keys';
 import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import type { components } from '@/lib/api/generated/schema';
+import { PROBLEM_READ_ONLY } from './previewMiddleware';
 import { isPreviewing } from './previewStore';
 import { REVIEW_REASON_MAX } from './thankYouReview';
 
@@ -199,7 +200,7 @@ export const isHostFailed = (e: unknown) => e instanceof ApiError && e.status ==
 async function post(id: string, action: 'approve' | 'reject' | 'withdraw', reason?: string) {
   // Preview as user: the admin pages aren't reachable, but a write must
   // never leave the browser in a preview either way.
-  if (isPreviewing()) throw new ApiError(403, undefined, '/problems/read-only-view-as');
+  if (isPreviewing()) throw new ApiError(403, undefined, PROBLEM_READ_ONLY);
   const note = reason?.trim();
   const params = { path: { invite_id: id } };
   const res =
@@ -298,7 +299,7 @@ type Progress = (done: number, total: number) => void;
 async function remind(ids: string[], progress?: Progress): Promise<RemindResult> {
   // Preview as user: the admin calls skip the preview middleware, so this
   // write refuses itself, before any request, as the review's do.
-  if (isPreviewing()) throw new ApiError(403, undefined, '/problems/read-only-view-as');
+  if (isPreviewing()) throw new ApiError(403, undefined, PROBLEM_READ_ONLY);
   const done: RemindResult = { sent: [], skipped: [] };
   for (let at = 0; at < ids.length; at += REMIND_BATCH) {
     progress?.(at, ids.length);

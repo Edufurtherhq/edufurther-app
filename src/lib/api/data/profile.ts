@@ -13,6 +13,7 @@ import type {
   Mentor,
   MentorProfile,
   ReviewSummary,
+  AwardFunding,
   AwardItem,
   ProfileItem,
   ProfileSessionType,
@@ -21,8 +22,10 @@ import type {
 } from '@/types/mentor';
 import { toSessionType } from './sessionTypeRead';
 import { ApiError, apiError, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
+import type { Same } from './typeGuards';
 import { useMeSlice, type MeRead } from './me';
 import { nextAvailable, toMentor } from './mentors';
 import { sessionKey, useSession } from './session';
@@ -92,6 +95,9 @@ function toProfileSessionType(r: SessionTypeRead): ProfileSessionType {
     ...nextAvailable(r.next_available_state, r.next_available_at),
   };
 }
+
+const sameFunding: Same<AwardFunding, components['schemas']['AwardFunding']> = true;
+void sameFunding;
 
 export function toMentorProfile(r: MentorPublicRead): MentorProfile {
   const first = r.first_name?.trim() || '';
@@ -254,14 +260,13 @@ export function useMentorProfile(
     retry: (count, e) => !(e instanceof ApiError && e.status === 404) && count < 1,
     staleTime: 60 * 1000,
   });
-  const error = query.error ? normaliseError(query.error) : null;
-  const notFound = error?.kind === 'notFound';
+  // Pending even while off: with no handle or session yet, it is loading.
+  const read = toRemote(query, true);
+  const notFound = read.error?.kind === 'notFound';
   return {
-    data: query.data ?? null,
-    isLoading: query.isPending,
-    error: notFound ? null : error,
+    ...read,
+    error: notFound ? null : read.error,
     notFound,
-    retry: () => void query.refetch(),
     /** When the read last landed (0: never), so a caller can tell a refetch from the same data. */
     updatedAt: query.dataUpdatedAt,
   };

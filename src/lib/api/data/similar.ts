@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { Remote, SimilarMentor } from '@/types/mentor';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { toMentor } from './mentors';
@@ -49,10 +50,5 @@ export function useSimilarMentors(handle: string, enabled: boolean): Remote<Simi
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }

@@ -5,6 +5,7 @@ import type { components } from '@/lib/api/generated/schema';
 import type { Remote } from '@/types/mentor';
 import { isInviteCode } from '@/lib/utils/inviteCode';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { isPreviewing } from './previewStore';
 import { toInviter, type Inviter } from './inviter';
@@ -69,15 +70,10 @@ export function useInviteLink(userId: string | null, active = true): Remote<Invi
       return toInviteLink(data, window.location.origin);
     },
   });
+  const read = toRemote(query, enabled);
   return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error
-      ? normaliseError(query.error)
-      : previewing && active
-        ? normaliseError(new ApiError(403))
-        : null,
-    retry: () => void query.refetch(),
+    ...read,
+    error: read.error ?? (previewing && active ? normaliseError(new ApiError(403)) : null),
   };
 }
 
@@ -120,14 +116,8 @@ export function useReferrals(
       return data.map(toReferral);
     },
   });
-  const data = query.data ?? null;
-  return {
-    data,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-    friendJoined: !!data?.some((r) => r.qualifiedAt),
-  };
+  const read = toRemote(query, enabled);
+  return { ...read, friendJoined: !!read.data?.some((r) => r.qualifiedAt) };
 }
 
 // The mappers live in inviter.ts (no 'use client'), so the server-drawn link
@@ -158,12 +148,7 @@ export function useInviteLookup(code: string | null): Remote<Inviter> {
       return toInviter(data);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /** A claim that hasn't answered by then is given up: it must never hold up the sign-up. */

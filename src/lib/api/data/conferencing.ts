@@ -5,6 +5,7 @@ import type { components } from '@/lib/api/generated/schema';
 import type { AppError, Remote } from '@/types/mentor';
 import { track } from '@/lib/analytics/track';
 import { apiError, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -34,10 +35,7 @@ export function useConferencing(
     },
   });
   return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
+    ...toRemote(query, userId !== null),
     retrying: query.isFetching,
   };
 }

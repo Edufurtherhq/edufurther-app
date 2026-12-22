@@ -6,7 +6,8 @@ import type { components } from '@/lib/api/generated/schema';
 import { runsOf } from '@/lib/utils/calendar';
 import { addDays, dayKey } from '@/lib/utils/slots';
 import type { AppError, Remote } from '@/types/mentor';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { refreshBookability } from './sessionTypes';
@@ -79,12 +80,7 @@ export function useBookedDays(
     () => query.data?.map((s) => ({ day: dayKey(s.startsAt, timeZone), mentee: s.mentee })) ?? null,
     [query.data, timeZone],
   );
-  return {
-    data: days,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return { ...toRemote(query, userId !== null), data: days };
 }
 
 /**
@@ -119,12 +115,7 @@ export function useBlockedDays(userId: string | null): Remote<Blocked> {
     },
     staleTime: 60 * 1000,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
 
 /** The block rows that cover whole days (the ones the month view and the modal own). */

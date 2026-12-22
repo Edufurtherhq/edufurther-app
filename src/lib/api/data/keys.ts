@@ -129,6 +129,9 @@ export const keys = {
     slotsFor: (mentorId: string) => ['booking', 'slots', mentorId] as const,
     slots: (mentorId: string, sessionTypeId: string) =>
       ['booking', 'slots', mentorId, sessionTypeId] as const,
+    /** One offering's slots in one window: always the `fetchSlots` shape (`slotsQuery`). */
+    slotsIn: (mentorId: string, sessionTypeId: string, window: { start: string; end: string }) =>
+      ['booking', 'slots', mentorId, sessionTypeId, window.start, window.end] as const,
   },
   /**
    * The Bookings screen (GET /users/{id}/sessions). `who` = the session

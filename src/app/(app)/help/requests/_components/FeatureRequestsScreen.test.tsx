@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { h, member } from '@/app/_shell/help/help.harness';
@@ -36,8 +36,9 @@ function serve(input: RequestInfo | URL, init?: RequestInit) {
   );
 }
 
+let qc: QueryClient;
 function renderScreen(startWithForm = false) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
@@ -102,6 +103,21 @@ describe('FeatureRequestsScreen (/help/requests)', () => {
       ),
     ).toBeVisible();
     expect(screen.queryByText('No requests yet')).toBeNull();
+  });
+
+  it('a failed background refetch keeps the list', async () => {
+    renderScreen();
+    await screen.findByRole('link', { name: /Remind me by WhatsApp/ });
+    routes['GET /api/help/requests'] = () => [503, {}];
+    await act(() => qc.refetchQueries());
+    expect(
+      qc
+        .getQueryCache()
+        .getAll()
+        .some((q) => q.state.status === 'error'),
+    ).toBe(true);
+    expect(screen.getByRole('link', { name: /Remind me by WhatsApp/ })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'We couldn’t load feature requests' })).toBeNull();
   });
 
   it('a vote counts at once; refused, it goes back and says so', async () => {
@@ -220,5 +236,49 @@ describe('RequestDetailScreen (/help/requests/[key])', () => {
     );
     expect(await screen.findByText(/Requested Nov 3/)).toBeVisible();
     expect(screen.getByText('Nov 4', { selector: 'time' })).toBeVisible();
+  });
+
+  function renderDetail() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <RequestDetailScreen requestKey="aB1" />
+      </QueryClientProvider>,
+    );
+    return client;
+  }
+  const detailRoute = () => {
+    const d = detail();
+    routes['GET /api/help/requests/aB1'] = () => [
+      200,
+      { ...d, request: { ...d.request, key: 'aB1' } },
+    ];
+    return d.request.title;
+  };
+
+  it('a failed background refetch keeps the request on screen', async () => {
+    const title = detailRoute();
+    const client = renderDetail();
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
+    routes['GET /api/help/requests/aB1'] = () => [503, {}];
+    await act(() => client.refetchQueries());
+    expect(
+      client
+        .getQueryCache()
+        .getAll()
+        .some((q) => q.state.status === 'error'),
+    ).toBe(true);
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  });
+
+  it('a request removed since it loaded is missing, not the old copy', async () => {
+    const title = detailRoute();
+    const client = renderDetail();
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
+    routes['GET /api/help/requests/aB1'] = () => [404, {}];
+    await act(() => client.refetchQueries());
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { level: 1, name: title })).toBeNull(),
+    );
   });
 });

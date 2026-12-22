@@ -54,31 +54,11 @@ export type WireStageKey = WireGrowth['by_stage'][number]['key'];
 export type WireFunnel = Schemas['AnalyticsFunnelRead'];
 
 /**
- * Funnels v2 (backend decision 338, release handshake): each step's layer and
- * the figures beside the funnel. Optional here until the spec publishes them;
- * the intersection still type-checks once they're required.
+ * Funnels v2 (backend decision 338, 351): each step's layer, its median time
+ * from the step before, and the figures beside the funnel. Published.
  */
-export type WireFunnelLayer = 'primary' | 'secondary';
-export type WireFunnelFigure = {
-  key: string;
-  label: string;
-  value: number | null;
-  previous: number | null;
-  unit: 'days' | 'percent';
-};
-export type WireFunnelV2 = Omit<WireFunnel, 'steps'> & {
-  steps: (WireFunnel['steps'][number] & {
-    layer?: WireFunnelLayer;
-    /**
-     * Median seconds from the step before (backend decision 351): null on the
-     * first step, on outcome steps, and under 5 people. Absent before release.
-     */
-    median_seconds_from_previous?: number | null;
-  })[];
-  figures?: WireFunnelFigure[];
-  /** Median seconds from the first step to the last path step (decision 351); null under 5 people. */
-  median_seconds_to_complete?: number | null;
-};
+export type WireFunnelLayer = Schemas['FunnelLayer'];
+export type WireFunnelFigure = Schemas['FunnelFigureRead'];
 export type WireBehaviour = Schemas['AnalyticsBehaviourRead'];
 /** Where a profile view came from; anything else is counted as `other`. The words are ours. */
 export type WireProfileViewSource = WireBehaviour['profile_views_by_source'][number]['source'];

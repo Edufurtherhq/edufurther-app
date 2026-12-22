@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/molecules/PageHeader/PageHeader';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { track } from '@/lib/analytics/track';
 import { useFeatureRequests } from '@/lib/api/data/help';
+import { remoteStatus } from '@/lib/api/data/queryStatus';
 import { useCreateRequest, useSimilarRequests } from '@/lib/api/data/helpRequests';
 import { REQUESTS_COPY as C, REQUEST_FORM_COPY } from '@/lib/copy/helpRequests';
 import { useDebouncedValue } from '@/lib/utils/useDebouncedValue';
@@ -75,8 +76,9 @@ export function FeatureRequestsScreen({ startWithForm = false }: { startWithForm
   };
 
   if (gate) return gate;
-  // Error before empty: a failed read never says "No requests yet".
-  const status = role === null ? 'loading' : list.error ? 'error' : list.data ? 'ready' : 'loading';
+  // Error before empty: a failed read never says "No requests yet"; data that's
+  // there wins, so a failed background refetch keeps the list.
+  const status = role === null ? 'loading' : remoteStatus(list);
 
   return (
     <div className={styles.page}>

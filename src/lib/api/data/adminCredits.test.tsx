@@ -14,6 +14,7 @@ import {
   useCreditRules,
   useMenteeCredits,
 } from './adminCredits';
+import { viewStatus } from './queryStatus';
 import { ApiError } from './errors';
 
 const GET = vi.fn();
@@ -174,7 +175,7 @@ describe('useAdminMentees', () => {
   it('a failed search is an error, with nothing to show', async () => {
     GET.mockResolvedValue(failRes(422));
     const { result } = renderHook(() => useAdminMentees('admin-1', ''), { wrapper });
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    await waitFor(() => expect(viewStatus(result.current.query)).toBe('error'));
     expect(result.current.mentees).toEqual([]);
   });
 });
@@ -203,7 +204,7 @@ describe('useMenteeCredits', () => {
   it('a 404 (a mentor, a deleted id) is the error state', async () => {
     GET.mockResolvedValue(failRes(404));
     const { result } = renderHook(() => useMenteeCredits('admin-1', ID), { wrapper });
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    await waitFor(() => expect(viewStatus(result.current.query)).toBe('error'));
     expect(result.current.mentee).toBeNull();
   });
 
@@ -225,7 +226,7 @@ describe('useCreditLog', () => {
     await waitFor(() => expect(result.current.entries).toHaveLength(1));
     rerender({ t: 'refunds' });
     expect(result.current.entries.map((e) => e.id)).toEqual(['e1']);
-    expect(result.current.isLoading).toBe(false);
+    expect(viewStatus(result.current.query)).toBe('ready');
     act(() => answer(okRes({ data: [entry({ id: 'r1', kind: 'refund' })], next_cursor: null })));
     await waitFor(() => expect(result.current.entries.map((e) => e.id)).toEqual(['r1']));
   });
@@ -261,7 +262,7 @@ describe('useCreditRules', () => {
     await waitFor(() =>
       expect(qc.getQueryState(['admin', 'admin-1', 'credit-rules'])?.status).toBe('error'),
     );
-    expect(result.current.isError).toBe(false);
+    expect(viewStatus(result.current.query)).toBe('ready');
     expect(result.current.rules).toEqual({ starter: 1, invited: 2, monthly: 3 });
   });
 

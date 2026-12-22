@@ -14,6 +14,7 @@ import {
   useCreditRules,
   useMenteeCredits,
 } from '@/lib/api/data/adminCredits';
+import { viewStatus } from '@/lib/api/data/queryStatus';
 import { useViewer } from '@/lib/api/data/viewer';
 import { ADMIN_ACTION_FAILED, ADMIN_PAGES } from '@/lib/copy/admin';
 import {
@@ -33,9 +34,6 @@ import styles from './AdminCreditsScreen.module.css';
 
 type Tab = 'add' | 'log' | 'rules';
 const panelId = (t: Tab) => `admin-credits-${t}`;
-
-const statusOf = (q: { isLoading: boolean; isError: boolean }) =>
-  q.isError ? 'error' : q.isLoading ? 'loading' : 'ready';
 
 /**
  * /admin/credits (Admin PRD "Credits page"; Admin.dc.html creditLayout lookup).
@@ -96,7 +94,7 @@ export function AdminCreditsScreen() {
     <PanelBody
       mentee={mentee}
       history={credits.history}
-      status={statusOf(credits)}
+      status={viewStatus(credits.query)}
       onRetry={credits.retry}
       timeZone={timeZone}
       amount={amount}
@@ -127,7 +125,7 @@ export function AdminCreditsScreen() {
           onQuery={setQ}
           mentees={found.mentees}
           term={found.term}
-          status={statusOf(found)}
+          status={viewStatus(found.query)}
           onRetry={found.retry}
           pickedId={picked?.id ?? null}
           onPick={(m) => pick(m.id, m.name)}
@@ -148,7 +146,7 @@ export function AdminCreditsScreen() {
           type={logType}
           onType={setLogType}
           entries={log.entries}
-          status={statusOf(log)}
+          status={viewStatus(log.query)}
           onRetry={log.retry}
           timeZone={timeZone}
           onOpen={(e) => pick(e.menteeId, e.menteeName)}
@@ -158,7 +156,7 @@ export function AdminCreditsScreen() {
 
       {/* Nothing in it takes focus, so the panel itself does (WAI-ARIA tabs). */}
       <TabPanel id={panelId('rules')} active={tab === 'rules'} className={styles.body} tabIndex={0}>
-        <CreditRules rules={rules.rules} status={statusOf(rules)} onRetry={rules.retry} />
+        <CreditRules rules={rules.rules} status={viewStatus(rules.query)} onRetry={rules.retry} />
       </TabPanel>
 
       <SideDrawer

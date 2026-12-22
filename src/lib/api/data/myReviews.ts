@@ -5,7 +5,8 @@ import type { components } from '@/lib/api/generated/schema';
 import { DELETED_NAME } from '@/lib/copy/bookings';
 import { shortName } from '@/lib/utils/person';
 import type { Remote } from '@/types/mentor';
-import { apiError, normaliseError, retryOnce } from './errors';
+import { apiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -70,10 +71,5 @@ export function useMyReviewQuote(userId: string | null): Remote<ReviewQuote> {
       return null;
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
