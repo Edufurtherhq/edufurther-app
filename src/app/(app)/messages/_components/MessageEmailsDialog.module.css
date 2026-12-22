@@ -45,8 +45,3 @@
   flex: none;
   color: var(--ink-500);
 }
-.error {
-  margin: 0;
-  font-size: var(--text-caption-xs);
-  color: var(--red-500);
-}

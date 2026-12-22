@@ -23,6 +23,7 @@ import {
   showedUp,
   partyLine,
 } from '@/lib/utils/bookings';
+import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
 import { zoneLabel } from '@/lib/utils/timezones';
 import type { BookingOutcome } from '@/lib/api/data/sessionEvents';
@@ -335,13 +336,8 @@ export function BookingDetails({
           </div>
         )}
         {!answersLoading && answersFailed && (
-          <div className={styles.notes} role="alert">
-            <span className={styles.label}>We couldn’t load the answers.</span>
-            {retryAnswers && (
-              <button type="button" onClick={retryAnswers} className={styles.retry}>
-                Try again
-              </button>
-            )}
+          <div className={styles.notes}>
+            <ReadFailed title="We couldn’t load the answers." retry={retryAnswers} />
           </div>
         )}
         {/* The row promised a count from `answers_preview`; if the list comes
@@ -436,13 +432,8 @@ export function BookingDetails({
           </div>
         )}
         {!outcome && !outcomeLoading && outcomeFailed && (
-          <div className={styles.notes} role="alert">
-            <span className={styles.label}>We couldn’t load why this ended.</span>
-            {retryOutcome && (
-              <button type="button" onClick={retryOutcome} className={styles.retry}>
-                Try again
-              </button>
-            )}
+          <div className={styles.notes}>
+            <ReadFailed title="We couldn’t load why this ended." retry={retryOutcome} />
           </div>
         )}
 
@@ -493,5 +484,14 @@ export function BookingDetails({
         </div>
       )}
     </>
+  );
+}
+
+/** A part of the booking that didn't load: LoadError compact, without Try again when there is no retry. */
+function ReadFailed({ title, retry }: { title: string; retry?: () => void }) {
+  return retry ? (
+    <LoadError compact title={title} retryLabel="Try again" onRetry={retry} />
+  ) : (
+    <StateCard compact illustration="forms" title={title} />
   );
 }

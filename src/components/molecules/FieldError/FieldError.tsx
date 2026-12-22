@@ -4,7 +4,8 @@ import type { IconName } from '@/components/atoms/Icon/iconNames';
 import styles from './FieldError.module.css';
 
 /**
- * A red line under a field (Sign In.dc.html): icon, then the words. Announced
+ * A red line under a field or a form (Sign In.dc.html): icon, then the words. A
+ * form's save error is this line too, above or beside its buttons. Announced
  * (`role="alert"`) unless `live` is false (the name Notice uses): the line whose words a live
  * region on the page already says, so they are read once, not twice.
  */

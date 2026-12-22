@@ -13,6 +13,8 @@ import { cx } from '@/lib/utils/cx';
 import { shareOrCopy } from '@/lib/utils/shareLink';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import styles from './LinkSharePanel.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { StateCard } from '@/components/molecules/StateCard/StateCard';
 
 /** The link as shown: host and path, no scheme. */
 export const displayUrl = (url: string) => url.replace(/^https?:\/\//, '');
@@ -131,13 +133,20 @@ export function LinkSharePanel({
   return (
     <>
       {urlError ? (
-        <Notice tone="neutral" icon="error" title={content.failed ?? 'We couldn’t load the link.'}>
-          {onRetry && (
-            <Button variant="text" onClick={onRetry}>
-              Try again
-            </Button>
-          )}
-        </Notice>
+        onRetry ? (
+          <LoadError
+            compact
+            title={content.failed ?? 'We couldn’t load the link.'}
+            retryLabel="Try again"
+            onRetry={onRetry}
+          />
+        ) : (
+          <StateCard
+            compact
+            illustration="forms"
+            title={content.failed ?? 'We couldn’t load the link.'}
+          />
+        )
       ) : linkOff ? (
         <Notice tone="neutral" icon="link_off" title={content.off?.title ?? 'This link is off.'}>
           {content.off?.body ?? 'Nobody can open it for now.'}

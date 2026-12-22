@@ -42,20 +42,6 @@
   font-size: var(--text-p-sm);
   color: var(--text-tertiary);
 }
-.inlineAction {
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  color: var(--text-action);
-  border-radius: var(--radius-xs);
-}
-.inlineAction:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-}
 .skItem {
   display: flex;
   flex-direction: column;

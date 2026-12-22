@@ -15,6 +15,8 @@ import type { SessionIcon } from '@/types/sessionType';
 import { CoreDetailsStep } from './CoreDetailsStep';
 import type { Defaults, DefaultsStatus, WeeklyStatus } from './SchedulingStep';
 import styles from './SessionTypeWizard.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { Notice } from '@/components/molecules/Notice/Notice';
 
 /** Drawn in the card while a step's code loads, about as tall as the step. */
 function StepLoading() {
@@ -173,12 +175,7 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
         </Button>
       </div>
 
-      {p.formError && (
-        <p role="alert" className={styles.formError}>
-          <Icon name="error" size={18} />
-          {p.formError}
-        </p>
-      )}
+      {p.formError && <Notice tone="danger">{p.formError}</Notice>}
 
       <WizardSteps
         label={p.title}
@@ -251,10 +248,9 @@ export function SessionTypeWizard(p: SessionTypeWizardProps) {
         )}
         {step1Gaps && (
           // Visual; the live region below says it (one mounted with its text is often missed).
-          <p className={styles.stepError}>
-            <Icon name="error" size={16} />
-            {DETAILS_COPY.stepError}
-          </p>
+          <div className={styles.stepError}>
+            <FieldError live={false}>{DETAILS_COPY.stepError}</FieldError>
+          </div>
         )}
       </section>
       <LiveRegion

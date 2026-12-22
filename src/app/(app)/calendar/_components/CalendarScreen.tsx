@@ -611,27 +611,22 @@ export function CalendarScreen() {
                   onMonthChange={setShownMonth}
                 />
                 {(booked.error || blocked.error) && (
-                  <div role="alert" className={styles.partial}>
-                    <Icon name="error" size={16} className={styles.partialIcon} />
-                    <span className={styles.partialMsg}>
-                      {booked.error && blocked.error
+                  <LoadError
+                    compact
+                    title={
+                      booked.error && blocked.error
                         ? 'We couldn’t load your booked sessions or blocked dates.'
                         : booked.error
                           ? 'We couldn’t load your booked sessions.'
-                          : 'We couldn’t load your blocked dates.'}
-                    </span>
-                    <Button
-                      ref={partialRetry}
-                      variant="text"
-                      size="small"
-                      onClick={() => {
-                        if (booked.error) booked.retry();
-                        if (blocked.error) blocked.retry();
-                      }}
-                    >
-                      Try again
-                    </Button>
-                  </div>
+                          : 'We couldn’t load your blocked dates.'
+                    }
+                    retryLabel="Try again"
+                    retryRef={partialRetry}
+                    onRetry={() => {
+                      if (booked.error) booked.retry();
+                      if (blocked.error) blocked.retry();
+                    }}
+                  />
                 )}
                 {/* While blocked days can't load, the panel would say there are none. */}
                 {!blocked.error && blocked.data && (

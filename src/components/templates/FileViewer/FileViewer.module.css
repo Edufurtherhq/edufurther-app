@@ -76,15 +76,6 @@
   color: var(--ink-700);
 }
 
-/* The drawn "Try again": a text action under the well, centred, 44px tall. */
-.retry {
-  align-self: center;
-  min-height: var(--touch-target-min);
-  padding: 0 var(--space-3);
-  font-size: var(--text-p-sm);
-  font-weight: var(--weight-semibold);
-}
-
 @media (max-width: 767px) {
   /* Full screen: the well takes what the screen has left. */
   .body,

@@ -51,13 +51,8 @@
   font-weight: var(--weight-semibold);
   color: var(--ink-900);
 }
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--red-600);
-}
-.error:empty {
+/* The error's always-mounted alert; the line in it is FieldError. */
+.alert:empty {
   display: none;
 }
 .actions {

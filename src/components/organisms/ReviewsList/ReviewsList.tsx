@@ -6,7 +6,6 @@ import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
 import { GoogleButton } from '@/components/molecules/GoogleButton/GoogleButton';
 import { LoadMore } from '@/components/molecules/LoadMore/LoadMore';
-import { Notice } from '@/components/molecules/Notice/Notice';
 import { ReviewItem } from '@/components/molecules/ReviewItem/ReviewItem';
 import { GOOGLE_SIGN_IN_FAILED } from '@/lib/copy/auth';
 import { LOAD_MORE_COPY, showMoreLabel, showingCaption } from '@/lib/copy/loadMore';
@@ -14,6 +13,7 @@ import type { AppError, Review } from '@/types/mentor';
 import { REVIEWS_EMPTY } from '@/lib/copy/profile';
 import styles from './ReviewsList.module.css';
 import { pluralWord } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type Gate = {
   firstName: string;
@@ -115,14 +115,17 @@ export function ReviewsList(p: ReviewsListProps) {
         </div>
       ) : p.error ? (
         // Error before empty (ui-states).
-        <Notice tone="neutral" icon="error" title="We couldn’t load reviews">
-          {p.error.kind === 'offline'
-            ? 'You’re offline. Reviews load again when you’re back online.'
-            : 'Something went wrong on our side.'}{' '}
-          <button type="button" className={styles.inlineAction} onClick={p.onRetry}>
-            Try again
-          </button>
-        </Notice>
+        <LoadError
+          compact
+          title="We couldn’t load reviews"
+          body={
+            p.error.kind === 'offline'
+              ? 'You’re offline. Reviews load again when you’re back online.'
+              : 'Something went wrong on our side.'
+          }
+          retryLabel="Try again"
+          onRetry={p.onRetry}
+        />
       ) : p.reviews.length === 0 ? (
         <p className={styles.empty} role="status">
           {p.filter === null ? REVIEWS_EMPTY.all : REVIEWS_EMPTY.filtered}

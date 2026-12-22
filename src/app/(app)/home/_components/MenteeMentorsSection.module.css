@@ -74,31 +74,7 @@
   background: var(--surface-card);
   overflow: hidden;
 }
-/* "Try again" inside the error notice: a text action with a 44px tap target. */
-.inlineAction {
-  position: relative;
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  color: var(--text-link-hover);
-}
-.inlineAction::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  height: var(--space-11);
-}
-.inlineAction:hover {
-  color: var(--text-link);
-}
-.seeAll:focus-visible,
-.inlineAction:focus-visible {
+.seeAll:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-md);

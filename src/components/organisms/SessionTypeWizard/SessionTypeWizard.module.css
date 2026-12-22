@@ -65,17 +65,6 @@
   font-size: var(--text-p-xs);
   color: var(--ink-700);
 }
-.formError {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--surface-danger-subtle);
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-medium);
-  color: var(--text-danger);
-}
 
 /* Step 1's Price row (design: Free badge, then the line). */
 .price {
@@ -87,14 +76,9 @@
 }
 
 /* Step 1's gaps, at the foot of the card (design `stepError`; actions top: no footer).
-   red-600 is the markup's, the same as FieldError's field lines. */
+   The line is FieldError; this places it. */
 .stepError {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   padding: var(--space-3) var(--space-5) 0;
-  font-size: var(--text-p-xs);
-  color: var(--red-600);
 }
 
 /* ---- the step card ---- */

@@ -38,6 +38,7 @@ import { DEFAULT_HORIZON_DAYS } from '@/lib/utils/slots';
 import type { SlotsRead } from '@/lib/api/data/booking';
 import { plural } from '@/lib/copy/common';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type { FirstReason, GuestSignIn };
 
@@ -555,8 +556,7 @@ export function BookingFlow(p: BookingFlowProps) {
       {p.requestError &&
         !refusedOnScreen &&
         !(gateOn && p.requestError.kind === 'needsOnboarding') && (
-          <p role="alert" className={styles.error}>
-            <Icon name="error" size={16} />
+          <FieldError>
             {/* A booking limit is about what this mentee already has, not about
               the time, so it names the mentor and points at the list rather
               than inviting another attempt that would be refused the same way. */}
@@ -571,7 +571,7 @@ export function BookingFlow(p: BookingFlowProps) {
                 </Link>
               </>
             )}
-          </p>
+          </FieldError>
         )}
     </>
   );

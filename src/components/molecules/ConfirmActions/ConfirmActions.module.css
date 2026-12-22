@@ -9,22 +9,9 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
-/* An icon as well as colour, so the error doesn't rest on red alone (WCAG 1.4.1). */
-.error {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-medium);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}
-.error > :first-child {
-  flex: none;
-}
-/* Empty, it takes no room: the negative margin gives back the gap above the buttons. */
-.error:empty {
+/* The error's always-mounted alert (the line is FieldError). Empty, it takes no
+   room: the negative margin gives back the gap above the buttons. */
+.alert:empty {
   margin-bottom: calc(-1 * var(--space-3));
 }
 /* Integrations.dc.html `switchOpen`: full width, the action on top. */

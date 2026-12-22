@@ -183,27 +183,6 @@
   }
 }
 
-/* Retry for the reason block. A text button: it is a small aside inside the
-   panel, not one of its actions. */
-.retry {
-  align-self: flex-start;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-family: var(--font-ui);
-  font-size: var(--text-p-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--blue-500);
-}
-.retry:hover {
-  color: var(--blue-700);
-}
-.retry:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
-}
-
 /* Handoff §7.3 phone rules, as the design's global block applies them. */
 @media (max-width: 767px) {
   .body {
@@ -236,8 +215,8 @@
   line-height: var(--lh-p);
 }
 
-/* "Show all N answers" / "Show less". Its own class rather than .retry: the
-   design declares text-p-xs here, where .retry is a 14px body control. */
+/* "Show all N answers" / "Show less". The design
+   declares text-p-xs here. */
 .ansMore {
   align-self: flex-start;
   min-height: var(--button-h-small);

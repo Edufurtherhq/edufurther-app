@@ -1,7 +1,7 @@
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
 import { followLinkProps, type FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
-import { Icon } from '@/components/atoms/Icon/Icon';
 import styles from './ConfirmActions.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type ConfirmActionsProps = {
   keepLabel: string;
@@ -109,14 +109,9 @@ export function ConfirmActions({
     <div className={styles.root}>
       {/* Always in the page, filled on failure: an alert inserted with its
           text already in it is often not read out. */}
-      <p role="alert" className={styles.error}>
-        {error && (
-          <>
-            <Icon name="error" size={16} />
-            {error}
-          </>
-        )}
-      </p>
+      <div role="alert" className={styles.alert}>
+        {error && <FieldError live={false}>{error}</FieldError>}
+      </div>
       {/* Tab order follows what is drawn, in both layouts: reading order and
           focus order must not disagree (WCAG 1.3.2, 2.4.3). Initial focus is
           on Keep either way, so the dialog still opens on the safe answer. */}

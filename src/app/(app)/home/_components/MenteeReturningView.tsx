@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { KpiCard } from '@/components/molecules/KpiCard/KpiCard';
-import { Notice } from '@/components/molecules/Notice/Notice';
 import { EMPTY_STATS, type MenteeStats } from '@/lib/api/data/menteeHome';
 import type { Booking } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
@@ -50,11 +49,12 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
     <>
       {/* Progress: error checked before the figures (ui-states). */}
       {stats.error ? (
-        <Notice tone="neutral" icon="error" title="We couldn’t load your progress.">
-          <button type="button" className={styles.inlineAction} onClick={stats.retry}>
-            Try again
-          </button>
-        </Notice>
+        <LoadError
+          compact
+          title="We couldn’t load your progress."
+          retryLabel="Try again"
+          onRetry={stats.retry}
+        />
       ) : (
         <section aria-label="Your progress" className={styles.kpis}>
           {stats.isLoading

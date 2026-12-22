@@ -13,6 +13,7 @@ import { fileSize } from '@/lib/utils/format';
 import type { FileSharer } from '@/types/files';
 import type { AppError } from '@/types/mentor';
 import styles from './FileViewer.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -138,20 +139,30 @@ export function FileViewer({
     />
   );
 
+  const retry = () => {
+    // Try again leaves with the error; keep focus in the dialog, on the
+    // Download that stays while the file loads again.
+    pending.current?.focus();
+    // A Download the failure swallowed is dropped: Try again alone previews;
+    // only a Download pressed now saves.
+    handled.current = saveRequests;
+    onRetry();
+  };
+
   const body = gone ? (
     // An alert, as `failed` is: a removed file must not open in silence.
     <div className={styles.centre} role="alert">
       <p className={styles.note}>{gone}</p>
     </div>
   ) : failed ? (
-    <div className={styles.centre} role="alert">
-      <EmptyState
-        illustration="forms"
-        size={120}
-        headingLevel={3}
+    <div className={styles.centre}>
+      <LoadError
+        live
         onTint
         title={FILE_VIEWER.error.title}
-        description={FILE_VIEWER.error.body}
+        body={FILE_VIEWER.error.body}
+        retryLabel={FILE_VIEWER.retry}
+        onRetry={retry}
       />
     </div>
   ) : loading ? (
@@ -196,23 +207,6 @@ export function FileViewer({
         <LiveRegion message={loading ? { text: FILE_VIEWER.loading, id: 1 } : null} />
         {download && <div className={styles.toolbar}>{download}</div>}
         <div className={cx(styles.body, ready && previewable && styles.pdf)}>{body}</div>
-        {failed && (
-          <Button
-            variant="text"
-            className={styles.retry}
-            onClick={() => {
-              // This button leaves with the error; keep focus in the dialog,
-              // on the Download that stays while the file loads again.
-              pending.current?.focus();
-              // A Download the failure swallowed is dropped: Try again alone
-              // previews; only a Download pressed now saves.
-              handled.current = saveRequests;
-              onRetry();
-            }}
-          >
-            {FILE_VIEWER.retry}
-          </Button>
-        )}
       </div>
     </ModalShell>
   );

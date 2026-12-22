@@ -153,19 +153,6 @@
   line-height: var(--lh-p);
   color: var(--green-700);
 }
-/* Mentee Onboarding v5.dc.html `saveErr`. */
-.saveError {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-1);
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--red-600);
-}
-.saveErrorIcon {
-  flex: none;
-  height: calc(var(--text-p-xs) * var(--lh-p));
-}
 
 .matches {
   max-width: 960px;

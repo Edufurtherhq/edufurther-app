@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { TabPanel } from '@/components/atoms/Tabs/TabPanel';
 import { Tabs } from '@/components/atoms/Tabs/Tabs';
-import { Notice } from '@/components/molecules/Notice/Notice';
 import { MentorCard } from '@/components/organisms/MentorCard/MentorCard';
 import type { MetMentor } from '@/lib/api/data/metMentors';
 import { cx } from '@/lib/utils/cx';
@@ -13,6 +12,7 @@ import type { Mentor, Remote } from '@/types/mentor';
 import { canBookAgain, MentorRow } from './MentorRow';
 import type { Recommended } from './recommended';
 import styles from './MenteeMentorsSection.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /**
  * Where "Choose your mentor" scrolls to (design `[data-ef-rec]`): the Mentors
@@ -178,11 +178,12 @@ function BookAgainPanel(
         }
       />
       {mentors.error ? (
-        <Notice tone="neutral" icon="error" title="We couldn’t load your mentors.">
-          <button type="button" className={styles.inlineAction} onClick={mentors.retry}>
-            Try again
-          </button>
-        </Notice>
+        <LoadError
+          compact
+          title="We couldn’t load your mentors."
+          retryLabel="Try again"
+          onRetry={mentors.retry}
+        />
       ) : mentors.isLoading ? (
         <div className={styles.list} aria-hidden="true">
           {Array.from({ length: SHOWN }).map((_, i) => (

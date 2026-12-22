@@ -76,20 +76,6 @@
   gap: var(--space-3);
 }
 
-.problem {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.problemText {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  line-height: var(--lh-p);
-  color: var(--ink-700);
-}
-
 @media (max-width: 767px) {
   .close {
     width: var(--touch-target-min);
