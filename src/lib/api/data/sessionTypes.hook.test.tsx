@@ -770,6 +770,31 @@ describe('useRetryWindows (#146)', () => {
   });
 });
 
+describe('useRetryWindows: the cards', () => {
+  it('refreshes the cards too, without the button waiting on them', async () => {
+    POST.mockResolvedValue({ response: new Response(null, { status: 201 }) });
+    const qc = new QueryClient();
+    const real = qc.invalidateQueries.bind(qc);
+    // The cards' refetch never settles: the retry must resolve anyway.
+    const invalidate = vi
+      .spyOn(qc, 'invalidateQueries')
+      .mockImplementation((f) =>
+        f?.queryKey === keys.mentors.all ? new Promise<void>(() => {}) : real(f),
+      );
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useRetryWindows(), { wrapper });
+    await act(async () => {
+      expect(await result.current.retry({ id: 't1', windows: [] })).toEqual([]);
+    });
+    const hit = invalidate.mock.calls.map((c) => c[0]?.queryKey);
+    expect(hit).toEqual(
+      expect.arrayContaining([keys.sessionTypes.all, keys.mentors.all, keys.booking.all]),
+    );
+  });
+});
+
 describe('useSaveMentorDefaults (Booking preferences, review of #60)', () => {
   it('saves every value it shows (notice in minutes), caches them, and refreshes what follows them', async () => {
     PATCH.mockResolvedValue({

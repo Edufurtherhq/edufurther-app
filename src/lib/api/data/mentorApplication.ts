@@ -27,7 +27,7 @@ import type {
   SchoolDraft,
 } from '@/types/mentorOnboarding';
 import { useCountries, useDegreeLevels, type CatalogOption } from './catalog';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { cachedMe, patchMe, useMeSlice, type MeRead } from './me';
@@ -604,9 +604,8 @@ export function useSubmitMentorApplication() {
   const mutation = useMutation<{ submittedAt: string | null }, unknown, void>({
     mutationFn: async () => {
       const { data, error, response } = await api.POST('/api/v1/me/mentor-application/submit');
-      const type = (error as { type?: unknown } | undefined)?.type;
-      if (response.status === 409 && type === DECIDED) throw new DecidedApplication();
-      if (response.status === 409 && type === INCOMPLETE) {
+      if (response.status === 409 && isProblem(error, DECIDED)) throw new DecidedApplication();
+      if (response.status === 409 && isProblem(error, INCOMPLETE)) {
         const missing = (error as unknown as { missing?: unknown } | undefined)?.missing;
         throw new IncompleteApplication(
           Array.isArray(missing) ? missing.filter((m): m is string => typeof m === 'string') : [],

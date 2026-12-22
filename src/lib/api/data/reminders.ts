@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -17,8 +17,7 @@ type SendInput = { bookingId: string; message: string };
  */
 export const reminderFailure = (e: unknown): ReminderFailure => {
   if (e instanceof ApiError) {
-    if (e.status === 409 && e.type?.endsWith('/problems/reminder-already-sent'))
-      return 'alreadySent';
+    if (e.status === 409 && isProblem(e, 'reminder-already-sent')) return 'alreadySent';
     if (e.status === 409 || e.status === 403 || e.status === 404) return 'closed';
   }
   return normaliseError(e).kind === 'offline' ? 'offline' : 'failed';

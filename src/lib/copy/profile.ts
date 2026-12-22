@@ -45,6 +45,12 @@ export const REVIEW_COPY = {
   againAction: 'Update your review',
 } as const;
 
+/**
+ * The server refused a profile image (413/422): the photo and the banner say
+ * the same, the backend's rule (JPEG, PNG or WebP, up to 5 MB).
+ */
+export const IMAGE_REFUSED = 'That image couldn’t be used. Choose a JPEG, PNG or WebP under 5 MB.';
+
 export const INTRO_ERRORS = {
   firstName: 'Add your first name.',
   lastName: 'Add your last name.',

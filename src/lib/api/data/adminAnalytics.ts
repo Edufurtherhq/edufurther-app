@@ -3,7 +3,7 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { windowKey, windowParams, type AnalyticsWindow, type Metric } from '@/lib/utils/analytics';
 import { UNNAMED_MENTOR } from '@/lib/copy/adminAnalytics';
-import { ApiError, apiError, retryOnce } from './errors';
+import { ApiError, apiError, isProblem, retryOnce } from './errors';
 import { keys } from './keys';
 import { api } from './http';
 import type {
@@ -549,7 +549,7 @@ export const ANALYTICS_UPSTREAM = '/problems/analytics-upstream';
  * database cards still load.
  */
 export const isUpstreamDown = (e: unknown) =>
-  e instanceof ApiError && e.type === ANALYTICS_UPSTREAM;
+  e instanceof ApiError && isProblem(e, ANALYTICS_UPSTREAM);
 
 /** A PostHog outage won't clear on an immediate retry. */
 const retryUnlessDown = (n: number, e: unknown) => !isUpstreamDown(e) && retryOnce(n, e);

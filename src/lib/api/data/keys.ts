@@ -75,12 +75,16 @@ export const keys = {
   // `who`: the session identity — one mentor's own list is never another's.
   sessionTypes: {
     all: ['sessionTypes'] as const,
+    /** Prefix: the own list for every session identity. */
+    ownAll: ['sessionTypes', 'own'] as const,
     own: (who: string) => ['sessionTypes', 'own', who] as const,
     /** One type with its questions and hours, for the edit form. */
     edit: (id: string) => ['sessionTypes', 'edit', id] as const,
   },
   // A mentor's booking preferences and Calendar hours, by their user id.
   mentorDefaults: (userId: string) => ['mentorDefaults', userId] as const,
+  /** Prefix: every mentor's defaults (a refused write reloads the cap). */
+  mentorDefaultsAll: ['mentorDefaults'] as const,
   weeklyHours: (userId: string) => ['weeklyHours', userId] as const,
   /** Calendar: one parent, so a change can refresh booked and blocked days together. */
   calendar: {
@@ -116,6 +120,10 @@ export const keys = {
     authored: (reviewId: string, who: string) => ['reviews', 'authored', reviewId, who] as const,
   },
   booking: {
+    /** Prefix: everything the booking modal reads (types and slots, every mentor). */
+    all: ['booking'] as const,
+    /** Prefix: every mentor's slots. */
+    slotsAll: ['booking', 'slots'] as const,
     sessionTypes: (mentorId: string) => ['booking', 'sessionTypes', mentorId] as const,
     /** Prefix: every offering's slots for one mentor (invalidated after a booking). */
     slotsFor: (mentorId: string) => ['booking', 'slots', mentorId] as const,

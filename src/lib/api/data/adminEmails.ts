@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LineKey } from '@/lib/utils/emailLines';
-import { ApiError, apiError, retryOnce } from './errors';
+import { ApiError, apiError, isProblem, retryOnce } from './errors';
 import { keys } from './keys';
 import type { components } from '../generated/schema';
 import { api } from './http';
@@ -222,9 +222,9 @@ function saveError(status: number, body: unknown, response: Response): ApiError 
     type?: string;
     errors?: WireEmailLineError[];
   };
-  if (status === 409 && b.type === EMAIL_LINE_CONFLICT)
+  if (status === 409 && isProblem(b, EMAIL_LINE_CONFLICT))
     return new EmailConflict(b.updated_by_name ?? '', b.updated_at ?? '');
-  if (status === 422 && b.type === EMAIL_LINE_INVALID && Array.isArray(b.errors))
+  if (status === 422 && isProblem(b, EMAIL_LINE_INVALID) && Array.isArray(b.errors))
     return new EmailLinesInvalid(
       b.errors.map((e) => ({ ...e, value: e.value ?? '' }) as EmailLineError),
     );

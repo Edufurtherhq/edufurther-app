@@ -7,7 +7,7 @@ import type { SocialKind } from '@/types/mentor';
 import type { SocialRow, SocialSave } from '@/types/mentorSettings';
 
 export type { SocialRow, SocialSave };
-import { apiError, ApiError, normaliseError } from './errors';
+import { apiError, ApiError, isProblem, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { patchMe, useMeSlice, type MeRead } from './me';
@@ -73,10 +73,8 @@ function saveCopy(e: unknown, kind: SocialKind): string {
     // LinkedIn is the profile, never "removed elsewhere".
     if (e.status === 404 && kind !== 'linkedin') return C.gone;
     if (e.status === 422) return kind === 'website' ? C.noteWebsite : C.noteHandle(markLabel(kind));
-    if (e.status === 409 && e.type?.endsWith('/problems/website-limit-reached'))
-      return C.websiteLimit;
-    if (e.status === 409 && e.type?.endsWith('/problems/link-platform-taken'))
-      return C.taken(markLabel(kind));
+    if (e.status === 409 && isProblem(e, 'website-limit-reached')) return C.websiteLimit;
+    if (e.status === 409 && isProblem(e, 'link-platform-taken')) return C.taken(markLabel(kind));
   }
   return C.saveFailed;
 }

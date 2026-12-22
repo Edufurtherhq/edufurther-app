@@ -173,7 +173,7 @@ export function useBookingAction(action: BookingAction) {
       void qc.invalidateQueries({ queryKey: keys.viewer.all });
       void qc.invalidateQueries({ queryKey: keys.calendar.all });
       void qc.invalidateQueries({ queryKey: keys.mentors.all });
-      void qc.invalidateQueries({ queryKey: ['booking', 'slots'] });
+      void qc.invalidateQueries({ queryKey: keys.booking.slotsAll });
     },
   });
 }

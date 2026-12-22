@@ -3,7 +3,7 @@
 import { clipWords } from '@/lib/utils/text';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { Remote } from '@/types/mentor';
-import { ApiError, apiError, normaliseError, retryOnce } from './errors';
+import { ApiError, apiError, isProblem, normaliseError, retryOnce } from './errors';
 import { keys } from './keys';
 import { api } from './http';
 import { PROBLEM_READ_ONLY } from './previewMiddleware';
@@ -610,7 +610,7 @@ export function useWrapLetter(key: string | null, userId: string | null): WrapLe
 function isReadOnlyViewAs(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
   const p = error as { type?: unknown; code?: unknown };
-  return p.type === PROBLEM_READ_ONLY || p.code === 'read_only_view_as';
+  return isProblem(p, PROBLEM_READ_ONLY) || p.code === 'read_only_view_as';
 }
 
 /** Puts a State on the cached letter and the matching edition in /current. */

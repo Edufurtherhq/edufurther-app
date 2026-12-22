@@ -2,7 +2,7 @@
  * Server-only: where the backend is, and the header that proves a call came
  * through this app (backend #426, decision 304). Read by next.config.ts (build
  * check), src/proxy.ts (the /api/v1 rewrite) and the server-side calls in
- * lib/api/data (home.ts, sessionEnter.ts). Never import it from client code:
+ * lib/api/data, all through serverBackend.ts's `serverClient`. Never import it from client code:
  * EDGE_PROXY_SECRET is not NEXT_PUBLIC_ and must never reach the browser.
  * Relative imports only: next.config.ts loads it outside the `@/` alias.
  */

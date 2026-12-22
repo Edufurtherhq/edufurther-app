@@ -1,4 +1,5 @@
 import type { Middleware } from 'openapi-fetch';
+import { isProblem } from './errors';
 import { previewSessionId, previewStore, type PreviewEndReason } from './previewStore';
 
 /** The browser sends the preview session beside the admin's bearer token (backend PR 2). */
@@ -64,7 +65,7 @@ const END_REASONS: ReadonlySet<string> = new Set(['idle', 'max_length', 'sign_ou
 export async function isPreviewEnded(response: Response): Promise<boolean> {
   if (response.status !== 401) return false;
   const p = await problemOf(response);
-  return p?.type === PROBLEM_PREVIEW_ENDED;
+  return isProblem(p, PROBLEM_PREVIEW_ENDED);
 }
 
 /**
@@ -97,17 +98,17 @@ export function createPreviewMiddleware(): Middleware {
       if (response.status !== 401 && response.status !== 403 && response.status !== 404)
         return response;
       const p = await problemOf(response);
-      if (response.status === 401 && p?.type === PROBLEM_PREVIEW_ENDED) {
+      if (response.status === 401 && p && isProblem(p, PROBLEM_PREVIEW_ENDED)) {
         const reason =
           typeof p.end_reason === 'string' && END_REASONS.has(p.end_reason)
             ? (p.end_reason as PreviewEndReason | 'exit')
             : 'idle';
         previewStore.serverEnded(reason);
-      } else if (response.status === 404 && p?.type === PROBLEM_PREVIEW_NOT_FOUND) {
+      } else if (response.status === 404 && isProblem(p, PROBLEM_PREVIEW_NOT_FOUND)) {
         // The tab's preview isn't one the server will serve: it ends quietly, and
         // the cache (which may hold this answer, e.g. /me) is cleared (backend reply).
         previewStore.serverEnded(null);
-      } else if (response.status === 403 && p?.type === PROBLEM_READ_ONLY) {
+      } else if (response.status === 403 && isProblem(p, PROBLEM_READ_ONLY)) {
         previewStore.blocked(true);
       }
       return response;

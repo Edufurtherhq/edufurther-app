@@ -1,8 +1,7 @@
-import createClient from 'openapi-fetch';
-import type { components, paths } from '@/lib/api/generated/schema';
-import { backendOrigin, proxySecretHeaders } from '@/lib/backend';
+import type { components } from '@/lib/api/generated/schema';
 import { memberHome, mentorStageOf } from '@/lib/utils/access';
 import { menteeByChoice } from './roles';
+import { serverClient } from './serverBackend';
 
 /**
  * Where `/` sends each viewer (product, 2026-09-30). Server-only: app/page.tsx
@@ -107,18 +106,15 @@ export async function fetchHome({
     const key = mockViewer && Object.hasOwn(MOCK_ROLES, mockViewer) ? mockViewer : mock;
     return homeFor(Object.hasOwn(MOCK_ROLES, key) ? MOCK_ROLES[key]! : null);
   }
-  // The same backend the proxy forwards to: the one the secret may go to.
-  const base = backendOrigin();
-  if (!accessToken || !base) return '/explore';
-  // The server's own instance: http.ts's client is for the browser (same-origin
-  // base, the SDK's token). This one calls the backend directly, per request.
-  const api = createClient<paths>({ baseUrl: base });
+  // Past mock mode, so the backend the proxy forwards to (no origin needed):
+  // the origin-lock header and the Bearer go by serverClient's one rule.
+  const client = serverClient('', { token: accessToken, timeoutMs: HOME_ME_TIMEOUT_MS });
+  if (!accessToken || !client) return '/explore';
   try {
-    const { data, response } = await api.GET('/api/v1/me', {
-      // The origin-lock header (backend #426): this call skips the proxy.
-      headers: { ...proxySecretHeaders(), Authorization: `Bearer ${accessToken}` },
+    const { data, response } = await client.api.GET('/api/v1/me', {
+      headers: client.headers(),
       cache: 'no-store',
-      signal: AbortSignal.timeout(HOME_ME_TIMEOUT_MS),
+      signal: client.signal(),
     });
     // The server failing, timing out upstream (408) or rate-limiting (429)
     // says nothing about who they are. A 401 or 404 does: signed out, or no

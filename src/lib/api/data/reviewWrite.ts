@@ -11,7 +11,7 @@ import type {
   ReviewableSession,
 } from '@/types/mentor';
 import { newestFirst } from '@/lib/utils/reviewable';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -104,9 +104,9 @@ export function sendError(e: unknown, editing: boolean): ReviewSendError {
         kind: 'editClosed',
         message: 'The edit window has closed, so your review stands as written.',
       };
-    if (e.type?.endsWith('/problems/review-already-exists'))
+    if (isProblem(e, 'review-already-exists'))
       return { kind: 'alreadyReviewed', message: 'You’ve already reviewed this session.' };
-    if (e.type?.endsWith('/problems/review-interval-not-elapsed'))
+    if (isProblem(e, 'review-interval-not-elapsed'))
       return {
         kind: 'tooSoon',
         message: 'You reviewed this recently. You can add a new review after your next session.',

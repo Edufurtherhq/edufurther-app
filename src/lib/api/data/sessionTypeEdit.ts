@@ -21,6 +21,7 @@ import { api } from './http';
 import { keys } from './keys';
 import {
   createError,
+  refreshBookability,
   refreshLimitsOnRefusal,
   stagesOf,
   type CreateError,
@@ -390,9 +391,7 @@ export function useSaveSessionType() {
     },
     onError: (e) => refreshLimitsOnRefusal(qc, e),
     onSettled: (_r, _e, v) => {
-      void qc.invalidateQueries({ queryKey: keys.sessionTypes.all });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
-      void qc.invalidateQueries({ queryKey: ['booking'] });
+      void refreshBookability(qc);
       void qc.invalidateQueries({ queryKey: keys.sessionTypes.edit(v.id) });
     },
   });

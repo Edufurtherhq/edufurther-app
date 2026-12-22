@@ -22,7 +22,7 @@ import {
 } from '@/lib/api/data/adminEmails';
 import { ADMIN_ACTION_FAILED } from '@/lib/copy/admin';
 import { EMAIL_EDITOR as C, EMAIL_STATUS, goesTo } from '@/lib/copy/adminEmails';
-import { ApiError } from '@/lib/api/data/errors';
+import { ApiError, isProblem } from '@/lib/api/data/errors';
 import { LINE_LIMITS, VARIANT_CASES, type LineKey } from '@/lib/utils/emailLines';
 import { timeAgo } from '@/lib/utils/format';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
@@ -143,8 +143,11 @@ export function EmailEditor({ email, known, save, saving, onReload }: Props) {
       } else {
         setToast({ text: ADMIN_ACTION_FAILED, ok: false, stamp: Date.now() });
         // Not set up since (423) or gone (404): load it again, so the page says so.
-        const t = e instanceof ApiError ? e.type : undefined;
-        if (t === EMAIL_NOT_SET_UP || t === EMAIL_NOT_FOUND) void onReload();
+        if (
+          e instanceof ApiError &&
+          (isProblem(e, EMAIL_NOT_SET_UP) || isProblem(e, EMAIL_NOT_FOUND))
+        )
+          void onReload();
       }
     } finally {
       setConfirming(false);
