@@ -14,6 +14,8 @@
  * (support grants and their refunds only: starter and invite credits are now
  * the level, not bonus).
  */
+import { formatShortDate } from './format';
+
 export type CreditsView = {
   left: number;
   /**
@@ -125,13 +127,8 @@ function nextFirst(now: Date): string {
  * day in UTC, or a mentee west of UTC would read "Oct 31".
  */
 export function resetDay(iso: string): string | null {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  if (Number.isNaN(Date.parse(iso))) return null;
+  return formatShortDate(iso, 'UTC');
 }
 
 /**
@@ -141,14 +138,9 @@ export function resetDay(iso: string): string | null {
 export function lastDay(iso: string, now: Date = new Date()): string | null {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const last = new Date(d.getTime() - 1);
+  const last = new Date(d.getTime() - 1).toISOString();
   // A starter or support credit can run past this year: "Oct 31, 2027".
-  return last.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    ...(last.getUTCFullYear() !== now.getUTCFullYear() && { year: 'numeric' }),
-    timeZone: 'UTC',
-  });
+  return formatShortDate(last, 'UTC', { year: 'auto', now });
 }
 
 /** Design: 1 left or none is "low" (yellow); none is "out". Totals, not monthly. */

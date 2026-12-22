@@ -307,10 +307,7 @@ export type LobbyInput = {
  */
 export function joiningClosedNote(b: SessionRoom['booking'], timeZone: string): string | null {
   if (!b.joinClosesAt) return null;
-  const after = Math.round(
-    (new Date(b.joinClosesAt).getTime() - new Date(b.startsAt).getTime()) / 60_000,
-  );
-  return `Joining closed at ${formatTime(b.joinClosesAt, timeZone)}, ${after} minutes after the start.`;
+  return `Joining closed at ${formatTime(b.joinClosesAt, timeZone)}, ${missedWaitMin(b)} minutes after the start.`;
 }
 
 /**

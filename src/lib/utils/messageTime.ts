@@ -1,27 +1,11 @@
-import { dayLabel, formatShortDate, formatTime } from './format';
+import { calendarDaysBetween, dayLabel, formatShortDate, formatTime, weekdayIn } from './format';
 
 /**
  * Calendar days from `now` back to `at` in `timeZone`: 0 today, 1 yesterday.
  * Counted by calendar date, not 24-hour steps, so 11:59 pm and 12:01 am are a day apart.
  */
 export function daysAgo(isoInstant: string, timeZone: string, now = new Date()): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-  const dayNumber = (d: Date) => {
-    const p = Object.fromEntries(parts.formatToParts(d).map((x) => [x.type, Number(x.value)]));
-    return Date.UTC(p.year!, p.month! - 1, p.day!) / 86_400_000;
-  };
-  return dayNumber(now) - dayNumber(new Date(isoInstant));
-}
-
-function weekday(isoInstant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(
-    new Date(isoInstant),
-  );
+  return calendarDaysBetween(isoInstant, now, timeZone);
 }
 
 /**
@@ -32,7 +16,7 @@ export function rowTime(isoInstant: string, timeZone: string, now = new Date()):
   const d = daysAgo(isoInstant, timeZone, now);
   if (d <= 0) return formatTime(isoInstant, timeZone);
   if (d === 1) return 'Yesterday';
-  if (d < 7) return weekday(isoInstant, timeZone);
+  if (d < 7) return weekdayIn(isoInstant, timeZone, 'long');
   return formatShortDate(isoInstant, timeZone);
 }
 
@@ -44,7 +28,7 @@ export function separatorLabel(isoInstant: string, timeZone: string, now = new D
   const d = daysAgo(isoInstant, timeZone, now);
   if (d <= 0) return 'Today';
   if (d === 1) return 'Yesterday';
-  if (d < 7) return weekday(isoInstant, timeZone);
+  if (d < 7) return weekdayIn(isoInstant, timeZone, 'long');
   return dayLabel(isoInstant, timeZone);
 }
 

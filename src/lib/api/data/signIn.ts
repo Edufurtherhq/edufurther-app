@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { menteeByChoice } from './roles';
 import { deviceTimeZone } from '@/lib/utils/format';
+import { isRenderableZone } from '@/lib/utils/timezones';
 import { NAME_PROBLEM_COPY, splitFullName, tidyName } from '@/lib/utils/name';
 import { sessionUserId } from '@/lib/vendor/supabase/browser';
 import { api } from './http';
@@ -112,14 +113,7 @@ const BACKEND_DEFAULT_ZONE = 'UTC';
 export function zoneToSave(accountZone: string | null | undefined): string | undefined {
   if (accountZone && accountZone !== BACKEND_DEFAULT_ZONE) return undefined;
   const zone = deviceTimeZone();
-  if (!zone) return undefined;
-  try {
-    // Throws a RangeError on anything that isn't a zone.
-    new Intl.DateTimeFormat('en', { timeZone: zone });
-    return zone;
-  } catch {
-    return undefined;
-  }
+  return zone && isRenderableZone(zone) ? zone : undefined;
 }
 
 /** The PATCH, or null when a proxy failed it: the backend sets the name, so sending it twice is safe. */

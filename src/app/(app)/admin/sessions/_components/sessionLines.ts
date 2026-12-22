@@ -15,7 +15,7 @@ import {
   respondDeadline,
   statusTagTone,
 } from '@/lib/utils/bookings';
-import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
+import { dayLabel, formatTime, formatDuration, minutesBetween } from '@/lib/utils/format';
 import { zoneAbbr } from '@/lib/utils/timezones';
 
 /** The tiles' order. */
@@ -58,10 +58,6 @@ export const sessionTitle = (r: Pick<AdminSessionRow, 'typeName'>) => ({
   text: r.typeName ?? T.typeRemoved,
   removed: r.typeName === null,
 });
-
-/** Minutes from one instant to another; negative when `to` is earlier. */
-export const minutesBetween = (from: string | Date, to: string | Date) =>
-  (new Date(to).getTime() - new Date(from).getTime()) / 60_000;
 
 /** "Tue, Dec 15, 4:00 pm" in the admin's zone. */
 export const whenText = (iso: string, zone: string) =>

@@ -8,6 +8,7 @@ import { DateChip } from '@/components/molecules/DateChip/DateChip';
 import { DashboardNextSession } from '@/components/organisms/DashboardNextSession/DashboardNextSession';
 import { MESSAGE_BUTTON_COPY } from '@/lib/copy/messages';
 import { cx } from '@/lib/utils/cx';
+import { weekdayIn } from '@/lib/utils/format';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { joinState, nextSessionWhen, timeRange } from '@/lib/utils/bookings';
 import { providerName } from '@/lib/utils/sessionPhase';
@@ -37,10 +38,6 @@ const PREP = [
   'Write down the two questions that matter most',
   'Test your camera and microphone',
 ] as const;
-
-function weekday(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(new Date(iso));
-}
 
 /**
  * Within the hour or already started: the live badge and the "starts soon"
@@ -165,7 +162,7 @@ export function MenteeNextSession({
                 with <strong className={styles.name}>{b.other.name}</strong>
               </span>
               <span className={styles.time}>
-                {weekday(b.startsAt, timeZone)}, {timeRange(b, timeZone)}
+                {weekdayIn(b.startsAt, timeZone)}, {timeRange(b, timeZone)}
                 {venue && ` · ${venue}`}
               </span>
             </div>

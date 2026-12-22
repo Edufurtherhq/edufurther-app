@@ -4,6 +4,22 @@
  * out at display time, for now.
  */
 import type { ZoneData } from '@/lib/vendor/tz/zoneData';
+import { norm } from './text';
+
+/**
+ * Whether Intl will accept this zone. A saved or another account's zone, or a
+ * device's, reaches us as text, and `Intl.DateTimeFormat` throws a RangeError
+ * on anything that is not a real IANA name, which would take a whole row or
+ * screen down over one line of context.
+ */
+export function isRenderableZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Labels other screens already show ("times in New York (ET)"): kept word for
@@ -151,9 +167,6 @@ function labelAt(id: string, at: Date): string {
   return abbr ? `${cityOf(id)} (${abbr})` : cityOf(id);
 }
 
-/** Lower case with accents stripped, so "yaounde" finds Yaoundé. */
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 function row(id: string, region: string, extra: string[], at: Date): ZoneRow {
   const label = labelAt(id, at);
   const offset = offsetOf(id, at);
@@ -163,7 +176,7 @@ function row(id: string, region: string, extra: string[], at: Date): ZoneRow {
     region,
     offset,
     minutes: minutesOf(offset),
-    hay: fold([id, label, region, offset, AFRICAN_ABBR[id] ?? '', ...extra].join(' ')),
+    hay: norm([id, label, region, offset, AFRICAN_ABBR[id] ?? '', ...extra].join(' ')),
   };
 }
 
@@ -200,7 +213,7 @@ function intlZones(): string[] {
 
 /** Every word must match; capped at MAX_RESULTS. */
 export function searchZones(rows: ZoneRow[], query: string): ZoneRow[] {
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = norm(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return rows.filter((r) => words.every((w) => r.hay.includes(w))).slice(0, MAX_RESULTS);
 }

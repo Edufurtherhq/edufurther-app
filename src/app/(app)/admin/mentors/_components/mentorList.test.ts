@@ -1,6 +1,6 @@
 import type { AdminMentorRow, MentorTab } from '@/lib/api/data/adminMentors';
+import { daysAgo } from '@/lib/utils/messageTime';
 import {
-  daysAgo,
   defaultSort,
   filtersActive,
   NO_FILTERS,

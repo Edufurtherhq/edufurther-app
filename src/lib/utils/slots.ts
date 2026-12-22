@@ -6,10 +6,39 @@ import type { BookingDay } from '@/types/mentor';
  * (its effective booking window), fetched in one /slots request.
  */
 export const DEFAULT_HORIZON_DAYS = 14;
+// One formatter per zone: day keys run per slot and per message.
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * The calendar date an instant falls on in `timeZone`, as numbers. Read from
+ * the parts, not a locale's layout (en-CA's YYYY-MM-DD is CLDR data, not a
+ * guarantee). Throws a RangeError on a zone Intl doesn't know.
+ */
+export function zoneDate(
+  instant: string | Date,
+  timeZone: string,
+): { year: number; month: number; day: number } {
+  let f = dateFormats.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    });
+    dateFormats.set(timeZone, f);
+  }
+  const p = { year: 0, month: 0, day: 0 };
+  for (const x of f.formatToParts(new Date(instant)))
+    if (x.type === 'year' || x.type === 'month' || x.type === 'day') p[x.type] = Number(x.value);
+  return p;
+}
+
 /** The calendar date (YYYY-MM-DD) an instant falls on in `timeZone`. */
-export function dayKey(isoInstant: string, timeZone: string): string {
-  // en-CA formats as YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(isoInstant));
+export function dayKey(instant: string | Date, timeZone: string): string {
+  const { year, month, day } = zoneDate(instant, timeZone);
+  const pad = (n: number, width = 2) => String(n).padStart(width, '0');
+  return `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 }
 
 /** The hour of an instant in `timeZone`, 0–23 (h23, so midnight is 0, never 24). */

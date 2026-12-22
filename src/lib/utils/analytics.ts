@@ -3,7 +3,7 @@
  * previous period, and how each kind of number reads. Pure; every tab uses
  * these so a rate reads the same everywhere.
  */
-import { formatCount, formatDay, signed } from './format';
+import { formatCount, formatDay, formatDecimal, formatTenths, signed } from './format';
 import { addDays } from './slots';
 
 export type WindowKey = '7d' | '30d' | '90d';
@@ -103,8 +103,8 @@ export type Change = {
 };
 
 const one = (n: number) => Math.round(n * 10) / 10;
-/** At most one decimal, a whole number without ".0": 6.8, 84. */
-const trim = (n: number) => String(one(n));
+/** At most one decimal, a whole number without ".0": 6.8, 84 (+ 0: Intl writes -0 as "-0"). */
+const trim = (n: number) => formatDecimal(one(n) + 0);
 
 /**
  * The change against the previous period, or null when there is none to show
@@ -126,7 +126,7 @@ export function changeOf(m: Metric, kind: ChangeKind, upIsGood = true): Change |
     text = signed(shown, formatCount(Math.abs(shown)));
   } else {
     shown = one((diff / m.previous) * 100);
-    text = signed(shown, `${Math.abs(shown).toFixed(1)}%`);
+    text = signed(shown, `${formatTenths(Math.abs(shown))}%`);
   }
   if (shown === 0) return { text: 'No change', tone: 'flat', icon: 'remove' };
   const up = shown > 0;
