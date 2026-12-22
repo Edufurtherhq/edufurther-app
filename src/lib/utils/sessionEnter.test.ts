@@ -1,10 +1,28 @@
-import { enterPath, safariHandoff } from './sessionEnter';
+import { enterPath, meetLink, safariHandoff } from './sessionEnter';
 
 describe('enterPath', () => {
   it('the entry route, encoded; with the Safari ask only when asked (ADR 0013)', () => {
     expect(enterPath('b1')).toBe('/sessions/b1/enter');
     expect(enterPath('b 1/x')).toBe('/sessions/b%201%2Fx/enter');
     expect(enterPath('b1', { inSafari: true })).toBe('/sessions/b1/enter?open=safari');
+  });
+});
+
+describe('meetLink (decision 392)', () => {
+  it('a Google Meet link, and nothing else', () => {
+    expect(meetLink(' https://meet.google.com/abc-defg-hij ')).toBe(
+      'https://meet.google.com/abc-defg-hij',
+    );
+    for (const url of [
+      null,
+      'https://example.com/x',
+      'https://meet.google.com:444/x',
+      'https://u:p@meet.google.com/x',
+      'http://meet.google.com/x',
+      'https://edufurther.daily.co/room',
+    ]) {
+      expect(meetLink(url), String(url)).toBeNull();
+    }
   });
 });
 

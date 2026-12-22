@@ -40,6 +40,7 @@ import {
   PREP_COPY,
   sessionSupportRequest,
   SUPPORT_FOOTER_COPY,
+  TROUBLE_COPY,
 } from '@/lib/copy/session';
 import { DELETED_NAME } from '@/lib/api/data/bookings';
 import { supportHref } from '@/lib/utils/mailto';
@@ -127,6 +128,12 @@ function enterProblemText(
       return NOT_OPEN;
     case 'failed':
       return 'We couldn’t join you. Try again in a moment.';
+    // Back from the move to Google Meet (`/sessions/{id}/meet`, decision 392).
+    case 'nomove':
+    case 'movefailed':
+    case 'nomeet':
+    case 'moveunknown':
+      return TROUBLE_COPY.refused[problem];
   }
 }
 
