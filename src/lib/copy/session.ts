@@ -6,9 +6,11 @@
  */
 
 import type { MissedReasonCode } from '@/lib/api/data/missedReason';
-import type { SupportPerson } from '@/lib/utils/mailto';
+import { roleWord, supportMailBody, type SupportPerson } from '@/lib/utils/mailto';
 
 export const LOBBY_COPY = {
+  /** Someone not in the call; the call page says "Not here yet" (CALL_COPY.panel.notYet). */
+  notInCall: 'Not in the call yet',
   /** Under the locked Join button. */
   joinLockedHint: (min: number) => `The button becomes active ${min} minutes before the start.`,
   /** Join again, for someone who has been in. */
@@ -72,21 +74,15 @@ export function sessionSupportRequest(session: { sessionName: string; when: stri
   return {
     subject: (name: string) => `Session: please help (${name})`,
     body: (p: SupportPerson) =>
-      [
-        'Hi EduFurther team,',
-        '',
-        'I had a problem with my session.',
-        '',
-        'What happened:',
-        '- ',
-        '',
-        `Session: ${session.sessionName}, ${session.when}`,
-        `Name: ${p.name}`,
-        `Role: ${p.mentor ? 'Mentor' : 'Mentee'}`,
-        '',
-        'Thanks,',
-        p.firstName,
-      ].join('\n'),
+      supportMailBody(
+        ['I had a problem with my session.', '', 'What happened:', '- '],
+        [
+          `Session: ${session.sessionName}, ${session.when}`,
+          `Name: ${p.name}`,
+          `Role: ${roleWord(p.mentor)}`,
+        ],
+        p,
+      ),
   };
 }
 
@@ -208,11 +204,14 @@ export const missedReasonLabel = (code: string) =>
 
 /**
  * The call page (`/sessions/[id]/call`, Session Join.dc.html "Call in the
- * page": `CM`, the left state and the leave confirm). The design's words; PR
- * A has no Google Meet move, so the browser message ends at its first
- * sentence. Joining-closed's body is the session page's own rule
- * (`joiningClosedNote`). No em dashes.
+ * page": `CM`, the left state and the leave confirm). The design's words. The
+ * browser message ends at its first sentence unless a move to Google Meet is
+ * on offer (TROUBLE_COPY.browserBody, decision 392). Joining-closed's body is
+ * the session page's own rule (`joiningClosedNote`). No em dashes.
  */
+/** "33 min left": the call's header, the phone's line and the moved session's clock. */
+export const minLeft = (minutes: number) => `${minutes} min left`;
+
 export const CALL_COPY = {
   connecting: { title: 'Starting your call…' },
   permission: {
@@ -274,7 +273,7 @@ export const CALL_COPY = {
   },
   header: {
     bookings: 'Go to Bookings',
-    ends: (time: string, minutesLeft: number) => `Ends ${time} · ${minutesLeft} min left`,
+    ends: (time: string, minutesLeft: number) => `Ends ${time} · ${minLeft(minutesLeft)}`,
     infoShow: 'Session info',
     infoHide: 'Hide session info',
     /** The phone's button: its visible word is "Info". */
@@ -285,10 +284,95 @@ export const CALL_COPY = {
     close: 'Close session info',
     inCall: 'In this call',
     here: 'Here now',
+    /** Google Meet can't say who is in: the Join press. */
+    joined: 'Joined',
     notYet: 'Not here yet',
   },
   /** The iframe's name for screen readers. */
   frame: 'Video call',
+} as const;
+
+/**
+ * When the EduFurther video call won't open (decision 392; Session Join.dc.html
+ * `trouble` and the call page's move card, Option B, owner 22 Dec 2026). The
+ * design's words. No em dashes; ↗ on every action that opens a new tab.
+ */
+/** Move to Google Meet: the button, the link and the confirm (drawn with ↗ where it opens a new tab). */
+const MOVE = 'Move to Google Meet';
+/** The ask, on the session page once tries are used up and on the call's card. */
+const moveAndTell = (first: string) => `${MOVE}, and we’ll tell ${first}.`;
+
+export const TROUBLE_COPY = {
+  /** The viewer's own call didn't open. */
+  mine: {
+    title: 'The call didn’t open',
+    body: 'Try again. If it still won’t open, you can move this session to Google Meet.',
+  },
+  /** After two more tries in this browser. */
+  mineAgain: {
+    title: 'The call still didn’t open',
+    body: moveAndTell,
+  },
+  tryAgain: 'Try again',
+  move: MOVE,
+  stillNot: 'Still not opening?',
+  onceMore: 'Want to try EduFurther video once more?',
+  presence: {
+    mine: 'Couldn’t get in',
+    other: 'Can’t get in',
+    /** The other person, while the viewer's call won't open. */
+    inCall: 'In the call',
+  },
+  moved: {
+    pill: 'Now on Google Meet',
+    /** Before the tab's own title, on both pages. */
+    tabPrefix: 'Moved to Google Meet · ',
+    /** Who couldn't get in; neutral when this page never saw which of you it was. */
+    why: (who: 'mine' | 'other' | null, first: string) =>
+      who === 'other'
+        ? `${first} couldn’t get into the EduFurther call`
+        : who === 'mine'
+          ? 'You couldn’t get into the EduFurther call'
+          : 'The EduFurther call didn’t open',
+    /** Under the "In session" clock. */
+    sub: (minutesLeft: number, why: string) => `${minLeft(minutesLeft)} · ${why}`,
+    /** The call page, once the session has moved. */
+    callTitle: 'This session moved to Google Meet',
+    callBody: (why: string) => `${why}. Join on Google Meet.`,
+  },
+  /** Moving while the other person is in the EduFurther call. */
+  confirm: {
+    /** `sameWindow`: the installed iPhone app, where it opens in this window. */
+    title: (sameWindow: boolean) => (sameWindow ? `${MOVE}?` : `${MOVE} in a new tab?`),
+    body: (first: string) =>
+      `${first} is in the EduFurther call now. If you move, we’ll ask ${first} to join you on Google Meet.`,
+    /** The session page's safe choice. */
+    notNow: 'Not now',
+    /** The call page's. */
+    stay: 'Stay in the call',
+  },
+  /**
+   * The other person's call isn't opening: the card over the call, and on the
+   * session page the line over the move link (with a full stop).
+   */
+  card: {
+    title: (first: string) => `${first} can’t get into the call`,
+    body: moveAndTell,
+    /** As Notice's ×. */
+    dismiss: 'Dismiss',
+  },
+  /** Why the move route sent the page back (`?enter=`). */
+  refused: {
+    nomove: 'This session can’t move to Google Meet right now. Try joining here again.',
+    movefailed: 'We couldn’t move this session to Google Meet. Try again in a moment.',
+    /** No calendar event to add a Meet to (`/problems/no-meet-fallback`): never will. */
+    nomeet: 'This session can’t move to Google Meet. Contact support and we’ll help you meet.',
+    /** Cut off before the move answered. */
+    moveunknown: 'We couldn’t tell if this session moved. Refresh the page to check.',
+  },
+  /** The call page's browser message, once a move is on offer. */
+  browserBody:
+    'Open this page in the latest Chrome or Safari browser, or move this session to Google Meet.',
 } as const;
 
 /**

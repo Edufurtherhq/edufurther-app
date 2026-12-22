@@ -8,7 +8,7 @@ import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { toBooking, toParty } from './bookings';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { sessionKey, useSession } from './session';
 import { sessionPhase } from '@/lib/utils/sessionPhase';
 
@@ -16,11 +16,16 @@ type SessionRead = components['schemas']['SessionRead'];
 
 /**
  * How often the join page re-reads the session. Presence is `joined_at` on each
- * party (backend reply §1), so polling is the whole of "live": a quarter-minute
- * while someone may arrive, a minute while it is still ahead (a cancellation
- * should not go unseen) or waiting on the hourly attendance sweep, and never
- * once the outcome is settled.
+ * party (backend reply §1), so polling is the whole of "live": every 5 s
+ * while arrivals are open on an EduFurther video session not yet moved (a call
+ * that won't open, `entry_trouble`, and a move to Google Meet must reach the
+ * other person quickly; decision 392; nothing else can change that fast), a
+ * quarter-minute otherwise while arrivals are open and once they have closed and people are still in the call, a
+ * minute while it is still ahead (a cancellation should not go unseen) or
+ * waiting on the hourly attendance sweep, and never once the outcome is
+ * settled. The call page reads the same query; a poll never touches its frame.
  */
+export const LIVE_POLL_MS = 5_000;
 export const ROOM_POLL_MS = 15_000;
 const SLOW_POLL_MS = 60_000;
 
@@ -29,6 +34,7 @@ export function pollInterval(room: SessionRoom | undefined, now = new Date()): n
   switch (sessionPhase(room.booking, now)) {
     case 'soon':
     case 'ongoing':
+      return canMove(room) ? LIVE_POLL_MS : ROOM_POLL_MS;
     case 'closed':
       return ROOM_POLL_MS;
     case 'upcoming':
@@ -38,6 +44,10 @@ export function pollInterval(room: SessionRoom | undefined, now = new Date()): n
       return false;
   }
 }
+
+/** Only an EduFurther video session not yet moved can have entry trouble or a move. */
+const canMove = ({ booking }: SessionRoom) =>
+  booking.provider === 'daily' && !booking.movedToMeetAt;
 
 export function toSessionRoom(s: SessionRead, viewerId: string): SessionRoom {
   const booking = toBooking(s, viewerId);
@@ -77,5 +87,5 @@ export function useSessionRoom(id: string, userId: string | null): Remote<Sessio
     networkMode: 'always',
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }

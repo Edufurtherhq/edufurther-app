@@ -1,4 +1,6 @@
 /** Formatting shared by several levels. Pure; no components, no data. */
+import { dayKey, zoneDate } from './slots';
+import { plural } from '@/lib/copy/common';
 
 export function sessionsLabel(n: number): string {
   if (n === 0) return 'No sessions yet';
@@ -24,19 +26,20 @@ export const signed = (n: number, body: string) =>
  * For medians and durations anywhere, not a clock time.
  */
 export function formatDuration(seconds: number): string {
-  const one = (n: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(n);
   if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))} min`;
-  if (seconds < 2 * 86_400) return `${one(seconds / 3600)} h`;
-  const days = one(seconds / 86_400);
+  if (seconds < 2 * 86_400) return `${formatDecimal(seconds / 3600)} h`;
+  const days = formatDecimal(seconds / 86_400);
   return `${days} ${days === '1' ? 'day' : 'days'}`;
 }
 
+const TENTHS = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 /** One decimal place, always shown: 33.6, 5.0 (the wrap's share and rating). */
 export function formatTenths(n: number): string {
-  return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(n);
+  return TENTHS.format(n);
 }
 
 /** A whole-number count with thousands separators: 7320 → "7,320". */
@@ -45,15 +48,52 @@ export function formatCount(n: number): string {
 }
 
 /**
+ * An instant formatted in `timeZone` (this device's when absent), in en-US:
+ * the one place a date's pieces are read for a label or a chip.
+ */
+// One formatter per zone and options: lists (reviews, chips, rows) format per item.
+const zoneFormats = new Map<string, Intl.DateTimeFormat>();
+
+export function formatInZone(
+  instant: string | Date,
+  timeZone: string | undefined,
+  opts: Intl.DateTimeFormatOptions,
+): string {
+  const key = `${timeZone ?? ''}|${JSON.stringify(opts)}`;
+  let f = zoneFormats.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', { ...opts, timeZone });
+    zoneFormats.set(key, f);
+  }
+  return f.format(new Date(instant));
+}
+
+/** "Mon" (short) or "Monday" (long): an instant's weekday in `timeZone`. */
+export function weekdayIn(
+  isoInstant: string,
+  timeZone: string,
+  width: 'short' | 'long' = 'short',
+): string {
+  return formatInZone(isoInstant, timeZone, { weekday: width });
+}
+
+/**
  * An instant as "Oct 12": a deletion date, a session's day in the review flow
  * and the review note, a mentor's last session. In `timeZone` (the page's
- * zone) when given, else this device's.
+ * zone) when given, else this device's. `year`: `always` "Oct 12, 2026";
+ * `auto` only when it isn't `now`'s year in that zone; absent, never.
  */
-export function formatShortDate(isoInstant: string, timeZone?: string): string {
-  return new Date(isoInstant).toLocaleDateString('en-US', {
+export function formatShortDate(
+  isoInstant: string,
+  timeZone?: string,
+  { year, now = new Date() }: { year?: 'auto' | 'always'; now?: Date } = {},
+): string {
+  const yearOf = (d: string | Date) => formatInZone(d, timeZone, { year: 'numeric' });
+  const withYear = year === 'always' || (year === 'auto' && yearOf(isoInstant) !== yearOf(now));
+  return formatInZone(isoInstant, timeZone, {
     month: 'short',
     day: 'numeric',
-    timeZone,
+    ...(withYear && { year: 'numeric' }),
   });
 }
 
@@ -72,30 +112,36 @@ export function formatDay(isoDate: string) {
 
 /**
  * A calendar date (YYYY-MM-DD) as "December 20", read in UTC as `formatDay`
- * is, so it never moves a day. Anything that isn't a date comes back as given.
+ * is, so it never moves a day. With `weekday`: "Monday, December 20", or
+ * "Monday, Dec 20" with `month: 'short'`. Anything that isn't a date comes
+ * back as given.
  */
-export function formatLongDay(isoDate: string): string {
+export function formatLongDay(
+  isoDate: string,
+  { weekday = false, month = 'long' }: { weekday?: boolean; month?: 'long' | 'short' } = {},
+): string {
   const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(d);
+  return formatInZone(d, 'UTC', { ...(weekday && { weekday: 'long' }), month, day: 'numeric' });
 }
 
 /**
  * A calendar date (YYYY-MM-DD) as a letter is dated: "1 December 2026", or
- * "1 Dec 2026" short (the wrap letter's letterhead). UTC, as `formatLongDay`,
- * so it never moves a day. Anything that isn't a date comes back as given.
+ * "1 Dec 2026" short (the wrap letter's letterhead); "1 Jan" with
+ * `year: false`. UTC, as `formatLongDay`, so it never moves a day. Anything
+ * that isn't a date comes back as given.
  */
-export function formatLetterDate(isoDate: string, month: 'long' | 'short' = 'long'): string {
+export function formatLetterDate(
+  isoDate: string,
+  month: 'long' | 'short' = 'long',
+  { year = true }: { year?: boolean } = {},
+): string {
   const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return isoDate;
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month,
-    year: 'numeric',
+    ...(year && { year: 'numeric' }),
     timeZone: 'UTC',
   }).format(d);
 }
@@ -110,9 +156,16 @@ export function formatMonthYear(isoDate: string, month: 'long' | 'short' = 'shor
   return new Intl.DateTimeFormat('en-GB', { month, year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
+const decimalFormats = new Map<number, Intl.NumberFormat>();
+
 /** A number with at most `digits` decimals and separators: 2160 → "2,160", 33.6 → "33.6". */
 export function formatDecimal(n: number, digits = 1): string {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(n);
+  let f = decimalFormats.get(digits);
+  if (!f) {
+    f = new Intl.NumberFormat('en-US', { maximumFractionDigits: digits });
+    decimalFormats.set(digits, f);
+  }
+  return f.format(n);
 }
 
 /**
@@ -124,17 +177,11 @@ export function formatDecimal(n: number, digits = 1): string {
  * than in UTC.
  */
 export function dayLabel(isoInstant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone,
-  }).format(new Date(isoInstant));
+  return formatInZone(isoInstant, timeZone, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 export function formatTime(isoInstant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone })
-    .format(new Date(isoInstant))
+  return formatInZone(isoInstant, timeZone, { hour: 'numeric', minute: '2-digit' })
     .replace('AM', 'am')
     .replace('PM', 'pm');
 }
@@ -163,20 +210,34 @@ export function formatNextAvailable(
   timeZone: string,
   now = new Date(),
 ): string {
-  const dayKey = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(d);
-  const at = new Date(isoInstant);
   const time = formatTime(isoInstant, timeZone);
   const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  if (dayKey(at) === dayKey(now)) return `Today, ${time}`;
-  if (dayKey(at) === dayKey(tomorrow)) return `Tomorrow, ${time}`;
-  const day = new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone,
-  }).format(at);
-  return `${day}, ${time}`;
+  const day = dayKey(isoInstant, timeZone);
+  if (day === dayKey(now, timeZone)) return `Today, ${time}`;
+  if (day === dayKey(tomorrow, timeZone)) return `Tomorrow, ${time}`;
+  return `${dayLabel(isoInstant, timeZone)}, ${time}`;
 }
+
+/**
+ * Whole calendar days from `from` to `to` in `timeZone`: positive when `to`
+ * is a later day, negative when earlier. By calendar date, not 24-hour steps:
+ * DST days are 23 or 25 hours, and 11:59 pm and 12:01 am are a day apart.
+ */
+export function calendarDaysBetween(
+  from: string | Date,
+  to: string | Date,
+  timeZone: string,
+): number {
+  const dayNumber = (d: string | Date) => {
+    const p = zoneDate(d, timeZone);
+    return Date.UTC(p.year, p.month - 1, p.day) / 86_400_000;
+  };
+  return dayNumber(to) - dayNumber(from);
+}
+
+/** Minutes from one instant to another; negative when `to` is earlier. Not rounded. */
+export const minutesBetween = (from: string | Date | number, to: string | Date | number) =>
+  (new Date(to).getTime() - new Date(from).getTime()) / 60_000;
 
 /**
  * Mentor Profile.dc.html "Similar mentors": "Free today" · "Free tomorrow" ·
@@ -184,30 +245,12 @@ export function formatNextAvailable(
  * session is free until paid sessions ship (product rule, 2026-09-27).
  */
 export function formatFreeDay(isoInstant: string, timeZone: string, now = new Date()): string {
-  // Calendar days apart in the viewer's zone (not 24h steps: DST days are 23
-  // or 25 hours, and 9:59 vs 10:00 on the same day must read alike).
-  // Read the parts, not a locale's layout (en-CA's YYYY-MM-DD is CLDR data,
-  // not a guarantee).
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-  const dayNumber = (d: Date) => {
-    const p = Object.fromEntries(parts.formatToParts(d).map((x) => [x.type, Number(x.value)]));
-    return Date.UTC(p.year!, p.month! - 1, p.day!) / 86_400_000;
-  };
-  const at = new Date(isoInstant);
-  const days = dayNumber(at) - dayNumber(now);
+  const days = calendarDaysBetween(now, isoInstant, timeZone);
   // A time already past (a stale value, a tab left open) reads as today,
   // never as next week's day of the same name.
   if (days <= 0) return 'Free today';
   if (days === 1) return 'Free tomorrow';
-  const day = new Intl.DateTimeFormat(
-    'en-US',
-    days <= 6 ? { weekday: 'short', timeZone } : { month: 'short', day: 'numeric', timeZone },
-  ).format(at);
+  const day = days <= 6 ? weekdayIn(isoInstant, timeZone) : formatShortDate(isoInstant, timeZone);
   return `Free ${day}`;
 }
 
@@ -280,7 +323,7 @@ export function fileSize(bytes: number): string {
 
 /** "just now", "2 minutes ago", "1 hour ago", "3 days ago": how long since an instant. */
 export function timeAgo(isoInstant: string, now = new Date()): string {
-  const mins = Math.floor((now.getTime() - new Date(isoInstant).getTime()) / 60_000);
+  const mins = Math.floor(minutesBetween(isoInstant, now));
   if (!Number.isFinite(mins) || mins < 1) return 'just now';
   const [n, unit] =
     mins < 60
@@ -288,7 +331,7 @@ export function timeAgo(isoInstant: string, now = new Date()): string {
       : mins < 1440
         ? [Math.floor(mins / 60), 'hour']
         : [Math.floor(mins / 1440), 'day'];
-  return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+  return `${plural(n, unit)} ago`;
 }
 
 /**

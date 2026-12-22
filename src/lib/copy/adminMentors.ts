@@ -6,7 +6,7 @@
  * case, no em dashes).
  */
 import type { MentorTab } from '@/lib/api/data/adminMentors';
-import { plural } from './admin';
+import { CHECK_CONNECTION, plural } from './common';
 import { PAUSE_REASON_ADMIN_LABELS } from './pauseReasons';
 
 export const MENTOR_SEARCH = { label: 'Search mentors', placeholder: 'Search by name or email' };
@@ -274,7 +274,7 @@ export const MENTOR_DRAWER = {
   resume: 'Resume',
   loading: 'Loading mentor',
   loadFailed: 'We couldn’t load this mentor',
-  loadFailedBody: 'Check your connection and try again.',
+  loadFailedBody: CHECK_CONNECTION,
   retry: 'Try again',
 };
 

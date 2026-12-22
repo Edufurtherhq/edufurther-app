@@ -13,6 +13,7 @@ import { useAppShell } from '@/app/_shell/useAppShell';
 import { lockedPageGate, memberGate, SESSION_TYPES_GATE } from '@/app/_shell/MentorGate';
 import { SessionTypeFormScreen } from './SessionTypeFormScreen';
 import styles from './SessionTypesScreen.module.css';
+import { OFFLINE_RETRY, SERVER_FAILED } from '@/lib/copy/common';
 
 /**
  * /session-types/[id]/edit: loads the type as saved (with its questions and
@@ -73,11 +74,7 @@ export function EditSessionTypeScreen({ id }: { id: string }) {
           size={120}
           headingLevel={1}
           title={SESSIONS_COPY.loadOneError}
-          description={
-            saved.error.kind === 'offline'
-              ? 'You’re offline. Try again when you reconnect.'
-              : 'Something went wrong on our side. Try again in a moment.'
-          }
+          description={saved.error.kind === 'offline' ? OFFLINE_RETRY : SERVER_FAILED}
           actions={
             <Button size="large" onClick={saved.retry}>
               Try again

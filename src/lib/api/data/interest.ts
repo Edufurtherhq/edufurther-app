@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppError, Remote } from '@/types/mentor';
 import { apiError, normaliseError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -49,12 +50,7 @@ export function useInterest(userId: string | null): Remote<Interest> {
       return { available: true, features: data.data.map((r) => r.feature) };
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
 
 /** Our copy for a failed request. */
@@ -64,7 +60,7 @@ function interestError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline, so we couldn’t sign you up. Try again when you reconnect.'
+        ? 'You’re offline, so we couldn’t sign you up. Try again when you’re back online.'
         : 'We couldn’t sign you up just now. Try again.',
   };
 }

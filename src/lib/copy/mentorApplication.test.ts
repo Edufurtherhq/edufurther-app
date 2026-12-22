@@ -26,12 +26,12 @@ describe('reapplyMailto (PRD: Not approved, Contact us)', () => {
     const q = new URLSearchParams(href.split('?')[1]);
     expect(q.get('subject')).toBe('Mentor application: please review again (Gbenga Ekundayo)');
     const body = q.get('body')!;
-    expect(body).toContain('What I’ve changed since the review:\n- \n');
+    expect(body).toContain('What I’ve changed since the review:\r\n- \r\n');
     expect(body).toContain('Name: Gbenga Ekundayo');
     expect(body).toContain('Account email: gbenga+mentor@example.com');
     expect(body).toContain('Review date: Oct 14, 2026');
     expect(body).toContain('Reviewer’s note: Check the school & years?');
-    expect(body.endsWith('Thanks,\nGbenga')).toBe(true);
+    expect(body.endsWith('Thanks,\r\nGbenga')).toBe(true);
   });
 });
 

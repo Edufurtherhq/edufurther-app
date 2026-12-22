@@ -53,7 +53,7 @@
   height: var(--button-h-small);
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-p-xs);
-  line-height: 16px;
+  line-height: var(--lh-16);
 }
 
 @media (max-width: 767px) {

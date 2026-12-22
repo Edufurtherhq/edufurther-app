@@ -38,6 +38,7 @@ let settings: {
   handle: string | null;
   version: string;
   retry: () => void;
+  retrying?: boolean;
 };
 const mutateAsync = vi.fn();
 let saveError: { copy: string } | null = null;
@@ -279,6 +280,19 @@ describe('MentorProfilePanel', () => {
     settings = { ...settings, version: 'v2' };
     rerender(<MentorProfilePanel userId="u1" />);
     expect(screen.getByRole('combobox', { name: 'Gender (optional)' })).toHaveValue('');
+  });
+
+  it('a failed read: Try again shows busy while the retry is out, and keeps focus', async () => {
+    settings = { ...settings, status: 'error', values: null, profile: null };
+    const { rerender } = render(<MentorProfilePanel userId="u1" />);
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    settings = { ...settings, retrying: true };
+    rerender(<MentorProfilePanel userId="u1" />);
+    // LoadError's busy pattern: still there, still enabled, focus kept.
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+    expect(retry).toHaveFocus();
   });
 
   it('error before content: a failed load offers Try again', async () => {

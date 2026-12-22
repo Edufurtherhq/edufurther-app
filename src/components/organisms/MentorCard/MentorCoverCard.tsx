@@ -6,6 +6,7 @@ import { coverVars, type CoverArt, type CoverIcon, type CoverKey } from '@/lib/u
 import type { PhotoFocus } from '@/lib/utils/person';
 import { cx } from '@/lib/utils/cx';
 import styles from './MentorCoverCard.module.css';
+import { pluralWord } from '@/lib/copy/common';
 
 type MentorCoverCardProps = {
   name: string;
@@ -98,14 +99,14 @@ export function MentorCoverCard({
                 <Icon name="star" size={14} className={styles.star} />
                 <strong className={styles.score}>{rating.toFixed(1)}</strong>
                 <span>
-                  ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+                  ({reviewCount} {pluralWord(reviewCount, 'review')})
                 </span>
               </span>
             )}
             {rating !== null && completedSessions > 0 && <span aria-hidden>·</span>}
             {completedSessions > 0 && (
               <span>
-                {completedSessions} {completedSessions === 1 ? 'session' : 'sessions'}
+                {completedSessions} {pluralWord(completedSessions, 'session')}
               </span>
             )}
           </span>

@@ -3,6 +3,8 @@
  * H8 table, keyed by catalog slug or reason code so wording changes in one place.
  */
 import type { IconName } from '@/components/atoms/Icon/iconNames';
+import { CHECK_CONNECTION } from './common';
+import { ONBOARDING_FLOW_COPY, PICK_ONE_AREA, stepLabel } from './onboardingFlow';
 
 export type HelpAreaCopy = {
   title: string;
@@ -163,7 +165,7 @@ export const PLAN_PLACEHOLDERS = {
 
 /** The line under each missing answer, once Continue was pressed (design `fieldGuide=marked`). */
 export const FIELD_ERRORS = {
-  help: 'Pick at least one area.',
+  help: PICK_ONE_AREA,
   origin: 'Select your home country.',
   degree: 'Pick the degree you’re applying for.',
   field: 'Add what you want to study.',
@@ -171,7 +173,7 @@ export const FIELD_ERRORS = {
 };
 export type MissingKey = keyof typeof FIELD_ERRORS;
 
-export const stepLabel = (n: number, total: number) => `Step ${n} of ${total}`;
+export { stepLabel };
 
 /** The guest path from Book (PRD H1, US-6; Mentee Onboarding v5.dc.html `forBanner`). */
 export const GUEST_COPY = {
@@ -227,20 +229,20 @@ export const SHEET_COPY = {
 };
 
 export const FLOW_COPY = {
-  back: 'Back',
-  continue: 'Continue',
+  back: ONBOARDING_FLOW_COPY.back,
+  continue: ONBOARDING_FLOW_COPY.continue,
   // Above Continue once it was pressed with answers missing (as in mentor onboarding).
-  fillRequired: 'Fill in the required fields to continue.',
+  fillRequired: ONBOARDING_FLOW_COPY.fillRequired,
   seeMatches: 'See my matches',
-  resume: 'Welcome back. We kept your answers, so you can pick up here.',
+  resume: ONBOARDING_FLOW_COPY.resume,
   // PRD H5; Mentee Onboarding v5.dc.html `visitor=migrated` (design reply, 2026-10-17).
   broughtOver: 'We brought over your earlier answers. Check them and continue.',
-  startOver: 'Start over',
+  startOver: ONBOARDING_FLOW_COPY.startOver,
   alreadySetUp: 'You’re already set up. Taking you to your Home…',
   // Ours, PROVISIONAL (design draws no loading or failed load for the steps; design request).
   loading: 'Loading your answers',
   loadErrorTitle: 'We couldn’t load your answers',
-  loadErrorBody: 'Check your connection and try again.',
+  loadErrorBody: CHECK_CONNECTION,
   saveError: 'We couldn’t save your answers. Check your connection and try again.',
 };
 

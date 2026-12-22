@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
-import { CALL_COPY } from '@/lib/copy/session';
+import { CALL_COPY, TROUBLE_COPY } from '@/lib/copy/session';
 import type { CallReason } from '@/types/sessionCall';
 import type { CallStage } from './useDailyCall';
 
@@ -15,6 +15,12 @@ export type CallMessageView = {
   retry?: boolean;
   /** "Back to the session": joining has closed. */
   back?: { href: string; label: string };
+  /**
+   * Google Meet (decision 392): `move` as the main button (the browser can't
+   * run the call), `moveLink` under Try again (the call didn't load), or
+   * `joinMeet` once the session has moved.
+   */
+  offer?: 'move' | 'moveLink' | 'joinMeet';
 };
 
 type Ctx = {
@@ -23,6 +29,10 @@ type Ctx = {
   otherFirst: string;
   /** "Joining closed at 6:15 pm, 15 minutes after the start.", or null on an older row. */
   closedNote: string | null;
+  /** A move to Google Meet is on offer: someone's call isn't opening (`entry_trouble`). */
+  canMove?: boolean;
+  /** The session has moved to Google Meet: why, in words (TROUBLE_COPY.moved.why). */
+  moved?: string | null;
 };
 
 const C = CALL_COPY;
@@ -38,6 +48,14 @@ const FAILURE: Record<Exclude<CallReason, 'closed'>, Omit<CallMessageView, 'role
 };
 
 export function callMessage(stage: CallStage, ctx: Ctx): CallMessageView | null {
+  // Moved: whatever the frame was doing, it has gone (decision 392).
+  if (ctx.moved)
+    return {
+      icon: 'swap_horiz',
+      title: TROUBLE_COPY.moved.callTitle,
+      body: TROUBLE_COPY.moved.callBody(ctx.moved),
+      offer: 'joinMeet',
+    };
   switch (stage.kind) {
     case 'starting':
       return { spinner: true, title: C.connecting.title };
@@ -56,6 +74,17 @@ export function callMessage(stage: CallStage, ctx: Ctx): CallMessageView | null 
           body: ctx.closedNote ?? C.closed.fallback,
           back: { href: `/sessions/${encodeURIComponent(ctx.sessionId)}`, label: C.closed.back },
         };
+      if (ctx.canMove && stage.reason === 'browser_unsupported')
+        return {
+          role: 'alert',
+          ...FAILURE.browser_unsupported,
+          body: TROUBLE_COPY.browserBody,
+          offer: 'move',
+        };
+      // The call itself didn't open (it loaded nothing, or Daily refused the
+      // join): Try again stays first, and Google Meet is the way round it.
+      if (ctx.canMove && (stage.reason === 'load_failed' || stage.reason === 'join_error'))
+        return { role: 'alert', ...FAILURE[stage.reason], offer: 'moveLink' };
       return { role: 'alert', ...FAILURE[stage.reason] };
     default:
       return null;

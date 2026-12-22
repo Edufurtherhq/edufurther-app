@@ -26,6 +26,7 @@ import {
   type TokenValue,
 } from './tokens';
 import styles from './TokenField.module.css';
+import { plural } from '@/lib/copy/common';
 
 export type { TokenValue, TokenTriggers } from './tokens';
 
@@ -233,11 +234,7 @@ export function TokenField({
     : `${menuTitle} · ↑↓ to move, Enter to insert`;
   const noMatch = `No values match “${menu?.query ?? ''}”. You can use ${values.length} values here.`;
   // Heard, since the textbox's activedescendant changes are announced unevenly.
-  const announce = !open
-    ? ''
-    : options.length
-      ? `${options.length} ${options.length === 1 ? 'value' : 'values'}`
-      : noMatch;
+  const announce = !open ? '' : options.length ? plural(options.length, 'value') : noMatch;
 
   return (
     <div ref={wrapRef} className={styles.field}>

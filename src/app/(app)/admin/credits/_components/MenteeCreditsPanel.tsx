@@ -12,8 +12,9 @@ import { CREDITS_STATES, PANEL_COPY, signedChange } from '@/lib/copy/adminCredit
 import { ADMIN_GRANT_MAX } from '@/lib/config/adminCredits';
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import { CreditsError } from './CreditsError';
+import type { LoadMoreState } from '@/types/mentor';
 import styles from './MenteeCreditsPanel.module.css';
 
 export const MIN_CREDITS = 1;
@@ -21,7 +22,7 @@ export const MAX_CREDITS = ADMIN_GRANT_MAX;
 
 /** Avatar, name and "{email} · {short id}": the panel's head row. */
 export function MenteeHeader({ name, mentee }: { name: string; mentee: AdminMentee | null }) {
-  const initials = mentee?.initials ?? personInitials(name.split(' ')[0], name.split(' ')[1]);
+  const initials = mentee?.initials ?? nameInitials(name);
   return (
     <div className={styles.who}>
       <Avatar
@@ -54,7 +55,7 @@ export type PanelBodyProps = {
   reason: string;
   onReason: (r: string) => void;
   onAdd: () => void;
-  more: { hasMore: boolean; loadingMore: boolean; loadMoreFailed: boolean; loadMore: () => void };
+  more: LoadMoreState;
 };
 
 /** Balance, the add form and the history (Admin.dc.html `hasCu`), in a region or a drawer. */
@@ -208,7 +209,7 @@ function History({ history, timeZone, more }: PanelBodyProps) {
           label={PANEL_COPY.historyMore}
           onLoadMore={more.loadMore}
           busy={more.loadingMore}
-          error={more.loadMoreFailed ? CREDITS_STATES.errorTitle : null}
+          error={more.loadMoreError ? CREDITS_STATES.errorTitle : null}
         />
       )}
     </section>

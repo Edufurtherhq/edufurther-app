@@ -1,3 +1,5 @@
+import { SCHOOL_SEARCH_FAILED } from './onboardingFlow';
+
 /**
  * The degree form's words that depend on who is editing (ProfileItemModal.dc.html
  * `education`). The mentor's are the design's; the mentee's are ours: a mentee
@@ -18,5 +20,5 @@ export const EDUCATION_FIELD_COPY = {
   replaces: ' Replaces the one currently marked.',
   unticked: 'Leave unticked for earlier degrees. They’ll still appear in your Education list.',
   /** The school search failed (onboarding's words; the list's last row is Use "{typed}"). */
-  schoolSearchFailed: 'We couldn’t search schools. You can still use the name as you typed it.',
+  schoolSearchFailed: SCHOOL_SEARCH_FAILED,
 } as const;

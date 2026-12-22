@@ -4,9 +4,10 @@ import { clipWords } from '@/lib/utils/text';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { keys } from './keys';
 import { api } from './http';
-import { PROBLEM_READ_ONLY } from './previewMiddleware';
+import { isReadOnlyViewAs } from './previewMiddleware';
 import { isPreviewing } from './previewStore';
 import { sessionKey, useSession } from './session';
 import {
@@ -561,12 +562,7 @@ export function useWrapsCurrent(userId: string | null, active = true): Remote<Wr
       return data.editions.filter((e) => KINDS.has(e.kind)).map(toWrapEdition);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**
@@ -596,22 +592,12 @@ export function useWrapLetter(key: string | null, userId: string | null): WrapLe
     },
   });
   return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
+    ...toRemote(query, enabled),
     none: query.data === null,
-    retry: () => void query.refetch(),
   };
 }
 
 // ---- Writes -----------------------------------------------------------------
-
-/** The server's 403 for a write in Preview as user (previewMiddleware answers the same). */
-function isReadOnlyViewAs(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-  const p = error as { type?: unknown; code?: unknown };
-  return p.type === PROBLEM_READ_ONLY || p.code === 'read_only_view_as';
-}
 
 /** Puts a State on the cached letter and the matching edition in /current. */
 export function setWrapState(qc: QueryClient, key: string, who: string, state: WrapState) {

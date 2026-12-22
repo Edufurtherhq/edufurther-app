@@ -6,7 +6,7 @@ import { canPreview } from '@/lib/utils/files';
 import type { AnswerFile, BookingParty, BookingSide } from '@/types/booking';
 import type { FileSharer, PrivateFileKind, ViewedFile } from '@/types/files';
 import type { AppError } from '@/types/mentor';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
@@ -158,6 +158,6 @@ export function usePrivateFile(
     };
   }, [mintKey, client, kind, id, who]);
 
-  const { isLoading, error, retry } = remote(query, () => void query.refetch(), enabled);
+  const { isLoading, error, retry } = toRemote(query, enabled, 'loading');
   return { url, isLoading, error, retry };
 }

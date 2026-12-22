@@ -2,6 +2,7 @@
 
 import { useMentorProfile } from '@/lib/api/data/profile';
 import type { CoverKey } from '@/lib/utils/cover';
+import { shortName } from '@/lib/utils/person';
 import { bookingMentorHandle } from './booking';
 
 export type BookingContext = {
@@ -28,7 +29,7 @@ export function useBookingContext(next: string | null): BookingContext | null {
   const first = names.first.trim();
   const last = names.last.trim();
   return {
-    mentorName: last ? `${first} ${last[0]!.toUpperCase()}.` : first,
+    mentorName: shortName(first, last),
     firstName: first,
     initials: mentor.initials,
     cover: mentor.cover,

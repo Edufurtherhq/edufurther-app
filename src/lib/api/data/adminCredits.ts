@@ -13,7 +13,7 @@ import { DELETED_NAME } from '@/lib/copy/bookings';
 import { entryWording, type CreditKind, type CreditLogType } from '@/lib/copy/adminCredits';
 import { coverKey, type CoverKey } from '@/lib/utils/cover';
 import { resetsOnFor } from '@/lib/utils/credits';
-import { personCover, personInitials } from '@/lib/utils/person';
+import { fullName, personCover, personInitials } from '@/lib/utils/person';
 import { useDebouncedValue } from '@/lib/utils/useDebouncedValue';
 import { keyForAttempt } from './attempt';
 import { toCredits } from './credits';
@@ -63,9 +63,6 @@ export type CreditEntry = {
   what: string;
   by: string;
 };
-
-const fullName = (first?: string | null, last?: string | null) =>
-  [first?.trim(), last?.trim()].filter(Boolean).join(' ');
 
 export function toMenteeBalance(c: Schemas['CreditsRead'], now = new Date()): MenteeBalance {
   const credits = toCredits(c);
@@ -143,8 +140,7 @@ export function useAdminMentees(adminId: string | null, q: string) {
     mentees: query.data ?? [],
     /** What `mentees` answer: the debounced text. */
     term: query.isPlaceholderData ? null : term,
-    isLoading: enabled && query.isPending,
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
   };
 }
@@ -184,8 +180,7 @@ export function useMenteeCredits(adminId: string | null, menteeId: string | null
   return {
     mentee: query.data?.pages[0]?.mentee ?? null,
     history: query.data?.pages.flatMap((p) => p.entries) ?? [],
-    isLoading: enabled && query.isPending,
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
     ...loadMoreOf(query),
   };
@@ -218,8 +213,7 @@ export function useCreditLog(adminId: string | null, type: CreditLogType) {
   });
   return {
     entries: query.data?.pages.flatMap((p) => p.entries) ?? [],
-    isLoading: enabled && query.isPending,
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
     ...loadMoreOf(query),
   };
@@ -243,9 +237,7 @@ export function useCreditRules(adminId: string | null) {
   });
   return {
     rules: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    // A failed background refetch keeps the rules on screen.
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
   };
 }

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Card } from '@/components/atoms/Card/Card';
 import { Tag, type TagTone } from '@/components/atoms/Tag/Tag';
 import styles from './RoadmapLane.module.css';
+import { plural } from '@/lib/copy/common';
 
 export type RoadmapLaneItem = { key: string; title: string; summary: string };
 
@@ -13,7 +14,7 @@ type RoadmapLaneProps = {
   items: readonly RoadmapLaneItem[];
 };
 
-const countLabel = (n: number) => (n === 1 ? '1 item' : `${n} items`);
+const countLabel = (n: number) => plural(n, 'item');
 
 /**
  * One lane of What's new's Coming next (Whats new.dc.html `lanes`): the status

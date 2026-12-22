@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { Remote } from '@/types/mentor';
-import { apiError, normaliseError, retryOnce } from './errors';
+import { apiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -87,10 +88,5 @@ export function useMenteeStats(userId: string | null, active = true): Remote<Men
       return toStats(data);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }

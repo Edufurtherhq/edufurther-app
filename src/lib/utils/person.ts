@@ -44,6 +44,52 @@ export function personInitials(
 }
 
 /**
+ * The full name as one string ("Kemi Okafor"): each part trimmed, empty parts
+ * dropped, one space between; '' with neither. Every mapper names a person
+ * through this, so no screen shows a double or trailing space.
+ */
+export function fullName(
+  first: string | null | undefined,
+  last: string | null | undefined,
+): string {
+  return [first, last]
+    .map((p) => p?.trim() ?? '')
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * One full-name string as first and last: the first word, then the rest. The
+ * same split as `splitFullName` (lib/utils/name), which saves a typed name;
+ * that one also NFC-normalises and drops invisible characters, which only a
+ * saved value needs, so a displayed name is split here without changing it.
+ */
+function splitName(name: string | null | undefined): { first: string; last: string } {
+  const [first = '', ...rest] = name?.trim().split(/\s+/) ?? [];
+  return { first, last: rest.join(' ') };
+}
+
+/**
+ * Initials from one full-name string, by the same rule as a saved name
+ * ("Chiamaka Ngozi Obi" → "CN", as every avatar shows the saved names).
+ */
+export function nameInitials(name: string | null | undefined, fallback?: string | null): string {
+  const { first, last } = splitName(name);
+  return personInitials(first, last, fallback);
+}
+
+/** A typed full name shortened as the saved names are ("Kemi Ngozi Okafor" → "Kemi N."). */
+export function nameShort(name: string | null | undefined): string {
+  const { first, last } = splitName(name);
+  return shortName(first, last);
+}
+
+/** The first word of a full name ("Kemi Okafor" → "Kemi"); '' for a blank one. */
+export function firstNameOf(name: string | null | undefined): string {
+  return splitName(name).first;
+}
+
+/**
  * The person's colour: their chosen cover, else the one derived from their id
  * (the same hash and order as the profile cover). Initials sit on its deep tone.
  */

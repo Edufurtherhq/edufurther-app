@@ -27,6 +27,7 @@ import { MOVE_COPY } from '@/lib/copy/session';
 import type { AppError, SessionType } from '@/types/mentor';
 import type { Booking, PickableReason } from '@/types/booking';
 import styles from './sessionDialogs.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type ConfirmActionDialogProps = {
   action: Exclude<BookingAction, 'accept'>;
@@ -302,9 +303,7 @@ export function ConfirmActionDialog({
           {MOVE_COPY.switchSub(first, request)}
         </p>
         {moveBad && moving && (
-          <p id={`${fieldId}-mv-err`} role="alert" className={styles.moveError}>
-            {MOVE_COPY.pickFirst}
-          </p>
+          <FieldError id={`${fieldId}-mv-err`}>{MOVE_COPY.pickFirst}</FieldError>
         )}
       </div>
     </div>
@@ -406,11 +405,7 @@ export function ConfirmActionDialog({
               copy={MOVE_COPY.slots(first)}
               now={now}
             />
-            {move.error && (
-              <p role="alert" className={styles.confirmError}>
-                {move.error}
-              </p>
-            )}
+            {move.error && <FieldError>{move.error}</FieldError>}
           </div>
         ) : (
           <section className={styles.confirmBody} aria-busy="true" aria-label={MOVE_COPY.loading}>
@@ -634,9 +629,9 @@ export function ConfirmActionDialog({
                   : `${first} gets one tap to book it, held for ${HOLD_HOURS} hours.`}
               </p>
               {offerBad && (
-                <p id={`${fieldId}-sg-err`} role="alert" className={styles.confirmError}>
+                <FieldError id={`${fieldId}-sg-err`}>
                   Pick a time, or switch this off to give a reason instead.
-                </p>
+                </FieldError>
               )}
             </div>
           </div>
@@ -718,17 +713,13 @@ export function ConfirmActionDialog({
         )}
 
         {tooLate && (
-          <p role="alert" className={styles.confirmError}>
+          <FieldError>
             This session starts in less than ten minutes, so it can’t be called off now. Nobody
             would get the message in time.
-          </p>
+          </FieldError>
         )}
 
-        {error && (
-          <p role="alert" className={styles.confirmError}>
-            {error.message}
-          </p>
-        )}
+        {error && <FieldError>{error.message}</FieldError>}
       </div>
     </ModalShell>
   );

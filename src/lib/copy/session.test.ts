@@ -16,7 +16,7 @@ describe('sessionSupportRequest', () => {
       'Session: 1:1 call with Gbenga Ogundipe, Mon, Sep 28, 6:00 – 6:30 pm Lagos (WAT)',
     );
     expect(q.get('body')).toContain('Role: Mentee');
-    expect(q.get('body')!.endsWith('Thanks,\nAmara')).toBe(true);
+    expect(q.get('body')!.endsWith('Thanks,\r\nAmara')).toBe(true);
   });
 
   it('a mentor is named as one', () => {

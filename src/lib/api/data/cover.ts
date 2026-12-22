@@ -3,14 +3,17 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { IMAGE_REFUSED } from '@/lib/copy/profile';
 import type { CoverArt, CoverKey } from '@/lib/utils/cover';
 import { personCover } from '@/lib/utils/person';
 import type { AppError, MentorProfile } from '@/types/mentor';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
+import { fileBody } from './upload';
 import { keys } from './keys';
 import { patchViewer } from './viewer';
 import { sessionKey, useSession } from './session';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 
 type UserProfileWrite = components['schemas']['UserProfileWrite'];
 
@@ -42,15 +45,14 @@ export function bannerProblem(file: File): string | null {
 
 /** Copy for a failed removal. */
 export function removeErrorCopy(e: AppError): string {
-  if (e.kind === 'offline') return 'You’re offline. Try again when you’re connected.';
+  if (e.kind === 'offline') return OFFLINE_RETRY;
   return 'The image wasn’t removed. Try again.';
 }
 
 /** Copy for a failed upload: the server's 413/422 mean the file, not the network. */
 export function bannerErrorCopy(e: AppError): string {
-  if (e.kind === 'offline') return 'You’re offline. Try again when you’re connected.';
-  if (e.status === 413 || e.status === 422)
-    return 'That image couldn’t be used. Choose a JPEG, PNG or WebP under 5 MB.';
+  if (e.kind === 'offline') return OFFLINE_RETRY;
+  if (e.status === 413 || e.status === 422) return IMAGE_REFUSED;
   return 'The image didn’t upload. Try again.';
 }
 
@@ -168,13 +170,7 @@ export function useCoverEdit(handle: string, userId: string | null) {
       if (!userId) throw new Error('No user');
       const { data, error, response } = await api.POST('/api/v1/users/{user_id}/banner', {
         params: { path: { user_id: userId } },
-        // The generated type says `file: string`; multipart sends the File itself.
-        body: { file: '' },
-        bodySerializer: () => {
-          const form = new FormData();
-          form.append('file', file);
-          return form;
-        },
+        ...fileBody(file),
       });
       if (!data) throw apiError(response.status, error);
       // The response is exactly {banner_url} (backend, 2026-09-29).

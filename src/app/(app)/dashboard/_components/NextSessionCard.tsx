@@ -1,14 +1,17 @@
 /* eslint-disable @next/next/no-img-element -- static decorative SVG; next/image adds nothing for vector art */
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { DateChip } from '@/components/molecules/DateChip/DateChip';
 import { DashboardNextSession } from '@/components/organisms/DashboardNextSession/DashboardNextSession';
-import { daysBetween, isNewMentee, NEW_MENTEE, timeRange } from '@/lib/utils/bookings';
+import { NEW_MENTEE } from '@/lib/copy/bookings';
+import { isNewMentee, timeRange } from '@/lib/utils/bookings';
+import { calendarDaysBetween, weekdayIn } from '@/lib/utils/format';
 import { providerName } from '@/lib/utils/sessionPhase';
 import type { Booking } from '@/types/booking';
 import type { AppError } from '@/types/mentor';
 import { cx } from '@/lib/utils/cx';
 import styles from './NextSessionCard.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type NextSessionCardProps = {
   isLoading: boolean;
@@ -28,9 +31,6 @@ type NextSessionCardProps = {
   note?: string;
 };
 
-const inZone = (iso: string, timeZone: string, opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(new Date(iso));
-
 function SessionRow({
   booking,
   timeZone,
@@ -44,7 +44,7 @@ function SessionRow({
   note?: string;
   hero: boolean;
 }) {
-  const days = daysBetween(now, new Date(booking.startsAt), timeZone);
+  const days = calendarDaysBetween(now, booking.startsAt, timeZone);
   const rel = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
   const venue = providerName(booking.provider);
   // The hero's own note ("Your first booking") replaces the tag, as drawn.
@@ -59,7 +59,7 @@ function SessionRow({
         <span className={styles.sessionTitle}>{booking.title ?? 'Session'}</span>
         <span className={styles.meta}>
           with <strong className={styles.who}>{booking.other.name}</strong> ·{' '}
-          {inZone(booking.startsAt, timeZone, { weekday: 'short' })}, {timeRange(booking, timeZone)}
+          {weekdayIn(booking.startsAt, timeZone)}, {timeRange(booking, timeZone)}
           {venue && ` · ${venue}`}
         </span>
         <span className={styles.sub}>{tag ? `${rel} · ${tag}` : rel}</span>
@@ -122,11 +122,13 @@ export function NextSessionCard({
           </div>
         </div>
       ) : error ? (
-        <div className={styles.state} role="alert">
-          <p className={styles.stateText}>We couldn’t load your next session.</p>
-          <Button variant="secondary-outlined" size="small" onClick={onRetry}>
-            Try again
-          </Button>
+        <div className={styles.state}>
+          <LoadError
+            compact
+            title="We couldn’t load your next session."
+            retryLabel="Try again"
+            onRetry={onRetry}
+          />
         </div>
       ) : booking ? (
         <SessionRow booking={booking} timeZone={timeZone} now={now} note={note} hero={hero} />

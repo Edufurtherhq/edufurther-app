@@ -6,7 +6,8 @@ import type { Booking, BookingStatus } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
 import { reasonReads } from '@/lib/utils/reasons';
 import { toBookingStatus } from './bookings';
-import { apiError, normaliseError, retryOnce } from './errors';
+import { apiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -108,10 +109,5 @@ export function useBookingOutcome(
     networkMode: 'always',
     retry: retryOnce,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.isError ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }

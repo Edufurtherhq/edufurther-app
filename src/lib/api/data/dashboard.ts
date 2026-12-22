@@ -5,10 +5,13 @@ import type { Booking } from '@/types/booking';
 import type { AppError, Remote } from '@/types/mentor';
 import { formatCount, formatRating, MINUS } from '@/lib/utils/format';
 import { minutesInfo, monthTrend } from '@/lib/utils/kpiMonth';
+import { fullName } from '@/lib/utils/person';
 import { useUpcomingBookings } from './bookings';
 import { useCalendarConnection } from './calendarConnection';
 import { useMentorStats, type StatBlock } from './mentorStats';
 import { useMentorProfile } from './profile';
+import { plural } from '@/lib/copy/common';
+import { SETUP_STEP_COPY } from '@/lib/copy/dashboard';
 
 /** The mentor's own id, name and zone — the screen passes a resolved member. */
 export type DashboardMember = { id: string; firstName: string };
@@ -122,10 +125,10 @@ function buildNext(
     case 'profile':
       return {
         key,
-        title: 'Complete your profile',
+        title: SETUP_STEP_COPY.profile.title,
         // The owner's own profile, where the editor lives — the same handle the
         // share link uses, not a bare id.
-        action: { label: 'Edit profile', href: profileHref },
+        action: { label: SETUP_STEP_COPY.profile.action, href: profileHref },
       };
     case 'sessions':
       // session_type and weekly_hours are the two things that block bookings.
@@ -133,22 +136,26 @@ function buildNext(
       return setupNeeded.includes('session_type')
         ? {
             key,
-            title: 'Create your first session',
-            action: { label: 'Create session', href: '/session-types' },
+            title: SETUP_STEP_COPY.sessionType.title,
+            action: { label: SETUP_STEP_COPY.sessionType.action, href: '/session-types' },
           }
         : {
             key,
-            title: 'Open your weekly hours',
-            action: { label: 'Set hours', href: '/calendar' },
+            title: SETUP_STEP_COPY.hours.title,
+            action: { label: SETUP_STEP_COPY.hours.action, href: '/calendar' },
           };
     case 'google':
       return {
         key,
-        title: 'Connect Google Calendar',
-        action: { label: 'Connect', href: '/integrations' },
+        title: SETUP_STEP_COPY.google.title,
+        action: { label: SETUP_STEP_COPY.google.action, href: '/integrations' },
       };
     case 'share':
-      return { key, title: 'Share your profile', action: { label: 'Copy link', copy: true } };
+      return {
+        key,
+        title: SETUP_STEP_COPY.share.title,
+        action: { label: SETUP_STEP_COPY.share.action, copy: true },
+      };
   }
 }
 
@@ -261,7 +268,7 @@ function ratingTrend(
 ): KpiTrend | undefined {
   const n = current.reviewCount;
   if (n <= 0) return undefined;
-  const reviews = `${n} ${n === 1 ? 'review' : 'reviews'}`;
+  const reviews = plural(n, 'review');
   if (current.averageRating == null || previous.averageRating == null) {
     // Keep the period, like every other trend line, so "1 review this quarter"
     // doesn't read as a lifetime total under the all-time rating.
@@ -396,7 +403,7 @@ export function useMentorDashboard(
       calendarConnected: !!calendar.data,
       shared,
       firstName: member.firstName,
-      fullName: [p.names.first, p.names.last].filter(Boolean).join(' '),
+      fullName: fullName(p.names.first, p.names.last),
       profileHref: p.mentor.profileHref,
       origin: typeof window !== 'undefined' ? window.location.origin : '',
     });

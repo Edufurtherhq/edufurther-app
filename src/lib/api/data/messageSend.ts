@@ -86,7 +86,7 @@ function isFirst(withId: string): boolean {
 }
 
 /** Their first name, as this tab last read the chat or the list. */
-function firstNameOf(withId: string): string | null {
+function cachedFirstName(withId: string): string | null {
   if (!ctx) return null;
   const person =
     cachedThread(withId)?.person ??
@@ -122,7 +122,7 @@ async function post(item: OutboxItem): Promise<boolean> {
     // A message sent: the one-time notifications ask may follow (lib/utils/push).
     notePushMoment('message');
     // A chat's first message: the install nudge may follow (lib/pwa/installPrompt).
-    if (first) noteInstallMoment({ trigger: 'message', name: firstNameOf(item.to) });
+    if (first) noteInstallMoment({ trigger: 'message', name: cachedFirstName(item.to) });
     return true;
   } catch (e) {
     // No response at all while offline: wait for the connection, don't fail.

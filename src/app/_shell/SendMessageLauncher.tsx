@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useAttachedFile } from '@/lib/api/data/attachedFile';
+import { isProblem } from '@/lib/api/data/errors';
 import { isFileExpired, messageViewerFile } from '@/lib/utils/files';
 import { useChatStatus } from '@/lib/api/data/messages';
 import { outboxItem, useOutbox, useSendMessage } from '@/lib/api/data/messageSend';
@@ -85,7 +86,7 @@ function Open({ to, onClose }: { to: MessageRecipient; onClose: () => void }) {
   }
   const failure = !shownFailed
     ? null
-    : pending?.problem?.endsWith('/problems/not-connected')
+    : isProblem(pending?.problem, 'not-connected')
       ? C.notConnected(to.firstName)
       : C.failed;
 

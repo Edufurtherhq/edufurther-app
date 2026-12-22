@@ -3,7 +3,7 @@
 import { useId, type Ref } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { StateCard } from '@/components/molecules/StateCard/StateCard';
 import { MENTOR_EXPERTISE_COPY as C } from '@/lib/copy/mentorSettings';
 import { cx } from '@/lib/utils/cx';
 import styles from './MentorExpertise.module.css';
@@ -47,16 +47,16 @@ export function TopicsCard({ topics, onEdit, editRef }: TopicsCardProps) {
       />
       {empty ? (
         <div className={styles.topicsEmpty}>
-          <EmptyState
+          <StateCard
             illustration="search-results"
-            size={120}
-            headingLevel={3}
             title={C.topicsEmptyTitle}
-            description={C.topicsEmptyBody}
+            body={C.topicsEmptyBody}
+            actions={
+              <Button ref={editRef} variant="primary" size="medium" onClick={onEdit}>
+                {C.chooseTopics}
+              </Button>
+            }
           />
-          <Button ref={editRef} variant="primary" size="medium" onClick={onEdit}>
-            {C.chooseTopics}
-          </Button>
         </div>
       ) : (
         <ul className={styles.topics}>

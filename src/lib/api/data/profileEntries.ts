@@ -10,7 +10,7 @@ import { generalCopy, ItemSaveError } from './profileItems';
 
 const removeCopy = (e: unknown) =>
   /offline/.test(generalCopy(e))
-    ? 'You’re offline. Try deleting it again when you’re connected.'
+    ? 'You’re offline. Try deleting it again when you’re back online.'
     : 'We couldn’t delete it. Try again.';
 
 type AwardSave =

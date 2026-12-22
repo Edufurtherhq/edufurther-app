@@ -55,8 +55,10 @@ import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { supportMailto } from '@/lib/utils/mailto';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useOnline } from '@/lib/utils/useOnline';
+import { SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
-import { zoneLabel } from '@/lib/utils/timezones';
+import { isRenderableZone, zoneLabel } from '@/lib/utils/timezones';
 import { lockedPageGate, memberGate, type MemberGateCopy } from '@/app/_shell/MentorGate';
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { useCalendarReconnect } from '@/app/_shell/useCalendarReconnect';
@@ -182,7 +184,7 @@ export function CalendarScreen() {
           kind: 'failed',
           message:
             failure.kind === 'offline'
-              ? 'You’re offline, so we couldn’t save. Your changes are still here. Save again when you reconnect.'
+              ? 'You’re offline, so we couldn’t save. Your changes are still here. Save again when you’re back online.'
               : failure.partial
                 ? failure.message
                 : 'We couldn’t save your hours. Your changes are still here. Try again.',
@@ -391,28 +393,27 @@ export function CalendarScreen() {
     (!online && isMentor && loading && !ready)
   )
     panel = (
-      <Panel
-        title="We couldn’t load your calendar"
-        body={
-          !online
-            ? 'You’re offline. Your hours will load when you reconnect.'
-            : 'Something went wrong on our side. Try again in a moment.'
-        }
-      >
-        <Button
-          size="large"
-          busy={viewer.kind === 'error' && viewer.retrying}
-          onClick={() => {
+      <section className={styles.panel}>
+        <LoadError
+          illustration="calendar-grey"
+          headingLevel={2}
+          title="We couldn’t load your calendar"
+          body={
+            !online
+              ? 'You’re offline. Your hours will load when you’re back online.'
+              : SERVER_FAILED
+          }
+          retryLabel="Try again"
+          retrying={viewer.kind === 'error' && viewer.retrying}
+          onRetry={() => {
             if (viewer.kind === 'error') return viewer.retry();
             weekly.retry();
             defaults.retry();
             status.retry();
             own.retry();
           }}
-        >
-          Try again
-        </Button>
-      </Panel>
+        />
+      </section>
     );
 
   // The setup lock after the shared states (guest, a failed /me), before this
@@ -610,27 +611,22 @@ export function CalendarScreen() {
                   onMonthChange={setShownMonth}
                 />
                 {(booked.error || blocked.error) && (
-                  <div role="alert" className={styles.partial}>
-                    <Icon name="error" size={16} className={styles.partialIcon} />
-                    <span className={styles.partialMsg}>
-                      {booked.error && blocked.error
+                  <LoadError
+                    compact
+                    title={
+                      booked.error && blocked.error
                         ? 'We couldn’t load your booked sessions or blocked dates.'
                         : booked.error
                           ? 'We couldn’t load your booked sessions.'
-                          : 'We couldn’t load your blocked dates.'}
-                    </span>
-                    <Button
-                      ref={partialRetry}
-                      variant="text"
-                      size="small"
-                      onClick={() => {
-                        if (booked.error) booked.retry();
-                        if (blocked.error) blocked.retry();
-                      }}
-                    >
-                      Try again
-                    </Button>
-                  </div>
+                          : 'We couldn’t load your blocked dates.'
+                    }
+                    retryLabel="Try again"
+                    retryRef={partialRetry}
+                    onRetry={() => {
+                      if (booked.error) booked.retry();
+                      if (blocked.error) blocked.retry();
+                    }}
+                  />
                 )}
                 {/* While blocked days can't load, the panel would say there are none. */}
                 {!blocked.error && blocked.data && (
@@ -831,7 +827,7 @@ export function CalendarScreen() {
   );
 }
 
-/** Load failed / Guest: the grey calendar, the message and one action. */
+/** Guest: the grey calendar, the message and one action (a failed load is LoadError). */
 function Panel({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <section className={styles.panel}>
@@ -843,12 +839,6 @@ function Panel({ title, body, children }: { title: string; body: string; childre
 
 /** Today in the account's zone; a zone the browser can't read falls back to the hours' zone. */
 function safeToday(zone: string | undefined, fallback: string): string {
-  if (zone) {
-    try {
-      return todayIn(zone);
-    } catch {
-      // A legacy or unknown zone name: RangeError from Intl.
-    }
-  }
-  return todayIn(fallback);
+  // A legacy or unknown zone name would throw a RangeError from Intl.
+  return todayIn(zone && isRenderableZone(zone) ? zone : fallback);
 }

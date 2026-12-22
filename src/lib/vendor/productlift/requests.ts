@@ -37,7 +37,7 @@ import {
   getFeatureRequests,
   requestForRole,
   requestTypeTags,
-  shortName,
+  memberShortName,
 } from './help';
 import { asMember, memberKey, type Member } from './member';
 import { memberText, textToHtml, toPlainText } from './sanitize';
@@ -190,7 +190,7 @@ export async function addComment(
     await recordCommentCount(requestKey, (n) => (n === undefined ? undefined : n + 1));
   return {
     id: c?.id ?? `new-${Date.now()}`,
-    author: shortName(c?.authorName || (await member.name()) || ''),
+    author: memberShortName(c?.authorName || (await member.name()) || ''),
     team: false,
     body: c ? toPlainText(c.comment) || text : text,
     createdAt: c?.createdAt ?? new Date().toISOString(),

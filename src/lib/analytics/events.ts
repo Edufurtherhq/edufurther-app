@@ -116,6 +116,8 @@ export type AnalyticsEvents = {
   // Sessions: are no-shows caused by the product?
   session_join_clicked: { session_id: string; minutes_from_start: number };
   session_join_failed: { session_id: string };
+  /** Move to Google Meet followed, the call not opening for someone (decision 392). Never the Meet link. */
+  session_move_to_meet: { session_id: string };
   /** The call page (ADR 0016): Daily let them in. */
   session_call_joined: { session_id: string };
   /** The call page: why the call didn't start, by our reason code, never Daily's text. */

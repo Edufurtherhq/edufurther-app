@@ -11,6 +11,7 @@ import type { OwnSessionType } from '@/types/sessionType';
 import { CopyLinkButton } from '../CopyLinkButton/CopyLinkButton';
 import { RowMenu } from '../RowMenu/RowMenu';
 import styles from './SessionTypeRow.module.css';
+import { plural } from '@/lib/copy/common';
 
 type SessionTypeRowProps = {
   type: OwnSessionType;
@@ -107,9 +108,7 @@ export function SessionTypeRow({
     { icon: 'schedule' as const, label: `${t.durationMin} min` },
     // Every session is free in v1 (design `meta`, handoff E5).
     { icon: 'payments' as const, label: DETAILS_COPY.free },
-    ...(qn === null
-      ? []
-      : [{ icon: 'quiz' as const, label: `${qn} question${qn === 1 ? '' : 's'}` }]),
+    ...(qn === null ? [] : [{ icon: 'quiz' as const, label: plural(qn, 'question') }]),
     { icon: 'sell' as const, ...topics },
   ];
   return (

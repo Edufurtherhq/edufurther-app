@@ -4,6 +4,7 @@ import { SupportLine } from '@/components/molecules/SupportLine/SupportLine';
 import { SUPPORT_FOOTER_COPY } from '@/lib/copy/session';
 import { supportMailto } from '@/lib/utils/mailto';
 import styles from './SessionJoinScreen.module.css';
+import { SERVER_FAILED } from '@/lib/copy/common';
 
 /** "Having a problem? Contact support": the card's last row, on the session and on a failed load. */
 export function SupportRow({ href }: { href: string }) {
@@ -46,7 +47,7 @@ export function SessionLoadError({ status, onRetry }: { status?: number; onRetry
           <EmptyState
             illustration="calendar-grey"
             title="We couldn’t load this session"
-            description="Something went wrong on our side. Try again in a moment."
+            description={SERVER_FAILED}
             actions={
               <Button size="large" onClick={onRetry}>
                 Try again

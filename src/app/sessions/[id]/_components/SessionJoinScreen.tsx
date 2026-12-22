@@ -40,6 +40,7 @@ import {
   PREP_COPY,
   sessionSupportRequest,
   SUPPORT_FOOTER_COPY,
+  TROUBLE_COPY,
 } from '@/lib/copy/session';
 import { DELETED_NAME } from '@/lib/api/data/bookings';
 import { supportHref } from '@/lib/utils/mailto';
@@ -51,9 +52,8 @@ import { useBookingAnswers } from '@/lib/api/data/sessionAnswers';
 import { useSessionRoom } from '@/lib/api/data/sessionRoom';
 import { useViewer } from '@/lib/api/data/viewer';
 import { canCancel } from '@/lib/utils/bookings';
-import { dayLabel, viewerZone } from '@/lib/utils/format';
+import { dayLabel, minutesBetween, viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
-import { presenceOf } from '@/lib/utils/presence';
 import {
   ENTER_PARAM,
   FROM_CALL,
@@ -68,7 +68,7 @@ import { useNow } from '@/lib/utils/useNow';
 import { useOnline } from '@/lib/utils/useOnline';
 import { PHONE_QUERY, useMediaQuery } from '@/lib/utils/useMediaQuery';
 import type { CalendarEvent } from '@/lib/utils/calendarLinks';
-import type { AnswerFile } from '@/types/booking';
+import type { AnswerFile, SessionRoom } from '@/types/booking';
 import {
   answersSub,
   answersTitle,
@@ -82,11 +82,15 @@ import {
   lobbyTitle,
   lobbyWhen,
   PHASE_ANNOUNCEMENT,
+  standingOf,
+  type Trouble,
 } from './lobbyModel';
 import { track } from '@/lib/analytics/track';
 import { canHandOffToSafari } from '@/lib/utils/standalone';
-import { clearNolinks, nolinkCount, recordNolink } from './nolinkCount';
+import { clearEntries, entryCount, recordEntry } from './entryCount';
+import { useEntryTrouble } from './useEntryTrouble';
 import { useJoinBounce } from './useJoinBounce';
+import { useTabTitle } from '@/lib/utils/useTabTitle';
 import styles from './SessionJoinScreen.module.css';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
 
@@ -127,7 +131,30 @@ function enterProblemText(
       return NOT_OPEN;
     case 'failed':
       return 'We couldn’t join you. Try again in a moment.';
+    // The move to Google Meet (decision 392): nothing changed on the server.
+    case 'nomove':
+    case 'movefailed':
+    case 'nomeet':
+    case 'moveunknown':
+      return TROUBLE_COPY.refused[problem];
   }
+}
+
+/** `text` without the sentences `heard` already holds. */
+export const unsaid = (text: string, heard: string) =>
+  text
+    .split(/(?<=\.)\s+/)
+    .filter((s) => !heard.includes(s))
+    .join(' ');
+
+/** Said when getting in changes (decision 392): the card's words, or the other's and the move's. */
+function spokenTrouble(trouble: Trouble, room: SessionRoom): string | null {
+  const T = TROUBLE_COPY;
+  const first = room.booking.other.firstName;
+  if (trouble === 'mine') return `${T.mine.title}. ${T.mine.body}`;
+  if (trouble === 'mineAgain') return `${T.mineAgain.title}. ${T.mineAgain.body(first)}`;
+  if (trouble === 'other') return `${T.card.title(first)}.`;
+  return trouble === 'moved' ? `${T.moved.callTitle}.` : null;
 }
 
 /**
@@ -135,7 +162,7 @@ function enterProblemText(
  * late is negative (backend decision, 10 Nov: its card reads "minutes before").
  */
 export const minutesBeforeStart = (startsAt: string, now = Date.now()) =>
-  Math.round((Date.parse(startsAt) - now) / 60_000);
+  Math.round(minutesBetween(now, startsAt));
 
 /** `/sessions/{id}` — Session Join.dc.html, `layout=lobby`. */
 export function SessionJoinScreen({ id }: { id: string }) {
@@ -183,6 +210,9 @@ export function SessionJoinScreen({ id }: { id: string }) {
   const isNowFinal = !!phase && isFinal(phase) && !doorOpen;
   if (isNowFinal !== final) setFinal(isNowFinal);
   const live = phase && isDrawnPhase(phase) ? phase : null;
+  // The call not opening, for either of them, and the move to Google Meet (decision 392).
+  const tr = useEntryTrouble({ id, room: data, phase: live });
+  useTabTitle(null, tr.trouble === 'moved' ? TROUBLE_COPY.moved.tabPrefix : '');
 
   // Everything this page does not draw belongs to Bookings, which already
   // shows it (pending, cancelled, …). Replace, so Back does not bounce here.
@@ -196,7 +226,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
   // Over: no Join left to count "no way in" for.
   const ended = live === 'settling' || (!!live && isSettled(live));
   useEffect(() => {
-    if (ended) clearNolinks(id);
+    if (ended) clearEntries(id);
   }, [ended, id]);
   const answers = useBookingAnswers(data ? id : null, userId ?? '', preparing);
 
@@ -268,7 +298,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
     // "No way in" seen before for this session, in any tab (each lands in a
     // new one): the second time sends them to support (owner, 12 Dec 2026).
     // Read here; counted in the effect below, once per return.
-    const again = entered === 'nolink' && nolinkCount(id) > 0;
+    const again = entered === 'nolink' && entryCount('nolink', id) > 0;
     const text = again
       ? JOIN_PROBLEM_COPY.nolinkAgain
       : enterProblemText(entered, data.booking, timeZone);
@@ -290,7 +320,9 @@ export function SessionJoinScreen({ id }: { id: string }) {
       const lead = JOIN_PROBLEM_COPY.stillStuck;
       setProblem({ text, at: lobbyAt, ...(again ? { support: { lead } } : {}) });
       const spoken = again ? `${text} ${lead} ${SUPPORT_FOOTER_COPY.link}.` : text;
-      setSaid((last) => ({ text: spoken, id: (last?.id ?? 0) + 1 }));
+      // Less what the trouble card says too ("The call didn’t open"), so no sentence is heard twice.
+      const fresh = unsaid(spoken, (data && spokenTrouble(tr.trouble, data)) ?? '');
+      setSaid((last) => ({ text: fresh, id: (last?.id ?? 0) + 1 }));
     } else {
       setProblem(null);
     }
@@ -305,7 +337,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
     else if (failedSent.current !== heard) {
       failedSent.current = heard;
       track('session_join_failed', { session_id: id });
-      if (heard === 'nolink') recordNolink(id);
+      if (heard === 'nolink') recordEntry('nolink', id);
     }
   }, [heard, id]);
   // Not while leaving for Bookings: that replace drops the parameter too, and
@@ -335,11 +367,13 @@ export function SessionJoinScreen({ id }: { id: string }) {
     live &&
     showsLivePresence(live) &&
     data &&
-    presenceOf(data.booking.other, data.booking.provider) !== 'none'
+    // Once moved, only a press made on Google Meet counts (decision 392).
+    ['here', 'joined'].includes(standingOf(data.booking.other, data))
   );
-  const [seen, setSeen] = useState({ live, otherJoined });
-  if (seen.live !== live || seen.otherJoined !== otherJoined) {
-    setSeen({ live, otherJoined });
+  const trouble = tr.trouble;
+  const [seen, setSeen] = useState({ live, otherJoined, trouble });
+  if (seen.live !== live || seen.otherJoined !== otherJoined || seen.trouble !== trouble) {
+    setSeen({ live, otherJoined, trouble });
     // The first reading is the baseline: what was already true when the page
     // opened is on screen, not news.
     const changed = !!seen.live;
@@ -355,10 +389,16 @@ export function SessionJoinScreen({ id }: { id: string }) {
     // (the session ending) is not a departure.
     const left =
       changed && !otherJoined && seen.otherJoined && !!live && showsLivePresence(live) && data;
+    // Less what a bounce on screen already said, so no sentence is heard twice.
+    const troubleText =
+      changed && trouble !== seen.trouble && data
+        ? unsaid(spokenTrouble(trouble, data) ?? '', problem?.text ?? '')
+        : null;
     const text = [
       phaseText,
       arrived ? `${data.booking.other.firstName} joined.` : null,
       left ? `${data.booking.other.firstName} left the call.` : null,
+      troubleText,
     ]
       .filter(Boolean)
       .join(' ');
@@ -435,6 +475,10 @@ export function SessionJoinScreen({ id }: { id: string }) {
       // Only rendered once the session has loaded, which is in the browser.
       pageUrl: new URL(`/sessions/${encodeURIComponent(id)}`, window.location.origin).toString(),
       onCancel: canCancel(b, now) ? () => cancelMove.open(b) : undefined,
+      trouble: tr.trouble,
+      move: tr.move,
+      onTry: tr.onTry,
+      movedWho: tr.movedWho,
     });
     calendar = lobby.calendar;
     // What was **answered**, not how many questions were asked (backend
@@ -617,6 +661,7 @@ export function SessionJoinScreen({ id }: { id: string }) {
         />
       )}
       {rr.dialogs}
+      {tr.dialog}
       {cancelMove.isOpen && data && (
         <ConfirmActionDialog
           move={cancelMove.move}

@@ -1,12 +1,11 @@
 'use client';
 
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import Link from 'next/link';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { CoverPicker } from '@/components/molecules/CoverPicker/CoverPicker';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
@@ -72,7 +71,7 @@ const gapsOf = (v: MentorProfileValues, saved: MentorProfileValues): MentorProfi
  */
 export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
   function MentorProfilePanel({ userId }, ref) {
-    const { status, values, profile, handle, version, retry } = useMentorSettings(userId);
+    const { status, values, profile, handle, version, retry, retrying } = useMentorSettings(userId);
     const saving = useSaveMentorProfile(userId);
     const avatar = useAvatarUpload(handle ?? '', handle ? userId : null);
     const coverEdit = useCoverEdit(handle ?? '', handle ? userId : null);
@@ -176,14 +175,13 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
     // Error before content: a failed first load says so, with Try again.
     if (status === 'error')
       return (
-        <EmptyState
-          illustration="forms"
+        <LoadError
+          headingLevel={2}
           title={C.loadError}
-          actions={
-            <Button variant="secondary-outlined" size="large" onClick={retry}>
-              {C.retry}
-            </Button>
-          }
+          body={null}
+          retryLabel={C.retry}
+          onRetry={retry}
+          retrying={retrying}
         />
       );
     if (status === 'loading' || !profile || !draft || !base) return <MentorProfileSkeleton />;
@@ -212,9 +210,7 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
       return hit ? [{ id: hit.id, label: hit.label }] : [];
     });
     // The draft name, so the circle follows typing; the one initials rule (lib/utils/person).
-    const [firstName = '', ...rest] = draft.name.trim().split(/\s+/);
-    const initial =
-      personInitials(firstName, rest.at(-1), profile.mentor.name) || profile.mentor.initials;
+    const initial = nameInitials(draft.name, profile.mentor.name) || profile.mentor.initials;
 
     return (
       <>

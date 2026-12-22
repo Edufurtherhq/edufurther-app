@@ -6,9 +6,11 @@ import type { components } from '@/lib/api/generated/schema';
 import { runsOf } from '@/lib/utils/calendar';
 import { addDays, dayKey } from '@/lib/utils/slots';
 import type { AppError, Remote } from '@/types/mentor';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
+import { refreshBookability } from './sessionTypes';
 
 type SessionRead = components['schemas']['SessionRead'];
 type ExceptionRead = components['schemas']['AvailabilityExceptionRead'];
@@ -78,12 +80,7 @@ export function useBookedDays(
     () => query.data?.map((s) => ({ day: dayKey(s.startsAt, timeZone), mentee: s.mentee })) ?? null,
     [query.data, timeZone],
   );
-  return {
-    data: days,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return { ...toRemote(query, userId !== null), data: days };
 }
 
 /**
@@ -118,12 +115,7 @@ export function useBlockedDays(userId: string | null): Remote<Blocked> {
     },
     staleTime: 60 * 1000,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
 
 /** The block rows that cover whole days (the ones the month view and the modal own). */
@@ -226,8 +218,7 @@ export function useSaveBlockedDays(userId: string | null) {
     // Resolves once the days are read back, so the page shows what was saved.
     onSettled: async () => {
       // Slots, the profile's "Book {next open time}", cards' "Free {day}".
-      void qc.invalidateQueries({ queryKey: ['booking'] });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
+      void refreshBookability(qc);
       await qc.invalidateQueries({ queryKey: keys.calendar.blocked(userId ?? 'none') });
     },
   });
@@ -245,7 +236,7 @@ export function blockError(none: boolean): AppError {
   return {
     kind: offline ? 'offline' : 'server',
     message: offline
-      ? 'You’re offline, so we couldn’t save your dates. Try again when you reconnect.'
+      ? 'You’re offline, so we couldn’t save your dates. Try again when you’re back online.'
       : none
         ? 'We couldn’t save your blocked dates. Try again.'
         : 'Some of your dates didn’t save. Check them, then try again.',

@@ -15,6 +15,7 @@ import {
 } from '@/lib/api/data/adminThankYou';
 import { THANK_YOU_REVIEW as C } from '@/lib/copy/adminThankYou';
 import styles from './ReviewDialog.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** The clip on its way (its token, then the player's code), named for a screen reader. */
 function ClipLoading() {
@@ -194,9 +195,9 @@ export function ReviewDialog({
           </FormField>
         )}
         {/* Always in the page, filled on failure, so it is read out. */}
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
+        <div role="alert" className={styles.alert}>
+          {error && <FieldError live={false}>{error}</FieldError>}
+        </div>
         {actions.length > 0 && <div className={styles.actions}>{actions}</div>}
       </div>
     </ModalShell>

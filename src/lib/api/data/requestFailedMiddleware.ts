@@ -1,6 +1,7 @@
 import type { Middleware } from 'openapi-fetch';
 import { track } from '@/lib/analytics/track';
 import { routeTemplate } from '@/lib/analytics/route';
+import { problemSlug } from '@/lib/utils/problem';
 
 /**
  * `request_failed` (PRD 30, error rate by screen): every failed call the
@@ -49,14 +50,10 @@ export function resetRequestFailedForTests(): void {
   lastSent.clear();
 }
 
-type Problem = { type?: unknown };
-
 /** The problem `type`'s last segment, or `http_<status>` when there is none. */
 async function kindOf(response: Response): Promise<string> {
   try {
-    const body = (await response.clone().json()) as Problem | null;
-    const type = body && typeof body === 'object' ? body.type : undefined;
-    const slug = typeof type === 'string' ? type.split('/').filter(Boolean).pop() : undefined;
+    const slug = problemSlug(await response.clone().json());
     if (slug && SLUG.test(slug)) return slug;
   } catch {
     // Not JSON (a proxy's HTML page, an empty body): the status says enough.

@@ -10,6 +10,7 @@ import { isPreviewing } from './previewStore';
 import { patchViewer } from './viewer';
 import { useSetPrimaryRole } from './roleHooks';
 import { mentorStageOf } from '@/lib/utils/access';
+import { fullName as nameOf } from '@/lib/utils/person';
 
 type UserRead = components['schemas']['UserRead'];
 
@@ -42,8 +43,7 @@ export function toMentorApplication(me: UserRead): MentorApplication {
   const p = me.mentor_profile;
   if (!p) return { stage: 'none' };
   const firstName = me.first_name?.trim() || me.email.split('@')[0] || '';
-  const fullName =
-    [me.first_name?.trim(), me.last_name?.trim()].filter(Boolean).join(' ') || firstName;
+  const fullName = nameOf(me.first_name, me.last_name) || firstName;
   const person = { firstName, fullName, email: me.email };
   // The stage rule is shared with the viewer and the setup lock (lib/utils/access).
   const stage = mentorStageOf(p);

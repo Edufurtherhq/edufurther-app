@@ -216,6 +216,34 @@ describe('PreviewRoot: the bar', () => {
     expect(await screen.findAllByRole('option')).toHaveLength(2);
   });
 
+  it('a failed background refetch keeps the loaded users, with no error state', async () => {
+    answerUsers();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PreviewRoot>
+          <p>The page</p>
+        </PreviewRoot>
+      </QueryClientProvider>,
+    );
+    act(() => previewStore.open());
+    expect(await screen.findAllByRole('option')).toHaveLength(2);
+    h.GET.mockResolvedValue({
+      data: undefined,
+      error: {},
+      response: new Response(null, { status: 403 }),
+    });
+    await act(() => client.refetchQueries({ queryKey: ['admin'] }));
+    expect(
+      client
+        .getQueryCache()
+        .getAll()
+        .some((q) => q.state.status === 'error'),
+    ).toBe(true);
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    expect(screen.queryByText('We couldn’t load users.')).toBeNull();
+  });
+
   it('Escape closes the picker and puts focus back on its button', async () => {
     answerUsers();
     startAmara();

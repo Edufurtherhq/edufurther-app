@@ -1,3 +1,6 @@
+import { CHECK_CONNECTION, plural } from './common';
+import { LADDER_COPY } from './creditLadder';
+
 /**
  * Mentee Home's new-mentee words (Mentee Dashboard v2.dc.html, newHome
  * nextStep; PRD "Mentee Home", founder changes of 25 Oct). Reviewed with
@@ -18,7 +21,7 @@ export const withLine = (confirmed: boolean, first: string, when: string) =>
 export const INVITE_COPY = {
   // Decision 370 (owner 2026-11-25): each step adds 1 credit a month, up to 3,
   // in the credits card's words.
-  title: 'Earn up to 3 credits a month',
+  title: LADDER_COPY.title,
   body: 'Invite a friend who’s on this journey with you. Once they finish their profile, you get 1 more credit a month, up to 3.',
   friendJoined:
     'Your friend joined, so you get 1 more credit a month. Attend your first session to get another.',
@@ -37,7 +40,7 @@ export const NEXT_STEP = {
     action: 'Complete profile',
   },
   ready: {
-    kicker: (n: number) => `${n} ${n === 1 ? 'credit' : 'credits'} ready`,
+    kicker: (n: number) => `${plural(n, 'credit')} ready`,
     title: 'Book your first session',
     body: (goal: string | null) =>
       goal
@@ -112,6 +115,6 @@ export const MENTORS_FOR_GOAL = 'Mentors for your goal';
  */
 export const HOME_RESOLVE_COPY = {
   errorTitle: 'We couldn’t open your home',
-  errorBody: 'Check your connection and try again.',
+  errorBody: CHECK_CONNECTION,
   retry: 'Try again',
 } as const;

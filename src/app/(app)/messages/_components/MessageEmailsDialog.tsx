@@ -8,6 +8,8 @@ import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { useMessageSettings, useSaveMessageSettings } from '@/lib/api/data/messages';
 import { SETTINGS_COPY } from '@/lib/copy/messages';
 import styles from './MessageEmailsDialog.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /**
  * Message emails (Messages.dc.html `modalPrefs`; PRD "Message emails"): one
@@ -57,18 +59,14 @@ export function MessageEmailsDialog({ onDone }: { onDone: (toast: string | null)
           }}
         />
         {settings.error && !settings.data && (
-          <p className={styles.error} role="alert">
-            {SETTINGS_COPY.loadError}{' '}
-            <Button variant="text" size="small" onClick={settings.retry}>
-              {SETTINGS_COPY.tryAgain}
-            </Button>
-          </p>
+          <LoadError
+            compact
+            title={SETTINGS_COPY.loadError}
+            retryLabel={SETTINGS_COPY.tryAgain}
+            onRetry={settings.retry}
+          />
         )}
-        {save.isError && (
-          <p className={styles.error} role="alert">
-            {SETTINGS_COPY.saveError}
-          </p>
-        )}
+        {save.isError && <FieldError>{SETTINGS_COPY.saveError}</FieldError>}
         <div className={styles.note}>
           <Icon name="schedule" size={18} className={styles.noteIcon} />
           <span>{SETTINGS_COPY.sessionNote}</span>

@@ -31,7 +31,8 @@ import {
 } from '@/lib/utils/sessionTypeDraft';
 import { useLatest } from '@/lib/utils/useLatest';
 import { keyForAttempt } from './attempt';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -166,12 +167,7 @@ export function useOwnSessionTypes(enabled: boolean): Remote<OwnSessionType[]> {
     },
     staleTime: 30 * 1000,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && enabled,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**
@@ -207,15 +203,22 @@ function settleRowWrite(qc: QueryClient) {
   setTimeout(() => {
     settling.delete(qc);
     if (qc.isMutating({ mutationKey: ROW_WRITE }) > 0) return;
-    refreshAfterRowWrite(qc);
+    void refreshBookability(qc);
   }, 0);
 }
-/** Everything a row write can change: the lists, and what mentees see and book. */
-function refreshAfterRowWrite(qc: QueryClient) {
-  void qc.invalidateQueries({ queryKey: keys.sessionTypes.all });
-  // What mentees can book, and the featured type: Explore cards and the profile.
-  void qc.invalidateQueries({ queryKey: keys.mentors.all });
-  void qc.invalidateQueries({ queryKey: ['booking'] });
+/**
+ * Everything a change to what a mentor offers can move: the own lists, what
+ * mentees see (Explore cards, the profile, the featured type) and what they
+ * can book (the modal's types and slots). The one refresh for every write that
+ * changes bookability: session types, defaults, hours, blocked days, status.
+ * Resolves once all three have refetched.
+ */
+export function refreshBookability(qc: QueryClient) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: keys.sessionTypes.all }),
+    qc.invalidateQueries({ queryKey: keys.mentors.all }),
+    qc.invalidateQueries({ queryKey: keys.booking.all }),
+  ]);
 }
 /** Restores in flight, by row, so each "Keep it" waits on its own. */
 const RESTORE = [...ROW_WRITE, 'restore'] as const;
@@ -242,7 +245,7 @@ export function refreshLimitsOnRefusal(
   qc: QueryClient,
   error: { status?: number; limitReached?: true },
 ) {
-  if (error.status === 422) void qc.invalidateQueries({ queryKey: ['mentorDefaults'] });
+  if (error.status === 422) void qc.invalidateQueries({ queryKey: keys.mentorDefaultsAll });
   if (error.limitReached) {
     void qc.invalidateQueries({ queryKey: keys.viewer.all });
     void qc.invalidateQueries({ queryKey: keys.sessionTypes.all });
@@ -495,10 +498,12 @@ export function createError(
     return { ...e, fields, message: 'Some details need another look.' };
   }
   if (error instanceof ApiError && error.status === 409) {
+    // An Idempotency-Key still in flight: the spec names no problem slug for it
+    // (a plain 409), so this stays a loose match on the type until it does.
     if (error.type?.includes('idempot'))
       return { ...e, fields, message: 'Still publishing. Give it a moment, then try again.' };
     // Past the limit (backend PR 3): the `limit` member names it.
-    if (error.type?.endsWith('/problems/session-type-limit-reached')) {
+    if (isProblem(error, 'session-type-limit-reached')) {
       const limit = (body as { limit?: unknown } | null)?.limit;
       return {
         ...e,
@@ -582,11 +587,7 @@ export function useCreateSessionType() {
     },
     // Settled, not only succeeded: a create the server kept but whose reply was
     // lost still refreshes the list and its counts (review of #147).
-    onSettled: () => {
-      void qc.invalidateQueries({ queryKey: keys.sessionTypes.all });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
-      void qc.invalidateQueries({ queryKey: ['booking'] });
-    },
+    onSettled: () => void refreshBookability(qc),
   });
   return {
     create: mutation.mutate,
@@ -602,12 +603,15 @@ export function useRetryWindows() {
   const mutation = useMutation<WindowBody[], AppError, { id: string; windows: WindowBody[] }>({
     mutationFn: ({ id, windows }) => postWindows(id, windows),
     // The list too: saved windows make the type book there (`uses_own_windows`),
-    // which moves the Calendar hours minimum (#146).
-    onSettled: () =>
-      Promise.all([
-        qc.invalidateQueries({ queryKey: ['booking'] }),
+    // which moves the Calendar hours minimum (#146). The button waits only on
+    // those two, as before; the cards ("Free {day}") refresh without holding it.
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.mentors.all });
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: keys.booking.all }),
         qc.invalidateQueries({ queryKey: keys.sessionTypes.all }),
-      ]),
+      ]);
+    },
   });
   return { retry: mutation.mutateAsync, isPending: mutation.isPending };
 }
@@ -704,9 +708,7 @@ export function useSaveMentorDefaults(userId: string | null) {
       }));
       // Everything that follows the defaults: slots, the own list's lengths
       // ("Use my defaults" types), the profile's Sessions tab (review of #60).
-      void qc.invalidateQueries({ queryKey: ['booking'] });
-      void qc.invalidateQueries({ queryKey: keys.sessionTypes.all });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
+      void refreshBookability(qc);
     },
   });
   return {
@@ -724,7 +726,7 @@ function saveError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline. Your preferences didn’t save. Try again when you reconnect.'
+        ? 'You’re offline. Your preferences didn’t save. Try again when you’re back online.'
         : 'Your preferences didn’t save. Try again in a moment.',
   };
 }

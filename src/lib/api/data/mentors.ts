@@ -1,21 +1,24 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { MENTOR_NAME_FALLBACK } from '@/lib/copy/people';
 import { coverKey } from '@/lib/utils/cover';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
-import type { AppError, FeaturedMentor, Mentor, NextAvailableState, Topic } from '@/types/mentor';
+import { clampFocus, firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
+import type {
+  AppError,
+  FeaturedMentor,
+  LoadMoreState,
+  Mentor,
+  NextAvailableState,
+  Topic,
+} from '@/types/mentor';
 import { api } from './http';
 import { ApiError, normaliseError } from './errors';
 import { keys, type MentorFilters } from './keys';
-import { isStaleCursor } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import { deriveLabel } from './labels';
 import { sessionKey, useSession } from './session';
 
@@ -76,17 +79,52 @@ export function joinPages(pages: Mentor[][]): Mentor[] {
   return out;
 }
 
-export function toMentor(r: MentorSummaryRead): Mentor {
+/** What a mentor card reads: a summary row, or the public profile (`toMentorProfile`). */
+export type MentorCardRead = Pick<
+  MentorSummaryRead,
+  | 'id'
+  | 'slug'
+  | 'first_name'
+  | 'last_name'
+  | 'avatar_url'
+  | 'avatar_focus'
+  | 'cover_color'
+  | 'completed_sessions'
+  | 'offerings'
+  | 'taking_bookings'
+  | 'next_available_at'
+  | 'next_available_state'
+  | 'origin_country'
+  | 'primary_study_country'
+>;
+
+/**
+ * The card fields a summary row carries at the top level and the profile
+ * reads elsewhere (its latest education, its review summary).
+ */
+export type MentorCardExtras = Partial<
+  Pick<
+    MentorSummaryRead,
+    'degree' | 'study_course' | 'institution' | 'review_count' | 'session_value'
+  >
+>;
+
+/**
+ * One Mentor card mapper for every screen. One argument, so `.map(toMentor)`
+ * stays safe: the profile spreads its latest education and review summary in.
+ */
+export function toMentor(r: MentorCardRead & MentorCardExtras): Mentor {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ') || 'EduFurther mentor';
+  const name = fullName(first, last) || MENTOR_NAME_FALLBACK;
   const degreeLine = [r.degree, r.study_course].filter(Boolean).join(', ') || null;
   const rating = r.session_value ?? null;
+  const reviewCount = r.review_count ?? 0;
   return {
     id: r.id,
     profileHref: mentorProfilePath(r),
     name,
-    firstName: first || name.split(' ')[0] || name,
+    firstName: first || firstNameOf(name) || name,
     initials: personInitials(first, last, name),
     photoUrl: r.avatar_url ?? null,
     photoFocus: clampFocus(r.avatar_focus),
@@ -95,11 +133,11 @@ export function toMentor(r: MentorSummaryRead): Mentor {
     degreeLine,
     institution: r.institution ?? null,
     completedSessions: r.completed_sessions,
-    reviewCount: r.review_count,
+    reviewCount,
     rating,
     label: deriveLabel({
       rating,
-      reviewCount: r.review_count,
+      reviewCount,
       completedSessions: r.completed_sessions,
     }),
     // PRODUCT RULE (2026-09-27): every session is free until paid sessions ship,
@@ -173,7 +211,7 @@ export function useFeaturedMentor(enabled: boolean) {
 
 // ---- mentors --------------------------------------------------------------
 
-export type MentorsResult = {
+export type MentorsResult = LoadMoreState & {
   mentors: Mentor[];
   /** Nothing on screen yet. */
   isLoading: boolean;
@@ -183,17 +221,12 @@ export type MentorsResult = {
   isRefreshing: boolean;
   error: AppError | null;
   retry: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  loadMoreError: AppError | null;
-  loadMore: () => void;
   /** The server rejected our cursor, so the list restarted from page 1. */
   restarted: boolean;
   dismissRestarted: () => void;
 };
 
 export function useMentors(filters: MentorFilters): MentorsResult {
-  const qc = useQueryClient();
   const [restarted, setRestarted] = useState(false);
   const session = useSession();
   const key = keys.mentors.list(filters, sessionKey(session));
@@ -235,19 +268,13 @@ export function useMentors(filters: MentorFilters): MentorsResult {
 
   const pages = query.data?.pages ?? [];
   const mentors = joinPages(pages.map((p) => p.mentors));
-  const pageCount = pages.length;
   const total = pages[0]?.total ?? null;
   const nextFailed = query.isFetchNextPageError;
 
-  const loadMore = useCallback(async () => {
-    const res = await query.fetchNextPage();
-    // A cursor the server no longer honours (422) — start again from the top
-    // and say why (Design decisions §5, "restarted").
-    if (isStaleCursor(res)) {
-      setRestarted(true);
-      await qc.resetQueries({ queryKey: key, exact: true });
-    }
-  }, [query, qc, key]);
+  // A cursor the server no longer honours (422) — start again from the top
+  // and say why (Design decisions §5, "restarted").
+  const markRestarted = useCallback(() => setRestarted(true), []);
+  useStaleCursorRestart(query, key, markRestarted);
 
   const firstPageError = query.isError && !nextFailed ? normaliseError(query.error) : null;
 
@@ -258,10 +285,7 @@ export function useMentors(filters: MentorFilters): MentorsResult {
     isRefreshing: query.isPlaceholderData && query.isFetching,
     error: firstPageError,
     retry: () => void query.refetch(),
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMoreError: nextFailed && pageCount > 0 ? normaliseError(query.error) : null,
-    loadMore: () => void loadMore(),
+    ...loadMoreOf(query),
     restarted,
     dismissRestarted: () => setRestarted(false),
   };

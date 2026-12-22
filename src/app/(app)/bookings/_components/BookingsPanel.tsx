@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { BookingList } from '@/components/organisms/BookingList/BookingList';
@@ -13,6 +13,8 @@ import type { Booking, BookingTab } from '@/types/booking';
 import { emptyFor } from './empties';
 import { PAGE_SIZE } from './useRevealed';
 import styles from './BookingsScreen.module.css';
+import { OFFLINE_RETRY, SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type BookingsPanelProps = {
   tab: BookingTab;
@@ -31,7 +33,7 @@ type BookingsPanelProps = {
   total?: number;
   /** More exists beyond what is loaded (History). */
   hasMore?: boolean;
-  isLoadingMore?: boolean;
+  loadingMore?: boolean;
   /** The next page failed: said under the button, where the click was. */
   loadMoreError?: AppError | null;
   /** The heading above the box, where the design has one. */
@@ -77,7 +79,7 @@ export function BookingsPanel({
   showMore,
   total,
   hasMore,
-  isLoadingMore,
+  loadingMore,
   loadMoreError,
   heading,
   intro,
@@ -100,20 +102,12 @@ export function BookingsPanel({
     const offline = error.kind === 'offline';
     return (
       <div className={styles.state}>
-        <EmptyState
-          illustration="forms"
-          size={120}
+        <LoadError
+          headingLevel={2}
           title="We couldn’t load your bookings"
-          description={
-            offline
-              ? 'You’re offline. Try again when you reconnect.'
-              : 'Something went wrong on our side. Try again in a moment.'
-          }
-          actions={
-            <Button size="large" onClick={retry}>
-              Try again
-            </Button>
-          }
+          body={offline ? OFFLINE_RETRY : SERVER_FAILED}
+          retryLabel="Try again"
+          onRetry={retry}
         />
       </div>
     );
@@ -169,7 +163,7 @@ export function BookingsPanel({
                       ? showingCaption(shown, total)
                       : showingCaption(visible.length, null),
                   onLoadMore: showMore,
-                  busy: isLoadingMore,
+                  busy: loadingMore,
                   error: loadMoreError
                     ? loadMoreError.kind === 'offline'
                       ? LOAD_MORE_COPY.bookings.offline

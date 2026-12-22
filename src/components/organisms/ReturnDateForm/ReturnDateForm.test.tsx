@@ -207,4 +207,19 @@ describe('ReturnDateForm', () => {
     await userEvent.setup().click(screen.getByRole('radio', { name: '2 weeks' }));
     expect(onEdit).toHaveBeenCalled();
   });
+
+  it('a failed save shows the line, said once: by the page’s live region, not an alert here', () => {
+    render(
+      <ReturnDateForm
+        today="2026-10-01"
+        booked={[]}
+        saving={false}
+        error="Pick a return date after today."
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Pick a return date after today.')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });

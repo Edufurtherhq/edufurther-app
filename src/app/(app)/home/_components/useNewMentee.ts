@@ -34,7 +34,7 @@ function firstAhead(pending: Booking[], upcoming: Booking[]): FirstBooking | nul
   ].sort((x, y) => Date.parse(x.b.startsAt) - Date.parse(y.b.startsAt));
   const r = rows[0];
   return r
-    ? { mentorFirst: r.b.other.name.split(' ')[0]!, startsAt: r.b.startsAt, confirmed: r.confirmed }
+    ? { mentorFirst: r.b.other.firstName, startsAt: r.b.startsAt, confirmed: r.confirmed }
     : null;
 }
 

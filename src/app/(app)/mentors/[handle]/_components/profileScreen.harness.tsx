@@ -34,7 +34,7 @@ export const reviewsState = (over: Partial<MentorReviewsResult> = {}): MentorRev
   error: null,
   retry: vi.fn(),
   hasMore: false,
-  isLoadingMore: false,
+  loadingMore: false,
   loadMoreError: null,
   loadMore: vi.fn(),
   ...over,

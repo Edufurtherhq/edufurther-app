@@ -49,6 +49,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 pnpm test
 node scripts/check-boundaries.mjs        # the mechanical half
+node scripts/check-tokens.mjs            # one colour, one token
 node scripts/review-page.mjs /           # needs the app running
 ```
 
@@ -89,6 +90,11 @@ node scripts/review-page.mjs /           # needs the app running
 16. **More than two PRs: plan in the builds doc first** (owner 2026-12-21). Draft the
     plan and each PR's checklist in the build's tab of the "EduFurther builds" Claude
     Doc before any code. An undesigned screen gets a design exploration first.
+17. **Decide by the four build principles** (owner, 2026-10-21; 2026-12-22): build
+    for now, build to scale, build securely, build to fit or meet industry standard.
+    Never trade quality; the right shape beats the smaller diff. Decide blockers yourself and record why. Hold for
+    the owner only money, legal or consent, anything irreversible in production,
+    secrets, or a product direction with no recorded answer.
 
 ## Layout
 

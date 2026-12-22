@@ -19,6 +19,7 @@ import { cx } from '@/lib/utils/cx';
 import { hasContactDetails } from '@/lib/utils/contactDetails';
 import type { MessageFile } from '@/types/messages';
 import styles from './Composer.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** PRD Q10: 2,000 characters, as the server allows; no counter in Messages. */
 export const MAX_MESSAGE = 2000;
@@ -138,11 +139,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           attach.current?.focus();
         }}
       />
-      {alert && (
-        <span role="alert" className={styles.fileError}>
-          {alert}
-        </span>
-      )}
+      {alert && <FieldError>{alert}</FieldError>}
       <div className={styles.box}>
         <AttachFileButton
           ref={attach}

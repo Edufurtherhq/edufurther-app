@@ -23,7 +23,7 @@ import { BookingFlowDesktop } from './BookingFlowDesktop';
 import { PhoneBody, PhoneFooter, phoneChrome } from './BookingFlowPhone';
 import { FinishSetupBox } from './FinishSetupBox';
 import { FirstMenteesBox, PickedTime, SessionTypeSelect } from './FlowParts';
-import { FlowSkeleton, LoadError, NoTimes } from './FlowStates';
+import { FlowSkeleton, NoTimes, TIMES_LOAD_ERROR } from './FlowStates';
 import { SentState } from './SentState';
 import { QuestionsStep } from './QuestionsStep';
 import { SignupStep, guestCanContinue } from './SignupStep';
@@ -36,6 +36,9 @@ import type { FirstReason, GuestSignIn } from './types';
 import styles from './BookingFlow.module.css';
 import { DEFAULT_HORIZON_DAYS } from '@/lib/utils/slots';
 import type { SlotsRead } from '@/lib/api/data/booking';
+import { plural } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type { FirstReason, GuestSignIn };
 
@@ -410,7 +413,7 @@ export function BookingFlow(p: BookingFlowProps) {
   const proof = p.ratingUnknown
     ? ''
     : m.reviewCount > 0 && m.rating !== null
-      ? `★ ${formatRating(m.rating)} (${m.reviewCount} ${m.reviewCount === 1 ? 'review' : 'reviews'})`
+      ? `★ ${formatRating(m.rating)} (${plural(m.reviewCount, 'review')})`
       : 'New to EduFurther';
   const mentorMeta = [m.degreeLine, m.institution, proof].filter(Boolean).join(' · ');
 
@@ -445,7 +448,7 @@ export function BookingFlow(p: BookingFlowProps) {
   const status = p.sessionTypes.isLoading ? (
     <FlowSkeleton label="Loading sessions" />
   ) : p.sessionTypes.error ? (
-    <LoadError onRetry={p.sessionTypes.retry} />
+    <LoadError headingLevel={3} {...TIMES_LOAD_ERROR} onRetry={p.sessionTypes.retry} />
   ) : !session ? (
     <NoTimes {...noTimes} />
   ) : step === 'done' ? (
@@ -553,8 +556,7 @@ export function BookingFlow(p: BookingFlowProps) {
       {p.requestError &&
         !refusedOnScreen &&
         !(gateOn && p.requestError.kind === 'needsOnboarding') && (
-          <p role="alert" className={styles.error}>
-            <Icon name="error" size={16} />
+          <FieldError>
             {/* A booking limit is about what this mentee already has, not about
               the time, so it names the mentor and points at the list rather
               than inviting another attempt that would be refused the same way. */}
@@ -569,7 +571,7 @@ export function BookingFlow(p: BookingFlowProps) {
                 </Link>
               </>
             )}
-          </p>
+          </FieldError>
         )}
     </>
   );

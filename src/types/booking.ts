@@ -5,7 +5,7 @@
  * *flow* types (making one: BookingSlot, BookingRequest, IntakeAnswer…) live in
  * `types/mentor.ts`; these describe one that already exists.
  */
-import type { CoverKey } from '@/lib/utils/cover';
+import type { PersonFace } from './person';
 
 /**
  * The coded reasons a person can actually pick on a decline, cancel or
@@ -53,21 +53,11 @@ export type BookingStatus =
   | 'noShow'
   | 'withdrawn';
 
-/** The other person on a booking. */
-export type BookingParty = {
-  id: string;
-  /** Full name, or "Deleted user" when the account is gone. */
-  name: string;
-  /** First name alone, for copy that addresses them ("Notes from Amara"). */
-  firstName: string;
-  initials: string;
-  avatarUrl: string | null;
-  avatarFocus: { x: number; y: number } | null;
+/** The other person on a booking: their face (name, photo, colour), plus the session's view of them. */
+export type BookingParty = PersonFace & {
   deleted: boolean;
   /** Their IANA zone, for showing what time this is where they are. Null on a deleted account. */
   timeZone: string | null;
-  /** Their colour, for the initials avatar — the same one their profile uses. */
-  cover: CoverKey;
   /**
    * The degree that best describes them — highest, then most recent — and where
    * it is from, as the discovery card reads a person (backend #409). Either is
@@ -89,6 +79,13 @@ export type BookingParty = {
    * (Google Meet, a mentor's own link), there is no room, or the account is gone.
    */
   inRoom: boolean | null;
+  /**
+   * EduFurther video only: the call isn't opening for them (decision 392): they
+   * pressed Join and Daily hasn't seen them in the room since. Null where it
+   * can't apply (another venue, already moved, outside arrivals). Optional, so
+   * screens that never show it build without it.
+   */
+  entryTrouble?: boolean | null;
   /**
    * Whether they turned up. `pending` means **we do not know yet** — it is the
    * state of every party until the join window shuts, and of two migrated
@@ -195,6 +192,12 @@ export type Booking = {
    * Optional so a fixture that is not about Meet can leave it out.
    */
   meetInviteEmail?: string | null;
+  /**
+   * When an EduFurther video session moved to Google Meet because the call
+   * wouldn't open for one party (decision 392); null if it never did. From
+   * then `provider` is `google_meet`.
+   */
+  movedToMeetAt?: string | null;
 };
 
 /** Which tab a booking belongs to. */

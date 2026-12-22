@@ -25,6 +25,7 @@ import { HELP_COPY, type HelpContact } from '@/lib/copy/help';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import type { FeatureRequest, HelpRole } from '@/types/help';
 import styles from './FeatureRequests.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** What the form sends. */
 export type RequestInput = {
@@ -100,11 +101,7 @@ export function RequestFeatureForm({
     <ModalShell title={C.title} subtitle={C.subtitle} size="md" onClose={onClose}>
       <form id={formId} className={styles.form} onSubmit={submit} noValidate>
         {/* Keyed on the try, so a second Send with the gap is said again. */}
-        {showMissing && (
-          <span key={attempt} role="alert" className={styles.formError}>
-            {SAVE_COPY.formError}
-          </span>
-        )}
+        {showMissing && <FieldError key={attempt}>{SAVE_COPY.formError}</FieldError>}
         <FormField
           label={C.titleLabel}
           hint={C.titleHint}

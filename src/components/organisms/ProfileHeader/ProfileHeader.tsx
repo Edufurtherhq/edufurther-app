@@ -14,6 +14,7 @@ import { formatRating, sessionsLabel } from '@/lib/utils/format';
 import { personCover } from '@/lib/utils/person';
 import type { MentorProfile } from '@/types/mentor';
 import styles from './ProfileHeader.module.css';
+import { pluralWord } from '@/lib/copy/common';
 
 type ProfileHeaderProps = {
   profile: MentorProfile;
@@ -102,13 +103,13 @@ export function ProfileHeader({
         >
           <Star size={14} className={styles.star} />
           <strong className={styles.strong}>{formatRating(m.rating)}</strong>({m.reviewCount}{' '}
-          {m.reviewCount === 1 ? 'review' : 'reviews'})
+          {pluralWord(m.reviewCount, 'review')})
         </button>
       ) : (
         <span className={styles.item}>
           <Star size={14} className={styles.star} />
           <strong className={styles.strong}>{formatRating(m.rating)}</strong>({m.reviewCount}{' '}
-          {m.reviewCount === 1 ? 'review' : 'reviews'})
+          {pluralWord(m.reviewCount, 'review')})
         </span>
       )
     ) : m.completedSessions >= 3 ? (

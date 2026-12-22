@@ -2,6 +2,7 @@ import { mockStageFrom } from '@/lib/api/mock/mentorStage';
 import { NextResponse } from 'next/server';
 import type { components } from '@/lib/api/generated/schema';
 import { mockMissedReasons } from '@/lib/api/mock/missedReasons';
+import { mockMovedToMeet } from '@/lib/api/mock/movedToMeet';
 import { mockReminders } from '@/lib/api/mock/reminders';
 import { ok, problem } from '@/lib/api/mock/respond';
 import { MENTORS } from '@/lib/api/mock/fixtures';
@@ -70,6 +71,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ userId: string 
     /** Settled attendance, for the join page's completed and missed outcomes. */
     meAttendance?: 'attended' | 'no_show';
     otherAttendance?: 'attended' | 'no_show';
+    /** The call isn't opening for them (decision 392), while arrivals are open. */
+    meTrouble?: boolean;
+    otherTrouble?: boolean;
+    /** Already moved to Google Meet (decision 392); the mock's own move sets it too. */
+    movedAt?: string;
   };
   const session = (
     id: string,
@@ -84,14 +90,27 @@ export async function GET(req: Request, ctx: { params: Promise<{ userId: string 
     const running =
       ['confirmed', 'completed', 'no_show'].includes(status) &&
       Date.now() < Date.parse(starts) + (o.duration ?? 60) * 60_000;
-    const inRoom = (seen?: string) =>
-      (o.provider ?? 'daily') === 'daily' ? running && !!seen : null;
+    // Moved to Google Meet (decision 392): a Meet session from then on.
+    const movedAt = mockMovedToMeet.get(id) ?? o.movedAt ?? null;
+    const provider = movedAt ? 'google_meet' : (o.provider ?? 'daily');
+    const inRoom = (seen?: string) => (provider === 'daily' ? running && !!seen : null);
+    // The join window, once per session: what the row says and when arrivals are open.
+    const joinOpens = status === 'confirmed' ? minutesFrom(starts, -10) : null;
+    const joinCloses = status === 'confirmed' ? minutesFrom(starts, 15) : null;
+    // Entry trouble: EduFurther video only, while arrivals are open; null otherwise.
+    const arriving =
+      !!joinOpens &&
+      !!joinCloses &&
+      Date.now() >= Date.parse(joinOpens) &&
+      Date.now() <= Date.parse(joinCloses);
+    const trouble = (flag?: boolean) => (provider === 'daily' && arriving ? (flag ?? false) : null);
     const otherId = o.otherId ?? `mock-${id}`;
     const other: S['PartyRead'] = {
       ...party(otherId, mentee[0], mentee[1], o.zone ?? 'Africa/Lagos', o.edu ?? {}),
       joined_at: o.otherJoinedAt ?? null,
       in_room_at: o.otherInRoomAt ?? null,
       in_room: inRoom(o.otherInRoomAt),
+      entry_trouble: trouble(o.otherTrouble),
       attendance_status: o.otherAttendance ?? 'pending',
     };
     const me: S['PartyRead'] = {
@@ -99,6 +118,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ userId: string 
       joined_at: o.meJoinedAt ?? null,
       in_room_at: o.meInRoomAt ?? null,
       in_room: inRoom(o.meInRoomAt),
+      entry_trouble: trouble(o.meTrouble),
       attendance_status: o.meAttendance ?? 'pending',
     };
     return {
@@ -116,15 +136,16 @@ export async function GET(req: Request, ctx: { params: Promise<{ userId: string 
       duration_minutes: o.duration ?? 60,
       topic: o.topic === undefined ? null : o.topic,
       booking_message: o.message ?? null,
-      meeting_provider: o.provider ?? 'daily',
+      meeting_provider: provider,
+      moved_to_meet_at: movedAt,
       cancelled_by: status === 'cancelled' ? (o.cancelledBy ?? null) : null,
       // Backend #532: whether this viewer sent a missed reason.
       missed_reason_sent: mockMissedReasons.has(userId, id),
       reminder_sent_at: mockReminders.get(id),
       meeting_url: null,
       respond_by: o.respondBy === undefined ? null : o.respondBy,
-      join_opens_at: status === 'confirmed' ? minutesFrom(starts, -10) : null,
-      join_closes_at: status === 'confirmed' ? minutesFrom(starts, 15) : null,
+      join_opens_at: joinOpens,
+      join_closes_at: joinCloses,
       // The room closes with the session (backend #380).
       door_closes_at: ['confirmed', 'completed', 'no_show'].includes(status)
         ? minutesFrom(starts, o.duration ?? 60)
@@ -220,6 +241,40 @@ export async function GET(req: Request, ctx: { params: Promise<{ userId: string 
       otherInRoomAt: fromNow(-26 * 60 + 1),
       meAttendance: 'no_show',
       otherAttendance: 'attended',
+    }),
+    // The call not opening (decision 392): j-13 for the viewer (Amara is in the
+    // call, so Move asks first; Try again twice and Google Meet comes first),
+    // j-14 for the other person (the mock's move refuses it: ?enter=nomove),
+    // j-15 already moved to Google Meet, j-16 the other person stuck while the
+    // viewer is in the call (the call page's card, /sessions/j-16/call).
+    session('j-13', fromNow(-3), 'confirmed', ['Tobi', 'Adewale'], {
+      typeName: '1:1 call',
+      duration: 30,
+      meJoinedAt: fromNow(-2),
+      meTrouble: true,
+      otherJoinedAt: fromNow(-3),
+      otherInRoomAt: fromNow(-3),
+    }),
+    session('j-14', fromNow(-3), 'confirmed', ['Zara', 'Bello'], {
+      typeName: '1:1 call',
+      duration: 30,
+      otherJoinedAt: fromNow(-2),
+      otherTrouble: true,
+    }),
+    session('j-15', fromNow(-6), 'confirmed', ['Ifeoma', 'Obi'], {
+      typeName: '1:1 call',
+      duration: 30,
+      meJoinedAt: fromNow(-5),
+      otherJoinedAt: fromNow(-5),
+      movedAt: fromNow(-1),
+    }),
+    session('j-16', fromNow(-4), 'confirmed', ['Musa', 'Danjuma'], {
+      typeName: '1:1 call',
+      duration: 30,
+      meJoinedAt: fromNow(-3),
+      meInRoomAt: fromNow(-3),
+      otherJoinedAt: fromNow(-2),
+      otherTrouble: true,
     }),
     // On Google Meet, which reports no presence: "Joined" is the Join press.
     session('j-7', fromNow(-5), 'confirmed', ['Tolu', 'Bello'], {

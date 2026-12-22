@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { THANK_YOU_CONSENT_VERSION } from '@/lib/copy/thankYou';
 import { putVideo, VideoUploadError } from '@/lib/vendor/mux/directUpload';
-import { ApiError, apiError, retryAfterMinutes, retryOnce } from './errors';
+import { ApiError, apiError, isProblem, retryAfterMinutes, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import type { components } from '@/lib/api/generated/schema';
@@ -82,8 +82,7 @@ export function thankYouProblem(e: unknown): ThankYouProblem {
   if (e instanceof ApiError) {
     const s = e.status;
     if (s === 404) return { kind: 'expired' };
-    if (s === 409 && e.type?.endsWith('/problems/video-already-received'))
-      return { kind: 'alreadyReceived' };
+    if (s === 409 && isProblem(e, 'video-already-received')) return { kind: 'alreadyReceived' };
     if (s === 429) return { kind: 'rateLimited', minutes: retryAfterMinutes(e.retryAfter) };
     if (s === 502) return { kind: 'hostFailed' };
     if (s === 503) return { kind: 'unavailable' };

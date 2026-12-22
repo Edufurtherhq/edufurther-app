@@ -16,6 +16,8 @@ import { useMentorStats, type StatBlock, type StatsQuery } from '@/lib/api/data/
 import { useMyReviewQuote, type ReviewQuote } from '@/lib/api/data/myReviews';
 import { cx } from '@/lib/utils/cx';
 import styles from './SessionQuality.module.css';
+import { plural } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /** Default fetch window (days) when the dashboard doesn't sync one to the chart. */
 const WINDOW_DAYS = 90;
@@ -121,7 +123,7 @@ function rateContext(
   // At risk: name the misses when there are any; otherwise speak to the rate —
   // never a "0 missed" count. A rise is progress, not yet reassurance.
   if (missed > 0) {
-    const misses = `${missed} missed session${missed === 1 ? '' : 's'} recently.`;
+    const misses = `${plural(missed, 'missed session')} recently.`;
     return rose ? `Up from ${prev}% over ${priorLabel}. ${misses}` : misses;
   }
   return rose
@@ -131,7 +133,7 @@ function rateContext(
 
 /** "5 sessions in a row completed" / "1 session in a row completed". */
 function streakLine(streak: number): string {
-  return `${streak} session${streak === 1 ? '' : 's'} in a row completed`;
+  return `${plural(streak, 'session')} in a row completed`;
 }
 
 /**
@@ -216,12 +218,14 @@ function Loading() {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <section className={styles.card} role="alert">
+    <section className={styles.card}>
       <h2 className={styles.title}>Session quality</h2>
-      <p className={styles.errorText}>We couldn’t load your session quality.</p>
-      <Button variant="secondary-outlined" size="small" onClick={onRetry}>
-        Try again
-      </Button>
+      <LoadError
+        compact
+        title="We couldn’t load your session quality."
+        retryLabel="Try again"
+        onRetry={onRetry}
+      />
     </section>
   );
 }

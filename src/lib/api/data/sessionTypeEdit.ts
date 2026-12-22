@@ -16,11 +16,13 @@ import {
 } from '@/lib/utils/sessionTypeDraft';
 import { deviceTimeZone } from '@/lib/utils/format';
 import { planQuestions, toPatchBody, type SavedQuestion } from '@/lib/utils/sessionTypeEdit';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import {
   createError,
+  refreshBookability,
   refreshLimitsOnRefusal,
   stagesOf,
   type CreateError,
@@ -153,12 +155,7 @@ export function useSavedSessionType(id: string, enabled: boolean): Remote<SavedS
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && enabled,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /** What didn't save, when the type's own fields did. */
@@ -390,9 +387,7 @@ export function useSaveSessionType() {
     },
     onError: (e) => refreshLimitsOnRefusal(qc, e),
     onSettled: (_r, _e, v) => {
-      void qc.invalidateQueries({ queryKey: keys.sessionTypes.all });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
-      void qc.invalidateQueries({ queryKey: ['booking'] });
+      void refreshBookability(qc);
       void qc.invalidateQueries({ queryKey: keys.sessionTypes.edit(v.id) });
     },
   });

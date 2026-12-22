@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useRouter } from 'next/navigation';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
-import { personInitials } from '@/lib/utils/person';
+import { fullName, personInitials } from '@/lib/utils/person';
 import { within } from '@/lib/utils/within';
 import { ApiError, apiError, retryOnce } from './errors';
 import { api } from './http';
@@ -28,7 +28,7 @@ export type RoleFilter = 'all' | PreviewRole;
 export function toPreviewUser(row: AdminUserRead): PreviewUser {
   const first = row.first_name?.trim() ?? '';
   const last = row.last_name?.trim() ?? '';
-  const full = [first, last].filter(Boolean).join(' ');
+  const full = fullName(first, last);
   const local = row.email.split('@')[0] ?? row.email;
   return {
     id: row.user_id,
@@ -79,9 +79,9 @@ export function useAdminUsers(adminId: string | null, q: string, role: RoleFilte
   const users = useMemo(() => query.data?.pages.flatMap((p) => p.users) ?? [], [query.data]);
   return {
     users,
-    isLoading: enabled && query.isPending,
-    // Error before empty (ui-states): a failed first page is the error state.
-    isError: query.isError && !query.data,
+    // What viewStatus reads: a failed first page is the error state, and a
+    // failed refetch keeps the list (data wins).
+    query,
     retry: () => void query.refetch(),
     ...loadMoreOf(query),
   };

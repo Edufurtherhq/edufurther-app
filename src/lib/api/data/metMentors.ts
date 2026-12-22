@@ -4,14 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { CoverKey } from '@/lib/utils/cover';
 import type { Mentor, Remote } from '@/types/mentor';
-import { apiError, normaliseError, retryOnce } from './errors';
+import { apiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { bookableMentor } from '@/lib/utils/bookableMentor';
 import { coverKey } from '@/lib/utils/cover';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
+import { clampFocus, firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
 import { sessionKey, useSession } from './session';
+import { MET_MENTOR_FALLBACK } from '@/lib/copy/people';
 
 /**
  * The mentors a mentee has met — GET /api/v1/me/mentors — for the home
@@ -55,12 +57,12 @@ type MetMentorRead = components['schemas']['MetMentorRead'];
 export function toMetMentor(r: MetMentorRead): MetMentor {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ') || 'Your mentor';
+  const name = fullName(first, last) || MET_MENTOR_FALLBACK;
   return {
     id: r.id,
     slug: r.slug ?? null,
     name,
-    firstName: first || name.split(' ')[0] || name,
+    firstName: first || firstNameOf(name) || name,
     initials: personInitials(first, last, name),
     // Their chosen cover (backend #511), else the one their id gives.
     cover: personCover(r.id, coverKey(r.cover_color)),
@@ -127,10 +129,5 @@ export function useMetMentors(active = true): Remote<MetMentor[]> {
       return data.data.map(toMetMentor);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }

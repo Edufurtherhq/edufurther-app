@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { KpiCard } from '@/components/molecules/KpiCard/KpiCard';
-import { Notice } from '@/components/molecules/Notice/Notice';
 import { EMPTY_STATS, type MenteeStats } from '@/lib/api/data/menteeHome';
 import type { Booking } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
@@ -12,6 +10,8 @@ import { MentorsSkeleton } from './MenteeMentorsSection';
 import { MenteeNextSession } from './MenteeNextSession';
 import { returningKpis } from './menteeKpis';
 import styles from './MenteeHomeScreen.module.css';
+import { plural } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type MenteeReturningViewProps = {
   stats: Remote<MenteeStats>;
@@ -49,11 +49,12 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
     <>
       {/* Progress: error checked before the figures (ui-states). */}
       {stats.error ? (
-        <Notice tone="neutral" icon="error" title="We couldn’t load your progress.">
-          <button type="button" className={styles.inlineAction} onClick={stats.retry}>
-            Try again
-          </button>
-        </Notice>
+        <LoadError
+          compact
+          title="We couldn’t load your progress."
+          retryLabel="Try again"
+          onRetry={stats.retry}
+        />
       ) : (
         <section aria-label="Your progress" className={styles.kpis}>
           {stats.isLoading
@@ -76,15 +77,12 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
       {upcoming.isLoading ? (
         <NextSkeleton />
       ) : upcoming.error ? (
-        <EmptyState
-          illustration="forms"
+        <LoadError
+          headingLevel={2}
           title="We couldn’t load your next session."
-          description="Your bookings are safe. This is just the view."
-          actions={
-            <Button variant="secondary-outlined" size="large" onClick={upcoming.retry}>
-              Try again
-            </Button>
-          }
+          body="Your bookings are safe. This is just the view."
+          retryLabel="Try again"
+          onRetry={upcoming.retry}
         />
       ) : p.nextBooking ? (
         <MenteeNextSession
@@ -117,7 +115,7 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
           title="Nothing booked yet"
           body={
             p.freeLeft
-              ? `Book a mentor you’ve met or someone new. ${p.freeLeft} ${p.freeLeft === 1 ? 'credit' : 'credits'} left this month.`
+              ? `Book a mentor you’ve met or someone new. ${plural(p.freeLeft, 'credit')} left this month.`
               : 'Book a mentor you’ve met or someone new.'
           }
           action={

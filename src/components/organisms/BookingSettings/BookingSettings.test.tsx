@@ -91,7 +91,9 @@ describe('BookingSettings', () => {
   it('error: says so, and Try again retries', async () => {
     const onRetry = vi.fn();
     render(<BookingSettings state="error" onRetry={onRetry} />);
+    // LoadError compact: one alert, the line and its Try again.
     expect(screen.getByRole('alert')).toHaveTextContent('We couldn’t load your booking rules.');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalled();
   });

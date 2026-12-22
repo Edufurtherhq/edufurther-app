@@ -9,6 +9,7 @@ import { RadioChips } from '@/components/molecules/RadioChips/RadioChips';
 import type { PreviewRole, PreviewUser } from '@/lib/api/data/previewStore';
 import { PREVIEW_COPY } from '@/lib/copy/preview';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
+import type { LoadMoreState } from '@/types/mentor';
 import styles from './PreviewUserPicker.module.css';
 
 export type PickerRole = 'all' | PreviewRole;
@@ -30,7 +31,7 @@ type PreviewUserPickerProps = {
   /** A pick the server couldn't open (provisional copy, no design). */
   startFailed: boolean;
   onPick: (user: PreviewUser) => void;
-  more: { hasMore: boolean; loadingMore: boolean; loadMoreFailed: boolean; loadMore: () => void };
+  more: LoadMoreState;
   /** Escape or a click outside: the bar puts focus back on its button. */
   onClose: () => void;
 };
@@ -81,17 +82,17 @@ export function PreviewUserPicker({
   }
 
   // More on scroll (PRD): the list's end coming into view asks for the next page.
-  const { hasMore, loadingMore, loadMoreFailed, loadMore } = more;
+  const { hasMore, loadingMore, loadMoreError, loadMore } = more;
   useEffect(() => {
     const el = end.current;
-    if (!el || !hasMore || loadingMore || loadMoreFailed) return;
+    if (!el || !hasMore || loadingMore || loadMoreError) return;
     if (typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver((e) => {
       if (e.some((x) => x.isIntersecting)) loadMore();
     });
     io.observe(el);
     return () => io.disconnect();
-  }, [hasMore, loadingMore, loadMoreFailed, loadMore]);
+  }, [hasMore, loadingMore, loadMoreError, loadMore]);
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && users.length > 0) {
@@ -192,7 +193,7 @@ export function PreviewUserPicker({
           {status === 'loading' && <SkeletonRows />}
           {status === 'error' && <RetryNote text={PREVIEW_COPY.picker.error} onRetry={onRetry} />}
           {ready && loadingMore && <SkeletonRows count={1} />}
-          {ready && loadMoreFailed && (
+          {ready && loadMoreError && (
             <RetryNote text={PREVIEW_COPY.picker.moreFailed} onRetry={loadMore} />
           )}
           <div ref={end} aria-hidden className={styles.end} />

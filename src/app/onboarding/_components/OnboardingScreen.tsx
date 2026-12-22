@@ -261,10 +261,7 @@ export function OnboardingScreen() {
 
           <div className={styles.cta}>
             {f.save.error && !f.save.error.missing?.length && (
-              <p role="alert" className={styles.saveError}>
-                <Icon name="error" size={16} className={styles.saveErrorIcon} />
-                {FLOW_COPY.saveError}
-              </p>
+              <FieldError>{FLOW_COPY.saveError}</FieldError>
             )}
             {/* Always in the DOM, so the line is heard when it appears. */}
             {n === 2 && f.guest?.after === 'booking' && f.guestMentor && (

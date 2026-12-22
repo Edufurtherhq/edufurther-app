@@ -1,16 +1,11 @@
 'use client';
 
-import { useId, type RefObject } from 'react';
+import type { RefObject } from 'react';
 import { Badge } from '@/components/atoms/Badge/Badge';
-import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
-import { IconButton } from '@/components/atoms/IconButton/IconButton';
-import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
+import { EditableListCard } from '@/components/organisms/EditableListCard/EditableListCard';
 import { MENTOR_EXPERTISE_COPY as C } from '@/lib/copy/mentorSettings';
 import type { AwardFunding } from '@/types/mentor';
 import styles from './MentorExpertise.module.css';
-import { CardHeader } from '@/components/molecules/CardHeader/CardHeader';
 
 export type AwardRow = {
   id: string;
@@ -27,123 +22,61 @@ type AwardListProps = {
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onRetry: () => void;
+  /** A retry is out: Try again shows busy (and stays focusable). */
+  retrying?: boolean;
+  /** Moves on each failed load, so a repeat failure is announced again. */
+  errorKey?: number;
   /** Where focus lands when the control that had it is gone (a deleted row). */
   headingRef?: RefObject<HTMLHeadingElement | null>;
   /** The header's "Add award", for focus after the empty state's Add is gone. */
   addRef?: RefObject<HTMLButtonElement | null>;
 };
 
+const COPY = {
+  title: C.awardsTitle,
+  sub: C.awardsSub,
+  add: C.addAward,
+  emptyTitle: C.awardsEmptyTitle,
+  emptyBody: C.awardsEmptyBody,
+  emptyAdd: C.addFirstAward,
+  loading: C.awardsLoading,
+  loadError: C.loadError,
+  retry: C.retry,
+  edit: C.editAward,
+  remove: C.deleteAward,
+};
+
 /**
  * "Scholarships and awards" (Mentor Settings.dc.html `awardRows` /
- * `noAwards`): a row per award with its funding badge, Edit and Delete; "Add
- * award" in the header once there's one, the empty state's "Add your first
- * award" before. Loading and a failed load keep the header (ours: the design
- * draws neither), as Education does.
+ * `noAwards`): the shared editable list card, a row per award with its
+ * funding badge, beside the text as drawn and under it on phones.
  */
-export function AwardList({
-  status,
-  rows,
-  onAdd,
-  onEdit,
-  onDelete,
-  onRetry,
-  headingRef,
-  addRef,
-}: AwardListProps) {
-  const headingId = useId();
-  const filled = status === 'ready' && rows.length > 0;
+export function AwardList({ rows, ...card }: AwardListProps) {
+  const badge = (r: AwardRow, where: 'under' | 'aside') =>
+    r.funding && (
+      <Badge
+        type="accent"
+        color="green"
+        size="sm"
+        className={where === 'under' ? styles.badgeBelow : styles.badgeBeside}
+      >
+        {C.funding[r.funding]}
+      </Badge>
+    );
   return (
-    <section className={styles.card} aria-labelledby={headingId}>
-      <CardHeader
-        className={styles.headWrap}
-        id={headingId}
-        headingRef={headingRef}
-        title={C.awardsTitle}
-        sub={C.awardsSub}
-        action={
-          filled && (
-            <Button ref={addRef} variant="text" size="small" icon="add" onClick={onAdd}>
-              {C.addAward}
-            </Button>
-          )
-        }
-      />
-      {status === 'loading' ? (
-        <div aria-busy="true">
-          {[0, 1].map((i) => (
-            <div key={i} className={styles.row}>
-              <Skeleton width="40px" height="40px" radius="lg" />
-              <div className={styles.text}>
-                <Skeleton width="45%" height="16px" />
-                <Skeleton width="60%" height="14px" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : status === 'error' ? (
-        // Error before empty: a failed load never reads as "no awards".
-        <div className={styles.state} role="alert">
-          <EmptyState illustration="favorites" size={120} headingLevel={3} title={C.loadError} />
-          <Button variant="secondary-outlined" size="medium" onClick={onRetry}>
-            {C.retry}
-          </Button>
-        </div>
-      ) : rows.length === 0 ? (
-        <div className={styles.state}>
-          <EmptyState
-            illustration="favorites"
-            size={120}
-            headingLevel={3}
-            title={C.awardsEmptyTitle}
-            description={C.awardsEmptyBody}
-          />
-          <Button variant="primary" size="medium" onClick={onAdd}>
-            {C.addFirstAward}
-          </Button>
-        </div>
-      ) : (
-        <ul className={styles.list}>
-          {rows.map((r) => (
-            <li key={r.id} className={styles.row}>
-              <span className={styles.tile}>
-                <Icon name="workspace_premium" size={22} />
-              </span>
-              <div className={styles.text}>
-                <span className={styles.rowTitle}>{r.title}</span>
-                {r.meta && <span className={styles.meta}>{r.meta}</span>}
-                {/* Phones: under the meta, so the title keeps its width (one badge shows at a time). */}
-                {r.funding && (
-                  <Badge type="accent" color="green" size="sm" className={styles.badgeBelow}>
-                    {C.funding[r.funding]}
-                  </Badge>
-                )}
-              </div>
-              {r.funding && (
-                <Badge type="accent" color="green" size="sm" className={styles.badgeBeside}>
-                  {C.funding[r.funding]}
-                </Badge>
-              )}
-              <div className={styles.actions}>
-                <IconButton
-                  icon="edit"
-                  size="sm"
-                  shape="square"
-                  aria-label={C.editAward(r.title)}
-                  onClick={() => onEdit(r.id)}
-                />
-                <IconButton
-                  icon="delete"
-                  size="sm"
-                  shape="square"
-                  tone="danger"
-                  aria-label={C.deleteAward(r.title)}
-                  onClick={() => onDelete(r.id)}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <EditableListCard
+      {...card}
+      icon="workspace_premium"
+      tone="gold"
+      illustration="favorites"
+      copy={COPY}
+      rows={rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        meta: r.meta,
+        under: badge(r, 'under'),
+        aside: badge(r, 'aside'),
+      }))}
+    />
   );
 }

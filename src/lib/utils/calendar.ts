@@ -1,5 +1,6 @@
-import { approvalShort } from '@/lib/copy/mentorSettings';
-import { addDays } from './slots';
+import { approvalShort } from '@/lib/copy/approval';
+import { dayLabel } from './format';
+import { addDays, dayKey } from './slots';
 import {
   DAY_NAMES,
   MONDAY_FIRST,
@@ -10,6 +11,8 @@ import {
   type BookingDefaults,
   type DayHours,
 } from './sessionTypeDraft';
+import { plural } from '@/lib/copy/common';
+import { BUSY_COPY } from '@/lib/copy/busy';
 
 /** Minutes of open hours across the week (days that are on). */
 export function weeklyMinutes(days: DayHours[]): number {
@@ -26,7 +29,7 @@ export function weeklyTotal(days: DayHours[]): string {
   const open = days.filter((d) => d.on).length;
   if (!open) return 'No hours set';
   const hours = weeklyHours(days);
-  return `${hours} hrs a week · ${open} day${open > 1 ? 's' : ''}`;
+  return `${hours} hrs a week · ${plural(open, 'day')}`;
 }
 
 /**
@@ -71,7 +74,7 @@ export const noticeLabel = (hours: number) => {
   if (hours >= 48 && hours % 24 === 0) return `${hours / 24} days`;
   // Judged on the shown number: 61 minutes reads "1 hour", not "1 hours".
   const n = Number(hours.toFixed(1));
-  return `${n} hour${n === 1 ? '' : 's'}`;
+  return plural(n, 'hour');
 };
 
 /** The summary's short notice: "24 hrs", "1 hr", "2 days". */
@@ -104,7 +107,7 @@ export function bookingRulesSummary(
 
 /** Today's date (YYYY-MM-DD) in `timeZone`. */
 export function todayIn(timeZone: string, now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+  return dayKey(now, timeZone);
 }
 
 export type MonthCell =
@@ -226,14 +229,12 @@ export function runsOf(days: readonly string[]): { start: string; end: string }[
   return runs;
 }
 
-/** "Mon, Oct 12" (Calendar v2 `short`), for a calendar date. */
+/**
+ * "Mon, Oct 12" (Calendar v2 `short`), for a calendar date: `dayLabel` read
+ * at noon UTC, so it never moves a day.
+ */
 export function shortDay(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  return dayLabel(`${iso}T12:00:00Z`, 'UTC');
 }
 
 /** "When will you be back?" choices (Calendar v2 `opts`). */
@@ -265,9 +266,7 @@ export function returnOnFor(
  * before, and on it: backend decision 226), so it says "before" (owner, 20 Dec 2026).
  */
 export const returnSummary = (back: string | null) =>
-  back
-    ? `We’ll remind you before ${shortDay(back)}.`
-    : 'You’ll stay busy until you switch yourself back.';
+  back ? BUSY_COPY.remindBefore(shortDay(back)) : BUSY_COPY.noReturn;
 
 /**
  * Calendar v2 `busyBody`. The date is only a reminder, so a mentor can still be
@@ -275,20 +274,22 @@ export const returnSummary = (back: string | null) =>
  */
 export const busyBody = (back: string | null, today: string) =>
   back && back < today
-    ? `Mentees can’t find or book you right now. Your return date, ${shortDay(back)}, has passed. Switch back when you’re ready. Sessions you already have stay booked.`
+    ? BUSY_COPY.bodyPassed(shortDay(back))
     : back
-      ? `Mentees can’t find or book you right now. We’ll remind you before ${shortDay(back)}. Sessions you already have stay booked.`
-      : 'Mentees can’t find or book you right now. Sessions you already have stay booked. Switch back whenever you’re ready.';
+      ? BUSY_COPY.bodyUntil(shortDay(back))
+      : BUSY_COPY.bodyOpen;
 
 /** The busy pill's hint (Calendar v2 `status.hint`): "Reminder Thu, Oct 8", "Return date passed", "No return date". */
 export const busyHint = (back: string | null, today: string) =>
-  !back ? 'No return date' : back < today ? 'Return date passed' : `Reminder ${shortDay(back)}`;
+  !back
+    ? BUSY_COPY.hintNone
+    : back < today
+      ? BUSY_COPY.hintPassed
+      : BUSY_COPY.hintOn(shortDay(back));
 
 /** Calendar v2 `doneBody`. */
 export const doneBody = (back: string | null) =>
-  back
-    ? `You’re set as busy. We’ll remind you before ${shortDay(back)}.`
-    : 'You’re set as busy until you switch yourself back to available.';
+  back ? BUSY_COPY.doneUntil(shortDay(back)) : BUSY_COPY.doneOpen;
 
 /** Booked days a busy stretch covers: from today up to (not including) the return day. */
 export function sessionsWhileBusy<T extends { day: string }>(

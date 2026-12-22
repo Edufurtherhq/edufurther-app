@@ -13,11 +13,20 @@ import type { BookingParty, MeetingProvider } from '@/types/booking';
  */
 export type Presence = 'here' | 'joined' | 'none';
 
-export function presenceOf(p: BookingParty, provider: MeetingProvider | null): Presence {
+export function presenceOf(
+  p: BookingParty,
+  provider: MeetingProvider | null,
+  /**
+   * A press only counts after this instant: a session moved to Google Meet
+   * (`movedToMeetAt`, decision 392), where no press made before the move counts.
+   */
+  since?: string | null,
+): Presence {
   // A deleted account is shown nothing about where it is.
   if (p.deleted) return 'none';
   if (provider === 'daily') return p.inRoom ? 'here' : 'none';
-  return p.joinedAt ? 'joined' : 'none';
+  if (!p.joinedAt) return 'none';
+  return since && Date.parse(p.joinedAt) <= Date.parse(since) ? 'none' : 'joined';
 }
 
 /** When they joined, by the same rule: the room for Daily, the Join press otherwise. */

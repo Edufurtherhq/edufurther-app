@@ -1,6 +1,7 @@
-import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
+import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
+import { followLinkProps, type FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import styles from './ConfirmActions.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type ConfirmActionsProps = {
   keepLabel: string;
@@ -31,6 +32,12 @@ export type ConfirmActionsProps = {
    * above. It opens on the form's first field, not on Keep.
    */
   layout?: 'split' | 'stack' | 'end';
+  /**
+   * The action is a link (moving a session to Google Meet, decision 392): the
+   * browser opens the tab itself, so no popup is blocked. `onConfirm` runs
+   * when it is followed (a click or a middle-click), after its own `onFollow`.
+   */
+  confirmLink?: FollowLink;
 };
 
 /**
@@ -50,6 +57,7 @@ export function ConfirmActions({
   error,
   confirmDisabled = false,
   layout = 'split',
+  confirmLink,
 }: ConfirmActionsProps) {
   const end = layout === 'end';
   const keep = (
@@ -65,7 +73,26 @@ export function ConfirmActions({
       {keepLabel}
     </Button>
   );
-  const confirm = (
+  const confirm = confirmLink ? (
+    <ButtonAnchor
+      {...followLinkProps(
+        {
+          ...confirmLink,
+          onFollow: (e) => {
+            confirmLink.onFollow?.(e);
+            onConfirm();
+          },
+        },
+        confirmLabel,
+      )}
+      size="large"
+      variant={tone === 'danger' ? 'destructive' : 'primary'}
+      fullWidth={!end}
+      className={end ? styles.endButton : undefined}
+    >
+      {confirmLabel}
+    </ButtonAnchor>
+  ) : (
     <Button
       size="large"
       variant={tone === 'danger' ? 'destructive' : 'primary'}
@@ -82,14 +109,9 @@ export function ConfirmActions({
     <div className={styles.root}>
       {/* Always in the page, filled on failure: an alert inserted with its
           text already in it is often not read out. */}
-      <p role="alert" className={styles.error}>
-        {error && (
-          <>
-            <Icon name="error" size={16} />
-            {error}
-          </>
-        )}
-      </p>
+      <div role="alert" className={styles.alert}>
+        {error && <FieldError live={false}>{error}</FieldError>}
+      </div>
       {/* Tab order follows what is drawn, in both layouts: reading order and
           focus order must not disagree (WCAG 1.3.2, 2.4.3). Initial focus is
           on Keep either way, so the dialog still opens on the safe answer. */}

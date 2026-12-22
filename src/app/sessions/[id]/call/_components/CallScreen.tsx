@@ -15,11 +15,12 @@ import { lockedPageGate, memberGate, SESSION_GATE } from '@/app/_shell/MentorGat
 import { useBookingAnswers } from '@/lib/api/data/sessionAnswers';
 import { useSessionRoom } from '@/lib/api/data/sessionRoom';
 import { useViewer } from '@/lib/api/data/viewer';
-import { CALL_COPY } from '@/lib/copy/session';
+import { CALL_COPY, minLeft, TROUBLE_COPY } from '@/lib/copy/session';
 import { LIVE_NOW } from '@/lib/copy/sessionLive';
 import { accessFor, memberHome } from '@/lib/utils/access';
 import { formatTime, viewerZone } from '@/lib/utils/format';
-import { presenceOf } from '@/lib/utils/presence';
+import { minutesLeft as minutesTo, sessionPhase } from '@/lib/utils/sessionPhase';
+import { useTabTitle } from '@/lib/utils/useTabTitle';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useNow } from '@/lib/utils/useNow';
@@ -28,15 +29,21 @@ import {
   answersSub,
   answersTitle,
   guideTips,
+  isDrawnPhase,
   joiningClosedNote,
   lobbyTitle,
+  showsLivePresence,
+  standingLook,
+  standingOf,
 } from '../../_components/lobbyModel';
+import { useEntryTrouble } from '../../_components/useEntryTrouble';
 import { SessionLoadError } from '../../_components/SessionLoadError';
 import joinStyles from '../../_components/SessionJoinScreen.module.css';
 import { CallInfo } from './CallInfo';
 import { CallLeft } from './CallLeft';
 import { CallMessage, CallMessageActions } from './CallMessage';
 import { callMessage } from './callModel';
+import { MoveCard } from './MoveCard';
 import { useDailyCall } from './useDailyCall';
 import styles from './CallScreen.module.css';
 
@@ -65,8 +72,14 @@ export function CallScreen({ id }: { id: string }) {
     memberGate(viewer, `/sessions/${encodeURIComponent(id)}/call`, SESSION_GATE) ??
     lockedPageGate(access, 'Bookings');
   const isDaily = data?.booking.provider === 'daily';
+  // Moved to Google Meet (decision 392): the provider is Meet now, so the frame
+  // goes (`ready` drops: destroyed, `left` reported with keepalive) and this
+  // page says where the call went instead of sending them away.
+  const moved = !!data?.booking.movedToMeetAt;
   const frameRef = useRef<HTMLDivElement>(null);
-  const call = useDailyCall({ sessionId: id, ready: !gate && isDaily, container: frameRef });
+  // Moved closes the frame even while the backend still says `daily`.
+  const ready = !gate && isDaily && !moved;
+  const call = useDailyCall({ sessionId: id, ready, container: frameRef });
   const answers = useBookingAnswers(data ? id : null, userId ?? '', !!data);
   const now = useNow(!!data, 15_000);
   const panelId = useId();
@@ -78,10 +91,14 @@ export function CallScreen({ id }: { id: string }) {
 
   // Not on EduFurther video (any more), or not open: the session page shows
   // the right way in, in its own words. Replace, so Back doesn't return here.
-  const away =
-    call.stage.kind === 'away'
+  // Moved, while the session is live: this page says where it went; once it's over, it goes too.
+  const phase = data ? sessionPhase(data.booking, now) : null;
+  const stay = moved && !!phase && isDrawnPhase(phase) && showsLivePresence(phase);
+  const away = stay
+    ? null
+    : call.stage.kind === 'away'
       ? call.stage.to
-      : data && !isDaily
+      : data && (!isDaily || moved)
         ? `/sessions/${encodeURIComponent(id)}`
         : null;
   useEffect(() => {
@@ -89,22 +106,48 @@ export function CallScreen({ id }: { id: string }) {
   }, [away, router]);
 
   const title = data ? lobbyTitle(data) : null;
-  useEffect(() => {
-    if (title) document.title = `Call · ${title} · EduFurther`;
-  }, [title]);
+  useTabTitle(title && `Call · ${title} · EduFurther`, moved ? TROUBLE_COPY.moved.tabPrefix : '');
 
+  const tr = useEntryTrouble({
+    id,
+    room: data,
+    phase: phase && isDrawnPhase(phase) ? phase : null,
+    joined: call.joined,
+  });
+  // Someone's call isn't opening: the backend takes a move (`entry_trouble`).
+  const canMove =
+    !!data && !moved && (data.me.entryTrouble === true || data.booking.other.entryTrouble === true);
   const other = data?.booking.other;
   const view = callMessage(call.stage, {
     sessionId: id,
     otherFirst: other?.firstName ?? '',
     closedNote: data ? joiningClosedNote(data.booking, timeZone) : null,
+    canMove,
+    moved: moved && other ? TROUBLE_COPY.moved.why(tr.movedWho, other.firstName) : null,
   });
+  // Join on Google Meet, once moved (to Safari from the installed iPhone app, ADR 0013).
+  const meet = { move: tr.move, join: tr.enter };
+  // The card over the call: the other person can't get in, while this one is
+  // in it. Closed, it stays away until that changes.
+  const [cardClosed, setCardClosed] = useState(false);
+  const stageRef = useRef<HTMLElement>(null);
+  const otherStuck = tr.trouble === 'other';
+  if (!otherStuck && cardClosed) setCardClosed(false);
+  const showCard = otherStuck && !cardClosed && call.stage.kind === 'call' && !view && !!other;
+  const cardText = other
+    ? `${TROUBLE_COPY.card.title(other.firstName)}. ${TROUBLE_COPY.card.body(other.firstName)}`
+    : '';
   // Starting and permission are said through a LiveRegion; failures stay
   // alerts on the message. Every branch below returns [region, page], so the
   // region stays mounted when the view swaps (Rejoin from the left screen) and
   // each new line is heard. On first load the same words are the page's heading.
   const spoken = view && !view.role ? [view.title, view.body].filter(Boolean).join('. ') : null;
-  const region = <LiveRegion message={spoken ? { text: spoken, id: 1 } : null} />;
+  // The card is said here once, as it appears; it has no live role of its own.
+  const region = (
+    <LiveRegion
+      message={spoken ? { text: spoken, id: 1 } : showCard ? { text: cardText, id: 2 } : null}
+    />
+  );
   // Try again and Rejoin unmount the button pressed: focus goes to the new
   // message's heading, not to the page body.
   const refocus = useRef(false);
@@ -136,7 +179,7 @@ export function CallScreen({ id }: { id: string }) {
     );
   }
 
-  if (call.stage.kind === 'left' && data) {
+  if (call.stage.kind === 'left' && data && !moved) {
     return (
       <>
         {region}
@@ -154,11 +197,11 @@ export function CallScreen({ id }: { id: string }) {
     );
   }
 
-  const otherHere = !!data && !!other && presenceOf(other, data.booking.provider) === 'here';
-  const minutesLeft = data
-    ? Math.max(0, Math.ceil((Date.parse(data.booking.endsAt) - now.getTime()) / 60_000))
-    : 0;
-  const inCall = ['starting', 'permission', 'call'].includes(call.stage.kind);
+  // The other person's row and the phone's line, in the call's words.
+  const otherStanding = standingLook(data && other ? standingOf(other, data) : 'away', P.notYet);
+  const myStanding = standingLook(call.joined ? 'here' : 'away', P.notYet, true);
+  const minutesLeft = data ? minutesTo(data.booking, now) : 0;
+  const inCall = !moved && ['starting', 'permission', 'call'].includes(call.stage.kind);
   const hasAnswers = answers.data?.some((a) => a.answered) ?? false;
   const info = data && (
     <CallInfo
@@ -166,14 +209,14 @@ export function CallScreen({ id }: { id: string }) {
         {
           person: data.me,
           name: `${data.me.name} (you)`,
-          presence: call.joined ? P.here : P.notYet,
-          tone: call.joined ? 'here' : 'away',
+          presence: myStanding.words,
+          tone: myStanding.tone,
         },
         {
           person: data.booking.other,
           name: data.booking.other.name,
-          presence: otherHere ? P.here : P.notYet,
-          tone: otherHere ? 'here' : 'away',
+          presence: otherStanding.words,
+          tone: otherStanding.tone,
         },
       ]}
       answersTitle={answersTitle(data)}
@@ -244,7 +287,7 @@ export function CallScreen({ id }: { id: string }) {
                 <span className={styles.phoneName}>{other?.name}</span>
                 {data && (
                   <span className={styles.phoneSub}>
-                    {`${otherHere ? P.here : P.notYet} · ${minutesLeft} min left`}
+                    {`${otherStanding.words} · ${minLeft(minutesLeft)}`}
                   </span>
                 )}
               </div>
@@ -262,7 +305,12 @@ export function CallScreen({ id }: { id: string }) {
               )}
             </div>
           )}
-          <section className={styles.stage} aria-label={CALL_COPY.frame}>
+          <section
+            ref={stageRef}
+            tabIndex={-1}
+            className={styles.stage}
+            aria-label={CALL_COPY.frame}
+          >
             {/* Daily's iframe goes here, and stays across every re-render. Out of
               any replay: its src carries the meeting token. */}
             <div
@@ -276,14 +324,26 @@ export function CallScreen({ id }: { id: string }) {
               <CallMessage
                 view={view}
                 onRetry={restart}
+                meet={meet}
                 inlineActions={!narrow}
                 headingRef={headingRef}
+              />
+            )}
+            {showCard && (
+              <MoveCard
+                otherFirst={other.firstName}
+                move={tr.move}
+                onClose={() => {
+                  setCardClosed(true);
+                  // Dismiss went with the card: focus to the call area.
+                  stageRef.current?.focus();
+                }}
               />
             )}
           </section>
           {narrow && view && (
             <div className={styles.phoneActions}>
-              <CallMessageActions view={view} onRetry={restart} />
+              <CallMessageActions view={view} onRetry={restart} meet={meet} />
             </div>
           )}
           {!narrow && panelOpen && info && (
@@ -301,6 +361,7 @@ export function CallScreen({ id }: { id: string }) {
             {info}
           </BottomSheet>
         )}
+        {tr.dialog}
         {leaving && (
           <ConfirmDialog
             title={CALL_COPY.leave.title}

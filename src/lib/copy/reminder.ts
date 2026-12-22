@@ -1,3 +1,5 @@
+import { OFFLINE_RETRY } from './common';
+
 /**
  * Send a reminder, on a mentee's pending request (`Mentee Bookings.dc.html`
  * `menteeReminder`; PRD Mentee Bookings). Reviewed against the ux-writer rules.
@@ -26,6 +28,6 @@ export const reminderCopy = (first: string) => ({
   /** Refusals, by the API's problem type. */
   alreadySent: `You’ve already sent ${first} a reminder for this request.`,
   closed: 'This request has closed, so the reminder can’t go.',
-  offline: 'You’re offline. Try again when you reconnect.',
+  offline: OFFLINE_RETRY,
   failed: 'We couldn’t send your reminder. Try again.',
 });

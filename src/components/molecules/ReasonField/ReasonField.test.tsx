@@ -157,6 +157,27 @@ describe('what the field shows', () => {
     expect(group.getAttribute('aria-describedby')).toContain('reason-err');
   });
 
+  it('a blocked submit is said once, by the description focus reads, not an alert', () => {
+    field({ error: { field: 'reason', message: 'Pick a reason before you go on.' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    // The dialog focuses the first chip; the chip group's description carries the error.
+    expect(screen.getByRole('group', { name: LABEL })).toHaveAccessibleDescription(
+      /Pick a reason before you go on\./,
+    );
+    const line = screen.getByText('Pick a reason before you go on.');
+    const firstChip = screen.getAllByRole('button')[0]!;
+    // Before the chips in the DOM, so a screen reader meets the problem on the way in.
+    expect(line.compareDocumentPosition(firstChip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('a note error: no alert, the box’s description reads it', () => {
+    field({ reasonCode: 'other', error: { field: 'note', message: 'Say briefly what happened.' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByLabelText('What happened?')).toHaveAccessibleDescription(
+      /Say briefly what happened\./,
+    );
+  });
+
   it('picking Other is one click away from typing', async () => {
     const onReasonCode = vi.fn();
     field({ onReasonCode });

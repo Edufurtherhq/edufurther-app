@@ -5,6 +5,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
 import { Switch } from '@/components/atoms/Switch/Switch';
 import styles from './DayHoursRow.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type DayHoursRowProps = {
   day: string;
@@ -48,6 +49,10 @@ export function DayHoursRow({
   variant = 'list',
 }: DayHoursRowProps) {
   const id = useId();
+  // The error lines are never alerts, in either layout: "Copy to all days" can
+  // raise one in every row at once (seven alerts), and the save that needs them
+  // fixed already says so (the Calendar save bar's problem line, the wizard's
+  // hours error). Each line is the description of its selects, read on focus.
   if (variant === 'compact')
     return (
       <div className={styles.cRow} role="group" aria-labelledby={`${id}-day`}>
@@ -104,10 +109,10 @@ export function DayHoursRow({
                     <Icon name="close" size={18} />
                   </button>
                   {err && (
-                    <span id={errId} className={styles.cError}>
+                    <FieldError id={errId} live={false}>
                       <span aria-hidden="true">{shortError(err, minLength)}</span>
                       <span className="sr-only">{err}</span>
-                    </span>
+                    </FieldError>
                   )}
                 </div>
               );
@@ -186,9 +191,9 @@ export function DayHoursRow({
                   </button>
                 </div>
                 {err && (
-                  <span id={errId} className={styles.error}>
+                  <FieldError id={errId} live={false}>
                     {err}
-                  </span>
+                  </FieldError>
                 )}
               </div>
             );

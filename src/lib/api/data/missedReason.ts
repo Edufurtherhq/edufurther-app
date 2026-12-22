@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { SessionRoom } from '@/types/booking';
-import { apiError, ApiError } from './errors';
+import { apiError, ApiError, isProblem } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -13,9 +13,9 @@ type MissedReasonWrite = components['schemas']['MissedReasonWrite'];
 export type MissedReasonCode = MissedReasonWrite['reason'];
 
 /** The second send of the same reason: already stored, so the form is done. */
-const ALREADY_SENT = '/problems/missed-reason-already-sent';
+const ALREADY_SENT = 'missed-reason-already-sent';
 /** Refusals a retry can't change: the session doesn't take a reason from this viewer. */
-const FINAL = ['/problems/session-not-missed', '/problems/missed-reason-not-yours'];
+const FINAL = ['session-not-missed', 'missed-reason-not-yours'];
 
 /**
  * Why a missed session was missed, from the person who missed it (PRD Session
@@ -44,17 +44,16 @@ export function useSendMissedReason(sessionId: string) {
     },
     onSuccess: markSent,
     onError: (e) => {
-      if (e instanceof ApiError && e.status === 409 && e.type?.endsWith(ALREADY_SENT)) markSent();
+      if (e instanceof ApiError && e.status === 409 && isProblem(e, ALREADY_SENT)) markSent();
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: roomKey }),
   });
   const alreadySent =
     mutation.error instanceof ApiError &&
     mutation.error.status === 409 &&
-    !!mutation.error.type?.endsWith(ALREADY_SENT);
+    isProblem(mutation.error, ALREADY_SENT);
   const final =
-    mutation.error instanceof ApiError &&
-    FINAL.some((t) => (mutation.error as ApiError).type?.endsWith(t));
+    mutation.error instanceof ApiError && FINAL.some((t) => isProblem(mutation.error, t));
   return {
     send: (reason: MissedReasonCode, note: string) =>
       mutation.mutate({ reason, note: note || null }),

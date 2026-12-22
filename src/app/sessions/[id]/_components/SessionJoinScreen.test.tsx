@@ -115,7 +115,7 @@ describe('the frame', () => {
         '',
         'Thanks,',
         'Gbenga',
-      ].join('\n'),
+      ].join('\r\n'),
     );
   });
 
@@ -125,7 +125,7 @@ describe('the frame', () => {
     const href = screen.getByRole('link', { name: 'Contact support' }).getAttribute('href')!;
     const q = new URLSearchParams(href.slice(href.indexOf('?') + 1));
     expect(q.get('subject')).toBe('Session: please help (Gbenga)');
-    expect(q.get('body')!.endsWith('Thanks,\nGbenga')).toBe(true);
+    expect(q.get('body')!.endsWith('Thanks,\r\nGbenga')).toBe(true);
   });
 
   it('a session that fails to load still offers support', () => {

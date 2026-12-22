@@ -18,11 +18,3 @@
 .end {
   margin-left: auto;
 }
-
-.error {
-  margin: 0;
-  text-align: left;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--red-600);
-}

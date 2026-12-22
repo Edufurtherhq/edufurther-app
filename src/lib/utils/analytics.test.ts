@@ -127,3 +127,11 @@ describe('formats', () => {
     expect(formatReplyHours(6.24)).toBe('6.2 h');
   });
 });
+
+describe('changeOf percent', () => {
+  it('one decimal always, with a thousands separator past 999', () => {
+    expect(changeOf({ value: 20, previous: 1 }, 'count')?.text).toBe('+1,900.0%');
+    expect(changeOf({ value: 1, previous: 20 }, 'count')?.text).toBe('−95.0%');
+    expect(changeOf({ value: 110, previous: 100 }, 'count')?.text).toBe('+10.0%');
+  });
+});

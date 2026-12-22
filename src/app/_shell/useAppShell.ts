@@ -41,6 +41,7 @@ import { useCreditLadder } from './useCreditLadder';
 import { hasUnsavedChanges } from '@/lib/utils/leaveGuard';
 import { canBookFor } from './bookBlocked';
 import type { Viewer } from '@/types/mentor';
+import { plural } from '@/lib/copy/common';
 
 /**
  * The team-call booking page (Cal): a free 1-on-1 call with someone from the
@@ -376,7 +377,7 @@ export function adminCounts(waiting: number | undefined) {
   return {
     Mentors: {
       count: waiting,
-      label: `${waiting} ${waiting === 1 ? 'application' : 'applications'} waiting`,
+      label: `${plural(waiting, 'application')} waiting`,
     },
   };
 }
@@ -394,7 +395,7 @@ export function countsFor(
   const who = member.isMentor ? 'awaiting your response' : 'awaiting the mentor';
   return {
     ...(n > 0 && {
-      Bookings: { count: n, label: `${n} ${n === 1 ? 'request' : 'requests'} ${who}` },
+      Bookings: { count: n, label: `${plural(n, 'request')} ${who}` },
     }),
     ...(unread !== null &&
       unread > 0 && { Messages: { count: unread, label: MESSAGES_NAV_COPY.count(unread) } }),

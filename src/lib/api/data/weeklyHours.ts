@@ -6,9 +6,11 @@ import type { AppError, Remote } from '@/types/mentor';
 import { track } from '@/lib/analytics/track';
 import { deviceTimeZone } from '@/lib/utils/format';
 import { emptyWeek, hhmm, type DayHours, type Slot } from '@/lib/utils/sessionTypeDraft';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
+import { refreshBookability } from './sessionTypes';
 
 type AvailabilityRuleRead = components['schemas']['AvailabilityRuleRead'];
 
@@ -116,12 +118,7 @@ export function useWeeklyHours(userId: string | null): Remote<WeeklyHours> {
     },
     staleTime: 60 * 1000,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
 
 /**
@@ -197,8 +194,7 @@ export function useSaveWeeklyHours(userId: string | null) {
     // draft can drop it without the old hours showing in between.
     onSettled: async () => {
       // Slots, the profile's "Book {next open time}", cards' "Free {day}".
-      void qc.invalidateQueries({ queryKey: ['booking'] });
-      void qc.invalidateQueries({ queryKey: keys.mentors.all });
+      void refreshBookability(qc);
       await qc.invalidateQueries({ queryKey: keys.weeklyHours(userId ?? 'none') });
     },
   });
@@ -217,7 +213,7 @@ export function hoursError(none: boolean): AppError {
     kind: offline ? 'offline' : 'server',
     partial: !offline && !none,
     message: offline
-      ? 'You’re offline. Your hours didn’t save. Try again when you reconnect.'
+      ? 'You’re offline. Your hours didn’t save. Try again when you’re back online.'
       : none
         ? 'Your hours didn’t save. Try again in a moment.'
         : 'Some of your hours didn’t save. Check them, then try again.',

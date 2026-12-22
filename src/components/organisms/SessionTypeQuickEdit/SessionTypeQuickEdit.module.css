@@ -71,11 +71,6 @@ p.field {
 .infoLink:hover {
   text-decoration: underline;
 }
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  color: var(--text-danger);
-}
 .actions {
   display: flex;
   justify-content: flex-end;

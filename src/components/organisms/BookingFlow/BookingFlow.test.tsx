@@ -776,9 +776,11 @@ describe('BookingFlow questions', () => {
       );
       const alert = screen.getByRole('alert');
       expect(alert).toHaveTextContent('Check your answer to this question');
-      expect(
-        within(screen.getByRole('group', { name: /What is it for\?/ })).getByRole('alert'),
-      ).toBe(alert);
+      const group = screen.getByRole('group', { name: /What is it for\?/ });
+      expect(within(group).getByRole('alert')).toBe(alert);
+      // One alert, and the question's group is described by it, so focus reads it too.
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
+      expect(group).toHaveAccessibleDescription(/Check your answer to this question/);
     });
   });
 });

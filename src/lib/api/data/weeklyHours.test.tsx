@@ -172,6 +172,23 @@ describe('useSaveWeeklyHours', () => {
     );
   });
 
+  it('refreshes bookability: the own lists, the cards and the booking modal', async () => {
+    DELETE.mockImplementation(() => reply(200));
+    POST.mockImplementation(() => reply(201));
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useSaveWeeklyHours('m1'), { wrapper });
+    await result.current.save({ current, days: next() });
+    const hit = invalidate.mock.calls.map((c) => JSON.stringify(c[0]!.queryKey));
+    expect(hit).toEqual(
+      expect.arrayContaining([
+        '["sessionTypes"]',
+        '["mentors"]',
+        '["booking"]',
+        '["weeklyHours","m1"]',
+      ]),
+    );
+  });
+
   it('a saved week with no hours left is no availability_set; a failed save neither', async () => {
     DELETE.mockImplementation(() => reply(200));
     POST.mockImplementation(() => reply(201));
@@ -200,6 +217,7 @@ describe('useSaveWeeklyHours', () => {
       const { result } = renderHook(() => useSaveWeeklyHours('m1'), { wrapper });
       await expect(result.current.save({ current, days: next() })).rejects.toMatchObject({
         kind: 'offline',
+        message: 'You’re offline. Your hours didn’t save. Try again when you’re back online.',
       });
     } finally {
       onlineManager.setOnline(true);

@@ -1,4 +1,3 @@
-import { Icon } from '@/components/atoms/Icon/Icon';
 import { Textarea } from '@/components/atoms/Input/Input';
 import { Radio } from '@/components/atoms/Radio/Radio';
 import { ChoiceChips } from '@/components/molecules/ChoiceChips/ChoiceChips';
@@ -6,6 +5,7 @@ import { FileField } from '@/components/molecules/FileField/FileField';
 import type { IntakeAnswer, IntakeQuestion } from '@/types/mentor';
 import type { Upload } from './useIntakeAnswers';
 import styles from './BookingFlow.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type Props = {
   firstName: string;
@@ -28,13 +28,11 @@ export function QuestionsStep(p: Props) {
         {p.firstName} reads these before your session. About 2 minutes.
       </p>
       {p.questions.map((q) => {
-        const refused =
-          p.refused?.questionId === q.id ? (
-            <p role="alert" className={styles.error}>
-              <Icon name="error" size={16} />
-              {p.refused.message}
-            </p>
-          ) : null;
+        // The server's refusal, tied to the question's control so focus reads it.
+        const refusedId = p.refused?.questionId === q.id ? `${q.id}-refused` : undefined;
+        const refused = refusedId ? (
+          <FieldError id={refusedId}>{p.refused!.message}</FieldError>
+        ) : null;
         const req = q.required && (
           <>
             {' '}
@@ -57,6 +55,7 @@ export function QuestionsStep(p: Props) {
                 error={u?.error}
                 onRetry={u ? () => p.onUpload(q, u.file) : undefined}
                 onFile={(f) => p.onUpload(q, f)}
+                describedBy={refusedId}
               />
               {refused}
             </div>
@@ -65,7 +64,7 @@ export function QuestionsStep(p: Props) {
         if (q.kind === 'single')
           return (
             // Choice questions as built, confirmed by design (reply 2026-09-29, #6).
-            <fieldset key={q.id} className={styles.choice}>
+            <fieldset key={q.id} className={styles.choice} aria-describedby={refusedId}>
               <legend className={styles.fieldLabelStrong}>
                 {q.label}
                 {req}
@@ -96,6 +95,7 @@ export function QuestionsStep(p: Props) {
                 label={`${q.label}${q.required ? ' (required)' : ''}, pick any that apply`}
                 options={q.options.map((o) => ({ value: o.id, label: o.label }))}
                 selected={picked}
+                describedBy={refusedId}
                 onToggle={(id) =>
                   p.onAnswer(q.id, {
                     optionIds: picked.includes(id)
@@ -119,6 +119,7 @@ export function QuestionsStep(p: Props) {
               maxLength={2000}
               value={p.answers[q.id]?.text ?? ''}
               required={q.required}
+              aria-describedby={refusedId}
               onChange={(e) => p.onAnswer(q.id, { text: e.target.value })}
             />
             {refused}

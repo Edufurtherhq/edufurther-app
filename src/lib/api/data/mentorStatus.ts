@@ -6,8 +6,10 @@ import { statusOffline } from '@/lib/copy/calendar';
 import type { PauseReason } from '@/lib/copy/pauseReasons';
 import type { AppError, Remote } from '@/types/mentor';
 import { apiError, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
+import { refreshBookability } from './sessionTypes';
 
 /** The mentor's listing as Calendar shows it (the header pill and the busy card). */
 export type MentorStatus = {
@@ -57,12 +59,7 @@ export function useMentorStatus(userId: string | null): Remote<MentorStatus> {
       return toMentorStatus(data);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
 
 /** Our copy for a pause or resume that failed (PROVISIONAL, calendar design request, PR 3). */
@@ -87,8 +84,7 @@ function useRefreshAfterStatus(userId: string | null) {
   const qc = useQueryClient();
   return async () => {
     void qc.invalidateQueries({ queryKey: keys.viewer.all });
-    void qc.invalidateQueries({ queryKey: ['booking'] });
-    void qc.invalidateQueries({ queryKey: keys.mentors.all });
+    void refreshBookability(qc);
     await qc.invalidateQueries({ queryKey: keys.calendar.status(userId ?? 'none') });
   };
 }

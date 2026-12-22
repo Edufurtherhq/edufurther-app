@@ -3,7 +3,6 @@ import { ButtonLink, Button } from '@/components/atoms/Button/Button';
 import { FormGrid } from '@/components/atoms/FormGrid/FormGrid';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { PageHeader } from '@/components/molecules/PageHeader/PageHeader';
 import { SessionTypeRow } from '@/components/molecules/SessionTypeRow/SessionTypeRow';
 import { TemplateCard } from '@/components/molecules/TemplateCard/TemplateCard';
@@ -11,6 +10,8 @@ import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { Remote } from '@/types/mentor';
 import type { OwnSessionType } from '@/types/sessionType';
 import styles from './SessionTypeManager.module.css';
+import { OFFLINE_RETRY, SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
 
 type SessionTypeManagerProps = {
   list: Remote<OwnSessionType[]>;
@@ -187,39 +188,33 @@ function List({
   if (list.error) {
     const offline = list.error.kind === 'offline';
     return (
-      <div className={styles.box}>
-        <EmptyState
-          illustration="forms"
-          size={120}
-          title={SESSIONS_COPY.loadError}
-          description={
-            offline
-              ? // Copy confirmed by design (reply 2026-09-29, #2).
-                'You’re offline. Try again when you reconnect.'
-              : 'Something went wrong on our side. Try again in a moment.'
-          }
-          actions={
-            <Button size="large" onClick={list.retry}>
-              Try again
-            </Button>
-          }
-        />
-      </div>
+      <LoadError
+        framed
+        headingLevel={2}
+        title={SESSIONS_COPY.loadError}
+        body={
+          offline
+            ? // Copy confirmed by design (reply 2026-09-29, #2).
+              OFFLINE_RETRY
+            : SERVER_FAILED
+        }
+        retryLabel="Try again"
+        onRetry={list.retry}
+      />
     );
   }
 
   const types = list.data ?? [];
   if (types.length === 0) {
     return (
-      <div className={styles.box}>
-        <EmptyState
-          illustration="task-templates"
-          size={120}
-          title={SESSIONS_COPY.emptyTitle}
-          description={SESSIONS_COPY.emptyBody}
-          actions={<CreateAction href={createHref} off={off} limit={limit ?? null} />}
-        />
-      </div>
+      <StateCard
+        framed
+        headingLevel={2}
+        illustration="task-templates"
+        title={SESSIONS_COPY.emptyTitle}
+        body={SESSIONS_COPY.emptyBody}
+        actions={<CreateAction href={createHref} off={off} limit={limit ?? null} />}
+      />
     );
   }
 

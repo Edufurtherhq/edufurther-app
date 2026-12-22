@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import type { Illustration } from '@/components/molecules/EmptyState/EmptyState';
 import { HELP_GATE_COPY } from '@/lib/copy/help';
@@ -10,6 +10,8 @@ import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { Access, NavKey } from '@/lib/utils/access';
 import type { Viewer } from '@/types/mentor';
 import styles from './MentorGate.module.css';
+import { SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /** What any signed-in page says to someone who isn't signed in — or can't be. */
 export type MemberGateCopy = {
@@ -83,18 +85,21 @@ export function memberGate(viewer: Viewer, returnTo: string, copy: MemberGateCop
         }
       />
     );
+  // A failed /me is a failed read like any other: the shared LoadError, as the
+  // page's h1 in the gate's full-page layout.
   if (viewer.kind === 'error')
     return (
-      <Gate
-        illustration={ill}
-        title="We couldn’t load your account"
-        description="Something went wrong on our side. Try again in a moment."
-        action={
-          <Button size="large" onClick={viewer.retry} busy={viewer.retrying}>
-            Try again
-          </Button>
-        }
-      />
+      <div className={styles.gate}>
+        <LoadError
+          illustration={ill}
+          headingLevel={1}
+          title="We couldn’t load your account"
+          body={SERVER_FAILED}
+          retryLabel="Try again"
+          onRetry={viewer.retry}
+          retrying={viewer.retrying}
+        />
+      </div>
     );
   if (viewer.kind === 'accountExists')
     return (

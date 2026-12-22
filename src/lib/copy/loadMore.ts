@@ -1,3 +1,5 @@
+import { OFFLINE_RETRY } from './common';
+
 /**
  * The "Show more" footer's words (LoadMore), for every list that pages: Bookings,
  * Explore and the profile's reviews. Each list keeps its own wording.
@@ -36,6 +38,6 @@ export const LOAD_MORE_COPY = {
   },
   bookings: {
     failed: 'We couldn’t load more. Try again.',
-    offline: 'You’re offline. Try again when you reconnect.',
+    offline: OFFLINE_RETRY,
   },
 } as const;

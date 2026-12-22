@@ -1,14 +1,14 @@
 'use client';
 
-import { useCallback } from 'react';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
+import { DELETED_NAME } from '@/lib/copy/bookings';
 import { personInitials, shortName } from '@/lib/utils/person';
-import type { AppError, Review, ReviewPrompt } from '@/types/mentor';
+import type { AppError, LoadMoreState, Review, ReviewPrompt } from '@/types/mentor';
 import { ApiError, apiError, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
-import { isStaleCursor } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import { sessionKey, useSession } from './session';
 
 type MentorReviewRead = components['schemas']['MentorReviewRead'];
@@ -29,7 +29,7 @@ export function toReview(r: MentorReviewRead, guest = false): Review {
   const deleted = r.author_deleted || !first;
   return {
     id: r.id,
-    author: deleted ? 'Deleted user' : shortName(first, last),
+    author: deleted ? DELETED_NAME : shortName(first, last),
     initials: deleted ? '' : personInitials(first, last),
     institution: deleted ? null : r.author_institution?.trim() || null,
     createdAt: r.created_at,
@@ -52,15 +52,11 @@ export function toReviewPrompt(r: MentorRelationshipRead): ReviewPrompt {
 
 // ---- hooks ------------------------------------------------------------------
 
-export type MentorReviewsResult = {
+export type MentorReviewsResult = LoadMoreState & {
   reviews: Review[];
   isLoading: boolean;
   error: AppError | null;
   retry: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  loadMoreError: AppError | null;
-  loadMore: () => void;
 };
 
 /**
@@ -77,7 +73,6 @@ export function useMentorReviews(
   { guest, active, ready }: { guest: boolean; active: boolean; ready: boolean },
 ): MentorReviewsResult {
   const session = useSession();
-  const qc = useQueryClient();
   const key = keys.mentors.reviews(handle, offering, guest ? 'guest' : sessionKey(session));
   const canFetch = active && ready && session.status !== 'unknown';
   const query = useInfiniteQuery({
@@ -112,24 +107,16 @@ export function useMentorReviews(
   const pages = query.data?.pages ?? [];
   const nextFailed = query.isFetchNextPageError;
 
-  const loadMore = useCallback(async () => {
-    const res = await query.fetchNextPage();
-    // A cursor the server no longer honours (422): start again from page 1,
-    // as the Explore list does (contract: 422 on a list = bad cursor).
-    if (isStaleCursor(res)) {
-      await qc.resetQueries({ queryKey: key, exact: true });
-    }
-  }, [query, qc, key]);
+  // A cursor the server no longer honours (422): start again from page 1,
+  // as the Explore list does (contract: 422 on a list = bad cursor).
+  useStaleCursorRestart(query, key);
 
   return {
     reviews: pages.flatMap((p) => p.reviews),
     isLoading: active && (!canFetch || query.isPending),
     error: query.isError && !nextFailed ? normaliseError(query.error) : null,
     retry: () => void query.refetch(),
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMoreError: nextFailed ? normaliseError(query.error) : null,
-    loadMore: () => void loadMore(),
+    ...loadMoreOf(query),
   };
 }
 

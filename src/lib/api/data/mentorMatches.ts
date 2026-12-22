@@ -5,7 +5,8 @@ import type { Topic } from '@/types/mentor';
 import type { MatchReason, MentorMatch } from '@/types/onboarding';
 import type { components } from '@/lib/api/generated/schema';
 import { DEGREE_OPTIONS } from '@/lib/copy/onboarding';
-import { ApiError, normaliseError, retryOnce } from './errors';
+import { ApiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { toMentor } from './mentors';
@@ -114,9 +115,7 @@ export function useMentorMatches(
     retry: retryOnce,
   });
   return {
+    ...toRemote(query, enabled),
     data: query.data ? toMatches(query.data, topics, levels) : null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
   };
 }

@@ -1,4 +1,6 @@
 import { locationLine } from '@/lib/utils/format';
+import { OFFLINE_KEPT, plural } from './common';
+import { ADD_ANOTHER_COPY, PROFILE_FORM_COPY } from './profileForm';
 /**
  * Mentor Settings (Mentor Settings.dc.html, PRD 19 Oct). Copy reviewed with
  * edufurther-ux-writer, 2026-10-19.
@@ -42,7 +44,7 @@ export const BOOKING_COPY = {
   saved: 'Changes saved',
   /** Ours: the hook's own copy says "preferences", which isn't our word for these. */
   saveFailed: 'Your booking rules didn’t save. Your changes are still here. Try again.',
-  saveOffline: 'You’re offline. Your changes are still here. Try again when you’re connected.',
+  saveOffline: OFFLINE_KEPT,
 } as const;
 
 /**
@@ -54,13 +56,9 @@ export const BOOKING_COPY = {
 export function approvalLine(on: boolean, hours: number | null): string {
   if (!on) return 'Off: mentees book your open times and they’re confirmed straight away.';
   return hours
-    ? `You accept each request first. If it’s still waiting ${hours} ${hours === 1 ? 'hour' : 'hours'} before the session, it expires and the mentee is told.`
+    ? `You accept each request first. If it’s still waiting ${plural(hours, 'hour')} before the session, it expires and the mentee is told.`
     : 'You accept each request first. If you don’t answer in time, it expires and the mentee is told.';
 }
-
-/** Approval as a summary token: Settings' words on every screen (owner, 2026-10-21). */
-export const approvalShort = (on: boolean) =>
-  on ? 'You approve each booking' : 'Confirmed straight away';
 
 /** The note under the rules; the count is left out when it's 0 or couldn't load. */
 export function rulesNote(sessionsUsingRules: number | null): string {
@@ -79,15 +77,15 @@ export const MENTOR_PROFILE_COPY = {
   photoTitle: 'Profile photo and cover',
   // The uploads' real limits (avatar.ts, cover.ts), not the design draft's 1 MB.
   photoHint: 'JPG, PNG or WebP, max 5 MB. Covers look best at 1440×180 or larger.',
-  photoLabel: 'Your profile photo',
-  aboutSection: 'About you',
-  name: 'Full name',
+  photoLabel: PROFILE_FORM_COPY.photoLabel,
+  aboutSection: PROFILE_FORM_COPY.aboutSection,
+  name: PROFILE_FORM_COPY.name,
   headline: 'Headline',
   headlineHint: 'Shown under your name on Explore and your profile.',
   about: 'About (optional)',
   aboutHint:
     'Lead with the path you’ve walked (for example “Fully funded PhD at Mississippi State”), then how you help.',
-  aboutDraftNote: 'We drafted this from your profile information. Edit it in your own words.',
+  aboutDraftNote: PROFILE_FORM_COPY.draftNote,
   background: 'Background',
   backgroundSub: 'Mentees filter by these, so they help the right people find you.',
   origin: 'Country of origin',
@@ -102,21 +100,21 @@ export const MENTOR_PROFILE_COPY = {
   genders: ['Woman', 'Man', 'Non-binary', 'Prefer not to say'],
   // Optional (founder, 21 Oct): onboarding never asks, most mentors have none.
   languages: 'Languages you mentor in (optional)',
-  addLanguage: 'Add another language',
-  addLanguagePlaceholder: 'For example, Twi',
-  add: 'Add',
-  cancel: 'Cancel',
-  searchingLanguages: 'Searching…',
-  languageSearchFailed: 'We couldn’t search languages. Try again.',
-  noLanguageMatch: (q: string) => `No languages match “${q}”.`,
+  addLanguage: ADD_ANOTHER_COPY.addLanguage,
+  addLanguagePlaceholder: ADD_ANOTHER_COPY.addLanguagePlaceholder,
+  add: ADD_ANOTHER_COPY.add,
+  cancel: ADD_ANOTHER_COPY.cancel,
+  searchingLanguages: ADD_ANOTHER_COPY.searching,
+  languageSearchFailed: ADD_ANOTHER_COPY.languageSearchFailed,
+  noLanguageMatch: ADD_ANOTHER_COPY.noLanguageMatch,
   preview: 'How mentees see you',
   openProfile: 'Open profile',
   previewNameEmpty: 'Your name',
   previewPlaceEmpty: 'Add where you’re from',
   book: 'Book a session',
   message: 'Message',
-  saveBar: 'Unsaved changes to your profile',
-  saved: 'Profile saved',
+  saveBar: PROFILE_FORM_COPY.saveBar,
+  saved: PROFILE_FORM_COPY.saved,
   parts: {
     details: 'your name, About, gender and origin',
     listing: 'your headline and study country',
@@ -129,7 +127,7 @@ export const MENTOR_PROFILE_COPY = {
 
 /** Inline errors on Save (PRD: Profile). */
 export const MENTOR_PROFILE_ERRORS = {
-  name: 'Add your full name.',
+  name: PROFILE_FORM_COPY.nameMissing,
   headline: 'Add a headline.',
   headlineTooLong: 'Keep your headline to 80 characters.',
   origin: 'Select your country of origin.',
@@ -157,19 +155,19 @@ export const MENTOR_EXPERTISE_COPY = {
   guideSub: 'Places you studied, applied to or know the process for.',
   /** The chip group's name: the card's heading already says the rest. */
   guideGroupLabel: 'Countries',
-  addCountry: 'Add another country',
+  addCountry: ADD_ANOTHER_COPY.addCountry,
   addCountryPlaceholder: 'For example, Japan',
-  add: 'Add',
-  cancel: 'Cancel',
-  searchingCountries: 'Searching…',
+  add: ADD_ANOTHER_COPY.add,
+  cancel: ADD_ANOTHER_COPY.cancel,
+  searchingCountries: ADD_ANOTHER_COPY.searching,
   countrySearchFailed: 'We couldn’t load countries. Try again.',
-  noCountryMatch: (q: string) => `No countries match “${q}”.`,
+  noCountryMatch: ADD_ANOTHER_COPY.noCountryMatch,
   guideSaveBar: 'Unsaved changes to your countries',
   guideSaved: 'Countries saved',
   guideSaveFailed: 'We couldn’t save your countries. Your changes are still here. Try again.',
   educationSub:
     'Degrees you’ve completed or are working on. Mentees filter by degree level and school.',
-  educationEmptyTitle: 'Add where you’ve studied',
+  educationEmptyTitle: PROFILE_FORM_COPY.educationEmptyTitle,
   educationEmptyBody:
     'Mentees filter by degree level and school, so your degrees help them find you.',
   awardsTitle: 'Scholarships and awards',
@@ -179,6 +177,8 @@ export const MENTOR_EXPERTISE_COPY = {
   awardsEmptyBody:
     'Scholarships, assistantships and fellowships show mentees you’ve done what they’re trying to do.',
   addFirstAward: 'Add your first award',
+  guideLoadError: 'We couldn’t load your countries.',
+  awardsLoading: 'Loading your awards',
   funding: { full: 'Fully funded', partial: 'Partial funding' },
   editAward: (title: string) => `Edit ${title}`,
   deleteAward: (title: string) => `Delete ${title}`,

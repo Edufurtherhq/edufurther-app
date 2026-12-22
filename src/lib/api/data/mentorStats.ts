@@ -2,7 +2,8 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { AppError, Remote } from '@/types/mentor';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -51,10 +52,8 @@ export function useMentorMonthlyStats(
     },
   });
   return {
+    ...toRemote(query, userId !== null),
     data: query.data ?? { months: [], completed: [], canceled: [], missed: [] },
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
   };
 }
 
@@ -171,10 +170,5 @@ export function useMentorStats(userId: string | null, q: StatsQuery): Remote<Win
       };
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }

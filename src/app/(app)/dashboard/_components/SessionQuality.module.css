@@ -38,11 +38,6 @@
   font-weight: var(--weight-semibold);
   color: var(--ink-900);
 }
-.errorText {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  color: var(--text-secondary);
-}
 
 /* Header: heading + subline on the left, state badge on the right. */
 .header {

@@ -6,11 +6,12 @@ import { cx } from '@/lib/utils/cx';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
 import type { CodeProblem } from './types';
 import styles from './SignInForm.module.css';
+import { plural } from '@/lib/copy/common';
 
 export const CODE_LENGTH = 6;
 
 function triesLeft(n: number) {
-  return n === 1 ? '1 try' : `${n} tries`;
+  return plural(n, 'try', 'tries');
 }
 
 /** "0:24" — the design's countdown on the resend link. */

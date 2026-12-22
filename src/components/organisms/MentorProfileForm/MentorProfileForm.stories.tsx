@@ -1,4 +1,4 @@
-import { personInitials } from '@/lib/utils/person';
+import { nameInitials } from '@/lib/utils/person';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
@@ -9,10 +9,7 @@ import type { MentorProfileValues } from '@/types/mentorSettings';
 import { MentorProfileForm } from './MentorProfileForm';
 
 /** Mentor Settings.dc.html, the Profile tab (`isProfile`, previewLayout=real). */
-const storyInitials = (name: string) => {
-  const [first = '', ...rest] = name.trim().split(/\s+/);
-  return personInitials(first, rest.at(-1), 'E');
-};
+const storyInitials = (name: string) => nameInitials(name, 'E');
 
 const meta: Meta = { title: 'Settings/Mentor profile', parameters: { layout: 'padded' } };
 export default meta;

@@ -50,7 +50,7 @@ describe('useSaveConferencing', () => {
         result.current.save({ provider: 'daily', customUrl: null }),
       ).rejects.toMatchObject({
         message:
-          'You’re offline, so we couldn’t save your video setting. Try again when you reconnect.',
+          'You’re offline, so we couldn’t save your video setting. Try again when you’re back online.',
       });
     } finally {
       onlineManager.setOnline(true);

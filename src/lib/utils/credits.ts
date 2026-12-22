@@ -14,6 +14,9 @@
  * (support grants and their refunds only: starter and invite credits are now
  * the level, not bonus).
  */
+import { formatShortDate } from './format';
+import { plural, pluralWord } from '@/lib/copy/common';
+
 export type CreditsView = {
   left: number;
   /**
@@ -125,13 +128,8 @@ function nextFirst(now: Date): string {
  * day in UTC, or a mentee west of UTC would read "Oct 31".
  */
 export function resetDay(iso: string): string | null {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  if (Number.isNaN(Date.parse(iso))) return null;
+  return formatShortDate(iso, 'UTC');
 }
 
 /**
@@ -141,14 +139,9 @@ export function resetDay(iso: string): string | null {
 export function lastDay(iso: string, now: Date = new Date()): string | null {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const last = new Date(d.getTime() - 1);
+  const last = new Date(d.getTime() - 1).toISOString();
   // A starter or support credit can run past this year: "Oct 31, 2027".
-  return last.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    ...(last.getUTCFullYear() !== now.getUTCFullYear() && { year: 'numeric' }),
-    timeZone: 'UTC',
-  });
+  return formatShortDate(last, 'UTC', { year: 'auto', now });
 }
 
 /** Design: 1 left or none is "low" (yellow); none is "out". Totals, not monthly. */
@@ -157,7 +150,7 @@ export const isOut = (v: CreditsView) => v.left === 0;
 
 export function creditsTitle(v: CreditsView): string {
   // Design (creditSplit on): the total leads; Monthly/Bonus rows break it down.
-  return isOut(v) ? 'No credits left' : `${v.left} ${v.left === 1 ? 'credit' : 'credits'} left`;
+  return isOut(v) ? 'No credits left' : `${plural(v.left, 'credit')} left`;
 }
 
 /**
@@ -227,7 +220,7 @@ export function creditRows(v: CreditsView): CreditRow[] {
       label: 'Bonus',
       sub: !g.expires ? 'Never expires' : g.expiresOn ? `Expires ${g.expiresOn}` : '',
       value: String(g.count),
-      unit: g.count === 1 ? 'credit' : 'credits',
+      unit: pluralWord(g.count, 'credit'),
     })),
   ];
 }
@@ -268,7 +261,7 @@ export function creditsAria(v: CreditsView): string {
   const bonus = v.bonus.reduce((n, g) => n + g.count, 0);
   const head = isOut(v)
     ? 'No credits left'
-    : `${v.left} ${v.left === 1 ? 'credit' : 'credits'} left` +
+    : `${plural(v.left, 'credit')} left` +
       (bonus > 0 && v.showMonthly ? `: ${v.monthlyLeft} monthly, ${bonus} bonus` : '');
   return v.resetsOn ? `${head}, monthly resets ${v.resetsOn}` : head;
 }

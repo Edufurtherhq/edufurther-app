@@ -13,48 +13,66 @@ export type RowStatus = {
 
 type IntegrationRowProps = {
   icon: IconName;
-  tone: 'blue' | 'green';
+  /** blue, green: an app's glyph on a white ringed tile. ink: a setting's, on ink-50. */
+  tone: 'blue' | 'green' | 'ink';
   label: string;
   /** e.g. "Coming soon". */
   badge?: string;
-  description: string;
+  /** neutral ("Coming soon") by default; green for a good state ("Verified"). */
+  badgeColor?: 'neutral' | 'green';
+  /** A line under the label, drawn by the caller: the setting's current value. */
+  value?: ReactNode;
+  description?: string;
   status?: RowStatus;
   /** Buttons, owned by the caller — the row knows nothing about connecting. */
   actions?: ReactNode;
   /** A notice under the row: why a connection stopped working. */
   footer?: ReactNode;
+  /**
+   * app: Integrations.dc.html, 16/20 padding (16 on phones), a 22px glyph.
+   * setting: SecuritySettings.dc.html, 20 all round, a 20px glyph.
+   */
+  variant?: 'app' | 'setting';
+  /** Placement only: a divider between a card's rows. */
+  className?: string;
 };
 
 /**
- * One app in an integration list (Integrations.dc.html `g.apps`): icon tile,
- * name, what it does, and whatever the caller puts in the action slot.
+ * One app in an integration list (Integrations.dc.html `g.apps`), or one
+ * account setting (SecuritySettings.dc.html): icon tile, name, what it is,
+ * and whatever the caller puts in the action slot.
  */
 export function IntegrationRow({
   icon,
   tone,
   label,
   badge,
+  badgeColor = 'neutral',
+  value,
   description,
   status,
   actions,
   footer,
+  variant = 'app',
+  className,
 }: IntegrationRowProps) {
   return (
-    <div className={styles.row}>
+    <div className={cx(styles.row, variant === 'setting' && styles.setting, className)}>
       <div className={styles.main}>
         <span aria-hidden className={cx(styles.tile, styles[tone])}>
-          <Icon name={icon} size={22} />
+          <Icon name={icon} size={variant === 'setting' ? 20 : 22} />
         </span>
         <div className={styles.text}>
           <span className={styles.label}>
             {label}
             {badge && (
-              <Badge type="accent" color="neutral" size="sm">
+              <Badge type="accent" color={badgeColor} size="sm">
                 {badge}
               </Badge>
             )}
           </span>
-          <span className={styles.description}>{description}</span>
+          {value}
+          {description && <span className={styles.description}>{description}</span>}
           {status && (
             <span className={cx(styles.status, styles[status.tone])}>
               <Icon name={status.tone === 'good' ? 'check_circle' : 'error'} size={16} />

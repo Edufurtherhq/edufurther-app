@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import {
   byNewestFirst,
@@ -11,17 +11,17 @@ import {
   upcomingOnClock,
   wantsLapsed,
 } from '@/lib/utils/bookings';
-import { coverKey } from '@/lib/utils/cover';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
 import { dayKey } from '@/lib/utils/slots';
 import type { Booking, BookingParty, BookingSide, BookingStatus } from '@/types/booking';
-import type { AppError, Remote } from '@/types/mentor';
+import type { AppError, LoadMoreState, Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { keys } from './keys';
-import { isStaleCursor } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import { sessionKey, useSession } from './session';
+import { toPersonFace } from './personFace';
+import type { Same } from './typeGuards';
 import { DELETED_NAME } from '@/lib/copy/bookings';
 
 type SessionRead = components['schemas']['SessionRead'];
@@ -63,25 +63,11 @@ export function toApiStatuses(statuses: readonly BookingStatus[]): ApiStatus[] {
 export { DELETED_NAME };
 
 export function toParty(p: PartyRead): BookingParty {
-  const first = (!p.deleted && p.first_name?.trim()) || '';
-  const last = (!p.deleted && p.last_name?.trim()) || '';
-  const name = [first, last].filter(Boolean).join(' ');
   return {
-    id: p.id,
-    // A deleted account keeps its row — the session still happened — but loses
-    // its name, as the reviews list already does.
-    name: p.deleted || !name ? DELETED_NAME : name,
-    // A live account with only a surname keeps it: the row says "Waiting for
-    // Okafor to confirm", not "Waiting for Deleted user".
-    firstName: p.deleted ? DELETED_NAME : first || name || DELETED_NAME,
-    initials: p.deleted ? '' : personInitials(first, last),
-    avatarUrl: p.deleted ? null : (p.avatar_url ?? null),
-    avatarFocus: p.deleted ? null : clampFocus(p.avatar_focus),
+    // Name, initials, photo and colour, blanked on a deleted account (one mapper with chats).
+    ...toPersonFace(p),
     deleted: p.deleted ?? false,
     timeZone: p.deleted ? null : (p.timezone ?? null),
-    // Their chosen cover (backend #511), else the one their id gives.
-    // Redacted with the rest for a deleted account: the id's colour, never their chosen one.
-    cover: personCover(p.id, coverKey(p.deleted ? null : p.cover_color)),
     // Redacted here like the name and the avatar, not merely expected to
     // arrive null: every other identifying field on a deleted account is
     // dropped locally rather than trusted to the server.
@@ -90,6 +76,7 @@ export function toParty(p: PartyRead): BookingParty {
     joinedAt: p.joined_at ?? null,
     inRoomAt: p.in_room_at ?? null,
     inRoom: p.deleted ? null : (p.in_room ?? null),
+    entryTrouble: p.deleted ? null : (p.entry_trouble ?? null),
     attendance: toAttendance(p.attendance_status),
   };
 }
@@ -112,6 +99,12 @@ export function toAttendance(a: string | null | undefined): BookingParty['attend
 function cancelledBy(s: SessionRead): BookingSide | null {
   return s.status === 'cancelled' ? (s.cancelled_by ?? null) : null;
 }
+
+const sameProvider: Same<
+  NonNullable<Booking['provider']>,
+  components['schemas']['MeetingProvider']
+> = true;
+void sameProvider;
 
 /**
  * One API session as this screen reads it. Which side the viewer is on is
@@ -175,6 +168,7 @@ export function toBooking(s: SessionRead, viewerId: string): Booking {
     menteeAttendanceSessions: s.mentee_attendance_sessions ?? 0,
     provider: s.meeting_provider ?? null,
     meetInviteEmail: s.meet_invite_email ?? null,
+    movedToMeetAt: s.moved_to_meet_at ?? null,
   };
 }
 
@@ -231,10 +225,10 @@ export function useUpcomingBookings(
   );
   // Named fields, not a spread: spreading reads every tracked property of the
   // query result and re-renders on all of them.
-  return remote(
-    { data, isPending: query.isPending, isError: query.isError, error: query.error },
-    () => void query.refetch(),
+  return toRemote(
+    { data, isPending: query.isPending, error: query.error, refetch: query.refetch },
     enabled,
+    'loading',
   );
 }
 
@@ -331,10 +325,10 @@ export function usePendingBookings(userId: string | null, active = true): Remote
   const query = usePendingRows(userId, enabled);
   const rows = query.data;
   const waiting = useMemo(() => rows?.filter((r) => !isLapsed(r)), [rows]);
-  return remote(
-    { data: waiting, isPending: query.isPending, isError: query.isError, error: query.error },
-    () => void query.refetch(),
+  return toRemote(
+    { data: waiting, isPending: query.isPending, error: query.error, refetch: query.refetch },
     enabled,
+    'loading',
   );
 }
 
@@ -366,18 +360,14 @@ export function useBooking(
     networkMode: 'always',
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
-export type BookingHistoryResult = {
+export type BookingHistoryResult = LoadMoreState & {
   bookings: Booking[];
   isLoading: boolean;
   error: AppError | null;
   retry: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  loadMoreError: AppError | null;
-  loadMore: () => void;
 };
 
 /**
@@ -417,7 +407,6 @@ export function useBookingHistory(
   active = true,
 ): BookingHistoryResult {
   const session = useSession();
-  const qc = useQueryClient();
   const wanted = statuses.length ? statuses : HISTORY_STATUSES;
   const key = keys.bookings.history(sessionKey(session), wanted);
   const enabled = active && !!userId && session.status !== 'unknown';
@@ -456,13 +445,8 @@ export function useBookingHistory(
   );
 
   const nextFailed = query.isFetchNextPageError;
-  const loadMore = useCallback(async () => {
-    const res = await query.fetchNextPage();
-    // A cursor the server no longer honours: start from page 1, as Explore does.
-    if (isStaleCursor(res)) {
-      await qc.resetQueries({ queryKey: key, exact: true });
-    }
-  }, [query, qc, key]);
+  // A cursor the server no longer honours: start from page 1, as Explore does.
+  useStaleCursorRestart(query, key);
 
   return {
     bookings,
@@ -482,9 +466,6 @@ export function useBookingHistory(
       void query.refetch();
       if (withLapsed) void pending.refetch();
     },
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMoreError: nextFailed ? normaliseError(query.error) : null,
-    loadMore: () => void loadMore(),
+    ...loadMoreOf(query),
   };
 }

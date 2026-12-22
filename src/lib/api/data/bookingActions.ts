@@ -8,6 +8,7 @@ import { ApiError, apiError, normaliseError, retryAfterMinutes } from './errors'
 import { api } from './http';
 import { keys } from './keys';
 import { notePushMoment } from '@/lib/utils/push';
+import { OFFLINE_RETRY, plural, SERVER_FAILED } from '@/lib/copy/common';
 
 export type BookingAction = 'accept' | 'decline' | 'withdraw' | 'cancel';
 
@@ -85,7 +86,7 @@ export function actionError(e: AppError, action: BookingAction): AppError {
     return {
       ...e,
       message: mins
-        ? `You’ve done that a few times just now. Try again in ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`
+        ? `You’ve done that a few times just now. Try again in ${plural(mins, 'minute')}.`
         : 'You’ve done that a few times just now. Try again shortly.',
     };
   }
@@ -100,9 +101,8 @@ export function actionError(e: AppError, action: BookingAction): AppError {
   if (e.kind === 'notFound') return { ...e, message: 'This booking isn’t there any more.' };
   if (e.kind === 'validation')
     return { ...e, message: 'We couldn’t do that. Reload the page and try again.' };
-  if (e.kind === 'offline')
-    return { ...e, message: 'You’re offline. Try again when you reconnect.' };
-  return { ...e, message: 'Something went wrong on our side. Try again in a moment.' };
+  if (e.kind === 'offline') return { ...e, message: OFFLINE_RETRY };
+  return { ...e, message: SERVER_FAILED };
 }
 
 /**
@@ -173,7 +173,7 @@ export function useBookingAction(action: BookingAction) {
       void qc.invalidateQueries({ queryKey: keys.viewer.all });
       void qc.invalidateQueries({ queryKey: keys.calendar.all });
       void qc.invalidateQueries({ queryKey: keys.mentors.all });
-      void qc.invalidateQueries({ queryKey: ['booking', 'slots'] });
+      void qc.invalidateQueries({ queryKey: keys.booking.slotsAll });
     },
   });
 }

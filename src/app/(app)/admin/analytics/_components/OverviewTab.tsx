@@ -12,7 +12,8 @@ import type {
 } from '@/lib/api/data/adminAnalytics';
 import { FEATURES, OVERVIEW } from '@/lib/copy/adminAnalytics';
 import { changeWhen, formatRate, type Metric } from '@/lib/utils/analytics';
-import { formatCount, formatDay } from '@/lib/utils/format';
+import { todayIn } from '@/lib/utils/calendar';
+import { deviceTimeZone, formatCount, formatDay, formatLetterDate } from '@/lib/utils/format';
 import { addDays } from '@/lib/utils/slots';
 import { cx } from '@/lib/utils/cx';
 import { Bar, ChangeText, orNoData, SourceBadge } from './parts';
@@ -71,12 +72,7 @@ function SubTiles({ subs, compare }: { subs: Sub[]; compare: boolean }) {
 }
 
 /** "1 Jan", for a calendar date (a YYYY-MM-DD string, in no zone). */
-const dayMonth = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
+const dayMonth = (iso: string) => formatLetterDate(iso, 'short', { year: false });
 
 /** Average minutes per session: minutes over completed sessions, null with none to divide by. */
 const perSession = (minutes: Metric, sessions: Metric): Metric => {
@@ -162,9 +158,6 @@ function TargetRow({
   );
 }
 
-/** Today in the browser's zone, as YYYY-MM-DD. */
-const localToday = () => new Date().toLocaleDateString('en-CA');
-
 /**
  * The quarter and year holding the window's last day against their targets.
  * "This quarter" only while today is in it; the pace reads "by now" only when
@@ -174,7 +167,7 @@ function MinutesTargets({ minutes, windowEnd }: { minutes: Minutes; windowEnd: s
   const q = minutes.quarter;
   const y = minutes.year;
   const year = q.label.slice(0, 4);
-  const today = localToday();
+  const today = todayIn(deviceTimeZone());
   const by = windowEnd < today ? dayMonth(windowEnd) : null;
   const qNow = q.first <= today && today <= q.last;
   const yNow = today.startsWith(`${y.year}-`);
@@ -205,15 +198,6 @@ function MinutesTargets({ minutes, windowEnd }: { minutes: Minutes; windowEnd: s
   );
 }
 
-/** "12 Nov 2026", for a calendar date (a YYYY-MM-DD string, in no zone). */
-const longDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-
 /**
  * The trend has nothing to draw. A window that ends before anything was
  * recorded says when history starts; otherwise it's the first week, and the
@@ -233,7 +217,7 @@ function NoTrend({ historyFrom, windowEnd }: { historyFrom: string | null; windo
         title={before ? A.beforeHistoryTitle : A.noTrendTitle}
         description={
           before
-            ? A.beforeHistoryBody(longDate(historyFrom))
+            ? A.beforeHistoryBody(formatLetterDate(historyFrom, 'short'))
             : A.noTrendBody(historyFrom && formatDay(addDays(historyFrom, 6)).date)
         }
       />
@@ -490,7 +474,7 @@ export function OverviewTab({
         {active && (
           <p className={styles.note}>
             <Icon name="info" size={16} className={styles.noteIcon} />
-            {OVERVIEW.activeNote(am.historyFrom && longDate(am.historyFrom))}
+            {OVERVIEW.activeNote(am.historyFrom && formatLetterDate(am.historyFrom, 'short'))}
           </p>
         )}
       </section>

@@ -5,6 +5,7 @@ import type { components } from '@/lib/api/generated/schema';
 import type { AppError, Remote } from '@/types/mentor';
 import { track } from '@/lib/analytics/track';
 import { apiError, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -34,10 +35,7 @@ export function useConferencing(
     },
   });
   return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
+    ...toRemote(query, userId !== null),
     retrying: query.isFetching,
   };
 }
@@ -49,7 +47,7 @@ function videoError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline, so we couldn’t save your video setting. Try again when you reconnect.'
+        ? 'You’re offline, so we couldn’t save your video setting. Try again when you’re back online.'
         : 'We couldn’t save your video setting. Try again.',
   };
 }

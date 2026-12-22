@@ -1,9 +1,9 @@
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import styles from './BookingFlow.module.css';
 import { windowLabel } from '@/lib/utils/windowLabel';
 import { dayLabel, formatTime } from '@/lib/utils/format';
+import { SERVER_FAILED } from '@/lib/copy/common';
 
 // The flow's non-content states: the whole flow's (the offerings, the request
 // once sent) and the time step's (its slots).
@@ -21,22 +21,12 @@ export function FlowSkeleton({ label }: { label: string }) {
   );
 }
 
-export function LoadError({ onRetry }: { onRetry: () => void }) {
-  return (
-    <EmptyState
-      illustration="forms"
-      headingLevel={3}
-      size={100}
-      title="We couldn’t load available times"
-      description="Something went wrong on our side. Try again in a moment."
-      actions={
-        <Button size="large" onClick={onRetry}>
-          Try again
-        </Button>
-      }
-    />
-  );
-}
+/** The flow's failed read (sessions or times), for the shared LoadError. */
+export const TIMES_LOAD_ERROR = {
+  title: 'We couldn’t load available times',
+  body: SERVER_FAILED,
+  retryLabel: 'Try again',
+} as const;
 
 /** PROVISIONAL (design request #38): the card's "No open times at the moment". */
 export function NoTimes({

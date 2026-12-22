@@ -6,7 +6,7 @@ import { pickedFileProblem } from '@/lib/utils/files';
 import type { MessageFile } from '@/types/messages';
 import type { AppError } from '@/types/mentor';
 import { fileBody, uploadError } from './upload';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
 import { toMessageFile } from './messages';
 import { api } from './http';
 
@@ -17,10 +17,9 @@ import { api } from './http';
  */
 export function messageFileError(e: unknown): AppError {
   const s = e instanceof ApiError ? e.status : undefined;
-  const type = e instanceof ApiError ? e.type : undefined;
-  if (s === 413 || type?.endsWith('/problems/file-too-large'))
+  if (s === 413 || isProblem(e, 'file-too-large'))
     return { ...normaliseError(e), message: COMPOSER_COPY.tooBig };
-  if (type?.endsWith('/problems/file-type-not-allowed'))
+  if (isProblem(e, 'file-type-not-allowed'))
     return { ...normaliseError(e), message: COMPOSER_COPY.wrongType };
   // The cap on unsent uploads; the intake wording (a booking) would be wrong here.
   if (s === 409) return { ...normaliseError(e), message: COMPOSER_COPY.tooManyUnsent };

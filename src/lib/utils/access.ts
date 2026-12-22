@@ -1,5 +1,5 @@
 import { MENTOR_ONBOARDING_LIVE, ONBOARDING_LIVE } from '@/lib/config/auth';
-import { SETUP_LOCK_COPY } from '@/lib/copy/mentorOnboarding';
+import { SETUP_LOCK_COPY } from '@/lib/copy/mentorSetupLock';
 import type { MentorStage, Viewer } from '@/types/mentor';
 
 /**

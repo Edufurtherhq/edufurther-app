@@ -24,6 +24,8 @@ import {
 } from '@/lib/utils/calendar';
 import { addDays } from '@/lib/utils/slots';
 import styles from './ReturnDateForm.module.css';
+import { pluralWord } from '@/lib/copy/common';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type ReturnDateFormProps = {
   /** The picker's month changed: the page loads booked days that far. */
@@ -169,9 +171,8 @@ export function ReturnDateForm({
           ) : days.length === 1 ? (
             // PROVISIONAL: no name, or several that day (calendar design request, PR 3).
             <>
-              Your {staying.length === 1 ? 'session' : 'sessions'} on{' '}
-              <strong>{shortDay(days[0]!)}</strong> {staying.length === 1 ? 'stays' : 'stay'}{' '}
-              booked. Busy only stops new bookings.
+              Your {pluralWord(staying.length, 'session')} on <strong>{shortDay(days[0]!)}</strong>{' '}
+              {staying.length === 1 ? 'stays' : 'stay'} booked. Busy only stops new bookings.
             </>
           ) : (
             // PROVISIONAL: sessions on several days (the blocking note's pattern).
@@ -223,10 +224,8 @@ export function ReturnDateForm({
         </div>
       )}
       {error && (
-        <p className={styles.error}>
-          <Icon name="error" size={16} />
-          {error}
-        </p>
+        // The page announces it (its live region), so not here too.
+        <FieldError live={false}>{error}</FieldError>
       )}
       <div className={styles.footer}>
         <Button size="large" variant="secondary-outlined" disabled={saving} onClick={onCancel}>

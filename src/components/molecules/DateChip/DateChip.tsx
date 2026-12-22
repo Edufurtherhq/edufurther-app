@@ -1,3 +1,4 @@
+import { formatInZone } from '@/lib/utils/format';
 import styles from './DateChip.module.css';
 
 type DateChipProps = {
@@ -6,9 +7,6 @@ type DateChipProps = {
   /** The viewer's zone: the month and day read in it. */
   timeZone: string;
 };
-
-const part = (iso: string, timeZone: string, opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(new Date(iso));
 
 /**
  * The month-over-day tile beside a session (Mentor and Mentee Dashboard v2
@@ -20,13 +18,13 @@ export function DateChip({ iso, timeZone }: DateChipProps) {
   return (
     <span className={styles.chip}>
       <span aria-hidden="true" className={styles.month}>
-        {part(iso, timeZone, { month: 'short' })}
+        {formatInZone(iso, timeZone, { month: 'short' })}
       </span>
       <span aria-hidden="true" className={styles.day}>
-        {part(iso, timeZone, { day: 'numeric' })}
+        {formatInZone(iso, timeZone, { day: 'numeric' })}
       </span>
       <span className="sr-only">
-        {part(iso, timeZone, { month: 'long', day: 'numeric', year: 'numeric' })}
+        {formatInZone(iso, timeZone, { month: 'long', day: 'numeric', year: 'numeric' })}
       </span>
     </span>
   );

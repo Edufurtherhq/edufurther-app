@@ -1,7 +1,4 @@
-import createClient from 'openapi-fetch';
-import type { paths } from '@/lib/api/generated/schema';
-import { proxySecretHeaders } from '@/lib/backend';
-import { PREVIEW_LOOKUP_TIMEOUT_MS, serverBackend } from './serverBackend';
+import { PREVIEW_LOOKUP_TIMEOUT_MS, serverClient } from './serverBackend';
 
 /** The few figures the link preview draws: counts only, never a name. */
 export type PlatformPreviewFigures = { mentees: number; mentors: number; minutes: number };
@@ -23,14 +20,13 @@ export async function readPlatformPreviewOnServer(
   year: number,
   origin: string,
 ): Promise<PlatformPreviewRead> {
-  const target = serverBackend(origin);
-  if (!target) return { kind: 'failed' };
-  const api = createClient<paths>({ baseUrl: target.base });
+  const client = serverClient(origin, { timeoutMs: PREVIEW_LOOKUP_TIMEOUT_MS });
+  if (!client) return { kind: 'failed' };
   try {
-    const { data, response } = await api.GET('/api/v1/wraps/public/{year}', {
+    const { data, response } = await client.api.GET('/api/v1/wraps/public/{year}', {
       params: { path: { year } },
-      headers: target.mock ? {} : proxySecretHeaders(),
-      signal: AbortSignal.timeout(PREVIEW_LOOKUP_TIMEOUT_MS),
+      headers: client.headers(),
+      signal: client.signal(),
     });
     if (response.status === 404) return { kind: 'off' };
     if (!data) return { kind: 'failed' };

@@ -1,5 +1,4 @@
 import { Button } from '@/components/atoms/Button/Button';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { LoadMore } from '@/components/molecules/LoadMore/LoadMore';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { LOAD_MORE_COPY, showingCaption } from '@/lib/copy/loadMore';
@@ -8,6 +7,7 @@ import type { AppError, Mentor } from '@/types/mentor';
 import { MentorCard } from '../MentorCard/MentorCard';
 import { MentorCardSkeleton } from '../MentorCard/MentorCardSkeleton';
 import styles from './MentorResults.module.css';
+import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
 
 export type MentorResultsProps = {
   mentors: Mentor[];
@@ -36,7 +36,7 @@ export type MentorResultsProps = {
   restarted: boolean;
   onDismissRestarted: () => void;
   hasMore: boolean;
-  isLoadingMore: boolean;
+  loadingMore: boolean;
   loadMoreError: AppError | null;
   onLoadMore: () => void;
   /** Topic tags on cards (design `cardTopics`, default hide). */
@@ -72,20 +72,17 @@ export function MentorResults(p: MentorResultsProps) {
     const offline = p.error.kind === 'offline';
     return (
       <section aria-label="Mentors" className={styles.state}>
-        <EmptyState
-          illustration="forms"
+        <LoadError
+          headingLevel={2}
           title="We couldn’t load mentors"
-          description={
+          body={
             offline
               ? // PROVISIONAL copy — offline with nothing cached is not designed.
-                'You’re offline. Your filters are saved, so try again when you reconnect.'
+                'You’re offline. Your filters are saved, so try again when you’re back online.'
               : 'Something went wrong on our side. Your filters are saved, so try again in a moment.'
           }
-          actions={
-            <Button size="large" onClick={p.onRetry}>
-              Try again
-            </Button>
-          }
+          retryLabel="Try again"
+          onRetry={p.onRetry}
         />
       </section>
     );
@@ -95,12 +92,13 @@ export function MentorResults(p: MentorResultsProps) {
     return (
       <section aria-label="Mentors" className={styles.state}>
         {p.hasFilters ? (
-          <EmptyState
+          <StateCard
             illustration="search-results"
+            headingLevel={2}
             // Topics match ANY-of (backend reply #1, revised), so the design's "match all of
             // that" / "remove a topic" doesn't hold. Ours, approved as built (design request #13).
             title="No mentors match that"
-            description={
+            body={
               p.query
                 ? `No one matches “${p.query}” for these topics. Try a different name, school or program, or other topics.`
                 : 'No mentors help with these topics yet. Try other topics to see more mentors.'
@@ -113,10 +111,11 @@ export function MentorResults(p: MentorResultsProps) {
           />
         ) : (
           // "Notify me" is held: nothing stores the request yet (backend reply, follow-up 2).
-          <EmptyState
+          <StateCard
             illustration="team"
+            headingLevel={2}
             title="Mentors are on their way"
-            description="We’re welcoming mentors who’ve been through grad school applications. Check back soon."
+            body="We’re welcoming mentors who’ve been through grad school applications. Check back soon."
           />
         )}
       </section>
@@ -153,7 +152,8 @@ export function MentorResults(p: MentorResultsProps) {
     <section aria-labelledby="results-count" className={styles.results}>
       {p.offline && (
         <Notice tone="neutral" icon="cloud_off" title="You’re offline.">
-          These are mentors from your last visit. Filters and booking come back when you reconnect.
+          These are mentors from your last visit. Filters and booking work again when you’re back
+          online.
         </Notice>
       )}
       {p.restarted && (
@@ -191,7 +191,7 @@ export function MentorResults(p: MentorResultsProps) {
             captionFirst
             onLoadMore={p.onLoadMore}
             disabled={p.offline}
-            busy={p.isLoadingMore}
+            busy={p.loadingMore}
             error={p.loadMoreError ? LOAD_MORE_COPY.mentors.failed : null}
           />
         ) : (

@@ -144,6 +144,10 @@ jobs:
       - name: Boundaries
         run: node scripts/check-boundaries.mjs
 
+      # One colour, one token: a second token for a colour that exists fails here.
+      - name: Tokens
+        run: node scripts/check-tokens.mjs
+
       # Next's incremental build cache: a warm build reuses unchanged work.
       - uses: actions/cache@v4
         with:

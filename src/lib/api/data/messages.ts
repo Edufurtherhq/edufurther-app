@@ -8,8 +8,6 @@ import {
   type Query,
   type QueryClient,
 } from '@tanstack/react-query';
-import { coverKey } from '@/lib/utils/cover';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
 import type {
   ChatPerson,
   ChatRow,
@@ -21,7 +19,7 @@ import type {
   Thread,
 } from '@/types/messages';
 import type { Remote } from '@/types/mentor';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { ApiError, apiError, retryOnce } from './errors';
 import { cleanFileName } from '@/lib/utils/files';
 import { keys } from './keys';
@@ -29,6 +27,7 @@ import { api } from './http';
 import { isPreviewing } from './previewStore';
 import type { components } from '@/lib/api/generated/schema';
 import { sessionKey, useSession } from './session';
+import { toPersonFace } from './personFace';
 
 // ---- Wire shapes (the generated schemas, named for this module) --------------
 
@@ -50,23 +49,12 @@ export const THREAD_POLL_MS = 5_000;
 /** How often the list and the nav badge refresh (PRD: 30 s). */
 export const LIST_POLL_MS = 30_000;
 
-const DELETED_NAME = 'Deleted user';
-
 // ---- Mappers ----------------------------------------------------------------
 
 export function toChatPerson(p: WireChatPerson): ChatPerson {
-  const first = (!p.deleted && p.first_name?.trim()) || '';
-  const last = (!p.deleted && p.last_name?.trim()) || '';
-  const name = [first, last].filter(Boolean).join(' ');
   return {
-    id: p.id,
     // A closed account keeps its chat but loses its name, as booking parties do.
-    name: p.deleted || !name ? DELETED_NAME : name,
-    firstName: p.deleted ? DELETED_NAME : first || name || DELETED_NAME,
-    initials: p.deleted ? '' : personInitials(first, last),
-    avatarUrl: p.deleted ? null : (p.avatar_url ?? null),
-    avatarFocus: p.deleted ? null : clampFocus(p.avatar_focus),
-    cover: personCover(p.id, coverKey(p.deleted ? null : p.cover_color)),
+    ...toPersonFace(p),
     role: p.role,
     institution: p.deleted ? null : p.institution?.trim() || null,
     handle: p.deleted ? null : (p.handle ?? null),
@@ -215,7 +203,7 @@ export function useChats(active = true): ChatsRemote {
     refetchInterval: LIST_POLL_MS,
     retry: retryOnce,
   });
-  return { ...remote(query, () => void query.refetch(), enabled), refreshing: query.isFetching };
+  return { ...toRemote(query, enabled, 'loading'), refreshing: query.isFetching };
 }
 
 /**
@@ -258,7 +246,7 @@ export function useMessagePeople(q: string, active: boolean): Remote<ChatPerson[
     placeholderData: (prev) => prev,
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 async function readThread(
@@ -334,7 +322,7 @@ export function useThread(withId: string | null): ThreadRemote {
     // The key's parts are its identity; spreading them keeps this stable per chat.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qc, withId, me]);
-  return { ...remote(query, () => void query.refetch(), enabled), loadOlder };
+  return { ...toRemote(query, enabled, 'loading'), loadOlder };
 }
 
 /**
@@ -350,7 +338,7 @@ export function useChatStatus(withId: string | null): Remote<Thread> {
     queryFn: ({ signal }) => readThread(withId!, { limit: 0 }, signal),
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 /**
@@ -423,7 +411,7 @@ export function useMessageSettings(active: boolean): Remote<MessageSettings> {
     },
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 /** PATCH /me/messages/settings: saves on flip, optimistic, rolled back on failure. */

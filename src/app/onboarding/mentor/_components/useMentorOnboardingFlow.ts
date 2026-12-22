@@ -7,6 +7,7 @@ import type { MentorApplicationStep } from '@/lib/analytics/events';
 import { track } from '@/lib/analytics/track';
 import { useAvatarUpload } from '@/lib/api/data/avatar';
 import { useFieldsOfStudy } from '@/lib/api/data/catalog';
+import { isProblem } from '@/lib/api/data/errors';
 import {
   DECIDED,
   useMentorApplication,
@@ -416,7 +417,7 @@ export function useMentorOnboardingFlow() {
       router.replace('/mentor-application?sent=1');
     } catch (e) {
       const err = e as { status?: number; type?: string; missing?: string[] };
-      if (err.type === DECIDED) router.replace('/mentor-application');
+      if (isProblem(err, DECIDED)) router.replace('/mentor-application');
       else if (err.missing?.length) showRefusal(err.missing);
       // Otherwise shown from submit.error; Submit tries again.
     }

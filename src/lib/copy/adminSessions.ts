@@ -10,7 +10,7 @@ import type {
   SessionStatus,
 } from '@/lib/api/data/adminSessions';
 import { RESPOND_SOON_MIN } from '@/lib/utils/bookings';
-import { plural } from './admin';
+import { CHECK_CONNECTION, plural } from './common';
 import { STATUS_WORDS } from './bookings';
 
 export const SESSIONS_PAGE = {
@@ -80,7 +80,7 @@ export const SESSION_STATES = {
   },
   error: {
     title: 'We couldn’t load sessions',
-    body: 'Check your connection and try again.',
+    body: CHECK_CONNECTION,
     retry: 'Try again',
   },
   moreFailed: 'We couldn’t load more sessions.',
@@ -174,7 +174,7 @@ export const SESSION_DRAWER = {
   item: (parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', '),
   loading: 'Loading the session',
   loadFailed: 'We couldn’t load this session',
-  loadFailedBody: 'Check your connection and try again.',
+  loadFailedBody: CHECK_CONNECTION,
   retry: 'Try again',
   missing: 'No session has this ID',
   missingBody: 'It may have been removed. Search the list for it instead.',

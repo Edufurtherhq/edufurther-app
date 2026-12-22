@@ -14,11 +14,13 @@ import type {
   SessionType,
 } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryAfterMinutes } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { fileBody, uploadError } from './upload';
 import { notePushMoment } from '@/lib/utils/push';
 import { noteInstallMoment } from '@/lib/pwa/installPrompt';
+import { BOOKING_ERROR_COPY, BOOKING_LIMIT_COPY } from '@/lib/copy/bookingErrors';
 
 type AnswerWrite = components['schemas']['AnswerWrite'];
 
@@ -87,38 +89,27 @@ export function questionForPointer(body: unknown, sent: AnswerWrite[]): string |
 export function bookingError(e: AppError): AppError {
   switch (e.kind) {
     case 'unauthorized':
-      return { ...e, message: 'Log in to book this session.' };
+      return { ...e, message: BOOKING_ERROR_COPY.unauthorized };
     case 'conflict':
-      return { ...e, message: 'That time was just taken. Pick another time.' };
+      return { ...e, message: BOOKING_ERROR_COPY.conflict };
     case 'validation':
-      return { ...e, message: 'That time isn’t available any more. Pick another time.' };
+      return { ...e, message: BOOKING_ERROR_COPY.validation };
     case 'noCredit':
-      // PROVISIONAL copy — design request #37.
-      return { ...e, message: 'You’re out of credits, so this session can’t be booked yet.' };
-    // The three booking limits (backend #342). Copy approved by the owner; none
-    // of it suggests cancelling, and none of it says "pick another time",
-    // because another time would be refused in exactly the same way.
+      return { ...e, message: BOOKING_ERROR_COPY.noCredit };
+    // The three booking limits (backend #342): BOOKING_LIMIT_COPY says why.
     case 'bookingOverlap':
-      return { ...e, message: 'This time overlaps with another session you have.' };
+      return { ...e, message: BOOKING_LIMIT_COPY.overlap };
     case 'bookingLimitReached':
-      return {
-        ...e,
-        message:
-          'You already have 2 sessions pending or coming up. You can book another once one of them has taken place.',
-      };
+      return { ...e, message: BOOKING_ERROR_COPY.limitReached };
     case 'bookingWithMentorExists':
-      return {
-        ...e,
-        message:
-          'You already have a session pending or coming up with this mentor. You can book them again after it.',
-      };
+      return { ...e, message: BOOKING_ERROR_COPY.withMentor };
     case 'notFound':
-      return { ...e, message: 'This session can’t be booked any more.' };
+      return { ...e, message: BOOKING_ERROR_COPY.notFound };
     // The flow shows the finish-setup box for it; the words stay plain.
     case 'needsOnboarding':
       return e;
     default:
-      return { ...e, message: `We couldn’t send your request. ${e.message} Try again.` };
+      return { ...e, message: BOOKING_ERROR_COPY.failed(e.message) };
   }
 }
 
@@ -145,10 +136,7 @@ export function useSessionTypes(
     staleTime: 5 * 60 * 1000,
   });
   return {
-    data: query.data ?? null,
-    isLoading: query.isPending && mentorId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
+    ...toRemote(query, mentorId !== null),
     refreshing: query.isFetching,
     updatedAt: query.dataUpdatedAt,
   };
@@ -191,15 +179,24 @@ export async function fetchSlots(
   };
 }
 
-/** The starts alone (the profile's open-times summary). */
-export async function fetchSlotStarts(
+/**
+ * One offering's slots in a window, for every reader (the booking picker, the
+ * dashboard's open-times count): one key, one fetch, so an entry two readers
+ * share always holds the same shape. A reader wanting the starts alone selects
+ * them; it never caches a narrower shape under this key.
+ */
+export const slotsQuery = (
   mentorId: string,
   sessionTypeId: string,
   window: { start: string; end: string },
-  signal?: AbortSignal,
-): Promise<string[]> {
-  return (await fetchSlots(mentorId, sessionTypeId, window, signal)).starts;
-}
+) => ({
+  queryKey: keys.booking.slotsIn(mentorId, sessionTypeId, window),
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    fetchSlots(mentorId, sessionTypeId, window, signal),
+  // Slots go stale as people book; a minute is short enough and saves a
+  // refetch when the type select is toggled back and forth.
+  staleTime: 60 * 1000,
+});
 
 /** What useSlots gives the booking flow. */
 export type SlotsRead = Remote<string[]> & { nextAfterWindow?: NextAfterWindow | null };
@@ -243,18 +240,15 @@ export function useSlots(
       : null;
   const enabled = mentorId !== null && sessionTypeId !== null && horizon !== null;
   const window = slotWindow(timeZone, horizon ?? DEFAULT_HORIZON_DAYS);
+  // The window's days are in the key: the grid moves on at midnight, and a
+  // different window length never reuses a shorter range.
+  const slots = slotsQuery(mentorId ?? 'none', sessionTypeId ?? 'none', window);
   const query = useQuery({
-    // The window's days are in the key: the grid moves on at midnight, and a
-    // different window length never reuses a shorter range.
-    queryKey: [
-      ...keys.booking.slots(mentorId ?? 'none', sessionTypeId ?? 'none'),
-      window.start,
-      window.end,
-    ],
+    ...slots,
     enabled,
-    queryFn: async ({ signal }) => {
+    queryFn: async (ctx) => {
       try {
-        return await fetchSlots(mentorId!, sessionTypeId!, window, signal);
+        return await slots.queryFn(ctx);
       } catch (e) {
         // A range the backend refuses: its maximum may have been lowered since
         // the types were cached. Reload them; the new window makes a new request.
@@ -263,9 +257,6 @@ export function useSlots(
         throw e;
       }
     },
-    // Slots go stale as people book; a minute is short enough and saves a
-    // refetch when the type select is toggled back and forth.
-    staleTime: 60 * 1000,
   });
   // Until the window is known the grid is loading, never "no open times".
   const waiting = opened && horizon === null && !types.error;

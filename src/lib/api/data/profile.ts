@@ -3,7 +3,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import { coverArt, coverKey } from '@/lib/utils/cover';
-import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { stageText } from '@/lib/utils/stageText';
 import { markOf } from '@/lib/utils/socialLinks';
 import { safeSocialUrl } from '@/lib/utils/socialUrl';
@@ -14,6 +13,7 @@ import type {
   Mentor,
   MentorProfile,
   ReviewSummary,
+  AwardFunding,
   AwardItem,
   ProfileItem,
   ProfileSessionType,
@@ -22,12 +22,12 @@ import type {
 } from '@/types/mentor';
 import { toSessionType } from './sessionTypeRead';
 import { ApiError, apiError, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
-import { deriveLabel } from './labels';
+import type { Same } from './typeGuards';
 import { useMeSlice, type MeRead } from './me';
-import { clampFocus, personCover, personInitials } from '@/lib/utils/person';
-import { nextAvailable } from './mentors';
+import { nextAvailable, toMentor } from './mentors';
 import { sessionKey, useSession } from './session';
 import { stagesOf } from './sessionTypes';
 
@@ -96,37 +96,22 @@ function toProfileSessionType(r: SessionTypeRead): ProfileSessionType {
   };
 }
 
+const sameFunding: Same<AwardFunding, components['schemas']['AwardFunding']> = true;
+void sameFunding;
+
 export function toMentorProfile(r: MentorPublicRead): MentorProfile {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = [first, last].filter(Boolean).join(' ') || 'EduFurther mentor';
   const latest = r.education?.[0];
-  const reviewCount = r.reviews?.count ?? 0;
-  const rating = r.reviews?.session_value ?? null;
-
-  const mentor: Mentor = {
-    id: r.id,
-    profileHref: mentorProfilePath(r),
-    name,
-    firstName: first || name.split(' ')[0] || name,
-    initials: personInitials(first, last, name),
-    photoUrl: r.avatar_url ?? null,
-    photoFocus: clampFocus(r.avatar_focus),
-    cover: personCover(r.id, coverKey(r.cover_color)),
-    degreeLine: [latest?.degree, latest?.study_course].filter(Boolean).join(', ') || null,
-    institution: latest?.institution ?? null,
-    completedSessions: r.completed_sessions,
-    reviewCount,
-    rating,
-    label: deriveLabel({ rating, reviewCount, completedSessions: r.completed_sessions }),
-    // PRODUCT RULE (2026-09-27): every session is free until paid sessions ship.
-    offer: 'free',
-    ...nextAvailable(r.next_available_state, r.next_available_at),
-    takingBookings: r.taking_bookings ?? true,
-    originCountry: r.origin_country ?? null,
-    studyCountry: r.primary_study_country ?? null,
-    topics: (r.offerings ?? []).map((o) => ({ slug: o.slug, label: o.display_name })),
-  };
+  // The same card as Explore's, from the latest education and the review summary.
+  const mentor: Mentor = toMentor({
+    ...r,
+    degree: latest?.degree,
+    study_course: latest?.study_course,
+    institution: latest?.institution,
+    review_count: r.reviews?.count ?? 0,
+    session_value: r.reviews?.session_value ?? null,
+  });
 
   const education: ProfileItem[] = (r.education ?? []).flatMap((e) => {
     const title = [e.degree, e.study_course].filter(Boolean).join(', ') || e.institution;
@@ -249,7 +234,7 @@ export function toCompleteness(r: MentorPublicRead): Completeness | undefined {
  */
 export function useMentorProfile(
   handle: string | null,
-): Remote<MentorProfile> & { notFound: boolean; updatedAt: number } {
+): Remote<MentorProfile> & { notFound: boolean; updatedAt: number; fetching: boolean } {
   const session = useSession();
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -275,16 +260,17 @@ export function useMentorProfile(
     retry: (count, e) => !(e instanceof ApiError && e.status === 404) && count < 1,
     staleTime: 60 * 1000,
   });
-  const error = query.error ? normaliseError(query.error) : null;
-  const notFound = error?.kind === 'notFound';
+  // Pending even while off: with no handle or session yet, it is loading.
+  const read = toRemote(query, true);
+  const notFound = read.error?.kind === 'notFound';
   return {
-    data: query.data ?? null,
-    isLoading: query.isPending,
-    error: notFound ? null : error,
+    ...read,
+    error: notFound ? null : read.error,
     notFound,
-    retry: () => void query.refetch(),
     /** When the read last landed (0: never), so a caller can tell a refetch from the same data. */
     updatedAt: query.dataUpdatedAt,
+    /** A read is out now (a retry, or a refetch). */
+    fetching: query.isFetching,
   };
 }
 
@@ -315,6 +301,8 @@ export function useOwnMentorProfile(userId: string | null) {
     error,
     /** When /me last landed (0: never). */
     meUpdatedAt: me.dataUpdatedAt,
+    /** Either read is out now: Try again shows busy. */
+    retrying: me.retrying || profile.fetching,
     retry: () => {
       if (me.status === 'error') me.retry();
       // Only with a handle: a disabled query's refetch would ask for /mentors/null.

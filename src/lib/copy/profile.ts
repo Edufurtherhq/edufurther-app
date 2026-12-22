@@ -1,5 +1,6 @@
 import { formatShortDate } from '@/lib/utils/format';
 import { MENTOR_PROFILE_ERRORS } from './mentorSettings';
+import { pluralWord } from './common';
 
 /**
  * The owner's Edit profile form on the Mentor Profile (Mentor Profile.dc.html
@@ -45,6 +46,12 @@ export const REVIEW_COPY = {
   againAction: 'Update your review',
 } as const;
 
+/**
+ * The server refused a profile image (413/422): the photo and the banner say
+ * the same, the backend's rule (JPEG, PNG or WebP, up to 5 MB).
+ */
+export const IMAGE_REFUSED = 'That image couldn’t be used. Choose a JPEG, PNG or WebP under 5 MB.';
+
 export const INTRO_ERRORS = {
   firstName: 'Add your first name.',
   lastName: 'Add your last name.',
@@ -54,7 +61,6 @@ export const INTRO_ERRORS = {
 
 /** A mentor who can't be booked now: the profile, Explore, Similar mentors and Home all say it. */
 export const NOT_TAKING_TITLE = 'Not taking bookings';
-
 /**
  * How booking a session works (Mentor Profile.dc.html `cfLabel`, `cfAria`): the
  * label, then what it means, read after it by screen readers.
@@ -77,8 +83,8 @@ export const OWNER_SUPPORT_SUBJECT = (name: string) =>
  * exactly one, so "1 mentee mentored", never "1 mentees mentored".
  */
 export const TRACK_STAT_LABELS = {
-  sessions: (n: number) => (n === 1 ? 'session completed' : 'sessions completed'),
-  mentees: (n: number) => (n === 1 ? 'mentee mentored' : 'mentees mentored'),
+  sessions: (n: number) => pluralWord(n, 'session completed', 'sessions completed'),
+  mentees: (n: number) => pluralWord(n, 'mentee mentored', 'mentees mentored'),
 } as const;
 
 /** The Reviews tab with nothing to list (Mentor Profile.dc.html `emptyText`). */

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { groupTopics } from '@/lib/utils/topicGroups';
 import { ProfileItemModal, type ProfileItemModalProps } from './ProfileItemModal';
+import { OFFLINE_KEPT } from '@/lib/copy/common';
 
 /** ProfileItemModal.dc.html: the owner's topics and background editors. */
 const meta: Meta = { title: 'Organisms/Profile item modal' };
@@ -123,7 +124,7 @@ export const TopicsSaving: Story = { render: () => topics({ saving: true }) };
 export const TopicsSaveFailed: Story = {
   render: () =>
     topics({
-      error: 'You’re offline. Your changes are still here; try again when you’re connected.',
+      error: OFFLINE_KEPT,
     }),
 };
 export const TopicsLoading: Story = {

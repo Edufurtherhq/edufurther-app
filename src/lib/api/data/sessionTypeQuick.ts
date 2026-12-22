@@ -5,6 +5,7 @@ import { DURATIONS } from '@/lib/utils/sessionTypeDraft';
 import type { OwnSessionType } from '@/types/sessionType';
 import { apiError } from './errors';
 import { api } from './http';
+import { keys } from './keys';
 import { generalCopy, ItemSaveError } from './profileItems';
 import { rowWrite } from './sessionTypes';
 
@@ -45,7 +46,7 @@ export function useQuickEditSessionType() {
     // The card shows the save at once (a hidden one leaves); the bundle's
     // refetch still has the last word (review of PR 119).
     onSuccess: (_d, { id, durationMin, live }) => {
-      qc.setQueriesData<OwnSessionType[]>({ queryKey: ['sessionTypes', 'own'] }, (list) =>
+      qc.setQueriesData<OwnSessionType[]>({ queryKey: keys.sessionTypes.ownAll }, (list) =>
         list?.map((t) =>
           t.id === id
             ? {

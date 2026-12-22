@@ -4,6 +4,7 @@ import { AddToCalendarMenu } from './AddToCalendarMenu/AddToCalendarMenu';
 import { PresencePerson } from './PresencePerson/PresencePerson';
 import { SessionClock } from './SessionClock/SessionClock';
 import { SessionStatusPill } from './SessionStatusPill/SessionStatusPill';
+import { LOBBY_COPY } from '@/lib/copy/session';
 
 /** Session Join.dc.html's building blocks, each in isolation. */
 const meta: Meta = { title: 'Molecules/Session join' };
@@ -34,7 +35,7 @@ export const Presence: Story = {
       <PresencePerson
         person={sampleParty({ id: 'me', initials: 'GO', cover: 'sky' })}
         name="You"
-        presence="Not in the call yet"
+        presence={LOBBY_COPY.notInCall}
         tone="away"
       />
       <PresencePerson person={sampleParty()} name="Amara" presence="Here now" tone="here" />
@@ -47,13 +48,13 @@ export const Presence: Story = {
       <PresencePerson
         person={sampleParty({ id: 'long', initials: 'OA' })}
         name="Oluwadamilareoluwa"
-        presence="Not in the call yet"
+        presence={LOBBY_COPY.notInCall}
         tone="away"
       />
       <PresencePerson
         person={sampleParty({ id: 'gone', deleted: true, initials: '', name: 'Deleted user' })}
         name="Deleted user"
-        presence="Not in the call yet"
+        presence={LOBBY_COPY.notInCall}
         tone="away"
       />
     </div>

@@ -118,6 +118,19 @@ describe('GoalsPanel', () => {
     expect(screen.getByLabelText(GOALS_COPY.loading)).toHaveAttribute('aria-busy', 'true');
   });
 
+  it('a failed read: Try again shows busy while the retry is out, and keeps focus', async () => {
+    read = { read: null, status: 'error', retry: vi.fn(), retrying: false };
+    const { rerender } = render(<GoalsPanel userId="u1" />);
+    const retry = screen.getByRole('button', { name: SETTINGS_COPY.retry });
+    await userEvent.click(retry);
+    read = { ...read, retrying: true };
+    rerender(<GoalsPanel userId="u1" />);
+    // LoadError's busy pattern: still there, still enabled, focus kept.
+    expect(retry).toHaveAttribute('aria-busy', 'true');
+    expect(retry).toBeEnabled();
+    expect(retry).toHaveFocus();
+  });
+
   it('a failed load says so, with Try again', async () => {
     const retry = vi.fn();
     read = { read: null, status: 'error', retry, retrying: false };

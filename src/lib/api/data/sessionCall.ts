@@ -1,9 +1,12 @@
+import type { components } from '@/lib/api/generated/schema';
 import type { CallOutcome, CallReason } from '@/types/sessionCall';
+import { isProblem } from './errors';
+import { api } from './http';
 import { isPreviewing } from './previewStore';
-import { pendingCall } from './pendingCall';
+import type { Same } from './typeGuards';
 
 /**
- * **PENDING BACKEND** (Join fix Part 2, ADR 0016): the call page's two calls.
+ * The call page's two calls (Join fix Part 2, ADR 0016; backend #868).
  * Neither counts a press toward entry trouble, so the call page never sends
  * /join or /door.
  *
@@ -28,20 +31,23 @@ export type CallTokenProblem =
 export type CallTokenResult =
   { ok: true; roomUrl: string; token: string } | { ok: false; problem: CallTokenProblem };
 
-const TOKEN = 'POST /api/v1/sessions/{session_id}/call-token' as const;
-const REPORT = 'POST /api/v1/sessions/{session_id}/call-report' as const;
+type Schemas = components['schemas'];
+const sameOutcomes: Same<CallOutcome, Schemas['CallOutcome']> = true;
+const sameReasons: Same<CallReason, Schemas['CallProblem']> = true;
+void sameOutcomes;
+void sameReasons;
 
+/** A 409's problem slug → the page's reason. */
 const CONFLICTS: [string, CallTokenProblem][] = [
-  ['/problems/room-not-open', 'room_not_open'],
-  ['/problems/join-window-closed', 'join_window_closed'],
-  ['/problems/not-daily', 'not_daily'],
+  ['room-not-open', 'room_not_open'],
+  ['join-window-closed', 'join_window_closed'],
+  ['not-daily', 'not_daily'],
 ];
 
 function problemOf(status: number, body: unknown): CallTokenProblem {
   if (status === 403 || status === 404 || status === 422) return 'not_found';
   if (status === 409) {
-    const type = (body as { type?: unknown } | null)?.type;
-    const hit = typeof type === 'string' && CONFLICTS.find(([s]) => type.endsWith(s));
+    const hit = CONFLICTS.find(([slug]) => isProblem(body, slug));
     if (hit) return hit[1];
   }
   return 'failed';
@@ -53,7 +59,7 @@ export async function requestCallToken(
   signal?: AbortSignal,
 ): Promise<CallTokenResult> {
   try {
-    const { data, error, response } = await pendingCall(TOKEN, {
+    const { data, error, response } = await api.POST('/api/v1/sessions/{session_id}/call-token', {
       params: { path: { session_id: sessionId } },
       signal,
     });
@@ -84,9 +90,11 @@ export function reportCall(
   const body = report.type
     ? { outcome: report.outcome, type: report.type }
     : { outcome: report.outcome };
-  void pendingCall(REPORT, {
-    params: { path: { session_id: sessionId } },
-    body,
-    ...(keepalive && { keepalive: true }),
-  }).catch(() => {});
+  void api
+    .POST('/api/v1/sessions/{session_id}/call-report', {
+      params: { path: { session_id: sessionId } },
+      body,
+      ...(keepalive && { keepalive: true }),
+    })
+    .catch(() => {});
 }

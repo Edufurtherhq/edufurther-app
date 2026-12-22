@@ -3,7 +3,8 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { windowKey, windowParams, type AnalyticsWindow, type Metric } from '@/lib/utils/analytics';
 import { UNNAMED_MENTOR } from '@/lib/copy/adminAnalytics';
-import { ApiError, apiError, retryOnce } from './errors';
+import { fullName } from '@/lib/utils/person';
+import { ApiError, apiError, isProblem, retryOnce } from './errors';
 import { keys } from './keys';
 import { api } from './http';
 import type {
@@ -15,8 +16,6 @@ import type {
   WireFeatureKey,
   WireFunnel,
   WireFunnelFigure,
-  WireFunnelLayer,
-  WireFunnelV2,
   WireGrowth,
   WireMinutes,
   WireNoShowReason,
@@ -296,7 +295,7 @@ export const toSessions = (w: WireSessions): Sessions => ({
     w.least_reliable?.map((r) => ({
       mentorId: r.mentor_id,
       // No name on file isn't a deleted account: the drawer says which it is.
-      name: [r.first_name?.trim(), r.last_name?.trim()].filter(Boolean).join(' ') || UNNAMED_MENTOR,
+      name: fullName(r.first_name, r.last_name) || UNNAMED_MENTOR,
       score: r.score,
       kept: r.kept,
       missed: r.missed,
@@ -549,12 +548,12 @@ export const ANALYTICS_UPSTREAM = '/problems/analytics-upstream';
  * database cards still load.
  */
 export const isUpstreamDown = (e: unknown) =>
-  e instanceof ApiError && e.type === ANALYTICS_UPSTREAM;
+  e instanceof ApiError && isProblem(e, ANALYTICS_UPSTREAM);
 
 /** A PostHog outage won't clear on an immediate retry. */
 const retryUnlessDown = (n: number, e: unknown) => !isUpstreamDown(e) && retryOnce(n, e);
 
-export type FunnelStep = WireFunnel['steps'][number] & { layer: WireFunnelLayer };
+export type FunnelStep = WireFunnel['steps'][number];
 /** `seconds`: ours, for a funnel's median time to finish (decision 351). */
 export type FunnelFigure = Omit<WireFunnelFigure, 'unit'> & {
   unit: WireFunnelFigure['unit'] | 'seconds';
@@ -573,19 +572,15 @@ export type Funnel = {
   medianToComplete: number | null | undefined;
 };
 
-/** Before the backend's v2 release a step has no layer: all primary, no figures. */
-export const toFunnel = (w: WireFunnel | WireFunnelV2): Funnel => {
-  const v2 = w as WireFunnelV2;
-  return {
-    steps: v2.steps.map((s) => ({
-      ...s,
-      layer: s.layer ?? 'primary',
-      medianFromPrevious: s.median_seconds_from_previous ?? null,
-    })),
-    figures: v2.figures ?? [],
-    medianToComplete: v2.median_seconds_to_complete,
-  };
-};
+/** A funnel with no figures beside it sends none (`figures` is optional). */
+export const toFunnel = (w: WireFunnel): Funnel => ({
+  steps: w.steps.map((s) => ({
+    ...s,
+    medianFromPrevious: s.median_seconds_from_previous ?? null,
+  })),
+  figures: w.figures ?? [],
+  medianToComplete: w.median_seconds_to_complete,
+});
 
 /** GET /admin/analytics/funnels/{name}?by= */
 export function useAnalyticsFunnel(

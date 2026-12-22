@@ -8,7 +8,8 @@
  * every page, and importing this file there would ship all of it.
  */
 
-import type { SupportPerson } from '@/lib/utils/mailto';
+import { roleWord, supportMailBody, type SupportPerson } from '@/lib/utils/mailto';
+import { CHECK_CONNECTION } from './common';
 
 export const LIST_COPY = {
   title: 'Messages',
@@ -29,7 +30,7 @@ export const LIST_COPY = {
   deletedMine: 'You deleted this message',
   deletedTheirs: 'This message was deleted',
   loadError: 'We couldn’t load your messages.',
-  loadErrorBody: 'Check your connection and try again.',
+  loadErrorBody: CHECK_CONNECTION,
   tryAgain: 'Try again',
   /** The busy list, for screen readers. */
   loading: 'Loading your messages',
@@ -267,20 +268,19 @@ export const SETTINGS_COPY = {
 export const REPORT_REQUEST = {
   subject: (name: string) => `Messages: Report a chat (${name})`,
   body: (them: { name: string; mentor: boolean }, chatUrl: string) => (p: SupportPerson) =>
-    [
-      'Hi EduFurther team,',
-      '',
-      `I want to report my chat with ${them.name} (${them.mentor ? 'Mentor' : 'Mentee'}).`,
-      '',
-      'What happened:',
-      '',
-      '',
-      `Chat: ${chatUrl}`,
-      `Name: ${p.name}`,
-      `Account email: ${p.email}`,
-      `Role: ${p.mentor ? 'Mentor' : 'Mentee'}`,
-      '',
-      'Thanks,',
-      p.firstName,
-    ].join('\n'),
+    supportMailBody(
+      [
+        `I want to report my chat with ${them.name} (${roleWord(them.mentor)}).`,
+        '',
+        'What happened:',
+        '',
+      ],
+      [
+        `Chat: ${chatUrl}`,
+        `Name: ${p.name}`,
+        `Account email: ${p.email}`,
+        `Role: ${roleWord(p.mentor)}`,
+      ],
+      p,
+    ),
 } as const;

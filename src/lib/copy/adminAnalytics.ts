@@ -10,8 +10,10 @@ import type {
   StageKey,
 } from '@/lib/api/data/adminAnalytics';
 import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendingAnalytics';
+import { formatCount } from '@/lib/utils/format';
 import { STAGE_LABELS } from '@/lib/utils/sessionTypeDraft';
 import { SESSION_STATUS_LABELS } from './adminSessions';
+import { CHECK_CONNECTION, plural } from './common';
 
 /** A year without targets (all of 2026); quarter targets start in 2027. */
 export const noTargetLine = (year: string) =>
@@ -53,7 +55,7 @@ export const DATE_PICKER = {
 export const ANALYTICS_STATES = {
   loading: 'Loading analytics',
   errorTitle: 'We couldn’t load analytics',
-  errorBody: 'Check your connection and try again.',
+  errorBody: CHECK_CONNECTION,
   retry: 'Try again',
   emptyTitle: 'No data for this period',
   emptyBody: 'Nothing happened in these dates yet. Try a longer window.',
@@ -67,9 +69,9 @@ export const SOURCE_BADGE = { db: 'Database', posthog: 'PostHog' } as const;
 /** The alerts beside the title (owner, 10 Nov: replaces the banner). */
 export const ALERTS = {
   heading: 'Alerts',
-  count: (n: number) => (n === 1 ? '1 alert' : `${n} alerts`),
+  count: (n: number) => plural(n, 'alert'),
   /** Said once when a new set fires: the count beside the title is quiet. */
-  firing: (n: number) => `${n === 1 ? '1 alert' : `${n} alerts`} firing`,
+  firing: (n: number) => `${plural(n, 'alert')} firing`,
 } as const;
 
 /** What an alert's link says, by the view it opens. */
@@ -113,13 +115,13 @@ export const OVERVIEW = {
   minutes: {
     unit: 'minutes',
     point: (unit: 'day' | 'week', i: number, n: number, prev: number | null) =>
-      `${unit === 'day' ? 'Day' : 'Week'} ${i}: ${n.toLocaleString('en-US')} minutes${
-        prev === null ? '' : ` (previous period ${prev.toLocaleString('en-US')})`
+      `${unit === 'day' ? 'Day' : 'Week'} ${i}: ${formatCount(n)} minutes${
+        prev === null ? '' : ` (previous period ${formatCount(prev)})`
       }`,
     chartLabel: (unit: 'day' | 'week', window: string, first: number, last: number) =>
       `Minutes of completed sessions per ${unit}, ${window.replace(/^Last /, 'last ').replace(/^On /, 'on ')}, ${
         last > first ? 'rising' : last < first ? 'falling' : 'flat'
-      } from ${first.toLocaleString('en-US')} to ${last.toLocaleString('en-US')}`,
+      } from ${formatCount(first)} to ${formatCount(last)}`,
     quarter: 'This quarter',
     year: 'This year',
     /** A window that ends in an earlier period names it, so an old verdict never reads as today's. */

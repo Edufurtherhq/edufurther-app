@@ -51,6 +51,7 @@ import {
   requestTypeOf,
 } from './config';
 import { REQUEST_TYPES, type RequestType } from '@/lib/config/help';
+import { nameShort } from '@/lib/utils/person';
 import { toArticleBody, toBodyBlocks, toPlainText } from './sanitize';
 import { commentCounts, recordCommentCount } from '../runtimeCache';
 
@@ -332,19 +333,16 @@ export async function getFeatureRequests(
   return { sort, requests };
 }
 
-/** "Kemi Okafor" → "Kemi O.": enough to tell members apart, no more. */
-export function shortName(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'A member';
-  if (parts.length === 1) return parts[0]!;
-  return `${parts[0]} ${parts[parts.length - 1]![0]!.toUpperCase()}.`;
+/** "Kemi Okafor" → "Kemi O." (the shared rule): enough to tell members apart, no more. */
+export function memberShortName(name: string): string {
+  return nameShort(name) || 'A member';
 }
 
 function toComment(c: PlComment): FeatureRequestComment {
   const team = c.authorRole === 'admin';
   return {
     id: c.id,
-    author: team ? 'EduFurther team' : shortName(c.authorName),
+    author: team ? 'EduFurther team' : memberShortName(c.authorName),
     team,
     body: toPlainText(c.comment),
     createdAt: c.createdAt,

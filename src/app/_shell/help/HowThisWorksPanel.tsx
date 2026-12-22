@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { HelpPanel } from '@/components/templates/HelpPanel/HelpPanel';
 import { track } from '@/lib/analytics/track';
 import { useHelpArticle, useHelpIndex } from '@/lib/api/data/help';
-import { viewStatus } from '@/lib/api/data/queryStatus';
+import { remoteStatus } from '@/lib/api/data/queryStatus';
 import type { HelpRole } from '@/types/help';
 import { articleContext, articleHref, toArticleView } from './helpArticles';
 import { useHelpContact } from './useHelpContact';
@@ -36,7 +36,7 @@ export function HowThisWorksPanel(p: HowThisWorksPanelProps) {
   }, [a, p.role]);
 
   // Data that's there wins (a failed background refetch keeps the article).
-  const view = viewStatus({ data: a ?? undefined, isError: !!article.error });
+  const view = remoteStatus(article);
   const status = view === 'error' && article.error?.kind === 'notFound' ? 'notFound' : view;
 
   return (

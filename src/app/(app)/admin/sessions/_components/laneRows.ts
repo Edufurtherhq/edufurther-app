@@ -5,9 +5,9 @@ import type {
 } from '@/lib/api/data/adminSessions';
 import { ACTOR_WORDS, SESSION_DRAWER as D, SESSION_EVENTS as E } from '@/lib/copy/adminSessions';
 import { missedReasonLabel } from '@/lib/copy/session';
-import { dayLabel, formatTime, formatDuration } from '@/lib/utils/format';
+import { dayLabel, formatTime, formatDuration, minutesBetween } from '@/lib/utils/format';
 import { reasonReadsForAdmin } from '@/lib/utils/reasons';
-import { minutesBetween, whenText } from './sessionLines';
+import { whenText } from './sessionLines';
 
 type Party = 'mentee' | 'mentor';
 

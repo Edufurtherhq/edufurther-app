@@ -38,7 +38,7 @@ const users: PreviewUser[] = [
   }),
 ];
 
-const noMore = { hasMore: false, loadingMore: false, loadMoreFailed: false, loadMore: fn() };
+const noMore = { hasMore: false, loadingMore: false, loadMoreError: null, loadMore: fn() };
 
 /**
  * The Preview as user picker (AppShell.dc.html "View as user (admin)" panel):
@@ -109,6 +109,6 @@ export const ManyRows: Story = {
 export const MoreFailed: Story = {
   args: {
     users: Array.from({ length: 20 }, (_, i) => user(i)),
-    more: { ...noMore, hasMore: true, loadMoreFailed: true },
+    more: { ...noMore, hasMore: true, loadMoreError: { kind: 'server', message: 'x' } },
   },
 };

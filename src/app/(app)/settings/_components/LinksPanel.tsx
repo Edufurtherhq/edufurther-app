@@ -44,6 +44,8 @@ export function LinksPanel({ userId }: { userId: string }) {
         status={links.status}
         rows={links.rows ?? []}
         onRetry={links.retry}
+        retrying={links.retrying}
+        errorKey={links.failures}
         saving={saving.isPending}
         saveError={saving.error}
         saveErrorKey={saveTries}

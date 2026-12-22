@@ -1,6 +1,7 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { formatRating, movedBetween, sessionsLabel } from '@/lib/utils/format';
 import styles from './MentorProof.module.css';
+import { pluralWord } from '@/lib/copy/common';
 
 type MentorProofProps = {
   rating: number | null;
@@ -32,8 +33,7 @@ export function MentorProof({
         <Icon name="star" size={14} filled className={styles.star} />
         <strong className={styles.strong}>{formatRating(rating)}</strong>
         <span>
-          ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}) ·{' '}
-          {sessionsLabel(completedSessions)}
+          ({reviewCount} {pluralWord(reviewCount, 'review')}) · {sessionsLabel(completedSessions)}
         </span>
       </span>
     );

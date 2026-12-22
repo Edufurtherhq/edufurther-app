@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
 import { MonthPicker } from '@/components/molecules/MonthPicker/MonthPicker';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { shortDay } from '@/lib/utils/calendar';
 import styles from './BlockOutForm.module.css';
+import { plural } from '@/lib/copy/common';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type BlockOutFormProps = {
   /** The picker's month changed: the page loads booked days that far. */
@@ -35,7 +36,7 @@ export function saveBlockLabel(initial: readonly string[], draft: readonly strin
   const added = draft.filter((d) => !initial.includes(d)).length;
   const removed = initial.filter((d) => !draft.includes(d)).length;
   if (!added && !removed) return 'Select dates to block';
-  if (added && !removed) return `Block ${added} date${added > 1 ? 's' : ''}`;
+  if (added && !removed) return `Block ${plural(added, 'date')}`;
   return 'Save blocked dates';
 }
 
@@ -111,12 +112,7 @@ export function BlockOutForm({
           )}
         </Notice>
       )}
-      {error && (
-        <span role="alert" className={styles.error}>
-          <Icon name="error" size={16} className={styles.errorIcon} />
-          {error}
-        </span>
-      )}
+      {error && <FieldError>{error}</FieldError>}
       <Button
         size="large"
         fullWidth

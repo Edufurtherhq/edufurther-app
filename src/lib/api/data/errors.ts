@@ -1,4 +1,9 @@
 import type { AppError, AppErrorKind } from '@/types/mentor';
+import { isProblem } from '@/lib/utils/problem';
+import { BOOKING_LIMIT_COPY } from '@/lib/copy/bookingErrors';
+
+/** The one Problem Details type matcher, for every data-layer caller. */
+export { isProblem };
 
 /** Thrown by the data layer; carries the HTTP status when there is one. */
 export class ApiError extends Error {
@@ -40,26 +45,14 @@ export function apiError(status: number, body: unknown, response?: Response): Ap
 }
 
 /**
- * The three booking-limit refusals: problem type → our kind and a message that
+ * The three booking-limit refusals: problem slug → our kind and a message that
  * stands on its own. The booking flow words them again with the mentor's name
  * and a link, which only it has.
  */
 const BOOKING_LIMITS: [string, AppErrorKind, string][] = [
-  [
-    '/problems/booking-overlap',
-    'bookingOverlap',
-    'This time overlaps with another session you have.',
-  ],
-  [
-    '/problems/booking-with-mentor-exists',
-    'bookingWithMentorExists',
-    'You already have a session pending or coming up with this mentor.',
-  ],
-  [
-    '/problems/booking-limit-reached',
-    'bookingLimitReached',
-    'You already have 2 sessions pending or coming up.',
-  ],
+  ['booking-overlap', 'bookingOverlap', BOOKING_LIMIT_COPY.overlap],
+  ['booking-with-mentor-exists', 'bookingWithMentorExists', BOOKING_LIMIT_COPY.withMentor],
+  ['booking-limit-reached', 'bookingLimitReached', BOOKING_LIMIT_COPY.limitReached],
 ];
 
 /**
@@ -86,19 +79,19 @@ export function normaliseError(error: unknown): AppError {
     if (s === 404) return { kind: 'notFound', message: 'We couldn’t find that.', status: s };
     // Checked first by the backend (decision 272): nothing was stored, so the
     // same request books once onboarding is finished.
-    if (s === 409 && error.type?.endsWith('/problems/booking-needs-onboarding'))
+    if (s === 409 && isProblem(error, 'booking-needs-onboarding'))
       return {
         kind: 'needsOnboarding',
         message: 'Finish setting up your account before booking.',
         status: s,
       };
-    if (s === 409 && error.type?.endsWith('/problems/insufficient-credit'))
+    if (s === 409 && isProblem(error, 'insufficient-credit'))
       return { kind: 'noCredit', message: 'You’re out of credits.', status: s };
     // The mentee booking limits. Kept apart from plain `conflict` because the
     // generic 409 copy ("that time was just taken, pick another") is advice
     // that cannot succeed for any of them.
-    if (s === 409 && error.type) {
-      const limit = BOOKING_LIMITS.find(([suffix]) => error.type!.endsWith(suffix));
+    if (s === 409) {
+      const limit = BOOKING_LIMITS.find(([slug]) => isProblem(error, slug));
       if (limit) return { kind: limit[1], message: limit[2], status: s };
     }
     if (s === 409)

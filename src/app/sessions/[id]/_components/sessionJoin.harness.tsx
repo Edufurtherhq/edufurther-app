@@ -34,6 +34,8 @@ export const h = {
   phone: false,
   /** The open times the cancel dialog's picker lists. */
   slots: [] as string[],
+  /** The installed iPhone app, where a Meet opens in this window (ADR 0013). */
+  safari: false,
 };
 
 // A tiny store, so dropping a parameter in place re-renders the page without it,
@@ -82,6 +84,7 @@ export const mocks = {
     };
   },
   viewer: () => ({ useViewer: () => h.viewer }),
+  standalone: (orig: Record<string, unknown>) => ({ ...orig, canHandOffToSafari: () => h.safari }),
   sessionRoom: () => ({ useSessionRoom: () => h.room }),
   sessionAnswers: () => ({ useBookingAnswers: () => h.answers }),
   bookingActions: () => ({ useBookingAction: () => cancel }),
@@ -160,6 +163,50 @@ export function sessionRoom(
   };
 }
 
+/**
+ * A live session where the call won't open for someone (decision 392). `mine`:
+ * the viewer pressed Join at 17:01 and their call didn't open; Amara is in the
+ * room unless `otherInRoom` is false. `other`: Amara's call isn't opening
+ * (`trouble` her flag: false once she got in, null when the backend says nothing).
+ */
+export function troubleRoom(
+  who: 'mine' | 'other',
+  {
+    otherInRoom = who === 'mine',
+    trouble = true,
+  }: { otherInRoom?: boolean; trouble?: boolean | null } = {},
+): SessionRoom {
+  const d =
+    who === 'mine'
+      ? sessionRoom(
+          { myJoinedAt: '2026-10-04T17:01:00Z' },
+          { joinedAt: '2026-10-04T17:01:00Z', entryTrouble: trouble, inRoom: false },
+        )
+      : sessionRoom();
+  const other = d.booking.other;
+  return {
+    ...d,
+    booking: {
+      ...d.booking,
+      other: {
+        ...other,
+        inRoom: otherInRoom,
+        inRoomAt: otherInRoom ? '2026-10-04T17:00:00Z' : null,
+        ...(who === 'other' ? { entryTrouble: trouble } : {}),
+      },
+    },
+  };
+}
+
+/** Moved to Google Meet at `movedAt` (decision 392): a Meet session from then on. */
+export function movedRoom(
+  movedAt = '2026-10-04T17:04:00Z',
+  over: Partial<SessionRoom['booking']> = {},
+  me = {},
+): SessionRoom {
+  return sessionRoom({ movedToMeetAt: movedAt, ...over }, me, 'google_meet');
+}
+
 export const remote = <T,>(data: T | null, over: Partial<Remote<T>> = {}): Remote<T> => ({
   data,
   isLoading: false,
@@ -183,10 +230,11 @@ export const answer = (text: string): BookingAnswer => ({
 export function setupSessionJoinHarness() {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    // The "no way in" count lives in localStorage (nolinkCount.ts).
+    // The join counts (no way in, the call not opening) live in localStorage (entryCount.ts).
     window.localStorage.clear();
     h.search = new URLSearchParams();
     h.phone = false;
+    h.safari = false;
     window.matchMedia = vi.fn().mockImplementation((q: string) => ({
       matches: h.phone,
       media: q,

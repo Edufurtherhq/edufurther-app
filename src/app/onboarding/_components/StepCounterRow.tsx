@@ -8,6 +8,7 @@ import { ROLE_SWITCH_COPY } from '@/lib/copy/onboarding';
 import { roleSwitchFor, type RouteRole } from '@/lib/utils/access';
 import { cx } from '@/lib/utils/cx';
 import styles from './StepCounterRow.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /**
  * Both onboardings' "Step N of M" row: Back (from step 2) on the left, the
@@ -76,11 +77,7 @@ export function StepCounterRow({
         )}
         <span className={cx(styles.label, !to && styles.end)}>{label}</span>
       </div>
-      {to && error && (
-        <p role="alert" className={styles.error}>
-          {ROLE_SWITCH_COPY.error}
-        </p>
-      )}
+      {to && error && <FieldError>{ROLE_SWITCH_COPY.error}</FieldError>}
     </>
   );
 }

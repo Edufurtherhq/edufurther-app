@@ -23,7 +23,7 @@ import {
   PROFILE_VIEW_SOURCES,
 } from '@/lib/copy/adminAnalytics';
 import { formatRate } from '@/lib/utils/analytics';
-import { formatCount, formatDuration } from '@/lib/utils/format';
+import { formatCount, formatDecimal, formatDuration } from '@/lib/utils/format';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { BarRows, orNoData, Section } from './parts';
 import { steps } from './tabModels';
@@ -362,16 +362,14 @@ function FunnelBody({ name, query }: { name: FunnelName; query: TabQuery<Funnel>
   );
 }
 
-const ONE_DECIMAL = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
-
 /** A figure as read: "2.5 days", "41.7%", "1.5 h", or "No data". */
 export function figureValue(f: Pick<FunnelFigure, 'value' | 'unit'>): string {
   return orNoData(f.value, (n) =>
     f.unit === 'seconds'
       ? formatDuration(n)
       : f.unit === 'days'
-        ? BEHAVIOUR.days(ONE_DECIMAL.format(n))
-        : BEHAVIOUR.percent(ONE_DECIMAL.format(n)),
+        ? BEHAVIOUR.days(formatDecimal(n))
+        : BEHAVIOUR.percent(formatDecimal(n)),
   );
 }
 

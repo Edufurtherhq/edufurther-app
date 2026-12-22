@@ -11,7 +11,8 @@ import type {
   ReviewableSession,
 } from '@/types/mentor';
 import { newestFirst } from '@/lib/utils/reviewable';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -104,9 +105,9 @@ export function sendError(e: unknown, editing: boolean): ReviewSendError {
         kind: 'editClosed',
         message: 'The edit window has closed, so your review stands as written.',
       };
-    if (e.type?.endsWith('/problems/review-already-exists'))
+    if (isProblem(e, 'review-already-exists'))
       return { kind: 'alreadyReviewed', message: 'You’ve already reviewed this session.' };
-    if (e.type?.endsWith('/problems/review-interval-not-elapsed'))
+    if (isProblem(e, 'review-interval-not-elapsed'))
       return {
         kind: 'tooSoon',
         message: 'You reviewed this recently. You can add a new review after your next session.',
@@ -114,7 +115,10 @@ export function sendError(e: unknown, editing: boolean): ReviewSendError {
   }
   const n = normaliseError(e);
   return n.kind === 'offline'
-    ? { ...n, message: 'You’re offline. Your review is still here; send it once you’re back.' }
+    ? {
+        ...n,
+        message: 'You’re offline. Your review is still here. Try again when you’re back online.',
+      }
     : { ...n, message: 'We couldn’t send your review. Try again.' };
 }
 
@@ -146,12 +150,7 @@ export function useReviewableSessions(
     staleTime: 60_000,
     retry: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**
@@ -176,12 +175,7 @@ export function useMyReview(mentorId: string | null, enabled: boolean): Remote<M
     staleTime: 60_000,
     retry: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**
@@ -214,10 +208,7 @@ export function useAuthoredReview(
     retry: false,
   });
   return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
+    ...toRemote(query, enabled),
     fetchedAt: query.dataUpdatedAt,
     failedAt: query.errorUpdatedAt,
   };

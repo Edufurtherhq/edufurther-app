@@ -175,7 +175,9 @@ describe('useSendReview offline (review r3 of #59)', () => {
     const { result } = renderHook(() => useSendReview(), { wrapper });
     act(() => result.current.send({ mode: 'new', mentorId: 'm1', sessionId: 's1', answers }));
     await waitFor(() => expect(result.current.error?.kind).toBe('offline'));
-    expect(result.current.error?.message).toMatch(/offline/);
+    expect(result.current.error?.message).toBe(
+      'You’re offline. Your review is still here. Try again when you’re back online.',
+    );
     expect(POST).toHaveBeenCalledTimes(1);
     expect(
       qc

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { Booking, BookingParty } from '@/types/booking';
 import { Button } from '@/components/atoms/Button/Button';
 import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
+import { firstNameOf, nameInitials } from '@/lib/utils/person';
 import { BookingList } from '../BookingList/BookingList';
 import { BookingRow } from './BookingRow';
 
@@ -12,12 +13,8 @@ export const party = (name = 'Amara Okafor', over: Partial<BookingParty> = {}): 
   sampleParty({
     id: 'p1',
     name,
-    firstName: name.split(' ')[0]!,
-    initials: name
-      .split(' ')
-      .map((w) => w[0])
-      .join('')
-      .slice(0, 2),
+    firstName: firstNameOf(name),
+    initials: nameInitials(name),
     ...over,
   });
 

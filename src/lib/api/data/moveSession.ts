@@ -6,7 +6,7 @@ import { MOVE_COPY } from '@/lib/copy/session';
 import type { Booking } from '@/types/booking';
 import type { AppError } from '@/types/mentor';
 import { keyForAttempt } from './attempt';
-import { ApiError, apiError, normaliseError } from './errors';
+import { ApiError, apiError, isProblem, normaliseError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -28,7 +28,7 @@ export type MoveRequest = {
 export function moveError(e: unknown): AppError {
   const n = normaliseError(e);
   const said = (message: string): AppError => ({ ...n, message });
-  if (e instanceof ApiError && e.status === 409 && e.type?.endsWith('/problems/move-too-late'))
+  if (e instanceof ApiError && e.status === 409 && isProblem(e, 'move-too-late'))
     return said(MOVE_COPY.tooLate);
   switch (n.kind) {
     // 422: not a time the grid offers now. A plain 409 is mostly the time

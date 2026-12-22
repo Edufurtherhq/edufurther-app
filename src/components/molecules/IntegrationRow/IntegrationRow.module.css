@@ -28,6 +28,12 @@
 .green {
   color: var(--green-600);
 }
+/* A setting's tile (SecuritySettings.dc.html): ink-50, no ring. */
+.ink {
+  background: var(--ink-50);
+  box-shadow: none;
+  color: var(--ink-700);
+}
 .text {
   flex: 1;
   min-width: 220px;
@@ -78,4 +84,8 @@
   .footer {
     padding: 0 var(--space-4) var(--space-4);
   }
+}
+/* SecuritySettings.dc.html rows: 20px all round, on phones too. */
+.setting .main {
+  padding: var(--space-5);
 }

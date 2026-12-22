@@ -1,19 +1,13 @@
-import type { CoverKey } from '@/lib/utils/cover';
-import type { PhotoFocus } from '@/lib/utils/person';
+import type { PersonFace } from './person';
 
 /** Whether the other person can take messages (PRD Messages, M0 and read-only chats). */
 export type ChatPersonState = 'active' | 'paused' | 'closed';
 
-/** The other person in a chat, as every Messages surface reads them. */
-export type ChatPerson = {
-  /** Their user id: the key for `/messages?with=` and every `/me/messages/{user_id}` call. */
-  id: string;
-  name: string;
-  firstName: string;
-  initials: string;
-  avatarUrl: string | null;
-  avatarFocus: PhotoFocus | null;
-  cover: CoverKey;
+/**
+ * The other person in a chat, as every Messages surface reads them. `id` is
+ * their user id: the key for `/messages?with=` and every `/me/messages/{user_id}` call.
+ */
+export type ChatPerson = PersonFace & {
   role: 'mentor' | 'mentee';
   /** Where they studied, for "{Role} · {institution}" (booking parties' rule). */
   institution: string | null;

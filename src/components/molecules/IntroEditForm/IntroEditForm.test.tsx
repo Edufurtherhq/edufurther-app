@@ -51,10 +51,11 @@ describe('IntroEditForm', () => {
       await user.click(save);
       expect(onSave).not.toHaveBeenCalled();
       // Each field's FieldError is an alert too; the form line is one of them.
-      expect(screen.getByText('Fill in the required fields to continue.')).toHaveAttribute(
-        'role',
-        'alert',
-      );
+      expect(
+        screen
+          .getAllByRole('alert')
+          .filter((a) => a.textContent?.includes('Fill in the required fields to continue.')),
+      ).toHaveLength(1);
       expect(screen.getByRole('textbox', { name: 'First name' })).toHaveAccessibleDescription(
         'Add your first name.',
       );
@@ -149,7 +150,10 @@ describe('IntroEditForm', () => {
       /under 300 characters/,
     );
     expect(screen.getByRole('textbox', { name: 'Headline' })).toBeInvalid();
-    expect(screen.getByText('Nope.')).toHaveAttribute('role', 'alert');
+    // FieldError: one alert per error (the headline's and the general line), never two.
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts.filter((a) => a.textContent?.includes('Nope.'))).toHaveLength(1);
+    expect(alerts).toHaveLength(2);
   });
 
   it('while saving: "Saving…", and no second save (the button keeps focus)', async () => {
