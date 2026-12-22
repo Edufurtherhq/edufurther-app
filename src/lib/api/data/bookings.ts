@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import {
   byNewestFirst,
@@ -13,12 +13,12 @@ import {
 } from '@/lib/utils/bookings';
 import { dayKey } from '@/lib/utils/slots';
 import type { Booking, BookingParty, BookingSide, BookingStatus } from '@/types/booking';
-import type { AppError, Remote } from '@/types/mentor';
+import type { AppError, LoadMoreState, Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
 import { toRemote } from './queryStatus';
 import { keys } from './keys';
-import { isStaleCursor } from './loadMore';
+import { loadMoreOf, useStaleCursorRestart } from './loadMore';
 import { sessionKey, useSession } from './session';
 import { toPersonFace } from './personFace';
 import type { Same } from './typeGuards';
@@ -363,15 +363,11 @@ export function useBooking(
   return toRemote(query, enabled, 'loading');
 }
 
-export type BookingHistoryResult = {
+export type BookingHistoryResult = LoadMoreState & {
   bookings: Booking[];
   isLoading: boolean;
   error: AppError | null;
   retry: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  loadMoreError: AppError | null;
-  loadMore: () => void;
 };
 
 /**
@@ -411,7 +407,6 @@ export function useBookingHistory(
   active = true,
 ): BookingHistoryResult {
   const session = useSession();
-  const qc = useQueryClient();
   const wanted = statuses.length ? statuses : HISTORY_STATUSES;
   const key = keys.bookings.history(sessionKey(session), wanted);
   const enabled = active && !!userId && session.status !== 'unknown';
@@ -450,13 +445,8 @@ export function useBookingHistory(
   );
 
   const nextFailed = query.isFetchNextPageError;
-  const loadMore = useCallback(async () => {
-    const res = await query.fetchNextPage();
-    // A cursor the server no longer honours: start from page 1, as Explore does.
-    if (isStaleCursor(res)) {
-      await qc.resetQueries({ queryKey: key, exact: true });
-    }
-  }, [query, qc, key]);
+  // A cursor the server no longer honours: start from page 1, as Explore does.
+  useStaleCursorRestart(query, key);
 
   return {
     bookings,
@@ -476,9 +466,6 @@ export function useBookingHistory(
       void query.refetch();
       if (withLapsed) void pending.refetch();
     },
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMoreError: nextFailed ? normaliseError(query.error) : null,
-    loadMore: () => void loadMore(),
+    ...loadMoreOf(query),
   };
 }

@@ -120,7 +120,7 @@ const meta: Meta<typeof MentorResults> = {
     restarted: false,
     onDismissRestarted: fn(),
     hasMore: true,
-    isLoadingMore: false,
+    loadingMore: false,
     loadMoreError: null,
     onLoadMore: fn(),
     showTopics: false,
@@ -138,7 +138,7 @@ export const EmptyFiltered: Story = { args: { mentors: [], query: 'zzz' } };
 export const EmptyNoMentorsAtAll: Story = { args: { mentors: [], hasFilters: false } };
 export const Offline: Story = { args: { offline: true } };
 export const Restarted: Story = { args: { restarted: true } };
-export const LoadingMore: Story = { args: { isLoadingMore: true } };
+export const LoadingMore: Story = { args: { loadingMore: true } };
 export const LoadMoreError: Story = { args: { loadMoreError: { kind: 'server', message: 'x' } } };
 export const End: Story = { args: { hasMore: false } };
 export const CountUnknown: Story = { args: { total: null, countLabel: 'Mentors for 2 topics' } };

@@ -14,6 +14,7 @@ import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import { nameInitials } from '@/lib/utils/person';
 import { CreditsError } from './CreditsError';
+import type { LoadMoreState } from '@/types/mentor';
 import styles from './MenteeCreditsPanel.module.css';
 
 export const MIN_CREDITS = 1;
@@ -54,7 +55,7 @@ export type PanelBodyProps = {
   reason: string;
   onReason: (r: string) => void;
   onAdd: () => void;
-  more: { hasMore: boolean; loadingMore: boolean; loadMoreFailed: boolean; loadMore: () => void };
+  more: LoadMoreState;
 };
 
 /** Balance, the add form and the history (Admin.dc.html `hasCu`), in a region or a drawer. */
@@ -208,7 +209,7 @@ function History({ history, timeZone, more }: PanelBodyProps) {
           label={PANEL_COPY.historyMore}
           onLoadMore={more.loadMore}
           busy={more.loadingMore}
-          error={more.loadMoreFailed ? CREDITS_STATES.errorTitle : null}
+          error={more.loadMoreError ? CREDITS_STATES.errorTitle : null}
         />
       )}
     </section>

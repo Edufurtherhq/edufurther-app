@@ -43,7 +43,7 @@ const props = (over: Partial<MentorResultsProps> = {}): MentorResultsProps => ({
   restarted: false,
   onDismissRestarted: vi.fn(),
   hasMore: false,
-  isLoadingMore: false,
+  loadingMore: false,
   loadMoreError: null,
   onLoadMore: vi.fn(),
   showTopics: false,
@@ -106,7 +106,7 @@ describe('MentorResults', () => {
     expect(onLoadMore).toHaveBeenCalled();
 
     rerender(
-      <MentorResults {...props({ mentors: [mentor()], hasMore: true, isLoadingMore: true })} />,
+      <MentorResults {...props({ mentors: [mentor()], hasMore: true, loadingMore: true })} />,
     );
     expect(screen.getByRole('button', { name: 'Loading mentors…' })).toHaveAttribute(
       'aria-busy',

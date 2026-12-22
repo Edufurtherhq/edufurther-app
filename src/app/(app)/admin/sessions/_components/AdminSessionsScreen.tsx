@@ -212,12 +212,12 @@ export function AdminSessionsScreen() {
                 onOpen={open}
                 rowRef={rowRef}
               />
-              {(more.hasMore || more.loadMoreFailed) && (
+              {(more.hasMore || more.loadMoreError) && (
                 <LoadMore
                   label={showMoreLabel(PAGE, total === null ? null : total - rows.length)}
                   onLoadMore={more.loadMore}
                   busy={more.loadingMore}
-                  error={more.loadMoreFailed ? SESSION_STATES.moreFailed : null}
+                  error={more.loadMoreError ? SESSION_STATES.moreFailed : null}
                 />
               )}
             </>

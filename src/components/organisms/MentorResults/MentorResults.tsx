@@ -36,7 +36,7 @@ export type MentorResultsProps = {
   restarted: boolean;
   onDismissRestarted: () => void;
   hasMore: boolean;
-  isLoadingMore: boolean;
+  loadingMore: boolean;
   loadMoreError: AppError | null;
   onLoadMore: () => void;
   /** Topic tags on cards (design `cardTopics`, default hide). */
@@ -191,7 +191,7 @@ export function MentorResults(p: MentorResultsProps) {
             captionFirst
             onLoadMore={p.onLoadMore}
             disabled={p.offline}
-            busy={p.isLoadingMore}
+            busy={p.loadingMore}
             error={p.loadMoreError ? LOAD_MORE_COPY.mentors.failed : null}
           />
         ) : (
