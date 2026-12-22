@@ -1,0 +1,89 @@
+/* The one icon tile (DRY audit PR 8): every row's, card's and list's glyph box.
+   Sizes, corners and tones are the values the designs draw, as tokens. The
+   variants are data attributes (IconTile.tsx says why). */
+
+/* The defaults (IconTile.tsx): 40px, radius-lg, blue on its tint. */
+.tile {
+  --tile-size: var(--space-10);
+  --tile-ground: var(--blue-50);
+  --tile-ink: var(--blue-500);
+  width: var(--tile-size);
+  height: var(--tile-size);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--tile-ground);
+  color: var(--tile-ink);
+}
+
+.tile[data-size='24'] {
+  --tile-size: var(--space-6);
+}
+.tile[data-size='32'] {
+  --tile-size: var(--space-8);
+}
+.tile[data-size='36'] {
+  --tile-size: var(--space-9);
+}
+.tile[data-size='48'] {
+  --tile-size: var(--space-12);
+}
+
+.tile[data-shape='md'] {
+  border-radius: var(--radius-md);
+}
+.tile[data-shape='full'] {
+  border-radius: var(--radius-full);
+}
+
+/* Tones: roles, each its ink and ground. */
+.tile[data-tone='gold'] {
+  --tile-ground: var(--gold-subtle);
+  --tile-ink: var(--yellow-900);
+}
+.tile[data-tone='green'] {
+  --tile-ground: var(--green-50);
+  --tile-ink: var(--green-700);
+}
+.tile[data-tone='guide'] {
+  --tile-ink: var(--blue-700);
+}
+.tile[data-tone='neutral'] {
+  --tile-ground: var(--surface-subtle);
+  --tile-ink: var(--text-secondary);
+}
+.tile[data-tone='muted'] {
+  --tile-ground: var(--surface-subtle);
+  --tile-ink: var(--ink-600);
+}
+.tile[data-tone='mark'] {
+  --tile-ground: var(--surface-subtle);
+  --tile-ink: var(--text-primary);
+}
+.tile[data-tone='success'] {
+  --tile-ground: var(--surface-card);
+  --tile-ink: var(--green-700);
+  --tile-ring: var(--green-100);
+}
+/* An app's glyph on a white tile with a hairline ring (Integrations.dc.html). */
+.tile[data-tone^='app-'] {
+  --tile-ground: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--border-subtle);
+}
+.tile[data-tone='app-green'] {
+  --tile-ink: var(--green-600);
+}
+
+.tile[data-ground='card'] {
+  --tile-ground: var(--surface-card);
+}
+.tile[data-ground='none'] {
+  --tile-ground: none;
+}
+
+/* Inset rather than a border, so the glyph box keeps its size. */
+.tile[data-ring] {
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--tile-ring, var(--border-subtle));
+}

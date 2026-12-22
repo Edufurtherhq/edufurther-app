@@ -1,4 +1,5 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import styles from './MatchPrompt.module.css';
 
@@ -17,9 +18,9 @@ type MatchPromptProps = {
 export function MatchPrompt({ body, href, external }: MatchPromptProps) {
   return (
     <section aria-labelledby="match-prompt-title" className={styles.prompt} data-match-prompt>
-      <span className={styles.badge} aria-hidden>
+      <IconTile shape="full" tone="success">
         <Icon name="route" size={22} />
-      </span>
+      </IconTile>
       <div className={styles.copy}>
         <h2 id="match-prompt-title" className={styles.title}>
           Not sure where to start?

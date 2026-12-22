@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import styles from './MoveRow.module.css';
@@ -47,9 +48,9 @@ export function MoveRow({ icon, title, why, action, done, doneLabel }: MoveRowPr
   };
   return (
     <div className={cx(styles.row, done && styles.rowDone)}>
-      <span className={cx(styles.disc, done && styles.discDone)}>
+      <IconTile size={36} shape="full" tone={done ? 'green' : 'blue'}>
         <Icon name={icon} size={20} />
-      </span>
+      </IconTile>
       <div className={styles.text}>
         <span className={cx(styles.title, done && styles.titleDone)}>{title}</span>
         <span className={styles.why}>{why}</span>

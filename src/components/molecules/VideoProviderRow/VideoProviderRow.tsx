@@ -1,4 +1,5 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile, type IconTileTone } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Radio } from '@/components/atoms/Radio/Radio';
 import { cx } from '@/lib/utils/cx';
@@ -11,7 +12,7 @@ type VideoProviderRowProps = {
   checked: boolean;
   onChange: () => void;
   icon: IconName;
-  tone: 'blue' | 'green';
+  tone: Extract<IconTileTone, 'app-blue' | 'app-green'>;
   label: string;
   /** The trade-off of picking it, in one line. */
   note?: string;
@@ -39,9 +40,9 @@ export function VideoProviderRow({
 }: VideoProviderRowProps) {
   return (
     <label className={cx(styles.row, checked && styles.on)}>
-      <span aria-hidden className={cx(styles.tile, styles[tone])}>
+      <IconTile size={32} shape="md" tone={tone}>
         <Icon name={icon} size={18} />
-      </span>
+      </IconTile>
       <span className={styles.text}>
         <span className={styles.label}>{label}</span>
         {note && <span className={styles.note}>{note}</span>}

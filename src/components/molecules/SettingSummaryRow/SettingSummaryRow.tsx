@@ -3,6 +3,7 @@
 import { forwardRef, useCallback } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { useFocusAcrossLayouts } from '@/lib/utils/focus';
@@ -47,9 +48,9 @@ export const SettingSummaryRow = forwardRef<HTMLButtonElement, SettingSummaryRow
     );
     return (
       <div className={styles.row}>
-        <span aria-hidden className={styles.tile}>
+        <IconTile size={32} shape="md">
           <Icon name={icon} size={18} />
-        </span>
+        </IconTile>
         <div className={styles.text}>
           <span className={styles.title}>{title}</span>
           <span className={styles.summary}>{summary}</span>

@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile, type IconTileTone } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import styles from './IconListItem.module.css';
 
 type IconListItemProps = {
   icon: IconName;
-  /** blue: education. gold: scholarships and awards (Mentor Profile.dc.html). */
-  tone: 'blue' | 'gold';
+  /**
+   * blue: education. gold: scholarships and awards (Mentor Profile.dc.html).
+   * guide: a feature's selling point, blue-700 (Invite Landing.dc.html).
+   */
+  tone: Extract<IconTileTone, 'blue' | 'gold' | 'guide'>;
   title: string;
   meta?: string | null;
   /** Under the meta, in the text column: a badge that moves there on phones. */
@@ -42,9 +46,10 @@ export function IconListItem({
 }: IconListItemProps) {
   return (
     <El className={cx(styles.row, variant !== 'row' && styles[variant], className)}>
-      <span className={cx(styles.tile, styles[tone])}>
+      {/* A feature's tile is a disc (Invite Landing.dc.html). */}
+      <IconTile shape={variant === 'feature' ? 'full' : undefined} tone={tone}>
         <Icon name={icon} size={variant === 'setting' ? 22 : 20} />
-      </span>
+      </IconTile>
       <span className={styles.text}>
         <span className={styles.title}>{title}</span>
         {meta && <span className={styles.meta}>{meta}</span>}

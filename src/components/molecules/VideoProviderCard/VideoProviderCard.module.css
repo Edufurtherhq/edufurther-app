@@ -34,26 +34,6 @@
   align-items: center;
   gap: var(--space-3);
 }
-.tile {
-  /* 48px, as drawn. The token rather than the literal: the rule reads a
-     bare 48px as a control height. */
-  width: var(--space-12);
-  height: var(--space-12);
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-lg);
-  background: var(--white);
-  /* Inset rather than a border, so the glyph box stays 48px. */
-  box-shadow: inset 0 0 0 var(--border-hairline) var(--border-subtle);
-}
-.blue {
-  color: var(--blue-500);
-}
-.green {
-  color: var(--green-600);
-}
 .heading {
   flex: 1;
   min-width: 0;

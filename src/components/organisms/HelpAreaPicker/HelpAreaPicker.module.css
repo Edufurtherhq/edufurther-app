@@ -45,19 +45,6 @@
   justify-content: space-between;
   width: 100%;
 }
-.iconBox {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--blue-50);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--blue-700);
-}
-.on .iconBox {
-  background: var(--white);
-}
 .tick {
   color: var(--ink-300);
 }

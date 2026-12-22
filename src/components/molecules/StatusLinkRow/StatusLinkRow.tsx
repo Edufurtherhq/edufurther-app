@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import styles from './StatusLinkRow.module.css';
@@ -27,9 +28,9 @@ export function StatusLinkRow({ icon, label, value, href }: StatusLinkRowProps) 
       aria-label={`${label}: ${value ?? 'Loading'}`}
       aria-busy={value === null || undefined}
     >
-      <span className={styles.disc}>
+      <IconTile size={36} shape="full">
         <Icon name={icon} size={20} />
-      </span>
+      </IconTile>
       <span className={styles.text}>
         <span className={styles.label}>{label}</span>
         {value === null ? (

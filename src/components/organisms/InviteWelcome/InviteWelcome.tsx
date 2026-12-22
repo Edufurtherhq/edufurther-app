@@ -50,7 +50,7 @@ export function InviteWelcome({ inviter, schools, signUpHref, browseHref }: Invi
             as="li"
             variant="feature"
             icon={b.icon}
-            tone="blue"
+            tone="guide"
             title={b.title}
             meta={b.body}
           />

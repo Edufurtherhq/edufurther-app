@@ -23,6 +23,7 @@ import type { SocialKind } from '@/types/mentor';
 import type { SocialRow, SocialSave } from '@/types/mentorSettings';
 import styles from './SocialLinksCard.module.css';
 import { CardHeader } from '@/components/molecules/CardHeader/CardHeader';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 
 type SocialLinksCardProps = {
   status: 'loading' | 'error' | 'ready';
@@ -329,9 +330,9 @@ export function SocialLinksCard({
             const name = r.kind === 'website' ? `${label}, ${displayUrl(r.url)}` : label;
             return (
               <li key={r.id} className={styles.row}>
-                <span className={styles.disc}>
+                <IconTile size={36} shape="full" tone="mark">
                   <BrandIcon mark={r.mark} size={18} />
-                </span>
+                </IconTile>
                 <div className={styles.text}>
                   <span className={styles.rowTitle}>{label}</span>
                   <span className={styles.url}>{displayUrl(r.url)}</span>

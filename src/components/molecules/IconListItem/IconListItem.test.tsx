@@ -33,7 +33,7 @@ describe('IconListItem', () => {
     expect(item).toHaveClass('divider');
     // Settings rows: their own padding and meta ink, and a 22px glyph.
     expect(item).toHaveClass('setting');
-    expect(item.querySelector('[aria-hidden]')).toHaveStyle({ '--icon-size': '22px' });
+    expect(screen.getByText('workspace_premium')).toHaveStyle({ '--icon-size': '22px' });
     expect(item).toHaveTextContent('Chevening');
     // Under sits in the text column, after the meta.
     expect(screen.getByText('UK government · 2021').nextElementSibling).toHaveTextContent('Under');

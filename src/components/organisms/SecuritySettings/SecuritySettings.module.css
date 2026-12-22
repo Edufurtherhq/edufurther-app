@@ -25,17 +25,6 @@
 .divided {
   border-top: var(--border-hairline) solid var(--ink-100);
 }
-.tile {
-  width: var(--space-10);
-  height: var(--space-10);
-  flex: none;
-  border-radius: var(--radius-lg);
-  background: var(--ink-50);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-700);
-}
 .text {
   flex: 1;
   min-width: 220px;

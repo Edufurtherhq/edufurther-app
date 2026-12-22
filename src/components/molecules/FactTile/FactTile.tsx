@@ -1,4 +1,5 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile, type IconTileTone } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import styles from './FactTile.module.css';
@@ -6,7 +7,7 @@ import { Card } from '@/components/atoms/Card/Card';
 
 type FactTileProps = {
   icon: IconName;
-  tone: 'green' | 'blue' | 'gold';
+  tone: Extract<IconTileTone, 'green' | 'blue' | 'gold'>;
   /** Uppercase caption, e.g. "From". */
   label: string;
   value: string;
@@ -21,9 +22,9 @@ type FactTileProps = {
 export function FactTile({ icon, tone, label, value, row = false }: FactTileProps) {
   const content = (
     <>
-      <span className={cx(styles.disc, styles[tone])}>
+      <IconTile shape="full" tone={tone}>
         <Icon name={icon} size={20} />
-      </span>
+      </IconTile>
       <span className={styles.text}>
         <span className={styles.label}>{label}</span>
         <span className={styles.value}>{value}</span>
