@@ -1,16 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, sampleParty, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import type { SessionType } from '@/types/mentor';
 import { ConfirmActionDialog, type MoveOption } from './ConfirmActionDialog';
+import { stubMedia } from '@/test-utils/media';
 
 // The mentee's move (PRD Session Join fixes, fix 1). The cancel view as built
 // is ConfirmActionDialog.test.tsx's; this file is the move view and the rules
 // for when it shows.
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
 let slotsArgs: unknown[] = [];
 vi.mock('@/lib/api/data/booking', async (orig) => ({
@@ -28,12 +26,7 @@ vi.mock('@/lib/api/data/booking', async (orig) => ({
 
 beforeEach(() => {
   slotsArgs = [];
-  vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: false,
-    media: q,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia(() => false);
 });
 
 const TYPE: SessionType = {

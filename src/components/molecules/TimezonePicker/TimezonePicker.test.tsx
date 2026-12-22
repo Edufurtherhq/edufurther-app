@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { loadZoneData } from '@/lib/vendor/tz/zoneData';
 import { TimezonePicker } from './TimezonePicker';
+import { spyMedia } from '@/test-utils/media';
 
 // The dataset is big: load it once up front so no test waits on the first import.
 beforeAll(() => loadZoneData(), 30_000);
@@ -173,19 +174,7 @@ describe('TimezonePicker', () => {
   });
 
   it('on a phone it is a dialog that keeps focus and returns it to Change', async () => {
-    const mq = vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
-        ({
-          matches: query.includes('max-width: 767px'),
-          media: query,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          onchange: null,
-          dispatchEvent: vi.fn(),
-        }) as unknown as MediaQueryList,
-    );
+    const mq = spyMedia((query) => query.includes('max-width: 767px'));
     picker();
     const change = screen.getByRole('button', { name: /Change time zone/ });
     await userEvent.click(change);

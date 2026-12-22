@@ -13,6 +13,7 @@ import {
   resetFlags,
   viewers,
 } from '@/app/_shell/lockedPage.harness';
+import { member as baseMember } from '@/test-utils/roles';
 
 const push = vi.fn();
 vi.mock('@/lib/analytics/track', async (orig) => ({
@@ -114,17 +115,12 @@ const announced = () =>
     .map((s) => s.textContent)
     .join(' | ');
 
-const mentor: Viewer = {
-  kind: 'member',
+const mentor: Viewer = baseMember({
   id: 'm1',
   firstName: 'Gbenga',
   initials: 'G',
-  isMentee: false,
-  isApprovedMentor: false,
   isMentor: true,
-  completedSessions: 0,
-  credits: null,
-};
+});
 const idle = (over: Partial<Remote<OwnSessionType[]>> = {}): Remote<OwnSessionType[]> => ({
   data: null,
   isLoading: false,

@@ -16,6 +16,7 @@ import {
 import { ApiError, apiError } from './errors';
 import type { components } from '@/lib/api/generated/schema';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok as okRes, fail as failRes } from '@/test-utils/client';
 
 type WireMentorRow = components['schemas']['AdminMentorRowRead'];
 type WireMentorDetail = components['schemas']['AdminMentorRead'];
@@ -28,13 +29,6 @@ vi.mock('./http', () => ({
     POST: (...args: unknown[]) => POST(...args),
   },
 }));
-
-const okRes = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) });
-const failRes = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
 
 const row: WireMentorRow = {
   user_id: 'm1',

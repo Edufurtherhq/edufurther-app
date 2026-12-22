@@ -1,4 +1,5 @@
 import { canHandOffToSafari, iosMajor, isStandalone } from './standalone';
+import { stubMedia } from '@/test-utils/media';
 
 const IPHONE = (v: string) =>
   `Mozilla/5.0 (iPhone; CPU iPhone OS ${v} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148`;
@@ -13,7 +14,7 @@ const realUa = navigator.userAgent;
 const device = (ua: string, { ios = false, display = false } = {}) => {
   Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
   Object.defineProperty(navigator, 'standalone', { value: ios || undefined, configurable: true });
-  window.matchMedia = vi.fn().mockReturnValue({ matches: display }) as never;
+  stubMedia(() => display);
 };
 afterEach(() => device(realUa));
 

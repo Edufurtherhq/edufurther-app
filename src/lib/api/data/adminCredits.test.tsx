@@ -16,6 +16,7 @@ import {
 import { viewStatus } from './queryStatus';
 import { ApiError } from './errors';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok as okRes, fail as failRes } from '@/test-utils/client';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -62,13 +63,6 @@ const entry = (o: Partial<Schemas['CreditEntryRead']> = {}): Schemas['CreditEntr
   admin: null,
   note: null,
   ...o,
-});
-
-const okRes = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });
-const failRes = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
 });
 
 let qc: QueryClient;

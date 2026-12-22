@@ -6,6 +6,7 @@ import { useState, type ComponentProps } from 'react';
 import { Select, type SelectOption } from './Select';
 import { typeaheadIndex } from './typeahead';
 import { LIST_MAX, outOfView, placeList, roomToScroll } from './useListPosition';
+import { spyMedia } from '@/test-utils/media';
 
 const lengths: SelectOption[] = [
   { value: '30', label: '30 min' },
@@ -389,9 +390,7 @@ describe('Select on a phone, as the keyboard opens', () => {
         scrolled = v;
       },
     });
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (q) => ({ media: q, matches: q === '(pointer: coarse)' }) as MediaQueryList,
-    );
+    spyMedia((q) => q === '(pointer: coarse)');
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
       () =>
         ({
@@ -436,9 +435,7 @@ describe('Select on a phone, as the keyboard opens', () => {
     keyboardUp();
     expect(scrolled).toBe(0);
     unmount();
-    vi.mocked(window.matchMedia).mockImplementation(
-      (q) => ({ media: q, matches: false }) as MediaQueryList,
-    );
+    spyMedia(() => false);
     vv.height = 768;
     render(<Search allowCustom={false} />);
     await user.click(box());

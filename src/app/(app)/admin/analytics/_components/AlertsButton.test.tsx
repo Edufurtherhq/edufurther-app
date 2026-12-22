@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AnalyticsAlert } from '@/lib/api/data/adminAnalytics';
 import { AlertsButton } from './AlertsButton';
+import { spyMedia } from '@/test-utils/media';
 
 const alert = (over: Partial<AnalyticsAlert> = {}): AnalyticsAlert => ({
   key: 'no_signups',
@@ -94,15 +95,7 @@ describe('AlertsButton', () => {
     ['desktop', false],
     ['phones', true],
   ])('%s: alerts clearing while the list has focus send it to the fallback', async (_, phone) => {
-    const mq = vi.spyOn(window, 'matchMedia').mockImplementation(
-      (q: string) =>
-        ({
-          matches: phone,
-          media: q,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
+    const mq = spyMedia(() => phone);
     const Page = ({ alerts }: { alerts: AnalyticsAlert[] }) => (
       <>
         <AlertsButton
@@ -218,15 +211,7 @@ describe('AlertsButton', () => {
   ])(
     '%s: the focused alert resolving while others fire sends focus to the list',
     async (_, phone) => {
-      const mq = vi.spyOn(window, 'matchMedia').mockImplementation(
-        (q: string) =>
-          ({
-            matches: phone,
-            media: q,
-            addEventListener: () => {},
-            removeEventListener: () => {},
-          }) as unknown as MediaQueryList,
-      );
+      const mq = spyMedia(() => phone);
       const sessions = alert({
         key: 'no_booking_requests',
         title: 'No booking requests',

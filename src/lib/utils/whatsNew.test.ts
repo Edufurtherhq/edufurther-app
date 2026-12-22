@@ -25,6 +25,7 @@ import {
 } from './whatsNew';
 import { accessFor, inSetup } from './access';
 import type { Viewer } from '@/types/mentor';
+import { member } from '@/test-utils/roles';
 
 // After the release day, inside its replay window, unless a test says otherwise.
 beforeAll(() => {
@@ -278,19 +279,13 @@ describe('the credits copy names no number (the monthly amount follows the level
 });
 
 describe('tourViewerOf', () => {
-  const base = {
-    kind: 'member',
+  const base = member({
     id: 'u-1',
-    firstName: 'Ada',
     initials: 'AO',
     isMentee: true,
-    isApprovedMentor: false,
-    isMentor: false,
-    completedSessions: 0,
-    credits: null,
     isMigrated: true,
     seenItems: [],
-  } as Extract<Viewer, { kind: 'member' }>;
+  }) as Extract<Viewer, { kind: 'member' }>;
 
   it('none while /me loads, for a guest, or for an admin', () => {
     expect(tourViewerOf({ kind: 'loading', signedIn: true })).toBeNull();
@@ -317,19 +312,13 @@ describe('tourViewerOf', () => {
 });
 
 describe('gating: only once the account is set up', () => {
-  const base = {
-    kind: 'member',
+  const base = member({
     id: 'u-1',
-    firstName: 'Ada',
     initials: 'AO',
     isMentee: true,
-    isApprovedMentor: false,
-    isMentor: false,
-    completedSessions: 0,
-    credits: null,
     isMigrated: false,
     seenItems: [],
-  } as Extract<Viewer, { kind: 'member' }>;
+  }) as Extract<Viewer, { kind: 'member' }>;
   const mentor = { ...base, isMentee: false, isMentor: true };
   const cases = {
     'a mentee mid-onboarding': { ...base, isMentee: false, onboardingComplete: false },

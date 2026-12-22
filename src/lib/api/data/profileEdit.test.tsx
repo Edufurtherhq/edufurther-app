@@ -3,16 +3,12 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { introProblems, useProfileEdit, type IntroEdit } from './profileEdit';
 import { keys } from './keys';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { fail } from '@/test-utils/client';
 
 const PATCH = vi.fn();
 vi.mock('./http', () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
 
 const ok = { data: {}, error: undefined, response: new Response(null) };
-const fail = (status: number, error: unknown = {}) => ({
-  data: undefined,
-  error,
-  response: new Response(null, { status }),
-});
 const before: IntroEdit = { firstName: 'Gbenga', lastName: 'Elufisan', headline: 'PhD Sociology' };
 
 function setup() {

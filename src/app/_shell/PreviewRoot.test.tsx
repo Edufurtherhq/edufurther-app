@@ -5,6 +5,7 @@ import { previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewS
 import type { Viewer } from '@/types/mentor';
 import { PreviewRoot } from './PreviewRoot';
 import { renderWithClient } from '@/test-utils/query';
+import { ok } from '@/test-utils/client';
 
 type Schemas = components['schemas'];
 
@@ -69,7 +70,6 @@ const session = (
   end_reason: null,
   ...o,
 });
-const ok = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) });
 
 function answerUsers(users = [row(), tunde]) {
   h.GET.mockImplementation(async (path: string) =>

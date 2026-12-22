@@ -1,12 +1,8 @@
 import { scrollBehavior } from './scrollBehavior';
+import { stubMedia } from '@/test-utils/media';
 
 const motion = (reduce: boolean) => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: reduce && query === '(prefers-reduced-motion: reduce)',
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia((query) => reduce && query === '(prefers-reduced-motion: reduce)');
 };
 
 describe('scrollBehavior', () => {

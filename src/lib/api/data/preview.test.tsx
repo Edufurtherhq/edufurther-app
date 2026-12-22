@@ -13,6 +13,7 @@ import {
 import { viewStatus } from './queryStatus';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -50,16 +51,6 @@ const session = (
   ended_at: null,
   end_reason: null,
   ...o,
-});
-
-const ok = (data: unknown, status = 200) => ({
-  data,
-  response: new Response(null, { status }),
-});
-const fail = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
 });
 
 let qc: QueryClient;

@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CreditsView } from '@/lib/utils/credits';
 import { CreditsExplainer } from './CreditsExplainer';
+import { spyMedia } from '@/test-utils/media';
 
 const credits: CreditsView = {
   refundHours: null,
@@ -14,16 +15,7 @@ const credits: CreditsView = {
   resetsOn: 'Nov 1',
 };
 
-const phone = (on: boolean) =>
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        media: query,
-        matches: on && query === '(max-width: 767px)',
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  );
+const phone = (on: boolean) => spyMedia((query) => on && query === '(max-width: 767px)');
 
 afterEach(() => vi.restoreAllMocks());
 

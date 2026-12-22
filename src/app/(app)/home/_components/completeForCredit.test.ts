@@ -1,5 +1,6 @@
 import type { Viewer } from '@/types/mentor';
 import { completeForCredit, sheetRowFor } from './completeForCredit';
+import { member as baseMember } from '@/test-utils/roles';
 
 type Member = Extract<Viewer, { kind: 'member' }>;
 
@@ -13,17 +14,12 @@ const credits = (balance: number): Member['credits'] => ({
 
 /** One of the migrated mentees: onboarded, no goal, no credits, three answers owed. */
 const member = (over: Partial<Member> = {}): Member =>
-  ({
-    kind: 'member',
+  baseMember({
     id: 'u1',
     firstName: 'Esther',
     initials: 'EA',
-    isMentee: false,
-    isApprovedMentor: false,
-    isMentor: false,
     onboardingComplete: true,
     onboardingMissing: ['help', 'degree', 'field'],
-    completedSessions: 0,
     credits: credits(0),
     ...over,
   }) as Member;

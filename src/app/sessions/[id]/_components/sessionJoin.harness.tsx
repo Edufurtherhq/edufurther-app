@@ -14,6 +14,8 @@ import {
 } from '@/app/_sessions/reviewAndRebook.harness';
 
 import { cancelMoveMocks, resetCancelMove } from '@/app/_sessions/cancelMove.harness';
+import { stubMedia } from '@/test-utils/media';
+import { member } from '@/test-utils/roles';
 
 export { launched, sent } from '@/app/_sessions/reviewAndRebook.harness';
 export { moveHook, sessionTypes } from '@/app/_sessions/cancelMove.harness';
@@ -114,19 +116,14 @@ export const mocks = {
   }),
 };
 
-export const MEMBER: Extract<Viewer, { kind: 'member' }> = {
-  kind: 'member',
-  id: 'me',
+export const MEMBER: Extract<Viewer, { kind: 'member' }> = member({
   firstName: 'Gbenga',
   initials: 'G',
-  isMentee: false,
   isApprovedMentor: true,
   isMentor: true,
-  completedSessions: 0,
-  credits: null,
   timeZone: 'Africa/Lagos',
   bookingCounts: { pending: 0, upcoming: 1 },
-};
+});
 
 export const MENTEE: Extract<Viewer, { kind: 'member' }> = {
   ...MEMBER,
@@ -235,16 +232,7 @@ export function setupSessionJoinHarness() {
     h.search = new URLSearchParams();
     h.phone = false;
     h.safari = false;
-    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
-      matches: h.phone,
-      media: q,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    stubMedia(() => h.phone);
     h.viewer = MEMBER;
     h.room = remote(sessionRoom());
     h.answers = remote<BookingAnswer[]>([]);

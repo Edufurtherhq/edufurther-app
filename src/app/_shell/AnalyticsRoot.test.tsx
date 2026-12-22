@@ -78,20 +78,15 @@ vi.mock('@/lib/vendor/errors', () => errorsSeam);
 
 import { CONSENT_COPY } from '@/lib/copy/consent';
 import { AnalyticsRoot, analyticsBlocked } from './AnalyticsRoot';
+import { member as baseMember } from '@/test-utils/roles';
 
 const ACCEPT = CONSENT_COPY.accept;
 
 const member = (over: Partial<Extract<Viewer, { kind: 'member' }>> = {}): Viewer =>
-  ({
-    kind: 'member',
+  baseMember({
     id: 'u1',
-    firstName: 'Ada',
     initials: 'AO',
     isMentee: true,
-    isApprovedMentor: false,
-    isMentor: false,
-    completedSessions: 0,
-    credits: null,
     avatarUrl: null,
     avatarFocus: null,
     coverKey: null,

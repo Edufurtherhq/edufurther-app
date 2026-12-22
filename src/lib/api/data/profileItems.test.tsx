@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useProfileItems, type BackgroundSave } from './profileItems';
 import { keys } from './keys';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { fail } from '@/test-utils/client';
 
 const PATCH = vi.fn();
 const PUT = vi.fn();
@@ -13,11 +14,6 @@ vi.mock('./http', () => ({
 }));
 
 const ok = { data: {}, error: undefined, response: new Response(null) };
-const fail = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
 const before: BackgroundSave = { originId: 'ng', studyId: 'us', languageIds: ['en'] };
 
 function setup() {

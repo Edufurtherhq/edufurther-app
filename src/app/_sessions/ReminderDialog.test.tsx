@@ -3,14 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sampleBookingFor } from '@/lib/utils/bookingTestFixtures';
 import { ReminderDialog } from './ReminderDialog';
+import { stubMedia } from '@/test-utils/media';
 
 beforeEach(() => {
-  vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: false,
-    media: q,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia(() => false);
 });
 
 const request = () =>

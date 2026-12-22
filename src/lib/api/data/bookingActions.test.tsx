@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionError, useBookingAction } from './bookingActions';
 import { apiError, normaliseError } from './errors';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const post = vi.fn();
 vi.mock('./http', () => ({ api: { POST: (...a: unknown[]) => post(...a) } }));
@@ -11,12 +12,6 @@ vi.mock('./http', () => ({ api: { POST: (...a: unknown[]) => post(...a) } }));
 beforeEach(() => {
   post.mockReset();
   client = testQueryClient();
-});
-
-const ok = () => ({ error: undefined, response: { ok: true, status: 200 } as Response });
-const fail = (status: number, body: unknown = {}) => ({
-  error: body,
-  response: { ok: false, status, headers: new Headers() } as unknown as Response,
 });
 
 // One client per test, made in beforeEach — building it inside `wrapper`

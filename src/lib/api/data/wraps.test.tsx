@@ -10,6 +10,7 @@ import {
 import { keys } from './keys';
 import { PROBLEM_READ_ONLY } from './previewMiddleware';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const h = vi.hoisted(() => ({
   GET: vi.fn(),
@@ -40,12 +41,6 @@ const {
   useWrapLetter,
   useWrapsCurrent,
 } = await import('./wraps');
-
-const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) });
-const fail = (status: number, error: unknown = {}) => ({
-  error,
-  response: new Response(null, { status }),
-});
 
 let client: QueryClient;
 const wrapper = queryWrapper(() => client);

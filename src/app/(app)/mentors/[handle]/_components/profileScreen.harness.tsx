@@ -18,6 +18,7 @@ import type {
   Viewer,
 } from '@/types/mentor';
 import type { OwnSessionType } from '@/types/sessionType';
+import { stubMedia } from '@/test-utils/media';
 
 export type ProfileRemote = Remote<MentorProfile> & { notFound: boolean };
 
@@ -628,10 +629,5 @@ beforeEach(() => {
   setLive.mockImplementation((id: string, live: boolean) => patchOwn(id, { isLive: live }));
   removeType.mockReset();
   h.onLiveFailed = null;
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia(() => false);
 });

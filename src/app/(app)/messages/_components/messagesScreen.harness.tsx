@@ -8,6 +8,8 @@ import type { components } from '@/lib/api/generated/schema';
 import { accessFor } from '@/lib/utils/access';
 import type { ChatPerson, ChatRow, OutboxItem, Thread } from '@/types/messages';
 import type { Remote, Viewer } from '@/types/mentor';
+import { stubMedia } from '@/test-utils/media';
+import { member as baseMember } from '@/test-utils/roles';
 
 export const remote = <T,>(data: T | null, over: Partial<Remote<T>> = {}): Remote<T> => ({
   data,
@@ -91,19 +93,14 @@ export const menteeRows = (): ChatRow[] => [
   }),
 ];
 
-export const MENTEE: Extract<Viewer, { kind: 'member' }> = {
-  kind: 'member',
-  id: 'me',
+export const MENTEE: Extract<Viewer, { kind: 'member' }> = baseMember({
   firstName: 'Amara',
   initials: 'AO',
   isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
   completedSessions: 1,
-  credits: null,
   timeZone: 'Africa/Lagos',
   onboardingComplete: true,
-};
+});
 
 export const MENTOR: Extract<Viewer, { kind: 'member' }> = {
   ...MENTEE,
@@ -210,17 +207,7 @@ export function resetHarness() {
 
 /** Answers `useMediaQuery('(max-width: 767px)')` as a phone (or not). */
 export function setPhone(phone: boolean) {
-  window.matchMedia = (query: string) =>
-    ({
-      media: query,
-      matches: phone && query.includes('max-width'),
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    }) as unknown as MediaQueryList;
+  stubMedia((query) => phone && query.includes('max-width'));
 }
 
 export const mocks = {

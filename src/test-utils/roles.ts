@@ -30,7 +30,11 @@ export function authFlags(real: typeof Auth) {
   };
 }
 
-const base: Member = {
+/**
+ * A signed-in member with no role yet: override what the case is about. No
+ * `timeZone` unless given, so the viewer's zone is never assumed.
+ */
+export const member = (over: Partial<Member> = {}): Member => ({
   kind: 'member',
   id: 'me',
   firstName: 'Ada',
@@ -40,8 +44,10 @@ const base: Member = {
   isMentor: false,
   completedSessions: 0,
   credits: null,
-  timeZone: 'Africa/Lagos',
-};
+  ...over,
+});
+
+const base = member({ timeZone: 'Africa/Lagos' });
 
 /** The viewers B's dev mocks stand for, plus the edge cases that never lock. */
 export const viewers = {

@@ -1,20 +1,15 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { keys } from './keys';
 import { useQuickEditSessionType } from './sessionTypeQuick';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const PATCH = vi.fn();
 vi.mock('./http', () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
 
 function setup() {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const qc = testQueryClient();
   const spy = vi.spyOn(qc, 'invalidateQueries');
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(qc);
   return { qc, spy, ...renderHook(() => useQuickEditSessionType(), { wrapper }) };
 }
 const ok = () => ({ data: {}, error: undefined, response: new Response(null, { status: 200 }) });
