@@ -75,10 +75,11 @@
   --warning-text: var(--yellow-900);
   /* The ring on that ground: the nav's "Set up" pill (AppShell.dc.html literal #f7d394). */
   --warning-subtle-ring: #f7d394;
-  /* The nav's 16px marks, the lock badge and "Set up" pill (AppShell.dc.html
-     literals: lock 11px on a 16px line; no DS step). */
+  /* The nav's lock badge (AppShell.dc.html literal: 11px on a 16px line; no DS step). */
   --text-nav-lock: 11px;
-  --lh-nav-mark: 16px;
+  /* The one 16px line (no DS step): buttons' and tags' labels, the match pill
+     and prompt, the nav's 16px marks. Was --lh-nav-mark. */
+  --lh-16: 16px;
   /* Hover on a low-credits pill (AppShell.dc.html literal #fdeccb). */
   --warning-subtle-hover: #fdeccb;
   /* Mentor Profile.dc.html literal #fffbef: the gold tile behind award and
