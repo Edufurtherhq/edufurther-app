@@ -29,7 +29,7 @@ import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZo
 import { storedInviteCode } from '@/lib/utils/inviteCode';
 import { personCover } from '@/lib/utils/person';
 import { useHydrated } from '@/lib/utils/useHydrated';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { useOnline } from '@/lib/utils/useOnline';
 import type { Mentor } from '@/types/mentor';
 import { firstReasonsFor } from './firstReasons';
@@ -64,7 +64,7 @@ export function ExploreScreen() {
   const { viewer, member, chrome, canBook } = useAppShell();
   const online = useOnline();
   // One card per row under 768px, two above — the match prompt goes after the first row.
-  const cardsPerRow = useMediaQuery('(max-width: 767px)') ? 1 : 2;
+  const cardsPerRow = useIsNarrow() ? 1 : 2;
   const guest = viewer.kind === 'guest';
   // Booking waits until the account is known; the Book buttons say why (bookBlocked.ts).
   const bookBlocked = bookBlockedFor(viewer);

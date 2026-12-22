@@ -9,7 +9,7 @@ import { DashboardNextSession } from '@/components/organisms/DashboardNextSessio
 import { MESSAGE_BUTTON_COPY } from '@/lib/copy/messages';
 import { cx } from '@/lib/utils/cx';
 import { weekdayIn } from '@/lib/utils/format';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { joinState, nextSessionWhen, timeRange } from '@/lib/utils/bookings';
 import { providerName } from '@/lib/utils/sessionPhase';
 import type { Booking } from '@/types/booking';
@@ -77,7 +77,7 @@ export function MenteeNextSession({
   const [prepOpen, setPrepOpen] = useState(false);
   const [done, setDone] = useState<boolean[]>(() => PREP.map(() => false));
   const [tipsOpen, setTipsOpen] = useState(false);
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   // Crossing 768px moves the action to its other place, a new element: if it
   // had focus, focus follows it rather than dropping to <body>.
   const actionsRef = useRef<HTMLDivElement>(null);

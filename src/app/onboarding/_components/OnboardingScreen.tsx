@@ -22,7 +22,7 @@ import {
 } from '@/lib/copy/onboarding';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { useOnline } from '@/lib/utils/useOnline';
 import { cx } from '@/lib/utils/cx';
 import { memberHome } from '@/lib/utils/access';
@@ -59,7 +59,7 @@ export function OnboardingScreen() {
   // The ref apart, so reading the rest of the flow isn't a ref read (react-hooks/refs).
   const { headingRef, ...f } = useOnboardingFlow();
   const router = useRouter();
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   const online = useOnline();
   const zone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;
   const [bookMentor, setBookMentor] = useState<Mentor | null>(null);

@@ -12,7 +12,7 @@ import { cx } from '@/lib/utils/cx';
 import { viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { useHydrated } from '@/lib/utils/useHydrated';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { lockedPageGate, memberGate, MESSAGES_GATE } from '@/app/_shell/MentorGate';
 import { RevealLauncher } from '@/app/_shell/RevealLauncher';
 import { useAppShell } from '@/app/_shell/useAppShell';
@@ -34,7 +34,7 @@ import styles from './MessagesScreen.module.css';
 export function MessagesScreen() {
   const { viewer, member, access } = useAppShell();
   const url = useMessagesUrl();
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
   const locked = access.locked.has('Messages');
   const chats = useChats(!!member && !locked);
   const timeZone = viewerZone(member?.timeZone, useDeviceTimeZone() ?? FIRST_PAINT_ZONE);

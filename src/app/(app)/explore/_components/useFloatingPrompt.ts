@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { NARROW_QUERY } from '@/lib/utils/narrow';
 
 /** Phones with the bottom tab bar (signed-in mentees): bar height plus its gap. */
 const MOBILE_BOTTOM_WITH_TABS = 72;
@@ -83,7 +84,7 @@ export function useFloatingPrompt(enabled: boolean, hasTabBar: boolean): Floatin
           resizeObserver.observe(pill);
           observedPill = pill;
         }
-        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+        const isMobile = window.matchMedia(NARROW_QUERY).matches;
         const passed = !!prompt && prompt.getBoundingClientRect().bottom < 0;
         const pagerTop = pager ? pager.getBoundingClientRect().top : Infinity;
         const nearEnd = pagerTop < vh - (isMobile ? mobileBottom : DESKTOP_BOTTOM) + 8;

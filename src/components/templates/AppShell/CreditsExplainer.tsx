@@ -6,7 +6,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { CreditsBar, CreditsStatus } from '@/components/molecules/CreditsSummary/CreditsSummary';
 import { BottomSheet } from '@/components/templates/BottomSheet/BottomSheet';
 import { cx } from '@/lib/utils/cx';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import {
   creditRows,
   creditsTitle,
@@ -44,7 +44,7 @@ export function CreditsExplainer({
   progress?: LadderProgress;
   onClose: () => void;
 }) {
-  const phone = useMediaQuery(PHONE);
+  const phone = useIsNarrow();
   const low = isLow(credits);
   const icon = <Icon name="toll" size={20} className={cx(styles.icon, low && styles.iconLow)} />;
   if (phone) {
@@ -65,7 +65,6 @@ export function CreditsExplainer({
   );
 }
 
-const PHONE = '(max-width: 767px)';
 const DIALOG_LABEL = 'Your credits';
 
 /** Desktop: the popover under the pill, with its own outside-click scrim. */

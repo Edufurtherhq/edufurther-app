@@ -22,7 +22,7 @@ import { formatTime, viewerZone } from '@/lib/utils/format';
 import { minutesLeft as minutesTo, sessionPhase } from '@/lib/utils/sessionPhase';
 import { useTabTitle } from '@/lib/utils/useTabTitle';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { useNow } from '@/lib/utils/useNow';
 import { useOnline } from '@/lib/utils/useOnline';
 import {
@@ -49,9 +49,6 @@ import styles from './CallScreen.module.css';
 
 const BACK = { href: '/bookings', label: CALL_COPY.header.bookings };
 
-/** By width, not pointer: a narrow desktop window gets the phone's layout too. */
-const NARROW = '(max-width: 767px)';
-
 const P = CALL_COPY.panel;
 
 /** `/sessions/{id}/call`: an EduFurther video session's call, inside our page (ADR 0016). */
@@ -59,7 +56,8 @@ export function CallScreen({ id }: { id: string }) {
   const viewer = useViewer();
   const online = useOnline();
   const router = useRouter();
-  const narrow = useMediaQuery(NARROW);
+  // By width, not pointer: a narrow desktop window gets the phone's layout too.
+  const narrow = useIsNarrow();
   const member = viewer.kind === 'member' ? viewer : null;
   const userId = member?.id ?? null;
   const deviceZone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { BottomSheet } from '@/components/templates/BottomSheet/BottomSheet';
 import { stopEscape } from '@/lib/utils/focus';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import styles from './Popover.module.css';
 
 type PopoverProps = {
@@ -41,7 +41,7 @@ export function Popover({
   children,
   align = 'start',
 }: PopoverProps) {
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   if (phone) {
     return (
       <BottomSheet title={title} id={id} onClose={onClose}>

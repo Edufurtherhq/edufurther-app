@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { TopicGroups } from '@/components/molecules/TopicGroups/TopicGroups';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { Mentor } from '@/types/mentor';
 import styles from './MentorCard.module.css';
 
@@ -26,7 +26,7 @@ type MoreTopicsProps = {
  * it and focus returns to "+N".
  */
 export function MoreTopics({ mentor: m, hidden, onOpenSheet }: MoreTopicsProps) {
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   const sheet = phone ? onOpenSheet : undefined;
   const [open, setOpen] = useState(false);
   const id = useId();

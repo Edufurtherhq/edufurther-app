@@ -3,15 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { InstallPlatform } from '@/lib/analytics/events';
 import type { TourLabels, TourRoleContent, TourTarget } from '@/lib/copy/whatsNew';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { tourSteps, tourText, type ResolvedStep } from '@/lib/utils/whatsNew';
 import { placeOf } from './anchor';
 import { TourDone } from './TourDone';
 import { TourStepCard } from './TourStepCard';
 import { TourWelcome } from './TourWelcome';
-
-/** The shell's own breakpoint: phone tabs under 768px, the rail above. */
-const PHONE_LAYOUT = '(max-width: 767px)';
 
 /** What happened, for the caller's analytics and seen list. `step` 0 is the welcome. */
 export type TourEvent =
@@ -60,7 +57,8 @@ export function WhatsNewTour({
   /** Gone: unmount it. */
   onClose: () => void;
 }) {
-  const phone = useMediaQuery(PHONE_LAYOUT);
+  // The shell's own breakpoint: phone tabs under 768px, the rail above.
+  const phone = useIsNarrow();
   const text = tourText(content, replayable);
   const [phase, setPhase] = useState<Phase>({ at: 'welcome' });
   // Where focus was before the tour, to go back to at the very end. Read on

@@ -13,7 +13,7 @@ import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { LIST_COPY, SEND_MESSAGE_COPY as C } from '@/lib/copy/messages';
 import { hasContactDetails } from '@/lib/utils/contactDetails';
 import { cx } from '@/lib/utils/cx';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { ChatLock, MessageFile, MessageRecipient } from '@/types/messages';
 import styles from './SendMessage.module.css';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
@@ -75,7 +75,7 @@ export function SendMessage({
   chatHref,
   onClose,
 }: SendMessageProps) {
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   const [text, setText] = useState('');
   const [emptyTried, setEmptyTried] = useState(false);
   // Send pressed while the file is still on its way: it would go without it.

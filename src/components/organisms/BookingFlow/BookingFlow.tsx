@@ -7,7 +7,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { formatDay, formatRating, formatTime } from '@/lib/utils/format';
 import { dayKey } from '@/lib/utils/slots';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { EntryPoint } from '@/lib/analytics/events';
 import type {
   AppError,
@@ -171,8 +171,6 @@ export type BookingFlowProps = {
   ) => ReactNode;
 };
 
-const PHONE = '(max-width: 767px)';
-
 /** "2026-10-19" → { month: "Oct", day: "19" }: read from the day, not from formatted text. */
 function dateTile(day: string): { month: string; day: string } {
   const [y, mo, d] = day.split('-').map(Number);
@@ -220,7 +218,7 @@ export function BookingFlow(p: BookingFlowProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [stepIndex, setStepIndex] = useState(p.startAfterTime ? 1 : 0);
-  const isPhone = useMediaQuery(PHONE);
+  const isPhone = useIsNarrow();
   const intake = useIntakeAnswers({
     onUpload: p.onUpload,
     requestError: p.requestError,

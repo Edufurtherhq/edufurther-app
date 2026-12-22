@@ -11,7 +11,7 @@ import { FactTile } from '@/components/molecules/FactTile/FactTile';
 import { IconListItem } from '@/components/molecules/IconListItem/IconListItem';
 import { SocialLink } from '@/components/molecules/SocialLink/SocialLink';
 import { cx } from '@/lib/utils/cx';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { MentorProfile, ProfileItem } from '@/types/mentor';
 import { movedBetween } from '@/lib/utils/format';
 import styles from './ProfileOverview.module.css';
@@ -94,7 +94,7 @@ export function ProfileOverview({
   }[];
   // "…to the United States": the same rule as the first-mentees card (copy
   // fix made here, design-divergence.md).
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
   const move = movedBetween(p.originCountry, p.studyCountry);
   const moved = move
     ? `Has made the move from ${move.from} to ${move.to}, a path many mentees are planning.`
