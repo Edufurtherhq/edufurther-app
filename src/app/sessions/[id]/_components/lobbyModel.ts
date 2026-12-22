@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { followLabel, type FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import type { SessionLobby } from '@/components/organisms/SessionLobby/SessionLobby';
 import type { GuideTip } from '@/components/organisms/SessionPrep/SessionPrep';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
@@ -6,16 +7,18 @@ import { zoneLabel } from '@/lib/utils/timezones';
 import { dayLabel, formatTime } from '@/lib/utils/format';
 import {
   entryFor,
+  inSessionClock,
   joinOpensLabel,
   lobbyClock,
   lobbyTimes,
+  minutesLeft,
   opensBeforeMin,
   providerJoin,
   providerName,
   type SessionPhase,
 } from '@/lib/utils/sessionPhase';
 import { refundWindowFor } from '@/lib/utils/bookings';
-import { LOBBY_COPY, PREP_COPY } from '@/lib/copy/session';
+import { CALL_COPY, LOBBY_COPY, PREP_COPY, TROUBLE_COPY } from '@/lib/copy/session';
 import { LIVE_NOW } from '@/lib/copy/sessionLive';
 import { joinedTime, presenceOf } from '@/lib/utils/presence';
 import { missedTone, missedWaitMin } from '@/lib/utils/sessionOutcome';
@@ -38,6 +41,79 @@ export function isDrawnPhase(p: SessionPhase): p is DrawnPhase {
  */
 export function showsLivePresence(p: DrawnPhase): boolean {
   return p === 'soon' || p === 'ongoing' || p === 'closed';
+}
+
+/**
+ * When the EduFurther video call won't open (decision 392; Session Join.dc.html
+ * `trouble`): `mine` for the viewer, `mineAgain` once they have tried again
+ * TRIES_BEFORE_MEET times in this browser and it still won't, `other` for the
+ * other person, `moved` once the session is on Google Meet.
+ */
+export type Trouble = 'none' | 'mine' | 'mineAgain' | 'other' | 'moved';
+
+/** The viewer's own call didn't open (either try count). */
+export const isMine = (t: Trouble): t is 'mine' | 'mineAgain' => t === 'mine' || t === 'mineAgain';
+
+/** Try again presses, the call still not opening, before Google Meet comes first. */
+export const TRIES_BEFORE_MEET = 2;
+
+/**
+ * Where the session stands on getting in, from the session read and the tries
+ * counted on this device. Only while presence shows (Join open to the end),
+ * and only what the backend flags: `entry_trouble` is null outside arrivals,
+ * on another venue, or once moved.
+ */
+export function troubleOf(room: SessionRoom, phase: DrawnPhase, tries: number): Trouble {
+  if (!showsLivePresence(phase)) return 'none';
+  if (room.booking.movedToMeetAt) return 'moved';
+  if (standingOf(room.me, room) === 'trouble')
+    return tries >= TRIES_BEFORE_MEET ? 'mineAgain' : 'mine';
+  if (standingOf(room.booking.other, room) === 'trouble') return 'other';
+  return 'none';
+}
+
+/**
+ * Where one person stands in the call right now, shared by the session page
+ * and the call page (each words it its own way): in the room, joined by a
+ * press (Google Meet), the call not opening for them, or not in it.
+ */
+export type Standing = 'here' | 'joined' | 'trouble' | 'away';
+
+export function standingOf(p: BookingParty, room: SessionRoom): Standing {
+  const b = room.booking;
+  // Only what the backend flags (`entry_trouble` is null once moved or on
+  // another venue), and never for someone the room already has.
+  if (
+    !b.movedToMeetAt &&
+    b.provider === 'daily' &&
+    p.entryTrouble === true &&
+    !p.deleted &&
+    !p.inRoom
+  )
+    return 'trouble';
+  // Once moved, only a press made on Google Meet counts.
+  const presence = presenceOf(p, b.provider, b.movedToMeetAt);
+  return presence === 'none' ? 'away' : presence;
+}
+
+/** A Standing in words, and the ring that goes with it (PresencePerson's tones share its names). */
+export type StandingLook = { words: string; tone: Standing };
+
+const STANDING_WORDS: Record<Exclude<Standing, 'trouble' | 'away'>, string> = {
+  here: CALL_COPY.panel.here,
+  joined: CALL_COPY.panel.joined,
+};
+
+/**
+ * The one wording of a Standing, for the lobby, the call's panel and phone
+ * line, and the left screen. `away`: each page's own word for not in the
+ * call. `you`: the viewer, whose trouble reads "Couldn’t get in".
+ */
+export function standingLook(s: Standing, away: string, you = false): StandingLook {
+  const T = TROUBLE_COPY.presence;
+  const words =
+    s === 'trouble' ? (you ? T.mine : T.other) : s === 'away' ? away : STANDING_WORDS[s];
+  return { words, tone: s };
 }
 
 /** Over and ruled on: the outcome block shows under the lobby. */
@@ -91,7 +167,12 @@ export function lobbyWhen(room: SessionRoom, timeZone: string): string {
   return `${dayLabel(b.startsAt, timeZone)}, ${lobbyTimes(b, timeZone)} ${zoneLabel(timeZone)}`;
 }
 
-function people(room: SessionRoom, phase: DrawnPhase, timeZone: string): LobbyProps['people'] {
+function people(
+  room: SessionRoom,
+  phase: DrawnPhase,
+  timeZone: string,
+  trouble: Trouble,
+): LobbyProps['people'] {
   const { me, booking } = room;
   const other = booking.other;
   if (isSettled(phase)) {
@@ -101,7 +182,7 @@ function people(room: SessionRoom, phase: DrawnPhase, timeZone: string): LobbyPr
     // also "waited 15 min" (the row's wait, as the missed card says).
     const joinedLine = (p: BookingParty): string => {
       const at = joinedTime(p, room.booking.provider);
-      if (!at) return 'Joined';
+      if (!at) return CALL_COPY.panel.joined;
       const line = `Joined at ${formatTime(at, timeZone)}`;
       return phase === 'missed' ? `${line}, waited ${missedWaitMin(booking)} min` : line;
     };
@@ -144,13 +225,23 @@ function people(room: SessionRoom, phase: DrawnPhase, timeZone: string): LobbyPr
   }
   // Live (backend #394): "Here now" while EduFurther video has them in the
   // room, back to "Not in the call yet" when they leave. Google Meet can't
-  // say, so its "Joined" is the Join press. The same for the viewer.
+  // say, so its "Joined" is the Join press. The same for the viewer. The call
+  // not opening for someone is said too (decision 392), and while the
+  // viewer's won't, the other person in the room is "In the call".
   const live = (p: BookingParty): LobbyProps['people'][number] => {
-    const name = p === me ? 'You' : p.firstName;
-    const presence = showsLivePresence(phase) ? presenceOf(p, room.booking.provider) : 'none';
-    if (presence === 'here') return { person: p, name, presence: 'Here now', tone: 'here' };
-    if (presence === 'joined') return { person: p, name, presence: 'Joined', tone: 'joined' };
-    return { person: p, name, presence: 'Not in the call yet', tone: 'away' };
+    const you = p === me;
+    const look = standingLook(
+      showsLivePresence(phase) ? standingOf(p, room) : 'away',
+      LOBBY_COPY.notInCall,
+      you,
+    );
+    const inCall = look.tone === 'here' && isMine(trouble) && !you;
+    return {
+      person: p,
+      name: you ? 'You' : p.firstName,
+      presence: inCall ? TROUBLE_COPY.presence.inCall : look.words,
+      tone: look.tone,
+    };
   };
   return [live(me), live(other)];
 }
@@ -180,7 +271,7 @@ export type LobbyInput = {
    */
   meetEmail?: string | null;
   /** Join was followed: the page drops its last Join problem. */
-  onFollow?: () => void;
+  onFollow?: FollowLink['onFollow'];
   /**
    * The call's tab has closed by itself twice (useJoinBounce): Join opens in
    * this tab, as "Join in this tab". The hint under it stays the same.
@@ -194,6 +285,18 @@ export type LobbyInput = {
   onCancel?: () => void;
   /** Absolute URL of this page, for the calendar event (never the call link). */
   pageUrl: string;
+  /** Getting in (troubleOf); none when left out. */
+  trouble?: Trouble;
+  /**
+   * Move to Google Meet (decision 392): our `/sessions/{id}/meet` route.
+   * `onFollow` may `preventDefault` to ask first (the other person is in
+   * the EduFurther call).
+   */
+  move?: FollowLink;
+  /** Try again was pressed while the call wasn't opening: one more try counted. */
+  onTry?: () => void;
+  /** Once moved: whose call didn't open, if this page saw it; null words it neutrally. */
+  movedWho?: 'mine' | 'other' | null;
 };
 
 /**
@@ -210,16 +313,16 @@ export function joiningClosedNote(b: SessionRoom['booking'], timeZone: string): 
   return `Joining closed at ${formatTime(b.joinClosesAt, timeZone)}, ${after} minutes after the start.`;
 }
 
-/** Google Meet's hint under a pressable Join; null for any other venue. */
-function meetHint(
-  provider: string | null,
-  inSafari: boolean,
-  email: string | null | undefined,
-): string | null {
-  if (provider !== 'google_meet') return null;
+/**
+ * The hint under any way into Google Meet: Join on a Meet session, Move to
+ * Google Meet, and Join once moved, on both pages. The Google account the
+ * invite went to when known; Safari where the installed iPhone app hands the
+ * call over (ADR 0013); else the venue's own line ("Opens Google Meet in a new tab.").
+ */
+export function meetHint(inSafari: boolean, email?: string | null): string {
   if (email)
     return inSafari ? LOBBY_COPY.meetInSafariAccountHint(email) : LOBBY_COPY.meetAccountHint(email);
-  return inSafari ? LOBBY_COPY.meetInSafariHint : null;
+  return inSafari ? LOBBY_COPY.meetInSafariHint : providerJoin('google_meet').hint;
 }
 
 /** Everything the lobby shows, from the session, the phase and the clock. */
@@ -236,10 +339,17 @@ export function lobbyModel({
   inThisTab = false,
   onCancel,
   pageUrl,
+  trouble: asked = 'none',
+  move,
+  onTry,
+  movedWho = null,
 }: LobbyInput): LobbyProps {
   const b = room.booking;
   const pv = providerJoin(room.booking.provider);
   const entry = entryFor(b, room.me.joinedAt, phase, now);
+  // The viewer's own trouble needs a way in to try again with.
+  const trouble = isMine(asked) && !entry ? 'none' : asked;
+  const T = TROUBLE_COPY;
 
   let join: LobbyProps['join'];
   let note: string | undefined;
@@ -258,8 +368,11 @@ export function lobbyModel({
       href: enterHref,
       onFollow,
       hint:
-        meetHint(b.provider, inSafari, meetEmail) ??
-        (onPhone && b.provider === 'daily' ? LOBBY_COPY.dailyPhoneHint : pv.hint),
+        b.provider === 'google_meet'
+          ? meetHint(inSafari, meetEmail)
+          : onPhone && b.provider === 'daily'
+            ? LOBBY_COPY.dailyPhoneHint
+            : pv.hint,
       ...(inSafari || inThisTab ? { sameWindow: true } : {}),
     };
   } else if (phase === 'closed' && b.joinClosesAt && !room.me.joinedAt) {
@@ -273,13 +386,71 @@ export function lobbyModel({
     note = LOBBY_COPY.settlingNote;
   }
 
+  // Decision 392 (Session Join.dc.html `trouble`, Option B): the card itself
+  // says what happened, flat, no border.
+  const tryLink: FollowLink = {
+    href: enterHref,
+    onFollow: (e) => {
+      onTry?.();
+      onFollow?.(e);
+    },
+    ...(inSafari || inThisTab ? { sameWindow: true } : {}),
+  };
+  const moveHint = move && meetHint(!!move.sameWindow);
+  let troubleHead: LobbyProps['troubleHead'];
+  let quiet: LobbyProps['quiet'];
+  let clock = lobbyClock(b, phase, now);
+  if (trouble === 'mine' && move) {
+    troubleHead = T.mine;
+    join = { label: T.tryAgain, enabled: true, ...tryLink };
+    quiet = {
+      follow: move,
+      linkLabel: followLabel(move, T.move),
+      lead: T.stillNot,
+      caption: moveHint,
+      divider: 'warning',
+    };
+  } else if (trouble === 'mineAgain' && move) {
+    troubleHead = { title: T.mineAgain.title, body: T.mineAgain.body(b.other.firstName) };
+    join = { label: followLabel(move, T.move), enabled: true, ...move, hint: moveHint };
+    quiet = { follow: tryLink, linkLabel: T.tryAgain, lead: T.onceMore, divider: 'warning' };
+  } else if (trouble === 'other' && move && join?.enabled) {
+    quiet = {
+      follow: move,
+      linkLabel: followLabel(move, T.move),
+      lead: `${T.card.title(b.other.firstName)}.`,
+      caption: moveHint,
+      divider: 'info',
+    };
+  } else if (trouble === 'moved') {
+    // The hint is the one Google Meet's Join already has (the venue is Meet now).
+    if (join?.enabled)
+      join = { ...join, label: followLabel(join, providerJoin('google_meet').join) };
+    // The page keeps the time once the call has moved (Session Join.dc.html `trouble=moved`).
+    const why = T.moved.why(movedWho, b.other.firstName);
+    clock = inSessionClock(b, now, T.moved.sub(minutesLeft(b, now), why));
+  }
+  const mine = isMine(trouble);
+
   return {
-    ground: phase === 'missed' ? missedTone(b) : GROUND[phase],
-    status: STATUS[phase],
+    ground: mine
+      ? 'yellow'
+      : trouble === 'other'
+        ? 'blue'
+        : trouble === 'moved'
+          ? 'green'
+          : phase === 'missed'
+            ? missedTone(b)
+            : GROUND[phase],
+    status:
+      trouble === 'moved' ? { tone: 'green', label: T.moved.pill, onTint: true } : STATUS[phase],
     title: lobbyTitle(room),
     meta: lobbyMeta(room, timeZone),
-    clock: lobbyClock(b, phase, now),
-    people: people(room, phase, timeZone),
+    // The trouble head takes the clock's place.
+    clock: mine ? null : clock,
+    troubleHead,
+    quiet,
+    people: people(room, phase, timeZone, trouble),
     join,
     note,
     // While upcoming only: none once Join opens.

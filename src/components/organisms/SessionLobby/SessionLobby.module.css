@@ -22,6 +22,10 @@
 .grey {
   background: var(--ink-100);
 }
+/* The call didn't open for the viewer (decision 392): flat, no border. */
+.yellow {
+  background: var(--warning-subtle);
+}
 
 .head {
   display: flex;
@@ -49,6 +53,31 @@
   color: var(--ink-700);
 }
 
+/* Session Join.dc.html `showTroubleHead`. */
+.trouble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 400px;
+}
+.troubleIcon {
+  color: var(--warning-text);
+}
+.troubleTitle {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--text-h5);
+  line-height: 1.25;
+  font-weight: var(--weight-semibold);
+  color: var(--ink-900);
+}
+.troubleBody {
+  font-size: var(--text-p-sm);
+  line-height: var(--lh-p);
+  color: var(--warning-text);
+  text-wrap: pretty;
+}
 .people {
   display: flex;
   align-items: flex-start;
@@ -64,6 +93,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+/* Try again or Move, then the quiet line (`showTroubleBtns`): a wider gap. */
+.troubleJoin {
+  gap: var(--space-3);
+}
+.troubleJoin .hint {
+  margin-top: calc(var(--space-2) * -1);
 }
 .hint,
 .note {

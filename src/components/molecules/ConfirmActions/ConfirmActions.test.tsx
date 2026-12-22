@@ -79,3 +79,42 @@ describe('ConfirmActions layout', () => {
     expect(first).not.toHaveAttribute('data-autofocus');
   });
 });
+
+describe('ConfirmActions: the action as a link', () => {
+  it('draws the FollowLink, and tells its onFollow, then onConfirm, on a click or a middle-click', () => {
+    const calls: string[] = [];
+    render(
+      <ConfirmActions
+        keepLabel="Not now"
+        confirmLabel="Move to Google Meet"
+        tone="default"
+        confirmLink={{ href: '/sessions/b1/meet', onFollow: () => calls.push('follow') }}
+        onKeep={vi.fn()}
+        onConfirm={() => calls.push('confirm')}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Move to Google Meet (opens in a new tab)' });
+    expect(link).toHaveAttribute('href', '/sessions/b1/meet');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByRole('button', { name: /Move/ })).not.toBeInTheDocument();
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.click();
+    link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    expect(calls).toEqual(['follow', 'confirm', 'follow', 'confirm']);
+  });
+
+  it('in this window (the installed iPhone app): no new tab', () => {
+    render(
+      <ConfirmActions
+        keepLabel="Not now"
+        confirmLabel="Move to Google Meet"
+        tone="default"
+        confirmLink={{ href: '/sessions/b1/meet?open=safari', sameWindow: true }}
+        onKeep={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Move to Google Meet' })).not.toHaveAttribute('target');
+  });
+});

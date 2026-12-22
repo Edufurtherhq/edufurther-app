@@ -5,13 +5,16 @@ import type { SessionRoom } from '@/types/booking';
 import type { CallReason } from '@/types/sessionCall';
 import { CallScreen } from './CallScreen';
 import {
+  at,
   h,
   MENTEE,
+  movedRoom,
   remote,
   replace,
   push,
   sessionRoom,
   setupSessionJoinHarness,
+  troubleRoom,
 } from '../../_components/sessionJoin.harness';
 
 vi.mock('next/navigation', async () =>
@@ -25,6 +28,9 @@ vi.mock('@/lib/api/data/sessionRoom', async () =>
 );
 vi.mock('@/lib/api/data/sessionAnswers', async () =>
   (await import('../../_components/sessionJoin.harness')).mocks.sessionAnswers(),
+);
+vi.mock('@/lib/utils/standalone', async (orig) =>
+  (await import('../../_components/sessionJoin.harness')).mocks.standalone(await orig()),
 );
 
 /** The token the mocked call-token hands out: it must reach Daily's join and nothing else. */
@@ -564,5 +570,146 @@ describe('the call page: the token stays in memory', () => {
       ...logs.flatMap((s) => s.mock.calls.map((c) => c.map(String).join(' '))),
     ].join('\n');
     expect(everywhere).not.toContain(TOKEN);
+  });
+});
+
+describe('the call page: when the call won’t open for someone (decision 392)', () => {
+  beforeEach(() => vi.setSystemTime(at('17:05:00')));
+  /** Amara's call isn't opening; this viewer is in the room. */
+  const stuck = (trouble: boolean | null = true) => troubleRoom('other', { trouble });
+  const region = () => document.querySelector('p.sr-only[role="status"]');
+  const MOVE = 'Move to Google Meet (opens in a new tab)';
+  const moveLink = () => screen.queryByRole('link', { name: MOVE });
+  const movedHeading = () =>
+    screen.getByRole('heading', { name: 'This session moved to Google Meet' });
+
+  it('a card over the call offers Google Meet, said once by the page, and takes no focus', async () => {
+    h.room = remote(stuck());
+    const { user } = await started();
+    expect(moveLink()).toBeNull();
+    emit({ kind: 'joined' });
+    expect(screen.getByText('Amara can’t get into the call')).toBeInTheDocument();
+    expect(screen.getByText('Move to Google Meet, and we’ll tell Amara.')).toBeInTheDocument();
+    expect(region()).toHaveTextContent(
+      'Amara can’t get into the call. Move to Google Meet, and we’ll tell Amara.',
+    );
+    const link = moveLink()!;
+    expect(link).toHaveAttribute('href', '/sessions/b1/meet');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).not.toHaveFocus();
+    // Their row in Session info.
+    expect(screen.getByText('Can’t get in')).toBeInTheDocument();
+    // They aren't in the call: no confirm, straight to the new tab.
+    await user.click(link);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(tracked).toHaveBeenCalledWith('session_move_to_meet', { session_id: 'b1' });
+  });
+
+  it('Dismiss hides the card until the state changes', async () => {
+    h.room = remote(stuck());
+    const { user, rerender } = await started();
+    emit({ kind: 'joined' });
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(moveLink()).toBeNull();
+    // Focus goes with the card to the call area, not the page body.
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Video call' }));
+    rerender(<CallScreen id="b1" />);
+    expect(moveLink()).toBeNull();
+    h.room = remote(stuck(false));
+    rerender(<CallScreen id="b1" />);
+    h.room = remote(stuck());
+    rerender(<CallScreen id="b1" />);
+    expect(moveLink()).toBeInTheDocument();
+  });
+
+  it('polls with the other person stuck never remake the frame', async () => {
+    const { rerender } = await started();
+    emit({ kind: 'joined' });
+    for (const t of [true, false, true, null]) {
+      h.room = remote(stuck(t));
+      rerender(<CallScreen id="b1" />);
+    }
+    expect(daily.frames).toHaveLength(1);
+    expect(frame().destroy).not.toHaveBeenCalled();
+    expect(tokenCalls()).toHaveLength(1);
+  });
+
+  it('moved: leaves the call, says where it went, and joins Google Meet in a new tab', async () => {
+    h.room = remote(stuck());
+    const { rerender } = await started();
+    emit({ kind: 'joined' });
+    h.room = remote(movedRoom());
+    rerender(<CallScreen id="b1" />);
+    expect(frame().destroy).toHaveBeenCalled();
+    expect(reports()).toEqual([{ outcome: 'joined' }, { outcome: 'left' }]);
+    expect(net.post.mock.calls.at(-1)![1].keepalive).toBe(true);
+    expect(movedHeading()).toBeInTheDocument();
+    // This page saw Amara's trouble, so it says whose.
+    expect(
+      screen.getByText('Amara couldn’t get into the EduFurther call. Join on Google Meet.'),
+    ).toBeInTheDocument();
+    const join = screen.getByRole('link', { name: 'Join on Google Meet (opens in a new tab)' });
+    expect(join).toHaveAttribute('href', '/sessions/b1/enter');
+    expect(join).toHaveAttribute('target', '_blank');
+    // Not sent away to the session page, as a Meet session otherwise is.
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.title).toBe(
+      'Moved to Google Meet · Call · 1:1 call with Amara Okafor · EduFurther',
+    );
+    expect(moveLink()).toBeNull();
+    const panel = screen.getByRole('complementary', { name: 'Session info' });
+    expect(panel).toHaveTextContent('Gbenga Ogundipe (you)Not here yet');
+    expect(within(panel).queryByText('Here now')).toBeNull();
+  });
+
+  it('moved in the installed iPhone app: Join on Google Meet goes to Safari, in this window', async () => {
+    h.safari = true;
+    h.room = remote(movedRoom());
+    render(<CallScreen id="b1" />);
+    const join = screen.getByRole('link', { name: 'Join on Google Meet' });
+    expect(join).toHaveAttribute('href', '/sessions/b1/enter?open=safari');
+    expect(join).not.toHaveAttribute('target');
+  });
+
+  it('moved, and the session is over: back to the session page, as any other venue', () => {
+    vi.setSystemTime(at('17:40:00'));
+    h.room = remote(movedRoom(undefined, { status: 'completed' }));
+    render(<CallScreen id="b1" />);
+    expect(replace).toHaveBeenCalledWith('/sessions/b1');
+  });
+
+  it('moved while the backend still says daily: the frame closes all the same', async () => {
+    const { rerender } = await started();
+    emit({ kind: 'joined' });
+    const d = movedRoom();
+    h.room = remote({ ...d, booking: { ...d.booking, provider: 'daily' } });
+    rerender(<CallScreen id="b1" />);
+    expect(frame().destroy).toHaveBeenCalled();
+    expect(movedHeading()).toBeInTheDocument();
+  });
+
+  it('the call didn’t load and a move is on offer: Move asks first while Amara is in the call', async () => {
+    h.room = remote(troubleRoom('mine'));
+    const { user } = await started();
+    emit({ kind: 'failed', reason: 'load_failed' });
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    await user.click(moveLink()!);
+    const dialog = screen.getByRole('alertdialog', { name: 'Move to Google Meet in a new tab?' });
+    expect(dialog).toHaveTextContent(
+      'Amara is in the EduFurther call now. If you move, we’ll ask Amara to join you on Google Meet.',
+    );
+    const confirm = within(dialog).getByRole('link', { name: MOVE });
+    expect(confirm).toHaveAttribute('href', '/sessions/b1/meet');
+    expect(confirm).toHaveAttribute('target', '_blank');
+    // Never got into the call, so nothing to stay in.
+    await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(tracked).not.toHaveBeenCalledWith('session_move_to_meet', expect.anything());
+  });
+
+  it('with no trouble on either side, a failure offers no move', async () => {
+    await started();
+    emit({ kind: 'failed', reason: 'load_failed' });
+    expect(moveLink()).toBeNull();
   });
 });

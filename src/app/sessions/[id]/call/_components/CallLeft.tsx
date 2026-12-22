@@ -4,8 +4,8 @@ import { SessionLobby } from '@/components/organisms/SessionLobby/SessionLobby';
 import { CALL_COPY } from '@/lib/copy/session';
 import { LIVE_NOW } from '@/lib/copy/sessionLive';
 import { formatTime } from '@/lib/utils/format';
-import { presenceOf } from '@/lib/utils/presence';
 import type { SessionRoom } from '@/types/booking';
+import { standingLook, standingOf } from '../../_components/lobbyModel';
 import joinStyles from '../../_components/SessionJoinScreen.module.css';
 
 type CallLeftProps = {
@@ -29,7 +29,8 @@ const L = CALL_COPY.left;
  */
 export function CallLeft({ room, at, timeZone, done, onRejoin, onDone }: CallLeftProps) {
   const other = room.booking.other;
-  const otherHere = presenceOf(other, room.booking.provider) === 'here';
+  const standing = standingLook(standingOf(other, room), CALL_COPY.panel.notYet);
+  const otherHere = standing.tone === 'here';
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('h1')?.focus();
@@ -56,8 +57,8 @@ export function CallLeft({ room, at, timeZone, done, onRejoin, onDone }: CallLef
           {
             person: other,
             name: other.firstName,
-            presence: otherHere ? CALL_COPY.panel.here : CALL_COPY.panel.notYet,
-            tone: otherHere ? 'here' : 'away',
+            presence: standing.words,
+            tone: standing.tone,
           },
         ]}
         actions={

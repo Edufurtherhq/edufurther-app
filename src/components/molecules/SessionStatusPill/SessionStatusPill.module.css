@@ -27,6 +27,10 @@
   background: var(--red-50);
   color: var(--red-700);
 }
+/* On its own tone's ground: white, the tone's ink kept. */
+.pill.onTint {
+  background: var(--white);
+}
 
 .dot {
   width: 8px;

@@ -27,6 +27,58 @@
   height: var(--touch-target-min);
   translate: 0 -50%;
 }
+/* `variant="stacked"` (Session Join.dc.html `troubleQuiet`): flat, no ring;
+   a 1px divider in the card's own tint when it has one. */
+.stacked {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.warning,
+.info {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--warning-subtle-ring);
+}
+.info {
+  border-top-color: var(--blue-100);
+}
+.start {
+  align-items: flex-start;
+  text-align: left;
+}
+.lead {
+  font-size: var(--text-p-xs);
+  line-height: var(--lh-p);
+  color: var(--ink-700);
+}
+.link.action {
+  display: flex;
+  align-items: center;
+  min-height: var(--button-h-small);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--blue-700);
+  text-decoration: none;
+}
+.link.action:hover {
+  text-decoration: underline;
+}
+.caption {
+  font-size: var(--text-p-xs);
+  line-height: var(--lh-16);
+  color: var(--ink-600);
+}
+/* Over the call's dark ground (Session Join.dc.html `callMsg`). */
+.dark .lead,
+.dark .caption {
+  color: var(--ink-300);
+}
+.dark .link.action {
+  color: var(--white);
+}
 .link:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;

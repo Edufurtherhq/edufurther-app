@@ -1,4 +1,5 @@
-import { Button } from '@/components/atoms/Button/Button';
+import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
+import { followLinkProps, type FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import styles from './ConfirmActions.module.css';
 
@@ -31,6 +32,12 @@ export type ConfirmActionsProps = {
    * above. It opens on the form's first field, not on Keep.
    */
   layout?: 'split' | 'stack' | 'end';
+  /**
+   * The action is a link (moving a session to Google Meet, decision 392): the
+   * browser opens the tab itself, so no popup is blocked. `onConfirm` runs
+   * when it is followed (a click or a middle-click), after its own `onFollow`.
+   */
+  confirmLink?: FollowLink;
 };
 
 /**
@@ -50,6 +57,7 @@ export function ConfirmActions({
   error,
   confirmDisabled = false,
   layout = 'split',
+  confirmLink,
 }: ConfirmActionsProps) {
   const end = layout === 'end';
   const keep = (
@@ -65,7 +73,26 @@ export function ConfirmActions({
       {keepLabel}
     </Button>
   );
-  const confirm = (
+  const confirm = confirmLink ? (
+    <ButtonAnchor
+      {...followLinkProps(
+        {
+          ...confirmLink,
+          onFollow: (e) => {
+            confirmLink.onFollow?.(e);
+            onConfirm();
+          },
+        },
+        confirmLabel,
+      )}
+      size="large"
+      variant={tone === 'danger' ? 'destructive' : 'primary'}
+      fullWidth={!end}
+      className={end ? styles.endButton : undefined}
+    >
+      {confirmLabel}
+    </ButtonAnchor>
+  ) : (
     <Button
       size="large"
       variant={tone === 'danger' ? 'destructive' : 'primary'}

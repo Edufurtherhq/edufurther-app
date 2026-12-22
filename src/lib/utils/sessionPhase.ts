@@ -127,6 +127,8 @@ export type LobbyClock = {
   /** "Starts in" / "In session". */
   label: string;
   value: string;
+  /** The line under it ("25 min left · …"); none under "Starts in". */
+  sub?: string;
 };
 
 /** The hero's clock, or null where the phase has none. */
@@ -140,6 +142,20 @@ export function lobbyClock(b: Booking, phase: SessionPhase, now: Date): LobbyClo
   // No clock once it has started (product, 2026-10-08): the call may run on
   // another platform, and a timer here would disagree with it.
   return null;
+}
+
+/**
+ * The running session's clock (Session Join.dc.html "In session", the time
+ * since the start), with `sub` under it. Only where the call has moved to
+ * Google Meet (decision 392): there the page, not the call, says the time.
+ */
+export function inSessionClock(b: Booking, now: Date, sub: string): LobbyClock {
+  return { label: 'In session', value: formatClock(now.getTime() - windowOf(b).starts), sub };
+}
+
+/** Whole minutes until the scheduled end, rounded up, never negative ("33 min left"). */
+export function minutesLeft(b: Pick<Booking, 'endsAt'>, now: Date): number {
+  return Math.max(0, Math.ceil((Date.parse(b.endsAt) - now.getTime()) / MINUTE));
 }
 
 /** The locked Join button's label: "Join opens in 04:12"; plain "Join session" when days away. */

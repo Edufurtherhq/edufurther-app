@@ -272,6 +272,7 @@ export function useDailyCall({
       window.removeEventListener('pagehide', onPageHide);
       // Unmount, a new session, or the session no longer on Daily: they're out of the call.
       reportLeft(true);
+      setJoined(false);
       dropFrame();
     };
   }, [sessionId, ready, attempt, container]);
