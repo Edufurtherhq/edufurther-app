@@ -71,7 +71,7 @@
    blue-outlined row. */
 .heroRow {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--blue-500);
+  border: var(--border-hairline) solid var(--blue-500);
   border-radius: var(--radius-lg);
 }
 .heroActions {

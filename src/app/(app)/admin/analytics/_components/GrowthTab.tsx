@@ -48,8 +48,11 @@ export function GrowthTab({ data, compare }: { data: Growth; compare: boolean })
     return { k, m, change };
   });
 
-  const splitRows = split === 'source' ? data.bySource : data.byChannel;
-  const splitNames = split === 'source' ? GROWTH.sources : GROWTH.channels;
+  // `?? r.key`: a value the backend adds before this build's types know it.
+  const splitRows =
+    split === 'source'
+      ? data.bySource.map((r) => ({ ...r, name: GROWTH.sources[r.key] ?? r.key }))
+      : data.byChannel.map((r) => ({ ...r, name: GROWTH.channels[r.key] ?? r.key }));
   const splitHead = split === 'source' ? GROWTH.source : GROWTH.channel;
 
   const iv = data.invites;
@@ -131,7 +134,7 @@ export function GrowthTab({ data, compare }: { data: Growth; compare: boolean })
               rows={splitRows.map((r) => ({
                 key: r.key,
                 cells: [
-                  splitNames[r.key] ?? r.key,
+                  r.name,
                   formatCount(r.members),
                   <span key="s" className={styles.shareCell}>
                     <Bar width={r.completedShare ?? 0} className={cellBar} />

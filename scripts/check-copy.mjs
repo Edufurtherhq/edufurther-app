@@ -29,8 +29,9 @@
  * cancellation reason, say), and real people type em dashes. The rule governs
  * the product's own voice, not quoted user input.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { listFiles } from './lib/files.mjs';
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, 'src');
@@ -42,14 +43,8 @@ const isFixture = (p) =>
   /\.stories\.[jt]sx?$/.test(p) ||
   p.split(sep).join('/').includes('/api/mock/');
 
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (/\.[jt]sx?$/.test(name) && !isFixture(full)) out.push(full);
-  }
-  return out;
-}
+const walk = (dir) =>
+  listFiles(dir, { keep: (full, name) => /\.[jt]sx?$/.test(name) && !isFixture(full) });
 
 /**
  * Every em dash that is not inside a comment, with its line number.

@@ -10,7 +10,7 @@
 }
 /* Rows in a list are divided by a hairline, none above the first. */
 .row + .row {
-  border-top: 1px solid var(--border-muted);
+  border-top: var(--border-hairline) solid var(--border-muted);
 }
 /* Mentors you've met: the modal's own padding frames it. */
 .modalRow {

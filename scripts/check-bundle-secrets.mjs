@@ -22,9 +22,10 @@
  * Exit codes: 0 clean, 1 a secret found, 2 nothing to scan.
  */
 
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listFiles } from './lib/files.mjs';
 
 /** Plain patterns: a match is a secret. */
 export const PATTERNS = [
@@ -66,20 +67,12 @@ export function scanText(text) {
 // grep -I's rule: a NUL byte near the start means binary, not text.
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 
-function* walk(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* walk(path);
-    else if (entry.isFile()) yield path;
-  }
-}
-
 /** Scan every text file under `dirs`: { files, findings: [{ file, kinds }] }. */
 export function scanDirs(dirs) {
   let files = 0;
   const findings = [];
   for (const dir of dirs) {
-    for (const file of walk(dir)) {
+    for (const file of listFiles(dir)) {
       const buf = readFileSync(file);
       if (isBinary(buf)) continue;
       files += 1;

@@ -40,7 +40,7 @@
 .warning,
 .info {
   padding-top: var(--space-3);
-  border-top: 1px solid var(--warning-subtle-ring);
+  border-top: var(--border-hairline) solid var(--warning-subtle-ring);
 }
 .info {
   border-top-color: var(--blue-100);

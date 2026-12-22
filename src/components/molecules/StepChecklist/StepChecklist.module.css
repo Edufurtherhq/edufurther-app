@@ -16,31 +16,9 @@
   font-size: var(--text-p-sm);
   line-height: var(--lh-p);
 }
-.ring {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  box-sizing: border-box;
-  border-radius: var(--radius-full);
-  border: 1.5px solid var(--ink-300);
-  background: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--white);
-}
-/* Credits Ladder Direction.dc.html: 20px rings with a 2px edge, 12px apart. */
+/* The ring is TickRing. Credits Ladder Direction.dc.html: 20px rings, 12px apart. */
 .sm {
   gap: var(--space-3);
-}
-.sm .ring {
-  width: 20px;
-  height: 20px;
-  border-width: 2px;
-}
-.done .ring {
-  border: none;
-  background: var(--green-600);
 }
 .label {
   min-width: 0;

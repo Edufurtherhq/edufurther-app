@@ -334,13 +334,9 @@
 }
 /* The grab handle that says "this came up from the bottom" (CreditsExplainer). */
 .grabber {
+  composes: handle from '../../../styles/shared/sheet.module.css';
   flex: none;
-  align-self: center;
-  width: 36px;
-  height: 4px;
   margin-top: var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--ink-300);
 }
 
 @keyframes rise {

@@ -11,8 +11,8 @@ import { InstallNudgeRoot } from './_shell/InstallNudgeRoot';
 import { EARLY_CAPTURE } from '@/lib/pwa/earlyPrompt';
 import { APPLE_STARTUP_IMAGES } from './pwa-splash/sizes';
 import '@/styles/globals.css';
-import { BRAND_BLUE } from '@/styles/brand';
 import { BRAND_SLOGAN } from '@/lib/copy/brand';
+import { tokenHex } from '@/lib/utils/imageColors';
 import { siteBase } from '@/lib/config/site';
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: BRAND_BLUE,
+  themeColor: tokenHex('blue-500'),
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

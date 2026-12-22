@@ -271,6 +271,10 @@
 .sheet {
   display: none;
 }
+/* The shared grab handle; its colour and spacing are set in the phone block. */
+.handle {
+  composes: handle from '../../../styles/shared/sheet.module.css';
+}
 
 @media (max-width: 767px) {
   .header {
@@ -412,11 +416,7 @@
     animation: rise var(--duration-slow) var(--ease-standard);
   }
   .handle {
-    align-self: center;
-    width: 36px;
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--border-subtle);
+    --sheet-handle: var(--border-subtle);
     margin-bottom: var(--space-2);
   }
   .sheetList {
