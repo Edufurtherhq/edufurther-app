@@ -212,6 +212,9 @@ export const missedReasonLabel = (code: string) =>
 /** "33 min left": the call's header, the phone's line and the moved session's clock. */
 export const minLeft = (minutes: number) => `${minutes} min left`;
 
+/** After the scheduled end, while the backend's grace keeps rejoining open (owner, QA D2). */
+const REJOIN_AFTER_END = 'You can still rejoin for a short while.';
+
 export const CALL_COPY = {
   connecting: { title: 'Starting your call…' },
   permission: {
@@ -253,10 +256,12 @@ export const CALL_COPY = {
   tryAgain: 'Try again',
   left: {
     title: 'You left the call',
-    body: (first: string) =>
-      `${first} is still in the call. You can rejoin until the session ends.`,
+    /** `over`: past the scheduled end, in the rejoin grace. */
+    body: (first: string, over = false) =>
+      `${first} is still in the call. ${over ? REJOIN_AFTER_END : 'You can rejoin until the session ends.'}`,
     /** The other person isn't in the call either. */
-    bodyAlone: 'You can rejoin until the session ends.',
+    bodyAlone: (over = false) =>
+      over ? REJOIN_AFTER_END : 'You can rejoin until the session ends.',
     leftAt: (time: string) => `Left at ${time}`,
     rejoin: 'Rejoin call',
     done: 'I’m done',
@@ -273,7 +278,11 @@ export const CALL_COPY = {
   },
   header: {
     bookings: 'Go to Bookings',
+    /** Before the start (QA D3): the call page draws the session's phase, as the session page does. */
+    starts: (time: string) => `Starts at ${time}`,
     ends: (time: string, minutesLeft: number) => `Ends ${time} · ${minLeft(minutesLeft)}`,
+    /** After the scheduled end, while rejoining stays open for a grace (owner, QA D2). */
+    ended: (time: string) => `Ended at ${time} · ${REJOIN_AFTER_END}`,
     infoShow: 'Session info',
     infoHide: 'Hide session info',
     /** The phone's button: its visible word is "Info". */
