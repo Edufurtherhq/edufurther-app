@@ -44,7 +44,7 @@
   box-sizing: border-box;
   height: var(--button-h-small);
   padding: 0 var(--space-4);
-  line-height: 16px;
+  line-height: var(--lh-16);
   border: var(--border-hairline) solid var(--green-700);
   border-radius: var(--radius-lg);
   background: var(--white);
