@@ -150,37 +150,10 @@
   gap: var(--space-3);
 }
 
-/* Bookings.dc.html's close: 40px here, not the 32px of the DS IconButton and
-   not its 44px `lg` — its own value, so its own control (house rule 2). The
-   negative margin pulls it level with the heading's cap height. */
+/* The close is IconButton `lg` (44px at every width, DRY audit PR 9; it was a
+   40px copy). The negative margin pulls it level with the heading's cap height. */
 .close {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--button-h-medium);
-  height: var(--button-h-medium);
   margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
-  border: none;
-  border-radius: var(--radius-full);
-  background: none;
-  color: var(--ink-700);
-  cursor: pointer;
-}
-.close:hover {
-  background: var(--ink-50);
-}
-.close:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
-}
-
-/* The phone sheet's own rule: a full 44px target (handoff §7.3). */
-@media (max-width: 767px) {
-  .close {
-    width: var(--touch-target-min);
-    height: var(--touch-target-min);
-  }
 }
 
 /* Handoff §7.3 phone rules, as the design's global block applies them. */

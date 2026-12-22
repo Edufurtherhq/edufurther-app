@@ -1,0 +1,15 @@
+/* Mentor Profile.dc.html: five 2px-apart stars, gold for the rating, ink-200 for the rest. */
+.row {
+  display: flex;
+  gap: 2px;
+}
+.on {
+  color: var(--rating-star);
+}
+.off {
+  color: var(--ink-200);
+}
+/* On a tinted tile ink-200 reads too strong (TrackRecordCard). */
+.offSubtle {
+  color: var(--border-subtle);
+}

@@ -5,7 +5,8 @@ import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { Snackbar, toastHasFocus } from '@/components/molecules/Snackbar/Snackbar';
+import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
+import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { FloatingHelp } from '@/components/organisms/FloatingHelp/FloatingHelp';
 import { BookingLauncher } from '@/app/_shell/BookingLauncher/BookingLauncher';
 import { SendMessageLauncher } from '@/app/_shell/SendMessageLauncher';
@@ -33,7 +34,7 @@ import { bookingRecipient, recipientFromMetMentor } from '@/lib/utils/messageRec
 import { useDeviceFlag } from '@/lib/utils/deviceFlag';
 import { viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { useOnline } from '@/lib/utils/useOnline';
 import type { Mentor } from '@/types/mentor';
@@ -50,7 +51,7 @@ import { completeForCredit, sheetRowFor } from './completeForCredit';
 import { profileLinkSource } from '@/lib/analytics/profileSource';
 import styles from './MenteeHomeScreen.module.css';
 import { scrollBehavior } from '@/lib/utils/scrollBehavior';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 // Each opens from a button (or ?invite=open), never at first paint: they load
@@ -88,7 +89,7 @@ export function MenteeHomeScreen() {
   const { viewer, member } = useAppShell();
   const router = useRouter();
   const browserZone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
 
   // A minute tick so the next-session card's pill and choice advance while the
   // tab stays open (as on Bookings).
@@ -148,11 +149,7 @@ export function MenteeHomeScreen() {
     setInviteOpen(true);
   }
   useEffect(() => {
-    if (!inviteAsked) return;
-    const rest = new URLSearchParams(params.toString());
-    rest.delete('invite');
-    const q = rest.toString();
-    replaceQuery(q ? `/home?${q}` : '/home');
+    if (inviteAsked) patchQuery('/home', params, { invite: null });
   }, [inviteAsked, params]);
   const [profileOpen, setProfileOpen] = useState(false);
   // Education opens over nothing; closing it brings the profile sheet back.
@@ -166,7 +163,6 @@ export function MenteeHomeScreen() {
   const [tipUsed, setTipUsed] = useState<ProfileKey | null>(null);
   const [refocus, setRefocus] = useState(0);
   const [metOpen, setMetOpen] = useState(false);
-  const [toast, setToast] = useState(0);
   const [booking, setBooking] = useState<{ mentor: Mentor; ratingUnknown: boolean } | null>(null);
   // SendMessage's recipient while it is open (PRD Messages, Message buttons).
   const [messaging, setMessaging] = useState<MessageRecipient | null>(null);
@@ -236,27 +232,17 @@ export function MenteeHomeScreen() {
 
   // Hide: the list goes, and Undo is offered for 5 seconds; never timed out
   // from under focus (it waits while Undo has it). Undo brings focus back to Hide.
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The toast's stamp: a new one restarts the time.
+  const [toast, setToast] = useTimedToast<number>(UNDO_MS);
   const hideRef = useRef<HTMLButtonElement>(null);
   // Set by Undo; the effect below moves focus once Hide is back.
   const undone = useRef(false);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
-  const dismissToast = () => {
-    if (toastHasFocus()) {
-      toastTimer.current = setTimeout(dismissToast, UNDO_MS);
-      return;
-    }
-    setToast(0);
-  };
   const hide = () => {
     setHidden(true);
-    setToast((n) => n + 1);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(dismissToast, UNDO_MS);
+    setToast((n) => (n ?? 0) + 1);
   };
   const undo = () => {
-    clearTimeout(toastTimer.current);
-    setToast(0);
+    setToast(null);
     setHidden(false);
     undone.current = true;
   };
@@ -600,7 +586,7 @@ export function MenteeHomeScreen() {
       )}
       <Snackbar
         message={toast ? GETTING_STARTED.hidden : null}
-        stamp={toast}
+        stamp={toast ?? undefined}
         action={toast ? { label: GETTING_STARTED.undo, onClick: undo, focus: true } : undefined}
       />
 

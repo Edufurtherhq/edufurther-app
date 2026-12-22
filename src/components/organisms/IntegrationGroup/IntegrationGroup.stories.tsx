@@ -26,7 +26,7 @@ export const NotConnected: Story = {
       >
         <IntegrationRow
           icon="calendar_month"
-          tone="blue"
+          tone="app-blue"
           label="Google Calendar"
           description={DESC}
           actions={<Button onClick={fn()}>Connect</Button>}
@@ -45,7 +45,7 @@ export const Connected: Story = {
       >
         <IntegrationRow
           icon="calendar_month"
-          tone="blue"
+          tone="app-blue"
           label="Google Calendar"
           description={DESC}
           // "Connected", not an account name: the API has no field for one.
@@ -71,7 +71,7 @@ export const Broken: Story = {
       >
         <IntegrationRow
           icon="calendar_month"
-          tone="blue"
+          tone="app-blue"
           label="Google Calendar"
           description={DESC}
           status={{
@@ -102,7 +102,7 @@ export const Unavailable: Story = {
       >
         <IntegrationRow
           icon="calendar_month"
-          tone="blue"
+          tone="app-blue"
           label="Google Calendar"
           description={DESC}
           actions={
@@ -133,7 +133,7 @@ export const TwoRows: Story = {
       <IntegrationGroup title="Calendars" description="Two rows, one card.">
         <IntegrationRow
           icon="calendar_month"
-          tone="blue"
+          tone="app-blue"
           label="Google Calendar"
           description={DESC}
           status={{ tone: 'good', text: 'Connected' }}
@@ -145,7 +145,7 @@ export const TwoRows: Story = {
         />
         <IntegrationRow
           icon="payments"
-          tone="green"
+          tone="app-green"
           label="Get paid for sessions"
           badge="Coming soon"
           description="Your experience is worth paying for. Start charging for your sessions."

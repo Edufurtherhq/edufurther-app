@@ -23,6 +23,7 @@ import { cx } from '@/lib/utils/cx';
 import { shareOrCopy } from '@/lib/utils/shareLink';
 import { useCopyText } from '@/lib/utils/useCopyText';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { REDUCED_MOTION_QUERY } from '@/lib/utils/reducedMotion';
 import { useWrapSound } from '@/lib/wrap/sound';
 import { useWrapFontsReady, wrap as w } from '@/styles/wrap';
 import { platformEditionFor, platformShareUrl, readFor, type PlatformRead } from './platformRead';
@@ -61,7 +62,7 @@ export function PlatformWrapScreen({
   const pub = usePublicPlatformWrap(read === 'public' && !prelaunch ? year : null);
   const q = read === 'member' ? priv : pub;
 
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY);
   const sound = useWrapSound();
   const fontsReady = useWrapFontsReady();
 

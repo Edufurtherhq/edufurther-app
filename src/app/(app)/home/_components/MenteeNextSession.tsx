@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
@@ -8,8 +8,9 @@ import { DateChip } from '@/components/molecules/DateChip/DateChip';
 import { DashboardNextSession } from '@/components/organisms/DashboardNextSession/DashboardNextSession';
 import { MESSAGE_BUTTON_COPY } from '@/lib/copy/messages';
 import { cx } from '@/lib/utils/cx';
+import { useFocusAcrossLayouts } from '@/lib/utils/focus';
 import { weekdayIn } from '@/lib/utils/format';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { joinState, nextSessionWhen, timeRange } from '@/lib/utils/bookings';
 import { providerName } from '@/lib/utils/sessionPhase';
 import type { Booking } from '@/types/booking';
@@ -77,31 +78,13 @@ export function MenteeNextSession({
   const [prepOpen, setPrepOpen] = useState(false);
   const [done, setDone] = useState<boolean[]>(() => PREP.map(() => false));
   const [tipsOpen, setTipsOpen] = useState(false);
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   // Crossing 768px moves the action to its other place, a new element: if it
   // had focus, focus follows it rather than dropping to <body>.
-  const actionsRef = useRef<HTMLDivElement>(null);
-  const actionFocused = useRef(false);
-  const firstLayout = useRef(true);
-  useLayoutEffect(() => {
-    if (firstLayout.current) {
-      firstLayout.current = false;
-      return;
-    }
-    if (actionFocused.current) actionsRef.current?.querySelector<HTMLElement>('a, button')?.focus();
-  }, [phone]);
-  const actionProps = {
-    ref: actionsRef,
-    onFocus: () => (actionFocused.current = true),
-    // A blur from the element being removed (the switch itself) isn't the user
-    // leaving: only a blur from an element still in the page clears the flag.
-    onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
-      const el = e.target;
-      queueMicrotask(() => {
-        if (el.isConnected) actionFocused.current = false;
-      });
-    },
-  };
+  const actionsRef = useFocusAcrossLayouts<HTMLDivElement>(phone, (el) =>
+    el.querySelector<HTMLElement>('a, button'),
+  );
+  const actionProps = { ref: actionsRef };
 
   const when = nextSessionWhen(b, now, timeZone);
   const venue = providerName(b.provider);

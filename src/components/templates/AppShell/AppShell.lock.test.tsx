@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { Viewer } from '@/types/mentor';
 import type { Access } from '@/lib/utils/access';
 import { AppShell } from './AppShell';
+import { member as baseMember } from '@/test-utils/roles';
 
 // Both pages switched on, before access.ts reads them.
 vi.hoisted(() => {
@@ -12,18 +13,12 @@ vi.hoisted(() => {
 const { accessFor } = await import('@/lib/utils/access');
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-const member = (over: Partial<Member>): Member => ({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Ada',
-  initials: 'A',
-  isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
-  completedSessions: 0,
-  credits: null,
-  ...over,
-});
+const member = (over: Partial<Member>): Member =>
+  baseMember({
+    id: 'u1',
+    isMentee: true,
+    ...over,
+  });
 const SETUP = accessFor(member({ onboardingComplete: false }));
 const REVIEW = accessFor(member({ isMentor: true, mentorStage: 'pending' }));
 const DECLINED = accessFor(member({ isMentor: true, mentorStage: 'declined' }));

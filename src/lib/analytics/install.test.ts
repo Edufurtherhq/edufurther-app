@@ -3,9 +3,10 @@ vi.mock('./track', () => ({ track }));
 
 import { isStandalone } from '@/lib/utils/standalone';
 import { INSTALL_SENT_KEY, reportInstallOnce, resetInstallForTests } from './install';
+import { stubMedia } from '@/test-utils/media';
 
 const standalone = (on: boolean) => {
-  window.matchMedia = vi.fn().mockReturnValue({ matches: on }) as never;
+  stubMedia(() => on);
 };
 
 // Delivered at once, as with a connected sink; `drop` keeps it queued and never sent.

@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { CreditsBar, CreditsStatus } from '@/components/molecules/CreditsSummary/CreditsSummary';
 import { BottomSheet } from '@/components/templates/BottomSheet/BottomSheet';
 import { cx } from '@/lib/utils/cx';
+import { useIsNarrow } from '@/lib/utils/narrow';
+import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import {
   creditRows,
@@ -24,8 +26,9 @@ import styles from './CreditsExplainer.module.css';
  * desktop; on phones the app's shared BottomSheet, so it looks and behaves
  * like every other phone sheet (owner, 2026-11-11). No "Got it": the sheet's
  * close already does that; "See my bookings" stays as the one next step.
- * Takes focus, keeps Tab inside, closes on Escape or outside; the caller
- * returns focus.
+ * A modal dialog both ways (useFocusTrap on desktop, BottomSheet on phones):
+ * takes focus, keeps Tab inside, closes on Escape or outside, locks the page
+ * behind, and hands focus back to the opener.
  *
  * Design creditSplit on: the total, a bar, Monthly/Bonus rows (Bonus only
  * when there are bonus credits), then the monthly ladder (decision 370,
@@ -44,7 +47,7 @@ export function CreditsExplainer({
   progress?: LadderProgress;
   onClose: () => void;
 }) {
-  const phone = useMediaQuery(PHONE);
+  const phone = useIsNarrow();
   const low = isLow(credits);
   const icon = <Icon name="toll" size={20} className={cx(styles.icon, low && styles.iconLow)} />;
   if (phone) {
@@ -65,7 +68,6 @@ export function CreditsExplainer({
   );
 }
 
-const PHONE = '(max-width: 767px)';
 const DIALOG_LABEL = 'Your credits';
 
 /** Desktop: the popover under the pill, with its own outside-click scrim. */
@@ -83,34 +85,7 @@ function CreditsPanel({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    ref.current?.focus();
-  }, []);
-
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      onClose();
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const els = [...(ref.current?.querySelectorAll<HTMLElement>('a[href], button') ?? [])];
-    if (els.length === 0) return;
-    const first = els[0]!;
-    const last = els.at(-1)!;
-    if (
-      e.shiftKey &&
-      (document.activeElement === first || document.activeElement === ref.current)
-    ) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
+  useFocusTrap(ref, onClose);
 
   return (
     <>
@@ -122,8 +97,9 @@ function CreditsPanel({
         aria-modal="true"
         aria-label={DIALOG_LABEL}
         tabIndex={-1}
+        // Opens on the panel itself, so its name is read before its contents.
+        data-autofocus
         className={styles.panel}
-        onKeyDown={onKey}
       >
         <div className={styles.head}>
           {icon}

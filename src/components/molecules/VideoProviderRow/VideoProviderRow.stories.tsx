@@ -19,7 +19,7 @@ export const VideoProviderRows: Story = {
         checked
         onChange={fn()}
         icon="videocam"
-        tone="green"
+        tone="app-green"
         label={MEET_COPY.label}
         note={MEET_COPY.note}
       />
@@ -29,7 +29,7 @@ export const VideoProviderRows: Story = {
         checked={false}
         onChange={fn()}
         icon="videocam"
-        tone="green"
+        tone="app-green"
         label={MEET_COPY.label}
         note={MEET_COPY.note}
       />

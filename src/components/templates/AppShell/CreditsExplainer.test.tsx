@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CreditsView } from '@/lib/utils/credits';
 import { CreditsExplainer } from './CreditsExplainer';
+import { spyMedia } from '@/test-utils/media';
 
 const credits: CreditsView = {
   refundHours: null,
@@ -14,16 +16,7 @@ const credits: CreditsView = {
   resetsOn: 'Nov 1',
 };
 
-const phone = (on: boolean) =>
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        media: query,
-        matches: on && query === '(max-width: 767px)',
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  );
+const phone = (on: boolean) => spyMedia((query) => on && query === '(max-width: 767px)');
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -50,5 +43,68 @@ describe('CreditsExplainer', () => {
     expect(panel).toHaveFocus();
     expect(within(panel).queryByRole('button', { name: 'Got it' })).toBeNull();
     expect(within(panel).getByRole('link', { name: 'See my bookings' })).toBeInTheDocument();
+  });
+
+  describe('desktop: a modal dialog (WAI-ARIA dialog pattern)', () => {
+    function Host({ onClose = vi.fn() }: { onClose?: () => void }) {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            4 credits
+          </button>
+          {open && (
+            <CreditsExplainer
+              id="c"
+              credits={credits}
+              onClose={() => {
+                onClose();
+                setOpen(false);
+              }}
+            />
+          )}
+        </>
+      );
+    }
+
+    it('Escape closes it and focus goes back to the opener', async () => {
+      phone(false);
+      const onClose = vi.fn();
+      render(<Host onClose={onClose} />);
+      await userEvent.click(screen.getByRole('button', { name: '4 credits' }));
+      expect(screen.getByRole('dialog', { name: 'Your credits' })).toHaveFocus();
+      await userEvent.keyboard('{Escape}');
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('button', { name: '4 credits' })).toHaveFocus();
+    });
+
+    it('the page behind stops scrolling while it is open', async () => {
+      phone(false);
+      document.body.style.overflow = 'scroll';
+      render(<Host />);
+      await userEvent.click(screen.getByRole('button', { name: '4 credits' }));
+      expect(document.body.style.overflow).toBe('hidden');
+      await userEvent.keyboard('{Escape}');
+      expect(document.body.style.overflow).toBe('scroll');
+    });
+
+    it('Tab cycles inside: from the last control back to the first, Shift+Tab the other way', async () => {
+      phone(false);
+      // jsdom lays nothing out: every control counts as shown.
+      vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
+      render(<Host />);
+      await userEvent.click(screen.getByRole('button', { name: '4 credits' }));
+      const panel = screen.getByRole('dialog', { name: 'Your credits' });
+      const first = within(panel).getByRole('button', { name: 'How credits work' });
+      const last = within(panel).getByRole('link', { name: 'See my bookings' });
+      last.focus();
+      await userEvent.tab();
+      expect(panel.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement).not.toBe(screen.getByRole('button', { name: '4 credits' }));
+      first.focus();
+      await userEvent.tab({ shift: true });
+      expect(panel.contains(document.activeElement)).toBe(true);
+    });
   });
 });

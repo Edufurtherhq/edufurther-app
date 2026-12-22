@@ -3,24 +3,11 @@
   position: relative;
   display: flex;
 }
-.trigger {
-  position: relative;
-  width: var(--space-8);
-  height: var(--space-8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--ink-600);
-  cursor: pointer;
-}
+/* IconButton's square; the design's row glyph stays ink-600, hover included. */
+.trigger,
 .trigger:hover {
-  background: var(--ink-100);
+  color: var(--ink-600);
 }
-.trigger:focus-visible,
 .item:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
@@ -90,12 +77,6 @@
   border-top: var(--border-hairline) solid var(--border-muted);
 }
 @media (max-width: 767px) {
-  /* Drawn at 32px; a 44px tap area (CTA hierarchy rule 5). */
-  .trigger::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
-  }
   .item {
     min-height: var(--touch-target-min);
   }

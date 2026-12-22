@@ -19,7 +19,7 @@ export const VideoProviderCards: Story = {
         checked
         onChange={fn()}
         icon="video_chat"
-        tone="blue"
+        tone="app-blue"
         label={DAILY_COPY.label}
         by={DAILY_COPY.by}
         description={DAILY_COPY.desc}
@@ -32,7 +32,7 @@ export const VideoProviderCards: Story = {
         checked={false}
         onChange={fn()}
         icon="video_chat"
-        tone="blue"
+        tone="app-blue"
         label={DAILY_COPY.label}
         by={DAILY_COPY.by}
         description={DAILY_COPY.desc}
@@ -45,7 +45,7 @@ export const VideoProviderCards: Story = {
         value="custom"
         checked
         icon="link"
-        tone="blue"
+        tone="app-blue"
         label={CUSTOM_COPY.label}
         by="https://meet.example.com/a-very-long-personal-room-name-that-wraps"
         description={CUSTOM_COPY.note}

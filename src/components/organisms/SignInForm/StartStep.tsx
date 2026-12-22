@@ -17,26 +17,52 @@ const START_ERROR: Record<StartError, string> = {
   googleError: GOOGLE_SIGN_IN_FAILED,
 };
 
-export type StartStepProps = {
+type StartStepBase = {
   mode: SignInMode;
   email: string;
   onEmailChange: (value: string) => void;
-  fullName: string;
-  onFullNameChange: (value: string) => void;
+  /** Asked at sign-up only. */
+  fullName?: string;
+  onFullNameChange?: (value: string) => void;
   nameError?: string;
   /** Enter was pressed with a name that doesn't pass: say why. */
   revealName?: boolean;
-  /** "Email me a code" may be pressed: a valid email, and a valid name at sign-up. */
-  canSend: boolean;
   sending?: boolean;
   error?: StartError;
   offline?: boolean;
   googleBusy?: boolean;
   lastUsed?: boolean;
   onGoogle: () => void;
+  /** Google waits too (the booking step, until there is a time to book). */
+  googleDisabled?: boolean;
+  /** The terms line under Google: at sign-up by default. */
+  legal?: boolean;
 };
 
-/** Sign-up: Full name, Email; log-in: Email. Then the code button, "or", Google (Sign In.dc.html `isStart`). */
+export type StartStepProps = StartStepBase &
+  (
+    | {
+        /** The sign-in page: the step owns "Email me a code". */
+        context?: 'page';
+        /** "Email me a code" may be pressed: a valid email, and a valid name at sign-up. */
+        canSend: boolean;
+      }
+    | {
+        /**
+         * The booking modal's guest step (BookingModal.dc.html): tighter rows
+         * (12px, 8px round "or"), and the modal footer's button sends the code,
+         * so none here; Enter in the field still submits the host's form.
+         */
+        context: 'booking';
+        canSend?: never;
+      }
+  );
+
+/**
+ * Sign-up: Full name, Email; log-in: Email. Then the code button, "or", Google
+ * (Sign In.dc.html `isStart`). The booking modal's guest step is this one too
+ * (`context="booking"`): one email field, typo fix, "or" and Google.
+ */
 export function StartStep({
   mode,
   email,
@@ -52,8 +78,12 @@ export function StartStep({
   googleBusy,
   lastUsed,
   onGoogle,
+  googleDisabled,
+  legal = mode === 'signup',
+  context = 'page',
 }: StartStepProps) {
   const signup = mode === 'signup';
+  const booking = context === 'booking';
   const fix = emailTypoFix(email);
   const typoId = useId();
   const errorId = useId();
@@ -66,10 +96,10 @@ export function StartStep({
   // throws focus to <body>. aria-disabled, and the form's submit refuses.
   const held = !canSend || !!offline || !!googleBusy;
   return (
-    <div className={styles.step}>
-      {signup && (
+    <div className={cx(styles.step, booking && styles.compact)}>
+      {signup && onFullNameChange && (
         <FullNameField
-          value={fullName}
+          value={fullName ?? ''}
           onChange={onFullNameChange}
           serverError={nameError}
           reveal={revealName}
@@ -104,24 +134,26 @@ export function StartStep({
         </p>
       )}
       {error && <FieldError id={errorId}>{START_ERROR[error]}</FieldError>}
-      <Button
-        type="submit"
-        size="large"
-        fullWidth
-        aria-disabled={held || undefined}
-        className={cx(held && styles.held)}
-        busy={sending}
-      >
-        {sending ? 'Sending code…' : 'Email me a code'}
-      </Button>
+      {!booking && (
+        <Button
+          type="submit"
+          size="large"
+          fullWidth
+          aria-disabled={held || undefined}
+          className={cx(held && styles.held)}
+          busy={sending}
+        >
+          {sending ? 'Sending code…' : 'Email me a code'}
+        </Button>
+      )}
       <p className={styles.or}>or</p>
       <GoogleButton
         onClick={onGoogle}
         busy={googleBusy}
-        disabled={offline || sending}
+        disabled={offline || sending || googleDisabled}
         lastUsed={lastUsed && !signup}
       />
-      {signup && <LegalLine />}
+      {legal && <LegalLine />}
     </div>
   );
 }

@@ -46,4 +46,22 @@ describe('FeaturedMentor', () => {
     render(<FeaturedMentor mentor={featured} onBook={vi.fn()} timeZone="UTC" />);
     expect(screen.getByRole('button', { name: /Book session with Aderewa/ })).toBeInTheDocument();
   });
+
+  it('a paused featured mentor says "Not taking bookings", never a next time', () => {
+    render(
+      <FeaturedMentor
+        mentor={{ ...featured, takingBookings: false }}
+        onBook={vi.fn()}
+        timeZone="UTC"
+      />,
+    );
+    expect(screen.getByText('Not taking bookings')).toBeInTheDocument();
+    expect(screen.queryByText(/Next available/)).toBeNull();
+  });
+
+  it('shows the offer line and the next time, as MentorCard does', () => {
+    render(<FeaturedMentor mentor={featured} onBook={vi.fn()} timeZone="UTC" />);
+    expect(screen.getByText('Free mentorship available')).toBeInTheDocument();
+    expect(screen.getByText(/Next available:/)).toBeInTheDocument();
+  });
 });

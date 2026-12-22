@@ -14,15 +14,24 @@ export function AdminTableSkeleton({ label }: { label: string }) {
   return (
     <div className={styles.card} aria-busy="true">
       <span className="sr-only">{label}</span>
-      {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className={styles.skelRow}>
-          <Skeleton width="32px" height="32px" radius="full" />
-          <span className={styles.skelText}>
-            <Skeleton width="40%" height="12px" />
-            <Skeleton width="24%" height="10px" />
-          </span>
-        </div>
-      ))}
+      <AdminSkeletonRows />
     </div>
   );
+}
+
+/**
+ * The admin list's skeleton rows on their own (Admin.dc.html `skelRows`): a
+ * 32px face and two lines each. Decorative; the caller's region says what is
+ * loading (AdminTableSkeleton's card, Credits' status region).
+ */
+export function AdminSkeletonRows({ count = 5 }: { count?: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <div key={i} className={styles.skelRow} aria-hidden>
+      <Skeleton width="32px" height="32px" radius="full" />
+      <span className={styles.skelText}>
+        <Skeleton width="40%" height="12px" />
+        <Skeleton width="24%" height="10px" />
+      </span>
+    </div>
+  ));
 }

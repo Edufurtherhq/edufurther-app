@@ -8,6 +8,7 @@ import {
   type WrapEdition,
   type WrapLetter,
 } from '@/lib/api/data/wraps';
+import { stubMedia } from '@/test-utils/media';
 
 // The wraps hooks, per test: what /wraps/current and /wraps/{key}/me answered.
 const h = vi.hoisted(() => ({
@@ -83,13 +84,7 @@ beforeEach(() => {
 function reduceMotion() {
   const realMatch = window.matchMedia;
   beforeEach(() => {
-    window.matchMedia = (query: string) =>
-      ({
-        ...realMatch(query),
-        matches: query.includes('reduce'),
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as MediaQueryList;
+    stubMedia((query) => query.includes('reduce'));
   });
   afterEach(() => {
     window.matchMedia = realMatch;

@@ -12,7 +12,7 @@
   width: max-content;
   max-width: calc(100vw - var(--space-8));
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: 1px solid var(--green-100);
+  border: var(--border-hairline) solid var(--green-100);
   border-radius: var(--radius-full);
   background: var(--surface-card);
   box-shadow: var(--shadow-float);
@@ -39,7 +39,7 @@
   gap: var(--space-1);
   min-height: var(--space-8);
   padding: 0 var(--space-3);
-  border: 1px solid var(--green-700);
+  border: var(--border-hairline) solid var(--green-700);
   border-radius: var(--radius-full);
   background: var(--green-50);
   cursor: pointer;
@@ -52,23 +52,15 @@
 .action:hover {
   background: var(--green-100);
 }
+/* IconButton, drawn at the design's 32px on phones too (the 44px tap area is
+   the ::before below); its glyph stays ink-500 on hover, as drawn. */
 .dismiss {
   position: relative;
   width: var(--space-8);
   height: var(--space-8);
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-full);
-  background: transparent;
-  cursor: pointer;
-  color: var(--ink-500);
 }
 .dismiss:hover {
-  background: var(--ink-100);
+  color: var(--ink-500);
 }
 /* 44px tap targets over the 32px visuals (our rule; the design draws 32px). */
 .action::before {
@@ -139,7 +131,7 @@
   gap: var(--space-1);
   min-height: var(--space-11);
   margin-top: var(--space-1);
-  border: 1px solid var(--green-700);
+  border: var(--border-hairline) solid var(--green-700);
   border-radius: var(--radius-lg);
   background: var(--green-50);
   cursor: pointer;
@@ -186,7 +178,6 @@
   line-height: 1;
 }
 .action:focus-visible,
-.dismiss:focus-visible,
 .mini:focus-visible,
 .sheetAction:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);

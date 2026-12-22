@@ -4,13 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref 
 import { Button } from '@/components/atoms/Button/Button';
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { FactTile } from '@/components/molecules/FactTile/FactTile';
 import { IconListItem } from '@/components/molecules/IconListItem/IconListItem';
 import { SocialLink } from '@/components/molecules/SocialLink/SocialLink';
 import { cx } from '@/lib/utils/cx';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { MentorProfile, ProfileItem } from '@/types/mentor';
 import { movedBetween } from '@/lib/utils/format';
 import styles from './ProfileOverview.module.css';
@@ -93,7 +94,7 @@ export function ProfileOverview({
   }[];
   // "…to the United States": the same rule as the first-mentees card (copy
   // fix made here, design-divergence.md).
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
   const move = movedBetween(p.originCountry, p.studyCountry);
   const moved = move
     ? `Has made the move from ${move.from} to ${move.to}, a path many mentees are planning.`
@@ -348,9 +349,9 @@ function InviteCard({
 }) {
   return (
     <div className={styles.bgEmpty}>
-      <span className={styles.bgEmptyIcon}>
+      <IconTile shape="full" ground="card">
         <Icon name={icon} size={20} />
-      </span>
+      </IconTile>
       <div className={styles.bgEmptyText}>
         <span className={styles.bgEmptyTitle}>{title}</span>
         <span className={styles.bgEmptyBody}>{body}</span>

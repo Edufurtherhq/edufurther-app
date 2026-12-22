@@ -1,31 +1,24 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionError, useBookingAction } from './bookingActions';
 import { apiError, normaliseError } from './errors';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const post = vi.fn();
 vi.mock('./http', () => ({ api: { POST: (...a: unknown[]) => post(...a) } }));
 
 beforeEach(() => {
   post.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-});
-
-const ok = () => ({ error: undefined, response: { ok: true, status: 200 } as Response });
-const fail = (status: number, body: unknown = {}) => ({
-  error: body,
-  response: { ok: false, status, headers: new Headers() } as unknown as Response,
+  client = testQueryClient();
 });
 
 // One client per test, made in beforeEach — building it inside `wrapper`
 // makes a fresh one on every render, which remounts the hook and fires the
 // mutation again.
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 const run = async (action: 'accept' | 'decline' | 'withdraw' | 'cancel', input = {}) => {
   const { result } = renderHook(() => useBookingAction(action), { wrapper });

@@ -1,16 +1,14 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { formatNextAvailable } from '@/lib/utils/format';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { MentorProof } from '@/components/molecules/MentorProof/MentorProof';
 import { PhotoFrame } from '@/components/molecules/PhotoFrame/PhotoFrame';
 import type { Mentor, MentorLabel } from '@/types/mentor';
 import { cx } from '@/lib/utils/cx';
 import { MoreTopics } from './MoreTopics';
+import { MentorBookAction, MentorOffer } from './MentorOffer';
 import { LABEL_TEXT } from '@/lib/api/data/labels';
-import { NOT_TAKING_TITLE } from '@/lib/copy/profile';
 import styles from './MentorCard.module.css';
 
 type MentorCardProps = {
@@ -63,11 +61,7 @@ const MATCH_SHOWN = 2;
  * MentorCard, `photo` variant (the chosen default) or `compact`. Name and photo
  * link to the profile; the photo link is out of the tab order to avoid a
  * duplicate stop (compact's round photo is not a link, as drawn).
- * Bottom block per MentorCard.dc.html: the offer line ("Free mentorship available"
- * while every session is free; paid "from $X" waits for prices), then either
- * "Next available: …", "No open times at the moment" (only when known to be none), or
- * nothing while it is unknown/refreshing. Without a time, Book reads "See availability".
- * A mentor not taking bookings reads "Not taking bookings" and offers "View profile".
+ * Bottom block and action: MentorOffer and MentorBookAction, shared with FeaturedMentor.
  * Prefetch is off on profile links: Mentor Profile is not built yet (AppShell PREFETCH note).
  */
 export function MentorCard({
@@ -198,68 +192,18 @@ export function MentorCard({
       )}
 
       {/* MentorCard.dc.html bottom block: offer line, then availability. */}
-      <div className={styles.meta}>
-        {m.offer === 'free' && (
-          <p className={styles.offer}>
-            <span className={styles.offerDot} aria-hidden />
-            Free mentorship available
-          </p>
-        )}
-        {m.takingBookings === false ? (
-          // MentorCard.dc.html `notTakingLine` (design, 2026-09-29).
-          <p className={cx(styles.next, styles.notTaking)}>
-            <Icon name="event_busy" size={14} />
-            {NOT_TAKING_TITLE}
-          </p>
-        ) : m.nextAvailableAt ? (
-          <p className={styles.next}>
-            <Icon name="bolt" size={14} />
-            Next available:{' '}
-            <strong className={styles.nextTime}>
-              {formatNextAvailable(m.nextAvailableAt, timeZone)}
-            </strong>
-          </p>
-        ) : m.nextAvailableState === 'none' ? (
-          <p className={styles.next}>
-            <Icon name="event_busy" size={14} />
-            No open times at the moment
-          </p>
-        ) : null}
-      </div>
+      <MentorOffer mentor={m} timeZone={timeZone} className={styles.meta} />
 
-      {/* Nobody can book them: the profile, never a Book that opens nothing. */}
-      {!canBook || isSelf || m.takingBookings === false ? (
-        <ButtonLink
-          href={m.profileHref}
-          prefetch={false}
-          fullWidth
-          size="medium"
-          variant="secondary-outlined"
-          className={styles.book}
-          // aria-label, not an sr-only span: Chrome reads that span as a block ("View profile : name").
-          aria-label={`View profile: ${m.name}`}
-        >
-          View profile
-        </ButtonLink>
-      ) : (
-        <Button
-          fullWidth
-          size="medium"
-          // Repeated on every card, so outlined (CTA hierarchy).
-          variant="secondary-outlined"
-          className={styles.book}
-          disabled={offline || !!bookBlocked}
-          onClick={() => onBook(m)}
-        >
-          {offline
-            ? 'Booking needs a connection'
-            : bookBlocked
-              ? bookBlocked
-              : m.nextAvailableAt
-                ? `Book session with ${m.firstName}`
-                : 'See availability'}
-        </Button>
-      )}
+      <MentorBookAction
+        mentor={m}
+        onBook={onBook}
+        offline={offline}
+        bookBlocked={bookBlocked}
+        canBook={canBook}
+        isSelf={isSelf}
+        fullWidth
+        className={styles.book}
+      />
     </article>
   );
 }

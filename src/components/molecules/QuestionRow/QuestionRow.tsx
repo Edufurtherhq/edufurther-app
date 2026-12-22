@@ -1,6 +1,7 @@
 import type { DragEvent, ReactNode } from 'react';
 import { cx } from '@/lib/utils/cx';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import styles from './QuestionRow.module.css';
@@ -79,9 +80,9 @@ export function QuestionRow({
       <span className={styles.num} aria-hidden>
         {num}
       </span>
-      <span className={styles.tile}>
+      <IconTile size={32} shape="md" tone="neutral">
         <Icon name={icon} size={18} />
-      </span>
+      </IconTile>
       <div className={styles.body}>
         <span className={styles.text}>
           <span className="sr-only">Question {num}: </span>

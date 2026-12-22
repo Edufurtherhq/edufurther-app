@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import { meEntry, seedMe, userRead } from './_test/meEntry';
@@ -12,6 +10,8 @@ import {
   useMenteeProfile,
   useSaveMenteeProfile,
 } from './settings';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { fail } from '@/test-utils/client';
 
 // The one /me is keyed by the session's user id (me.ts).
 vi.mock('./session', () => ({
@@ -38,7 +38,6 @@ const values = {
   bioDrafted: false,
 };
 const ok = { response: { ok: true, status: 204 } };
-const fail = (status: number) => ({ response: { ok: false, status }, error: {} });
 
 beforeEach(() => {
   PUT.mockReset();
@@ -132,7 +131,7 @@ describe('toMenteeProfile', () => {
 
 describe('useMenteeProfile', () => {
   it('a catalog failure doesn’t hide a profile that loaded: the country is just empty', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+    const qc = testQueryClient({ queries: { retryDelay: 0 } });
     GET.mockImplementation(async (path: string) =>
       path === '/api/v1/me'
         ? {
@@ -149,16 +148,14 @@ describe('useMenteeProfile', () => {
           }
         : { response: { ok: false, status: 503 } },
     );
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useMenteeProfile('u1'), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.profile).toMatchObject({ name: 'Amaka Obi', originId: '' });
   });
 
   it('the catalog maps the saved country to its id; until it answers, the profile is loading', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+    const qc = testQueryClient({ queries: { retryDelay: 0 } });
     let answerCatalog: (v: unknown) => void = () => {};
     GET.mockImplementation((path: string) =>
       path === '/api/v1/me'
@@ -173,9 +170,7 @@ describe('useMenteeProfile', () => {
           })
         : new Promise((r) => (answerCatalog = r)),
     );
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useMenteeProfile('u1'), { wrapper });
     await waitFor(() => expect(GET).toHaveBeenCalledTimes(2));
     expect(result.current.status).toBe('loading');
@@ -188,11 +183,9 @@ describe('useMenteeProfile', () => {
   });
 
   it('a failed /me is an error, never an empty profile', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+    const qc = testQueryClient({ queries: { retryDelay: 0 } });
     GET.mockResolvedValue({ response: { ok: false, status: 500 }, error: {} });
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const { result } = renderHook(() => useMenteeProfile('u1'), { wrapper });
     expect(result.current.status).toBe('loading');
     await waitFor(() => expect(result.current.status).toBe('error'));
@@ -236,9 +229,7 @@ describe('useSaveMenteeProfile', () => {
   // The /me the save starts from; its refetch after the save fails, so what
   // the readers show is what the save itself wrote over the one /me.
   function setup() {
-    const qc = new QueryClient({
-      defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
-    });
+    const qc = testQueryClient({ queries: { retryDelay: 0 } });
     seedMe(
       qc,
       'auth-1',
@@ -249,9 +240,7 @@ describe('useSaveMenteeProfile', () => {
       }),
     );
     GET.mockResolvedValue({ response: { ok: false, status: 500 }, error: {} });
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     const hook = renderHook(
       () => ({ save: useSaveMenteeProfile('u1'), read: useMenteeProfile('u1') }),
       { wrapper },

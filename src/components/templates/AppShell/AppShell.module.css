@@ -271,6 +271,10 @@
 .sheet {
   display: none;
 }
+/* The shared grab handle; its colour and spacing are set in the phone block. */
+.handle {
+  composes: handle from '../../../styles/shared/sheet.module.css';
+}
 
 @media (max-width: 767px) {
   .header {
@@ -412,11 +416,7 @@
     animation: rise var(--duration-slow) var(--ease-standard);
   }
   .handle {
-    align-self: center;
-    width: 36px;
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--border-subtle);
+    --sheet-handle: var(--border-subtle);
     margin-bottom: var(--space-2);
   }
   .sheetList {
@@ -493,17 +493,6 @@
     min-height: var(--space-14);
     padding-top: var(--space-2);
     padding-bottom: var(--space-2);
-  }
-  .sheetInstallIcon {
-    flex: none;
-    width: var(--space-8);
-    height: var(--space-8);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-lg);
-    background: var(--blue-50);
-    color: var(--blue-700);
   }
   .sheetInstallText {
     display: flex;

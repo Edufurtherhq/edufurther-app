@@ -3,6 +3,7 @@
 import { Button } from '@/components/atoms/Button/Button';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { AnswerItem } from '@/components/molecules/AnswerItem/AnswerItem';
@@ -72,9 +73,9 @@ export function PrepAnswers({
 export function PrepGuide({ guide }: { guide: GuideTip[] }) {
   return guide.map((g) => (
     <div key={g.title} className={styles.tip}>
-      <span className={styles.disc} aria-hidden>
+      <IconTile size={32} shape="full">
         <Icon name={g.icon} size={18} />
-      </span>
+      </IconTile>
       <span className={styles.tipText}>
         <span className={styles.tipTitle}>{g.title}</span>
         <span className={styles.tipBody}>{g.body}</span>
@@ -188,9 +189,10 @@ export function SessionPrepButtons({
           className={styles.button}
           onClick={() => onOpen(r.key)}
         >
-          <span className={styles.disc} aria-hidden>
+          {/* The phone buttons' discs are quiet; the guide's stay blue. */}
+          <IconTile size={32} shape="full" tone="muted">
             <Icon name={r.icon} size={18} />
-          </span>
+          </IconTile>
           <span className={styles.buttonTitle}>{r.title}</span>
         </button>
       ))}

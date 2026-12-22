@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { fullProfile } from '@/components/organisms/ProfileHeader/profile.fixture';
 import type { MentorProfile } from '@/types/mentor';
@@ -7,6 +5,7 @@ import { photoErrorCopy, photoRemoveErrorCopy, useAvatarUpload } from './avatar'
 import { keys } from './keys';
 import type { MeRead, UserRead } from './me';
 import { cachedViewer, meEntry, seedMe } from './_test/meEntry';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const POST = vi.fn();
 const DELETE = vi.fn();
@@ -25,14 +24,10 @@ const file = (type: string, size: number) => new File([new Uint8Array(size)], 'm
 const key = keys.mentors.profile('gbenga', 'm1');
 
 function setup() {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const qc = testQueryClient();
   qc.setQueryData<MentorProfile>(key, fullProfile);
   const spy = vi.spyOn(qc, 'invalidateQueries');
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(qc);
   return { qc, spy, ...renderHook(() => useAvatarUpload('gbenga', 'm1'), { wrapper }) };
 }
 

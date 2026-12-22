@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { BRAND_WHITE } from '@/styles/brand';
+import { tokenHex } from '@/lib/utils/imageColors';
 
 /**
  * The app icon (owner, 2026-11-07): the brand's swoosh "e" in brand blue,
@@ -45,7 +45,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ size: s
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: BRAND_WHITE,
+        background: tokenHex('white'),
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain <img> only */}

@@ -1,12 +1,12 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { MenteeProfile } from '@/lib/api/data/settings';
 import { SECURITY_COPY, SETTINGS_COPY } from '@/lib/copy/settings';
 import { CONSENT_COPY } from '@/lib/copy/consent';
 import { CONSENT_COOKIE, CONSENT_VERSION } from '@/lib/analytics/consent';
 import { resetConsentStoreForTests } from '@/lib/analytics/consentStore';
 import { SecurityPanel } from './SecurityPanel';
+import { renderWithClient } from '@/test-utils/query';
 
 const order: string[] = [];
 let read: {
@@ -66,12 +66,7 @@ const profile: MenteeProfile = {
 };
 
 function setup(role?: 'mentee' | 'mentor') {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={qc}>
-      <SecurityPanel userId="u1" role={role} />
-    </QueryClientProvider>,
-  );
+  return renderWithClient(<SecurityPanel userId="u1" role={role} />);
 }
 
 async function typeAndDelete() {
@@ -97,13 +92,8 @@ describe('SecurityPanel', () => {
 
   it('a failed /me: Try again shows busy while the retry is out, and keeps focus', async () => {
     read = { profile: null, status: 'error' };
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const tree = () => (
-      <QueryClientProvider client={qc}>
-        <SecurityPanel userId="u1" />
-      </QueryClientProvider>
-    );
-    const { rerender } = render(tree());
+    const tree = () => <SecurityPanel userId="u1" />;
+    const { rerender } = renderWithClient(tree());
     const retry = screen.getByRole('button', { name: 'Try again' });
     await userEvent.click(retry);
     read = { ...read, retrying: true };

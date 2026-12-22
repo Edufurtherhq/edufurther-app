@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import type { MentorProfileValues } from '@/types/mentorSettings';
@@ -10,6 +8,8 @@ import {
   useSaveGuideCountries,
   useSaveMentorProfile,
 } from './mentorSettings';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { fail } from '@/test-utils/client';
 
 const GET = vi.fn();
 const PATCH = vi.fn();
@@ -40,14 +40,8 @@ vi.mock('./profile', async (orig) => ({
   }),
 }));
 
-const wrap = () => {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-  };
-};
+const wrap = () => queryWrapper();
 const ok = { response: { ok: true, status: 200 } };
-const fail = (status: number) => ({ response: { ok: false, status }, error: {} });
 
 const before: MentorProfileValues = {
   name: 'Ada Obi',

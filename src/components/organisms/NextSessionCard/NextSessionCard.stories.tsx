@@ -4,9 +4,7 @@ import { BookingList } from '../BookingList/BookingList';
 import { BookingRow } from '../BookingRow/BookingRow';
 import { sampleBooking } from '../BookingRow/BookingRow.stories';
 import { NextSessionCard } from './NextSessionCard';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
+import { NOW, at } from '@/lib/utils/bookingTestFixtures';
 
 /** Bookings.dc.html hero (`heroTone=blue`): the next session, above the list. */
 const meta: Meta<typeof NextSessionCard> = {

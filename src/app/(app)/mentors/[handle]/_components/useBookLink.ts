@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { VIA_PARAM } from '@/lib/utils/mentorPath';
 import type { MentorProfile } from '@/types/mentor';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 
 type Options = {
   profile: MentorProfile | null;
@@ -63,14 +63,9 @@ export function useBookLink({ profile, gone, ready, allowed, open, onDropped }: 
     const offered = !!profile?.sessionTypes.some((t) => t.id === asked);
     if (!gone && allowed && offered) open(asked, at);
     else if (!gone) onDropped?.(allowed ? 'type' : 'blocked');
-    const next = new URLSearchParams(params.toString());
-    next.delete('book');
-    next.delete('at');
     // useProfileViewed counts `via` on this same load (from its own render's
     // params) and takes it out of the address bar; this replace, built from
     // params read before that, must not put it back.
-    next.delete(VIA_PARAM);
-    const qs = next.toString();
-    replaceQuery(qs ? `${pathname}?${qs}` : pathname);
+    patchQuery(pathname, params, { book: null, at: null, [VIA_PARAM]: null });
   }, [asked, at, gone, ready, profile, allowed, open, onDropped, params, pathname]);
 }

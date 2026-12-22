@@ -8,7 +8,7 @@ import styles from './BookingFlow.module.css';
 
 type Props = {
   mentor: Mentor;
-  mentorMeta: string;
+  mentorMeta: ReactNode;
   profileLink: ReactNode;
   session: SessionType | null;
   /** Several offerings: the select (typeSelect); one: its name. */

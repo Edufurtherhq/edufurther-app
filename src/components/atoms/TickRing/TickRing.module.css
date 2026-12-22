@@ -1,0 +1,24 @@
+/* InviteModal.dc.html steps: a 24px ring with a 1.5px edge. Done: solid green. */
+.ring {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--ink-300);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+}
+/* Credits Ladder Direction.dc.html: 20px with a 2px edge. */
+.sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+.done {
+  border: none;
+  background: var(--green-600);
+}

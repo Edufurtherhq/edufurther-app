@@ -58,7 +58,7 @@ export function TourWelcome({
             key={r.title}
             as="li"
             variant="feature"
-            tone="blue"
+            tone="guide"
             icon={r.icon}
             title={r.title}
             meta={r.meta}

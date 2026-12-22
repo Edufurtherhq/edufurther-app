@@ -7,6 +7,8 @@ import type {
   AnalyticsTab,
   CreditSource,
   FunnelName,
+  SignupChannel,
+  SignupSource,
   StageKey,
 } from '@/lib/api/data/adminAnalytics';
 import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendingAnalytics';
@@ -417,12 +419,14 @@ export const GROWTH = {
   completedSession: 'Completed a session',
   splitNote: 'Source and channel are written once at sign-up. Migrated users are left out.',
   splitEmpty: 'Source and channel aren’t recorded yet. They start with the new sign-up tracking.',
+  // Every value the backend sends: a new one fails tsc instead of showing its key.
   sources: {
     invite: 'Invite',
     direct: 'Direct',
     campaign: 'Campaign',
     referral_site: 'Referral site',
-  } as Record<string, string>,
+    migrated: 'Migrated',
+  } satisfies Record<SignupSource, string>,
   channels: {
     linkedin: 'LinkedIn',
     whatsapp: 'WhatsApp',
@@ -430,7 +434,7 @@ export const GROWTH = {
     google: 'Google',
     newsletter: 'Newsletter',
     other: 'Other',
-  } as Record<string, string>,
+  } satisfies Record<SignupChannel, string>,
   invitesHeading: 'Members from invites',
   invites: {
     invited: 'Invited',

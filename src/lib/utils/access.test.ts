@@ -1,19 +1,14 @@
 import type { Viewer } from '@/types/mentor';
+import { member as baseMember } from '@/test-utils/roles';
 
 type Member = Extract<Viewer, { kind: 'member' }>;
 
-const member = (over: Partial<Member> = {}): Member => ({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Ada',
-  initials: 'A',
-  isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
-  completedSessions: 0,
-  credits: null,
-  ...over,
-});
+const member = (over: Partial<Member> = {}): Member =>
+  baseMember({
+    id: 'u1',
+    isMentee: true,
+    ...over,
+  });
 const mentor = (over: Partial<Member> = {}) =>
   member({ isMentee: false, isMentor: true, isApprovedMentor: true, ...over });
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { cx } from '@/lib/utils/cx';
+import { radioKeyTarget } from '@/lib/utils/focus';
+import { useDismiss } from '@/lib/utils/useDismiss';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { SESSION_ICONS, type SessionIcon } from '@/types/sessionType';
 import styles from './IconPicker.module.css';
@@ -46,39 +48,20 @@ export function IconPicker({ value, auto, onChange }: IconPickerProps) {
   };
 
   useEffect(() => {
-    if (!open) return;
-    radios.current[Math.max(0, current)]?.focus();
-    const onDown = (e: MouseEvent) => {
-      if (!panel.current?.contains(e.target as Node) && !tile.current?.contains(e.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
+    if (open) radios.current[Math.max(0, current)]?.focus();
     // Focus the checked option only when the panel opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+  // A press outside closes it where it is; Escape closes it back to the tile.
+  const onEscape = useDismiss(open, [panel, tile], (why) => close(why === 'escape'));
 
   const pick = (v: SessionIcon | null) => {
     onChange(v);
     close();
   };
   const onKey = (e: KeyboardEvent, i: number) => {
-    const n = options.length;
-    const to =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? (i + 1) % n
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? (i - 1 + n) % n
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? n - 1
-              : null;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      close();
-      return;
-    }
+    if (onEscape(e)) return;
+    const to = radioKeyTarget(e.key, i, options.length);
     if (to === null) return;
     e.preventDefault();
     radios.current[to]?.focus();

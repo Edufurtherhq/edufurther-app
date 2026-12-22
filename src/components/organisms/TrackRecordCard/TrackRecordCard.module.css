@@ -35,16 +35,10 @@
   line-height: 1;
   font-weight: var(--weight-semibold);
 }
+/* StarRow, packed tighter on the 10px tile. */
 .stars {
-  display: flex;
   gap: 1px;
   margin-top: 4px;
-}
-.starOn {
-  color: var(--rating-star);
-}
-.starOff {
-  color: var(--border-subtle);
 }
 .bandText {
   display: flex;

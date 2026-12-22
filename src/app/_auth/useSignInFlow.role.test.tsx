@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { QueryClient } from '@tanstack/react-query';
+import { testQueryClient } from '@/test-utils/query';
 
 // The role is set at sign-up only (owner, 2026-10-20). Both flags are read
 // when the config loads: on, before the flow imports it.
@@ -7,7 +7,7 @@ vi.stubEnv('NEXT_PUBLIC_ONBOARDING_ENABLED', 'true');
 vi.stubEnv('NEXT_PUBLIC_MENTOR_ONBOARDING_ENABLED', 'true');
 
 const replace = vi.fn();
-const qc = new QueryClient();
+const qc = testQueryClient();
 vi.mock('@tanstack/react-query', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-query')>()),
   useQueryClient: () => qc,

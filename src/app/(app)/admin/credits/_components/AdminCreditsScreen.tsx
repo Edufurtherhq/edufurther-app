@@ -24,7 +24,7 @@ import {
   PANEL_COPY,
   type CreditLogType,
 } from '@/lib/copy/adminCredits';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { AddCreditsConfirm } from './AddCreditsConfirm';
 import { CreditLog } from './CreditLog';
 import { CreditRules } from './CreditRules';
@@ -43,7 +43,7 @@ export function AdminCreditsScreen() {
   const viewer = useViewer();
   const adminId = viewer.kind === 'member' && viewer.isAdmin ? viewer.id : null;
   const timeZone = viewer.kind === 'member' ? viewer.timeZone : undefined;
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
 
   const [tab, setTab] = useState<Tab>('add');
   const [q, setQ] = useState('');

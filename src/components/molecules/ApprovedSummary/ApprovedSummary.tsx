@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
 import { GoogleMark } from '@/components/atoms/GoogleMark/GoogleMark';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import styles from './ApprovedSummary.module.css';
 
@@ -56,9 +57,9 @@ export function ApprovedSummary({ rows, calendar }: ApprovedSummaryProps) {
       <ul className={styles.rows}>
         {rows.map((r) => (
           <li key={r.title} className={styles.row}>
-            <span className={styles.tile}>
+            <IconTile tone="guide">
               <Icon name={r.icon} size={20} />
-            </span>
+            </IconTile>
             <span className={styles.text}>
               <span className={styles.title}>{r.title}</span>
               <span className={styles.body}>{r.body}</span>
@@ -72,9 +73,9 @@ export function ApprovedSummary({ rows, calendar }: ApprovedSummaryProps) {
         ))}
       </ul>
       <div className={styles.calendar}>
-        <span className={styles.markTile}>
+        <IconTile ground="none" ring>
           <GoogleMark className={styles.mark} />
-        </span>
+        </IconTile>
         <span className={`${styles.text} ${styles.calendarText}`}>
           <span ref={title} tabIndex={-1} className={`${styles.title} ${styles.rowTitle}`}>
             {calendar.title}

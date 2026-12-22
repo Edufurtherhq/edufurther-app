@@ -6,7 +6,7 @@
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-4);
-  border: 1px solid var(--border-subtle);
+  border: var(--border-hairline) solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }

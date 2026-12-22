@@ -9,7 +9,7 @@ import { installPlatform, openInstallNudge } from '@/lib/pwa/installPrompt';
 import { useMarkSeen, useSeenHere } from '@/lib/api/data/seenItems';
 import type { TourLabels, TourReleaseId, TourRole, TourRoleContent } from '@/lib/copy/whatsNew';
 import { inSetup, type Access } from '@/lib/utils/access';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { dropParams } from '@/lib/utils/queryParams';
 import {
   activeReleases,
   inReplayWindow,
@@ -56,10 +56,7 @@ function useReplayAsked(): [boolean, (on: boolean) => void] {
     if (asked) setReplay(true);
   }
   useEffect(() => {
-    if (!asked) return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete(REPLAY_PARAM);
-    replaceQuery(url.pathname + url.search + url.hash);
+    if (asked) dropParams(REPLAY_PARAM);
   }, [asked]);
   return [replay, setReplay];
 }

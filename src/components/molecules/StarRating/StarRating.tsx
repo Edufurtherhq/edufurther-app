@@ -5,6 +5,7 @@ import { Star } from '@/components/atoms/Star/Star';
 import { cx } from '@/lib/utils/cx';
 import styles from './StarRating.module.css';
 import { plural } from '@/lib/copy/common';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 /** ReviewModal.dc.html `WORDS`. */
 const WORDS = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'] as const;
@@ -35,13 +36,12 @@ export function StarRating({ value, onChange, label, labelledBy }: StarRatingPro
     onChange(n);
     refs.current[n - 1]?.focus();
   };
+  // Up reads as more, as on a slider.
   const onKey = (e: KeyboardEvent, n: number) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') move(n + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') move(n - 1);
-    else if (e.key === 'Home') move(1);
-    else if (e.key === 'End') move(5);
-    else return;
+    const to = radioKeyTarget(e.key, n - 1, 5, { upIsNext: true });
+    if (to === null) return;
     e.preventDefault();
+    move(to + 1);
   };
 
   return (

@@ -9,17 +9,25 @@ import { COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL, authConfigured } from 
  * the request and writes the response.
  */
 
-/** Magic-link landing: swap the one-time `code` for a session cookie. */
-export async function exchangeCodeForSession(code: string): Promise<boolean> {
-  if (!authConfigured) return false;
+/**
+ * A client on a route handler's cookie jar: it reads the session there and
+ * saves a refreshed one back.
+ */
+async function routeClient() {
   const jar = await cookies();
-  const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookieOptions: COOKIE_OPTIONS,
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (list) => list.forEach(({ name, value, options }) => jar.set(name, value, options)),
     },
   });
+}
+
+/** Magic-link landing: swap the one-time `code` for a session cookie. */
+export async function exchangeCodeForSession(code: string): Promise<boolean> {
+  if (!authConfigured) return false;
+  const sb = await routeClient();
   const { error } = await sb.auth.exchangeCodeForSession(code);
   return !error;
 }
@@ -31,14 +39,7 @@ export async function exchangeCodeForSession(code: string): Promise<boolean> {
  */
 export async function verifiedUserId(): Promise<string | null> {
   if (!authConfigured) return null;
-  const jar = await cookies();
-  const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    cookieOptions: COOKIE_OPTIONS,
-    cookies: {
-      getAll: () => jar.getAll(),
-      setAll: (list) => list.forEach(({ name, value, options }) => jar.set(name, value, options)),
-    },
-  });
+  const sb = await routeClient();
   const { data, error } = await sb.auth.getClaims();
   const sub = data?.claims?.sub;
   return !error && typeof sub === 'string' && sub !== '' ? sub : null;
@@ -54,14 +55,7 @@ export type VerifiedMember = { id: string; email: string; accessToken: string | 
  */
 export async function verifiedMember(): Promise<VerifiedMember | null> {
   if (!authConfigured) return null;
-  const jar = await cookies();
-  const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    cookieOptions: COOKIE_OPTIONS,
-    cookies: {
-      getAll: () => jar.getAll(),
-      setAll: (list) => list.forEach(({ name, value, options }) => jar.set(name, value, options)),
-    },
-  });
+  const sb = await routeClient();
   const { data, error } = await sb.auth.getClaims();
   const sub = data?.claims?.sub;
   const email = data?.claims?.email;

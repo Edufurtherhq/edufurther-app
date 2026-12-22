@@ -2,28 +2,14 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import type { AppError, Mentor, Remote, SessionType } from '@/types/mentor';
 import { BookingFlow, type BookingFlowProps, type GuestSignIn } from './BookingFlow';
+import { sampleMentor } from '@/lib/utils/mentorTestFixtures';
 
-const mentor: Mentor = {
-  id: 'm1',
+const mentor: Mentor = sampleMentor({
   profileHref: '/mentors/olajuwon',
-  name: 'Olajuwon Samuel',
-  firstName: 'Olajuwon',
-  initials: 'OS',
-  photoUrl: null,
-  photoFocus: null,
-  cover: 'sky',
-  degreeLine: 'MSc, Computer Science',
-  institution: 'University of London',
-  completedSessions: 23,
-  reviewCount: 11,
-  rating: 4.9,
-  label: 'top-rated',
-  offer: 'free',
   nextAvailableAt: null,
   nextAvailableState: 'none',
-  takingBookings: true,
   topics: [],
-};
+});
 const sessionTypes: SessionType[] = [
   {
     id: 'st1',

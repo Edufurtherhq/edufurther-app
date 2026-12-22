@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 
 export type ProfileTab = 'overview' | 'sessions' | 'reviews';
 
@@ -19,13 +19,8 @@ export function useProfileTab(hasSessions: boolean, hasReviews: boolean) {
       : asked === 'reviews' && hasReviews
         ? 'reviews'
         : 'overview';
-  const setTab = (t: string) => {
-    // Change only `tab`: a shared link's other parameters (utm_*) stay.
-    const next = new URLSearchParams(params.toString());
-    if (t === 'sessions' || t === 'reviews') next.set('tab', t);
-    else next.delete('tab');
-    const qs = next.toString();
-    replaceQuery(qs ? `${pathname}?${qs}` : pathname);
-  };
+  // Change only `tab`: a shared link's other parameters (utm_*) stay.
+  const setTab = (t: string) =>
+    patchQuery(pathname, params, { tab: t === 'sessions' || t === 'reviews' ? t : null });
   return { tab, setTab };
 }

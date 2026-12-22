@@ -34,8 +34,9 @@
  *   }
  */
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, resolve, sep, posix } from 'node:path';
+import { listFiles, packageConfig } from './lib/files.mjs';
 
 // ---------------------------------------------------------------- config ----
 
@@ -100,14 +101,11 @@ const PAGE_DIRS = ['app', 'pages', 'routes', 'views', 'screens'];
 const PAGE_LEVEL = 5;
 
 function loadConfig() {
-  const pkgPath = join(CWD, 'package.json');
   let user = {};
-  if (existsSync(pkgPath)) {
-    try {
-      user = JSON.parse(readFileSync(pkgPath, 'utf8')).checkBoundaries ?? {};
-    } catch (err) {
-      fail(`package.json is not valid JSON: ${err.message}`);
-    }
+  try {
+    user = packageConfig('checkBoundaries', CWD);
+  } catch (err) {
+    fail(err.message);
   }
   if (user.root && user.roots) {
     fail('config: set either "root" or "roots", not both.');
@@ -141,23 +139,12 @@ function fail(msg) {
 
 // ------------------------------------------------------------------ walk ----
 
-function walk(dir, out = []) {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(entry.name) || entry.name.startsWith('.')) continue;
-      walk(full, out);
-    } else if (entry.isFile()) {
-      if (EXTENSIONS.some((ext) => entry.name.endsWith(ext))) out.push(full);
-    }
-  }
-  return out;
+function walk(dir) {
+  return listFiles(dir, {
+    tolerant: true,
+    skipDir: (name) => SKIP_DIRS.has(name) || name.startsWith('.'),
+    keep: (_, name) => EXTENSIONS.some((ext) => name.endsWith(ext)),
+  });
 }
 
 /** Turn a glob-ish ignore pattern into a RegExp. Deliberately small. */

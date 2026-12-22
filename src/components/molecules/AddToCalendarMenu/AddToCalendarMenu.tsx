@@ -10,7 +10,7 @@ import {
   type CalendarEvent,
 } from '@/lib/utils/calendarLinks';
 import { cx } from '@/lib/utils/cx';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import styles from './AddToCalendarMenu.module.css';
 
 export const ADD_TO_CALENDAR = 'Add to calendar';
@@ -98,7 +98,7 @@ export function AddToCalendarMenu({
   /** Below 768px: open the choices in the page's sheet rather than a menu. */
   onOpenSheet?: () => void;
 }) {
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   const trigger = cx(styles.trigger, onTint && styles.onTint);
   if (phone && onOpenSheet) {
     return (

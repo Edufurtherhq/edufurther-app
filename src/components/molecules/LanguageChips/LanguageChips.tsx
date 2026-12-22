@@ -5,6 +5,7 @@ import { Button } from '@/components/atoms/Button/Button';
 import { Chip } from '@/components/atoms/Chip/Chip';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
+import { useKeptHighlight } from '@/components/atoms/Select/useKeptHighlight';
 import styles from './LanguageChips.module.css';
 
 export type LanguageOption = { id: string; label: string };
@@ -73,14 +74,9 @@ export function LanguageChips({
   const [adding, setAdding] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLElement>(null);
-  // The row the list last highlighted, for Add. Pressing Add closes the list
-  // first (its closing null arrives before Add's own events), so that null
-  // is not taken: typing, Escape and leaving the field for anything but Add
-  // forget the row instead. A click reads it as the press starts (Safari doesn't
-  // focus a clicked button); Enter or Space after Tab reads it as kept.
-  const highlight = useRef<string | null>(null);
-  const pressed = useRef<string | null>(null);
+  // The row the list last highlighted, for Add.
   const addRow = useRef<HTMLButtonElement>(null);
+  const kept = useKeptHighlight(addRow);
   const group = useRef<HTMLDivElement>(null);
   // The failure line, heard: put into the always-present region after it
   // mounts (a region that arrives with its text in it is often skipped).
@@ -109,7 +105,7 @@ export function LanguageChips({
   // or to the group when that pick filled it and the button is now disabled.
   const close = () => {
     setAdding(false);
-    highlight.current = null;
+    kept.forget();
     onQueryChange('');
     requestAnimationFrame(() => {
       const add = addButton.current;
@@ -192,8 +188,8 @@ export function LanguageChips({
         <span
           className={styles.adder}
           onKeyDown={onKey}
-          onKeyDownCapture={(e) => e.key === 'Escape' && (highlight.current = null)}
-          onBlurCapture={(e) => e.relatedTarget !== addRow.current && (highlight.current = null)}
+          onKeyDownCapture={(e) => e.key === 'Escape' && kept.forget()}
+          onBlurCapture={kept.onBlurCapture}
         >
           <Select
             ref={field}
@@ -206,13 +202,10 @@ export function LanguageChips({
             placeholder={copy.placeholder}
             query={query}
             onQueryChange={(q) => {
-              highlight.current = null;
+              kept.forget();
               onQueryChange(q);
             }}
-            onHighlight={(o, open) => {
-              // A null as the list closes is Add's own press: keep the row.
-              if (o || open) highlight.current = o?.value ?? null;
-            }}
+            onHighlight={kept.onHighlight}
             value=""
             options={matches.map((m) => ({ value: m.id, label: m.label }))}
             onChange={(e) => pick(matches.find((m) => m.id === e.target.value))}
@@ -224,10 +217,9 @@ export function LanguageChips({
             size="medium"
             disabled={!chosen}
             ref={addRow}
-            onPointerDown={() => (pressed.current = highlight.current)}
+            onPointerDown={kept.onAddPointerDown}
             onClick={(e) => {
-              const row = e.detail > 0 ? pressed.current : highlight.current;
-              pressed.current = null;
+              const row = kept.takeRow(e);
               pick(matches.find((m) => m.id === row) ?? chosen);
             }}
           >

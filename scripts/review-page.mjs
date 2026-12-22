@@ -45,8 +45,9 @@
  * degrades and says which part it skipped rather than failing silently.
  */
 
-import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { packageConfig } from './lib/files.mjs';
 
 const CWD = process.cwd();
 const argv = process.argv.slice(2);
@@ -92,13 +93,10 @@ const JSON_OUT = flags.has('--json');
 // ---------------------------------------------------------------- config ----
 
 let userCfg = {};
-const pkgPath = join(CWD, 'package.json');
-if (existsSync(pkgPath)) {
-  try {
-    userCfg = JSON.parse(readFileSync(pkgPath, 'utf8')).reviewPage ?? {};
-  } catch (err) {
-    die(`package.json is not valid JSON: ${err.message}`);
-  }
+try {
+  userCfg = packageConfig('reviewPage', CWD);
+} catch (err) {
+  die(err.message);
 }
 
 const cfg = {

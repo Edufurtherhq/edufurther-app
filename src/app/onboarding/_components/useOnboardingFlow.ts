@@ -11,6 +11,7 @@ import { useOnboarding, useSaveOnboarding, type OnboardingState } from '@/lib/ap
 import { patchViewer, useViewer } from '@/lib/api/data/viewer';
 import { HELP_LIMIT, type MissingKey } from '@/lib/copy/onboarding';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
+import { useStepHeadingFocus } from '@/lib/utils/focus';
 import { track } from '@/lib/analytics/track';
 import { noteInstallMoment } from '@/lib/pwa/installPrompt';
 import { useOnLeave } from '@/lib/analytics/useOnLeave';
@@ -152,16 +153,7 @@ export function useOnboardingFlow() {
   useLeaveGuard(dirty, 'your answers');
 
   // Focus moves to the step heading on every step change (PRD F1), never on the first render.
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const shown = useRef<Step | null>(null);
-  useEffect(() => {
-    if (!form) return;
-    if (shown.current !== null && shown.current !== form.step) {
-      window.scrollTo({ top: 0 });
-      headingRef.current?.focus({ preventScroll: true });
-    }
-    shown.current = form.step;
-  }, [form]);
+  const headingRef = useStepHeadingFocus(form?.step ?? null);
 
   const gaps: MissingKey[] = !form
     ? []

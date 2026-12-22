@@ -23,7 +23,9 @@
   color: var(--text-primary);
   white-space: nowrap;
 }
+/* Small 32px: the shared 44px tap area on phones (CTA hierarchy rule 5). */
 .cta {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -88,16 +90,6 @@
   .label {
     white-space: normal;
   }
-  /* Small 32px: an invisible 44px tap area on phones (CTA hierarchy rule 5). */
-  .cta::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, var(--touch-target-min));
-    height: var(--touch-target-min);
-    transform: translate(-50%, -50%);
-  }
   .minimise {
     min-height: var(--touch-target-min);
   }
@@ -138,6 +130,7 @@
 }
 /* Popover button: full width, radius-lg (Explore.dc.html), Small 32px (#41). */
 .popoverCta {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,16 +155,4 @@
 .popoverCta:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-@media (max-width: 767px) {
-  /* Small 32px: an invisible 44px tap area on phones (CTA hierarchy rule 5). */
-  .popoverCta::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, var(--touch-target-min));
-    height: var(--touch-target-min);
-    transform: translate(-50%, -50%);
-  }
 }

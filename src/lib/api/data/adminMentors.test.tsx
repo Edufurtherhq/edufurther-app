@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import {
   toAdminEducation,
@@ -17,6 +15,8 @@ import {
 } from './adminMentors';
 import { ApiError, apiError } from './errors';
 import type { components } from '@/lib/api/generated/schema';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok as okRes, fail as failRes } from '@/test-utils/client';
 
 type WireMentorRow = components['schemas']['AdminMentorRowRead'];
 type WireMentorDetail = components['schemas']['AdminMentorRead'];
@@ -29,13 +29,6 @@ vi.mock('./http', () => ({
     POST: (...args: unknown[]) => POST(...args),
   },
 }));
-
-const okRes = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) });
-const failRes = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
 
 const row: WireMentorRow = {
   user_id: 'm1',
@@ -103,17 +96,12 @@ const detail: WireMentorDetail = {
   declined: { at: '2026-10-21T10:00:00Z', reason: 'No school' },
 };
 
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper();
 
 function withClient() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const qc = testQueryClient();
   const spy = vi.spyOn(qc, 'invalidateQueries');
-  const w = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const w = queryWrapper(qc);
   return { w, spy };
 }
 

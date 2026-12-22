@@ -1,12 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sampleBookingFor } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, NOW, at } from '@/lib/utils/bookingTestFixtures';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
-
+import { stubMedia } from '@/test-utils/media';
 
 // The suggest step reads the mentor's real open slots; stubbed at the data
 // boundary like every other read in these tests.
@@ -28,12 +25,7 @@ beforeEach(() => {
     retry: vi.fn(),
   };
   // ModalShell checks the viewport for its sheet treatment.
-  vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: false,
-    media: q,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia(() => false);
 });
 
 const dialog = (props: Partial<Parameters<typeof ConfirmActionDialog>[0]> = {}) =>

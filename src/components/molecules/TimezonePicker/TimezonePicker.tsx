@@ -22,8 +22,9 @@ import {
   type ZoneRow,
 } from '@/lib/utils/timezones';
 import { cx } from '@/lib/utils/cx';
+import { useDismiss } from '@/lib/utils/useDismiss';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { loadZoneData, type ZoneData } from '@/lib/vendor/tz/zoneData';
 import styles from './TimezonePicker.module.css';
 import { pluralWord } from '@/lib/copy/common';
@@ -82,7 +83,7 @@ export function TimezonePicker({
   const wrapRef = useRef<HTMLSpanElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isPhone = useIsNarrow();
 
   const close = (restoreFocus = true) => {
     setOpen(false);
@@ -94,15 +95,12 @@ export function TimezonePicker({
     if (!open) return;
     let live = true;
     void getZoneData().then((d) => live && d && setData(d));
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) close(false);
-    };
-    document.addEventListener('mousedown', onDown);
     return () => {
       live = false;
-      document.removeEventListener('mousedown', onDown);
     };
   }, [open]);
+  // A press outside closes it where it is; Escape closes it back to Change.
+  const onEscape = useDismiss(open, [wrapRef], (why) => close(why === 'escape'));
 
   const current = canonicalZone(value, data);
   const device = canonicalZone(deviceZone, data);
@@ -139,16 +137,7 @@ export function TimezonePicker({
 
   const label = zoneLabel(current);
   return (
-    <span
-      ref={wrapRef}
-      className={cx(styles.wrap, onTint && styles.onTint)}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
-          e.stopPropagation();
-          close();
-        }
-      }}
-    >
+    <span ref={wrapRef} className={cx(styles.wrap, onTint && styles.onTint)} onKeyDown={onEscape}>
       <span>{prefix}</span>
       <span className={styles.zone}>{label}</span>
       <span aria-hidden>·</span>

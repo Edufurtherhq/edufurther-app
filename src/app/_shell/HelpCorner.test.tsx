@@ -1,22 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Viewer } from '@/types/mentor';
+import { member as baseMember } from '@/test-utils/roles';
 
 vi.mock('@/lib/analytics/track', () => ({ track: vi.fn() }));
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-const member = (over: Partial<Member> = {}): Member => ({
-  kind: 'member',
-  id: 'u1',
-  firstName: 'Ada',
-  initials: 'A',
-  isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
-  completedSessions: 0,
-  credits: null,
-  ...over,
-});
+const member = (over: Partial<Member> = {}): Member =>
+  baseMember({
+    id: 'u1',
+    isMentee: true,
+    ...over,
+  });
 
 const load = async () => {
   vi.stubEnv('NEXT_PUBLIC_MATCH_CALL_URL', 'https://cal.example/match');

@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { BRAND_SLOGAN } from '@/lib/copy/brand';
 import { tokenHex } from '@/lib/utils/imageColors';
-import { BRAND_WHITE } from '@/styles/brand';
 import { SLOGAN_TYPE, SPLASH_SIZES, splashKey, splashSloganShown } from '../sizes';
 
 /**
@@ -48,7 +47,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ size: s
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: BRAND_WHITE,
+        background: tokenHex('white'),
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain <img> only */}

@@ -1,0 +1,40 @@
+/* MentorCard.dc.html bottom block: flex column, gap --space-1, 12px. */
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-p-xs);
+}
+/* Offer line: 6px dot (green-600 = free) + text in the card's ink-900. */
+.offer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-primary);
+}
+.offerDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--green-600);
+}
+.next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-tertiary);
+}
+/* MentorCard.dc.html `notTakingLine`: a shade darker than the other lines. */
+.notTaking {
+  color: var(--ink-600);
+}
+/* Design uses a bare <strong>: browser default weight, bold (700). */
+.nextTime {
+  color: var(--green-700);
+  font-weight: var(--weight-bold);
+}
+/* Explore's featured card: the time in the card's ink. */
+.nextTimeInk {
+  color: var(--text-primary);
+}

@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, onlineManager, useQuery } from '@tanstack/react-query';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { fullProfile } from '@/components/organisms/ProfileHeader/profile.fixture';
 import { personCover } from '@/lib/utils/person';
@@ -14,6 +13,7 @@ import {
 import { keys } from './keys';
 import type { UserRead } from './me';
 import { cachedViewer, meEntry, seedMe } from './_test/meEntry';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const PATCH = vi.fn();
 const POST = vi.fn();
@@ -68,14 +68,10 @@ describe('bannerProblem / bannerErrorCopy', () => {
 });
 
 function setup() {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const qc = testQueryClient();
   const key = keys.mentors.profile('ada', 'm1');
   qc.setQueryData<MentorProfile>(key, fullProfile);
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(qc);
   const read = () => qc.getQueryData<MentorProfile>(key)!;
   return { qc, wrapper, read, key };
 }
@@ -193,13 +189,9 @@ describe('useCoverEdit', () => {
           }),
         ),
     );
-    const qc = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    });
+    const qc = testQueryClient();
     const key = keys.mentors.profile('ada', 'm1');
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    );
+    const wrapper = queryWrapper(qc);
     // A real query, so the refetch after a failure reads the server.
     const { result } = renderHook(
       () => {

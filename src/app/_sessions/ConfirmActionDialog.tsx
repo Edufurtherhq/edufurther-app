@@ -19,7 +19,7 @@ import {
   swapSentence,
 } from './SuggestTimeStep';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { ActionInput, BookingAction } from '@/lib/api/data/bookingActions';
 import { canCancel, canMoveSession, refundOnCancel, refundWindowFor } from '@/lib/utils/bookings';
 import { dayLabel, formatTime } from '@/lib/utils/format';
@@ -97,9 +97,6 @@ function refundDeadlineLabel(b: Booking, timeZone: string): string {
     new Date(new Date(b.startsAt).getTime() - refundWindowFor(b) * 3_600_000).toISOString();
   return `${dayLabel(at, timeZone)}, ${formatTime(at, timeZone)}`;
 }
-
-/** The design's phone frame: `CancelModal sheet contained`. */
-const PHONE = '(max-width: 767px)';
 
 /**
  * The design writes one placeholder, in the cancel voice. Said under "Decline
@@ -185,7 +182,8 @@ export function ConfirmActionDialog({
   const firstChipRef = useRef<HTMLButtonElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const fieldId = useId();
-  const isPhone = useMediaQuery(PHONE);
+  // The design's phone frame: `CancelModal sheet contained`.
+  const isPhone = useIsNarrow();
   // The mentee's move: on by default, as the design draws it.
   const [moveOn, setMoveOn] = useState(true);
   const [newTime, setNewTime] = useState<string | null>(null);

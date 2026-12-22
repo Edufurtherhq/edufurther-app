@@ -13,6 +13,7 @@ import { MessageTeamButton } from '@/components/molecules/MessageTeamButton/Mess
 import { SearchField } from '@/components/molecules/SearchField/SearchField';
 import { LoadError, StateCard } from '@/components/molecules/StateCard/StateCard';
 import { HELP_COPY as C, type HelpContact } from '@/lib/copy/help';
+import { prefersReducedMotion } from '@/lib/utils/reducedMotion';
 import styles from './HelpCentre.module.css';
 
 export type HelpTopic = { id: string; title: string; articles: HelpArticleLinkItem[] };
@@ -230,7 +231,7 @@ function hash(s: string) {
 function useRotating(items: readonly string[], paused: boolean) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || prefersReducedMotion()) return;
     const t = setInterval(() => setI((n) => n + 1), 3000);
     return () => clearInterval(t);
   }, [paused]);

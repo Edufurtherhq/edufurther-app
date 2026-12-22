@@ -1,6 +1,7 @@
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile, type IconTileTone } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Radio } from '@/components/atoms/Radio/Radio';
 import { cx } from '@/lib/utils/cx';
@@ -15,7 +16,7 @@ type VideoProviderCardProps = {
   onChange?: () => void;
   icon: IconName;
   /** The glyph's colour. Each provider has its own in the design. */
-  tone: 'blue' | 'green';
+  tone: Extract<IconTileTone, 'app-blue' | 'app-green'>;
   label: string;
   /** Who runs it, e.g. "Built in · powered by Daily". */
   by?: string;
@@ -61,9 +62,9 @@ export function VideoProviderCard({
       })}
     >
       <span className={styles.head}>
-        <span aria-hidden className={cx(styles.tile, styles[tone])}>
+        <IconTile size={48} tone={tone}>
           <Icon name={icon} size={26} />
-        </span>
+        </IconTile>
         <span className={styles.heading}>
           <span className={styles.label}>
             {label}

@@ -252,14 +252,6 @@
   align-items: center;
   gap: var(--space-1);
 }
-.starOn {
-  display: inline-flex;
-  color: var(--rating-star);
-}
-.starOff {
-  display: inline-flex;
-  color: var(--ink-200);
-}
 .ratingValue {
   font-size: var(--text-p-sm);
   font-weight: var(--weight-semibold);

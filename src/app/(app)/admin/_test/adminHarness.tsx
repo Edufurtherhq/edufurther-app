@@ -1,6 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
 import type { Viewer } from '@/types/mentor';
 
 /**
@@ -24,15 +21,8 @@ export const admin = (over: object = {}): Viewer =>
     ...over,
   }) as Viewer;
 
-/** What the client returns: `data` on success, the whole problem body as `error` on a failure. */
-export const res = (data: unknown, status = 200) => ({
-  data: status >= 400 ? undefined : data,
-  error: status >= 400 ? (data ?? {}) : undefined,
-  response: new Response(null, { status }),
-});
+/** What the client returns (`test-utils/client`): `data` on success, the whole problem body as `error` on a failure. */
+export { res } from '@/test-utils/client';
 
-export function renderScreen(ui: ReactNode) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  // The cache too, so a test can refetch as a window focus would.
-  return { ...render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>), qc };
-}
+/** The shared render (`test-utils/query`): the cache comes back too, so a test can refetch as a window focus would. */
+export { renderWithClient as renderScreen } from '@/test-utils/query';

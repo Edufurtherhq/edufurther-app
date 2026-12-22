@@ -10,6 +10,8 @@
  * Relative imports only: next.config.ts loads it outside the `@/` alias.
  */
 
+import { isHttpsOrLocal } from './secureUrl';
+
 function originOf(raw: string, name: string): string {
   let url: URL;
   try {
@@ -17,7 +19,7 @@ function originOf(raw: string, name: string): string {
   } catch {
     throw new Error(`${name} is not a URL.`);
   }
-  if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+  if (!isHttpsOrLocal(url)) {
     throw new Error(`${name} must be https (http only for localhost).`);
   }
   return url.origin;

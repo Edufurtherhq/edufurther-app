@@ -3,26 +3,10 @@
   position: relative;
   display: flex;
 }
-.button {
-  position: relative;
-  width: var(--space-8);
-  height: var(--space-8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--ink-600);
-  cursor: pointer;
-}
+/* IconButton's 32px square; the design's row glyph stays ink-600, hover included. */
+.button,
 .button:hover {
-  background: var(--ink-100);
-}
-.button:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
+  color: var(--ink-600);
 }
 .copied,
 .copied:hover {
@@ -53,12 +37,5 @@
 @media (prefers-reduced-motion: reduce) {
   .tip {
     transition: none;
-  }
-}
-@media (max-width: 767px) {
-  .button::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
   }
 }

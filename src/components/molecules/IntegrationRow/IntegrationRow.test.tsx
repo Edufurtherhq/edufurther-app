@@ -6,7 +6,7 @@ describe('IntegrationRow', () => {
     const { container } = render(
       <IntegrationRow
         icon="videocam"
-        tone="blue"
+        tone="app-blue"
         label="Zoom"
         badge="Coming soon"
         description="Meet over Zoom."
@@ -20,7 +20,9 @@ describe('IntegrationRow', () => {
     expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
     const row = container.firstElementChild!;
     expect(row).not.toHaveClass('setting');
-    expect(row.querySelector('.tile')).toHaveClass('blue');
+    // An app's glyph: a white ringed tile.
+    const appTile = row.querySelector('.tile');
+    expect(appTile).toHaveAttribute('data-tone', 'app-blue');
     expect(screen.getByText('videocam')).toHaveStyle({ '--icon-size': '22px' });
   });
 
@@ -30,7 +32,7 @@ describe('IntegrationRow', () => {
         variant="setting"
         className="divided"
         icon="mail"
-        tone="ink"
+        tone="neutral"
         label="Email"
         badge="Verified"
         badgeColor="green"
@@ -40,7 +42,9 @@ describe('IntegrationRow', () => {
     );
     const row = container.firstElementChild!;
     expect(row).toHaveClass('setting', 'divided');
-    expect(row.querySelector('.tile')).toHaveClass('ink');
+    // A setting's glyph: ink-50, no ring.
+    const settingTile = row.querySelector('.tile');
+    expect(settingTile).toHaveAttribute('data-tone', 'neutral');
     expect(screen.getByText('mail')).toHaveStyle({ '--icon-size': '20px' });
     // The value sits between the label and the description.
     const value = screen.getByText('amara@example.com');
@@ -51,7 +55,7 @@ describe('IntegrationRow', () => {
 
   it('no description and no actions: neither is drawn', () => {
     const { container } = render(
-      <IntegrationRow variant="setting" icon="key" tone="ink" label="How you log in" />,
+      <IntegrationRow variant="setting" icon="key" tone="neutral" label="How you log in" />,
     );
     expect(container.querySelector('.description')).toBeNull();
     expect(container.querySelector('.actions')).toBeNull();

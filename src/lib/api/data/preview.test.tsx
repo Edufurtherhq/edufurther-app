@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { components } from '@/lib/api/generated/schema';
 import {
@@ -13,6 +12,8 @@ import {
 } from './preview';
 import { viewStatus } from './queryStatus';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
+import { ok, fail } from '@/test-utils/client';
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -52,20 +53,8 @@ const session = (
   ...o,
 });
 
-const ok = (data: unknown, status = 200) => ({
-  data,
-  response: new Response(null, { status }),
-});
-const fail = (status: number) => ({
-  data: undefined,
-  error: {},
-  response: new Response(null, { status }),
-});
-
 let qc: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => qc);
 
 beforeEach(() => {
   GET.mockReset();
@@ -74,7 +63,7 @@ beforeEach(() => {
   push.mockReset();
   sessionStorage.clear();
   resetPreviewStoreForTests();
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
 });
 
 describe('toPreviewUser', () => {

@@ -4,6 +4,7 @@ import type { Viewer } from '@/types/mentor';
 import { SessionTypeFormScreen } from './SessionTypeFormScreen';
 import { expectLockedPage, explainer, resetFlags, viewers } from '@/app/_shell/lockedPage.harness';
 import { optionLabels, pickOption } from '@/test-utils/select';
+import { member as baseMember } from '@/test-utils/roles';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({
@@ -11,17 +12,13 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/session-types/new',
 }));
 
-const mentor: Viewer = {
-  kind: 'member',
+const mentor: Viewer = baseMember({
   id: 'm1',
   firstName: 'Gbenga',
   initials: 'G',
-  isMentee: false,
   isApprovedMentor: true,
   isMentor: true,
-  completedSessions: 0,
-  credits: null,
-};
+});
 let viewer: Viewer = mentor;
 // The setup lock's flags, switchable per test (lockedPage.harness).
 vi.mock('@/lib/config/auth', async (orig) =>

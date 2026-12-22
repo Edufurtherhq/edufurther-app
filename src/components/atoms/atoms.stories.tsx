@@ -8,6 +8,7 @@ import { Button } from './Button/Button';
 import { Chip } from './Chip/Chip';
 import { Icon } from './Icon/Icon';
 import { Star } from './Star/Star';
+import { StarRow } from './Star/StarRow';
 import { IconButton } from './IconButton/IconButton';
 import { InfoTip } from './InfoTip/InfoTip';
 import { Input, Textarea } from './Input/Input';
@@ -103,6 +104,15 @@ export const ProgressBars: Story = {
       <ProgressBar value={50} size="sm" aria-label="Half the steps done" />
       <ProgressBar value={75} size="lg" aria-label="Three of four steps done" />
       <ProgressBar value={100} showLabel aria-label="All steps done" />
+      {/* xs 6px: Profile strength (a meter) and a review attribute (drawn only). */}
+      <ProgressBar
+        value={78}
+        size="xs"
+        semantics="meter"
+        aria-label="Profile strength"
+        aria-valuetext="78%"
+      />
+      <ProgressBar value={92} size="xs" semantics="decorative" />
     </div>
   ),
 };
@@ -146,6 +156,8 @@ export const TagsAndIcons: Story = {
         {/* DS CircleIconButton (Messages list header). */}
         <IconButton variant="ring" icon="edit_square" aria-label="New message" />
         <IconButton variant="ring" icon="settings" aria-label="Message settings" disabled />
+        {/* The DS 36px circle (Session Types wizard back). */}
+        <IconButton variant="ring" size="sm" icon="arrow_back" aria-label="Back" />
       </div>
       <div style={row}>
         <Tag tone="success">Completed</Tag>
@@ -177,6 +189,20 @@ export const Stars: Story = {
       <span style={{ color: 'var(--ink-200)' }}>
         <Star size={16} />
       </span>
+    </div>
+  ),
+};
+
+/** A read-only rating: one image named for the rating, at each design's size. */
+export const StarRows: Story = {
+  render: () => (
+    <div style={col}>
+      <StarRow rating={4} size={12} label="Rated 4 out of 5" />
+      <StarRow rating={5} size={14} label="Rated 5 out of 5" />
+      <StarRow rating={4.6} size={16} label="4.6 out of 5" />
+      <div style={{ background: 'var(--surface-subtle)', padding: 8 }}>
+        <StarRow rating={3} size={10} offTone="subtle" />
+      </div>
     </div>
   ),
 };

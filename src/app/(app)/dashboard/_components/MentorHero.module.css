@@ -1,6 +1,6 @@
 /* Mentor Dashboard v2.dc.html: the new-mentor hero section. */
 .hero {
-  border: 1px solid var(--blue-100);
+  border: var(--border-hairline) solid var(--blue-100);
   border-radius: var(--radius-xl);
   background: var(--surface-card);
   overflow: hidden;
@@ -50,7 +50,7 @@
 }
 .rows {
   padding: var(--space-5) var(--space-6);
-  border-bottom: 1px solid var(--ink-100);
+  border-bottom: var(--border-hairline) solid var(--ink-100);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: var(--space-3);

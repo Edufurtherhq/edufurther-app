@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
-import { formatDay, formatRating, formatTime } from '@/lib/utils/format';
+import { formatDay, formatTime } from '@/lib/utils/format';
 import { dayKey } from '@/lib/utils/slots';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import type { EntryPoint } from '@/lib/analytics/events';
 import type {
   AppError,
@@ -36,9 +36,9 @@ import type { FirstReason, GuestSignIn } from './types';
 import styles from './BookingFlow.module.css';
 import { DEFAULT_HORIZON_DAYS } from '@/lib/utils/slots';
 import type { SlotsRead } from '@/lib/api/data/booking';
-import { plural } from '@/lib/copy/common';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
+import { MentorRating, unratedLead } from '@/components/molecules/MentorProof/MentorProof';
 
 export type { FirstReason, GuestSignIn };
 
@@ -171,8 +171,6 @@ export type BookingFlowProps = {
   ) => ReactNode;
 };
 
-const PHONE = '(max-width: 767px)';
-
 /** "2026-10-19" → { month: "Oct", day: "19" }: read from the day, not from formatted text. */
 function dateTile(day: string): { month: string; day: string } {
   const [y, mo, d] = day.split('-').map(Number);
@@ -220,7 +218,7 @@ export function BookingFlow(p: BookingFlowProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [stepIndex, setStepIndex] = useState(p.startAfterTime ? 1 : 0);
-  const isPhone = useMediaQuery(PHONE);
+  const isPhone = useIsNarrow();
   const intake = useIntakeAnswers({
     onUpload: p.onUpload,
     requestError: p.requestError,
@@ -410,12 +408,24 @@ export function BookingFlow(p: BookingFlowProps) {
   const subtitle =
     step === 'done' || oneStep ? '' : `Step ${at + 1} of ${steps.length} · ${stepName}`;
 
-  const proof = p.ratingUnknown
-    ? ''
-    : m.reviewCount > 0 && m.rating !== null
-      ? `★ ${formatRating(m.rating)} (${plural(m.reviewCount, 'review')})`
-      : 'New to EduFurther';
-  const mentorMeta = [m.degreeLine, m.institution, proof].filter(Boolean).join(' · ');
+  // The proof as everywhere else (MentorProof): the rating with reviews, else
+  // "New mentor" or "No reviews yet"; nothing when the caller can't know it.
+  const degree = [m.degreeLine, m.institution].filter(Boolean).join(' · ');
+  const mentorMeta = (
+    <>
+      {degree}
+      {!p.ratingUnknown && (
+        <>
+          {degree && ' · '}
+          {m.reviewCount > 0 && m.rating !== null ? (
+            <MentorRating rating={m.rating} reviewCount={m.reviewCount} size={12} />
+          ) : (
+            unratedLead(m.completedSessions)
+          )}
+        </>
+      )}
+    </>
+  );
 
   const nextDisabled =
     !session ||

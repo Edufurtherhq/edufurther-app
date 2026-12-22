@@ -1,13 +1,11 @@
 import Link from 'next/link';
 import { Button } from '@/components/atoms/Button/Button';
-import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { Tag } from '@/components/atoms/Tag/Tag';
-import { BookingModeLabel } from '@/components/molecules/BookingModeLabel/BookingModeLabel';
 import { SessionTypeOwnerFooter } from '@/components/molecules/SessionTypeOwnerFooter/SessionTypeOwnerFooter';
 import { formatFreeDay } from '@/lib/utils/format';
 import type { ProfileSessionType } from '@/types/mentor';
+import { BOOK_SESSION, SessionTypeCard, SessionTypeCardFoot } from './SessionTypeCard';
 import styles from './SessionTypeList.module.css';
 
 /** The owner's controls on their active types (product 2026-09-30: active only). */
@@ -49,60 +47,41 @@ export function SessionTypeList(p: SessionTypeListProps) {
   return (
     <ul className={styles.grid}>
       {cards.map((s) => (
-        <li
+        <SessionTypeCard
           key={s.id}
-          className={cardClass({ padding: 'none', className: styles.card })}
-          data-session-type-id={s.id}
-        >
-          <div className={styles.top}>
-            {s.category ? <Tag tone="info">{s.category}</Tag> : <span />}
-            <span className={styles.price}>Free</span>
-          </div>
-          <h3 className={styles.name}>{s.name}</h3>
-          {s.description && <p className={styles.desc}>{s.description}</p>}
-          <div className={styles.chips}>
-            <span className={styles.chip}>
-              <Icon name="schedule" size={14} />
-              {s.durationMin} min
-            </span>
-            {s.stage && (
-              <span className={styles.chip}>
-                <Icon name="flag" size={14} />
-                {s.stage}
-              </span>
-            )}
-            {s.requiresConfirmation !== undefined && (
-              <BookingModeLabel requiresConfirmation={s.requiresConfirmation} />
-            )}
-          </div>
-          {owner ? (
-            <SessionTypeOwnerFooter
-              name={s.name}
-              onHide={() => owner.onHide(s.id)}
-              onEdit={() => owner.onEdit(s.id)}
-              onDelete={() => owner.onDelete(s.id)}
-            />
-          ) : (
-            !p.owner &&
-            p.canBook && (
-              <div className={styles.foot}>
-                {s.nextAvailableState === 'open' && s.nextAvailableAt && (
-                  <span className={styles.next}>
-                    {formatFreeDay(s.nextAvailableAt, p.timeZone)}
-                  </span>
-                )}
-                {/* Repeated on every card, so outlined (CTA hierarchy). */}
-                <Button
-                  variant="secondary-outlined"
-                  disabled={!!p.bookBlocked || !!p.bookDisabled}
-                  onClick={() => p.onBook(s.id)}
+          session={s}
+          sessionTypeId={s.id}
+          footer={
+            owner ? (
+              <SessionTypeOwnerFooter
+                name={s.name}
+                onHide={() => owner.onHide(s.id)}
+                onEdit={() => owner.onEdit(s.id)}
+                onDelete={() => owner.onDelete(s.id)}
+              />
+            ) : (
+              !p.owner &&
+              p.canBook && (
+                <SessionTypeCardFoot
+                  next={
+                    s.nextAvailableState === 'open' && s.nextAvailableAt
+                      ? formatFreeDay(s.nextAvailableAt, p.timeZone)
+                      : null
+                  }
                 >
-                  {p.bookBlocked ?? 'Book session'}
-                </Button>
-              </div>
+                  {/* Repeated on every card, so outlined (CTA hierarchy). */}
+                  <Button
+                    variant="secondary-outlined"
+                    disabled={!!p.bookBlocked || !!p.bookDisabled}
+                    onClick={() => p.onBook(s.id)}
+                  >
+                    {p.bookBlocked ?? BOOK_SESSION}
+                  </Button>
+                </SessionTypeCardFoot>
+              )
             )
-          )}
-        </li>
+          }
+        />
       ))}
       {owner && (
         <li className={styles.newItem}>

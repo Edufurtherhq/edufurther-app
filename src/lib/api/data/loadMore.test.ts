@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
-import { createElement, type ReactNode } from 'react';
 import { ApiError } from './errors';
 import { isStaleCursor, loadMoreOf, useStaleCursorRestart } from './loadMore';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 describe('loadMoreOf', () => {
   it('maps the infinite query’s next-page state, and loadMore asks for it', () => {
@@ -46,10 +45,9 @@ describe('isStaleCursor', () => {
 
 describe('useStaleCursorRestart', () => {
   it('resets the list at its key, exactly, once the next page is a stale cursor', () => {
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const reset = vi.spyOn(qc, 'resetQueries').mockResolvedValue();
-    const Wrapper = ({ children }: { children: ReactNode }) =>
-      createElement(QueryClientProvider, { client: qc }, children);
+    const Wrapper = queryWrapper(qc);
     type Q = { isFetchNextPageError: boolean; error: unknown };
     const { rerender } = renderHook<void, { q: Q }>(
       ({ q }) => useStaleCursorRestart(q, ['list', { sort: 'new' }]),
@@ -61,11 +59,10 @@ describe('useStaleCursorRestart', () => {
   });
 
   it('tells a list that says why it restarted, only on a stale cursor', () => {
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     vi.spyOn(qc, 'resetQueries').mockResolvedValue();
     const onRestart = vi.fn();
-    const Wrapper = ({ children }: { children: ReactNode }) =>
-      createElement(QueryClientProvider, { client: qc }, children);
+    const Wrapper = queryWrapper(qc);
     type Q = { isFetchNextPageError: boolean; error: unknown };
     const { rerender } = renderHook<void, { q: Q }>(
       ({ q }) => useStaleCursorRestart(q, ['list'], onRestart),

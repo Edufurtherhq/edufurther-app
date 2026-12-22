@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { NewDot, newUpdateName } from '@/components/atoms/NewDot/NewDot';
@@ -621,9 +622,9 @@ export function AppShell({
                       onInstall();
                     }}
                   >
-                    <span className={styles.sheetInstallIcon}>
+                    <IconTile size={32} tone="guide">
                       <Icon name="download" size={18} />
-                    </span>
+                    </IconTile>
                     <span className={styles.sheetInstallText}>
                       <span className={styles.sheetInstallLabel}>{INSTALL_MENU_COPY.label}</span>
                       <span className={styles.sheetInstallSub}>{INSTALL_MENU_COPY.sub}</span>

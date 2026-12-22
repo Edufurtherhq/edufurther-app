@@ -5,6 +5,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode, type RefObject } fr
 import { ButtonAnchor, ButtonLink, Button } from '@/components/atoms/Button/Button';
 import { Confetti } from '@/components/atoms/Confetti/Confetti';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import {
@@ -284,9 +285,9 @@ function NotApproved({
       )}
       <div className={styles.againCard}>
         <div className={styles.againRow}>
-          <span className={styles.againTile}>
+          <IconTile tone="guide">
             <Icon name="mail" size={20} />
-          </span>
+          </IconTile>
           <span className={styles.againText}>
             <span className={styles.againTitle}>{NOT_APPROVED_COPY.againTitle}</span>
             <span className={styles.againBody}>{NOT_APPROVED_COPY.againBody}</span>

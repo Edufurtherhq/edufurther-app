@@ -761,3 +761,25 @@ describe('SessionQuality', () => {
     expect(screen.getByRole('heading', { name: 'Session quality' })).toHaveFocus();
   });
 });
+
+describe('SessionQuality: the opened panel loads its own parts', () => {
+  it('opens with the rating group, the warning block and focus still on the disclosure', async () => {
+    data = windowStats({ attendanceRate: 40, missedByMentor: 5, menteesLeftWaiting: 3 });
+    const user = userEvent.setup();
+    render(<SessionQuality userId="u1" profileHref="/mentors/gbenga" />);
+    const toggle = screen.getByRole('button', { name: 'See what’s pulling this down' });
+    await user.click(toggle);
+    // The same element, renamed: focus never drops to <body> while the parts load.
+    expect(toggle).toHaveFocus();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(await screen.findByRole('img', { name: 'Rated 4.8 out of 5' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'See all reviews, 14 in the last 3 months' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('3 mentees were left waiting')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review your hours' })).toHaveAttribute(
+      'href',
+      '/calendar',
+    );
+  });
+});

@@ -1,0 +1,16 @@
+/* An inline text "Try again" (a button that reads as a link) inside a line
+   of copy: Select's failed list, LanguagePicker, ProfileItemModal. */
+.textLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-link);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.textLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

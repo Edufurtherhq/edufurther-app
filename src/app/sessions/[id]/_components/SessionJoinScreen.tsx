@@ -92,7 +92,7 @@ import { useEntryTrouble } from './useEntryTrouble';
 import { useJoinBounce } from './useJoinBounce';
 import { useTabTitle } from '@/lib/utils/useTabTitle';
 import styles from './SessionJoinScreen.module.css';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 
 // Opened from a button, never needed for the first paint of the join page:
 // each loads on open (performance budget, 350kB first-load JS) and mounts
@@ -348,12 +348,10 @@ export function SessionJoinScreen({ id }: { id: string }) {
   const dropFrom = fromCallSpent && !leaving;
   useEffect(() => {
     if (!settledEnter && !dropFrom) return;
-    const rest = new URLSearchParams(params.toString());
-    if (settledEnter) rest.delete(ENTER_PARAM);
-    if (dropFrom) rest.delete(FROM_PARAM);
-    const qs = rest.toString();
-    const path = `/sessions/${encodeURIComponent(id)}`;
-    replaceQuery(qs ? `${path}?${qs}` : path);
+    patchQuery(`/sessions/${encodeURIComponent(id)}`, params, {
+      ...(settledEnter && { [ENTER_PARAM]: null }),
+      ...(dropFrom && { [FROM_PARAM]: null }),
+    });
   }, [settledEnter, dropFrom, params, id]);
 
   const cancel = useBookingAction('cancel');

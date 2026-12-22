@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sampleBookingFor } from '@/lib/utils/bookingTestFixtures';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { SlotPicker, chipsFor } from './SlotPicker';
+import { stubMedia } from '@/test-utils/media';
 
 const NOW = new Date('2026-10-03T12:00:00Z');
 const OCT_8 = '2026-10-08T14:00:00Z'; // Thu 10:00 am in New York
@@ -28,12 +29,7 @@ beforeEach(() => {
     error: null,
     retry: vi.fn(),
   };
-  vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: false,
-    media: q,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+  stubMedia(() => false);
 });
 
 function Harness({

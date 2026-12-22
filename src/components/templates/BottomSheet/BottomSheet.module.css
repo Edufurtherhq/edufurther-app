@@ -32,12 +32,8 @@
 }
 
 .handle {
-  align-self: center;
-  width: 36px;
-  height: 4px;
+  composes: handle from '../../../styles/shared/sheet.module.css';
   margin-top: var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--ink-300);
 }
 
 .head {

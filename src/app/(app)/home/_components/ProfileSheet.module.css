@@ -39,30 +39,13 @@
   padding: var(--space-3) 0;
 }
 .item + .item {
-  border-top: 1px solid var(--ink-100);
+  border-top: var(--border-hairline) solid var(--ink-100);
 }
 .row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-height: var(--space-11);
-}
-.dot {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  box-sizing: border-box;
-  border-radius: var(--radius-full);
-  border: 1.5px solid var(--ink-300);
-  background: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--white);
-}
-.dotDone {
-  border: none;
-  background: var(--green-600);
 }
 .lines {
   flex: 1;

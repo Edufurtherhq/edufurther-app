@@ -1,6 +1,6 @@
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { Star } from '@/components/atoms/Star/Star';
+import { StarRow } from '@/components/atoms/Star/StarRow';
 import { StatTile } from '@/components/molecules/StatTile/StatTile';
 import { cx } from '@/lib/utils/cx';
 import { formatRating } from '@/lib/utils/format';
@@ -36,7 +36,6 @@ export function TrackRecordCard({ profile }: TrackRecordCardProps) {
   const perMentee = profile.menteesMentored > 0 ? m.completedSessions / profile.menteesMentored : 0;
   const repeat = Math.round(perMentee * 10) / 10 > 1;
   const rated = m.reviewCount > 0 && m.rating !== null;
-  const filled = rated ? Math.round(m.rating!) : 0;
   const topRated = isTopRated(m);
 
   const stats = [
@@ -82,15 +81,7 @@ export function TrackRecordCard({ profile }: TrackRecordCardProps) {
               aria-label={`Rated ${formatRating(m.rating!)} out of 5`}
             >
               <span className={styles.ratingValue}>{formatRating(m.rating!)}</span>
-              <span className={styles.stars} aria-hidden>
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star
-                    key={i}
-                    size={10}
-                    className={i <= filled ? styles.starOn : styles.starOff}
-                  />
-                ))}
-              </span>
+              <StarRow rating={m.rating!} size={10} offTone="subtle" className={styles.stars} />
             </div>
           )}
           {(repeat || topRated) && (

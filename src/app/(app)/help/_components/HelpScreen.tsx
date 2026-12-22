@@ -9,7 +9,7 @@ import { useHelpIndex, useHelpSearch } from '@/lib/api/data/help';
 import { remoteStatus } from '@/lib/api/data/queryStatus';
 import { HELP_SEARCH_MIN } from '@/lib/config/help';
 import { HELP_COPY as C } from '@/lib/copy/help';
-import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery } from '@/lib/utils/queryParams';
 import { useDebouncedValue } from '@/lib/utils/useDebouncedValue';
 import { HelpHomeView, type HelpSearch } from './HelpHomeView';
 import { useRetrying } from '@/app/_shell/help/useRetrying';
@@ -34,12 +34,9 @@ export function HelpScreen() {
   const searchRetry = useRetrying(search);
 
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    if ((p.get('q') ?? '') === settled) return;
-    if (settled) p.set('q', settled);
-    else p.delete('q');
-    const s = p.toString();
-    replaceQuery(`${window.location.pathname}${s ? `?${s}` : ''}`);
+    const { pathname, search } = window.location;
+    if ((new URLSearchParams(search).get('q') ?? '') === settled) return;
+    patchQuery(pathname, search, { q: settled || null });
   }, [settled]);
 
   const data = useMemo(() => (index.data ? homeData(index.data) : undefined), [index.data]);

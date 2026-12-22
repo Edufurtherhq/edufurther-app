@@ -170,3 +170,19 @@ describe('opening focus', () => {
     spy.mockRestore();
   });
 });
+
+describe('a dialog that marks itself data-autofocus', () => {
+  it('opens on the dialog itself (its name is read first), not its first control', () => {
+    function Panel() {
+      const ref = useRef<HTMLDivElement>(null);
+      useFocusTrap(ref, vi.fn());
+      return (
+        <div ref={ref} role="dialog" aria-label="Your credits" tabIndex={-1} data-autofocus>
+          <button type="button">How credits work</button>
+        </div>
+      );
+    }
+    render(<Panel />);
+    expect(screen.getByRole('dialog', { name: 'Your credits' })).toHaveFocus();
+  });
+});

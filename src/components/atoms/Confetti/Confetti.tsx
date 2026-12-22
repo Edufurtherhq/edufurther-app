@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { REDUCED_MOTION_QUERY } from '@/lib/utils/reducedMotion';
 import styles from './Confetti.module.css';
 
 /** Approved.dc.html `confettiEl`: six colours, cycled. */
@@ -43,7 +44,7 @@ const PIECES = Array.from({ length: COUNT }, (_, i) => ({
  * purely decorative, so it is hidden from assistive tech and takes no clicks.
  */
 export function Confetti() {
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY);
   const [done, setDone] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setDone(true), CONFETTI_MS);

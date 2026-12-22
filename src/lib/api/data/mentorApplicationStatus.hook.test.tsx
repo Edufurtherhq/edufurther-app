@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { cachedMe, type UserRead } from './me';
 import { cachedViewer, meEntry, seedMe } from './_test/meEntry';
 import { toMentorApplication, useMarkApprovedSeen } from './mentorApplicationStatus';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 // Mentor onboarding on, before access.ts reads it.
 vi.hoisted(() => {
@@ -19,7 +19,7 @@ vi.mock('./http', () => ({ api: { POST: (...a: unknown[]) => POST(...a) } }));
 const app = (qc: QueryClient) => toMentorApplication(cachedMe(qc)!);
 
 function setup() {
-  const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const qc = testQueryClient();
   // An approved mentor who hasn't seen the approval yet, in the one /me.
   seedMe(
     qc,
@@ -36,9 +36,7 @@ function setup() {
     }),
   );
   expect(app(qc)).toMatchObject({ stage: 'approved', seen: false, fullName: 'Gbenga Ekundayo' });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(qc);
   const { result } = renderHook(() => useMarkApprovedSeen('u1'), { wrapper });
   return { qc, result };
 }

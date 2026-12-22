@@ -34,9 +34,7 @@ import {
   panelStatus,
   timeRange,
 } from './bookings';
-
-const NOW = new Date('2026-10-03T12:00:00Z');
-const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
+import { NOW, at } from '@/lib/utils/bookingTestFixtures';
 
 const party = (over: Partial<BookingParty> = {}): BookingParty =>
   sampleParty({ id: 'p1', ...over });

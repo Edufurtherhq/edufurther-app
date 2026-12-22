@@ -1,11 +1,12 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile, type IconTileTone } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import styles from './StatTile.module.css';
 
 type StatTileProps = {
   icon: IconName;
-  tone: 'gold' | 'blue' | 'green' | 'neutral';
+  tone: Extract<IconTileTone, 'gold' | 'blue' | 'green' | 'neutral'>;
   /** Null: nothing is known yet — shown as a muted "No data yet", never as 0. */
   value: string | null;
   label: string;
@@ -16,9 +17,9 @@ type StatTileProps = {
 export function StatTile({ icon, tone, value, label, className }: StatTileProps) {
   return (
     <div className={cx(styles.stat, className)}>
-      <span className={cx(styles.tile, styles[tone])}>
+      <IconTile size={32} shape="md" tone={tone}>
         <Icon name={icon} size={18} />
-      </span>
+      </IconTile>
       <span className={styles.text}>
         <span className={cx(styles.value, value === null && styles.empty)}>
           {value ?? 'No data yet'}

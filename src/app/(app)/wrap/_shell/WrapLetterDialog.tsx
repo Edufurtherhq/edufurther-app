@@ -18,6 +18,7 @@ import { WRAP_COPY as C } from '@/lib/copy/wrap';
 import { AIRMAIL_PACK, useWrapSound } from '@/lib/wrap/sound';
 import { useLatest } from '@/lib/utils/useLatest';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { REDUCED_MOTION_QUERY } from '@/lib/utils/reducedMotion';
 import { useWrapFontsReady } from '@/styles/wrap';
 import type { LetterWrites, MountOffscreen, WriteOutcome } from '../_engine/types';
 import { usePageShare } from '../_capture/usePageShare';
@@ -76,7 +77,7 @@ export function WrapLetterDialog({ userId, year, entry, onClose }: WrapLetterDia
   const patch = usePatchWrapState(edition?.key ?? '');
   const putGoals = usePutWrapGoals(edition?.key ?? '');
   const sealLetter = useSealWrapLetter(edition?.key ?? '');
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY);
   const sound = useWrapSound();
   // Opens once its faces are in (or 2.5 s): no reflow in front of the reader.
   const fontsReady = useWrapFontsReady();

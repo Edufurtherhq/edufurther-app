@@ -6,6 +6,7 @@ import type { AppError, Remote, Viewer } from '@/types/mentor';
 import type { MetMentor } from '@/lib/api/data/metMentors';
 import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
 import { MenteeHomeScreen } from './MenteeHomeScreen';
+import { member as baseMember } from '@/test-utils/roles';
 
 const replace = vi.fn();
 // Dropping ?invite edits the query in place, not through the router.
@@ -227,19 +228,14 @@ const STATS: MenteeStats = {
   sessionsAttended: null,
 };
 
-const MEMBER: Extract<Viewer, { kind: 'member' }> = {
-  kind: 'member',
-  id: 'me',
+const MEMBER: Extract<Viewer, { kind: 'member' }> = baseMember({
   firstName: 'Damilola',
   initials: 'D',
   isMentee: true,
-  isApprovedMentor: false,
-  isMentor: false,
   completedSessions: 12,
-  credits: null,
   timeZone: 'Africa/Lagos',
   bookingCounts: { pending: 0, upcoming: 1 },
-};
+});
 /** A mentee with no sessions, no bookings — the new-user state. */
 const NEW_MEMBER: Extract<Viewer, { kind: 'member' }> = {
   ...MEMBER,

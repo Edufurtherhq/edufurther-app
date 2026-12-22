@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { OwnSessionType } from '@/types/sessionType';
 import { addDays, dayKey } from '@/lib/utils/slots';
 import { ApiError } from './errors';
 import { countOpenTimes, useOpenTimesCount } from './openTimes';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 // The starts a type has; slotsQuery itself is covered in slotsQuery.test.tsx.
 const fetchSlotStarts = vi.fn();
@@ -28,10 +27,8 @@ const type = (id: string, over: Partial<OwnSessionType> = {}) => ({
 });
 
 function run() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const qc = testQueryClient();
+  const wrapper = queryWrapper(qc);
   return renderHook(() => useOpenTimesCount('m1', ZONE), { wrapper });
 }
 

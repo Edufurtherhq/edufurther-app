@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { cx } from '@/lib/utils/cx';
+import { useDismiss } from '@/lib/utils/useDismiss';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { FloatingPill } from '@/components/molecules/FloatingPill/FloatingPill';
 import styles from './MatchPill.module.css';
@@ -60,14 +61,12 @@ export function MatchPill({
     setLastForm(size + miniAction);
     setPopoverOpen(false);
   }
-  // A press outside closes the popover.
-  useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      if (!asideRef.current?.contains(e.target as Node)) setPopoverOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown, true);
-    return () => document.removeEventListener('pointerdown', onPointerDown, true);
-  }, []);
+  // A press outside closes the popover; Escape closes it and returns to its icon.
+  const onEscape = useDismiss(popoverOpen, [asideRef], (why) => {
+    setPopoverOpen(false);
+    if (why === 'escape')
+      asideRef.current?.querySelector<HTMLElement>('button[aria-expanded]')?.focus();
+  });
 
   return (
     <FloatingPill bottom={bottom} dock={dock} tracking={tracking}>
@@ -76,13 +75,7 @@ export function MatchPill({
         aria-label="Talk to our team"
         className={cx(styles.pill, styles[size])}
         data-match-pill
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && popoverOpen) {
-            e.stopPropagation();
-            setPopoverOpen(false);
-            asideRef.current?.querySelector<HTMLElement>('button[aria-expanded]')?.focus();
-          }
-        }}
+        onKeyDown={onEscape}
       >
         {size === 'full' ? (
           <>

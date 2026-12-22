@@ -1,6 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { QueryClient } from '@tanstack/react-query';
 import type { FeatureRequest, FeatureRequestDetail, FeatureRequestList } from '@/types/help';
 import {
   useAddComment,
@@ -10,6 +9,7 @@ import {
   useVoteRequest,
 } from './helpRequests';
 import { keys } from './keys';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const r = (key: string, votes: number): FeatureRequest => ({
   key,
@@ -26,9 +26,7 @@ const r = (key: string, votes: number): FeatureRequest => ({
 });
 
 let qc: QueryClient;
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-);
+const wrapper = queryWrapper(() => qc);
 const fetchMock = vi.fn();
 
 function reply(status: number, body: unknown = {}) {
@@ -41,7 +39,7 @@ function reply(status: number, body: unknown = {}) {
 }
 
 beforeEach(() => {
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   qc.setQueryData<FeatureRequestList>(keys.help.requests('top', 'mentee'), {

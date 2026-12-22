@@ -186,9 +186,9 @@
   --wrap-text-60: 60px;
   --wrap-text-270: 270px;
   --wrap-text-420: 420px;
-  /* Its sessions scene (s4): the booked count, the average and its lines. */
+  /* Its sessions scene (s4): the booked count (--wrap-text-120, above), the
+     average and its lines. */
   --wrap-text-42: 42px;
-  --wrap-text-120: 120px;
   --wrap-text-260: 260px;
   /* Its wins scene (s7): the count. */
   --wrap-text-400: 400px;

@@ -32,27 +32,11 @@
   background: var(--white);
 }
 
+/* The shared live pulse (the design's efPulse). */
 .dot {
+  composes: livePulse from '../../../styles/shared/motion.module.css';
   width: 8px;
   height: 8px;
   border-radius: var(--radius-full);
   background: var(--green-700);
-  animation: pulse 1.6s infinite;
-}
-/* The design's efPulse, its rgba green as a token mix. */
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green-600) 45%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--green-600) 0%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green-600) 0%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    animation: none;
-  }
 }

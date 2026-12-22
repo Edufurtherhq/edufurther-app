@@ -13,9 +13,13 @@ import { resetReviewAndRebook } from '@/app/_sessions/reviewAndRebook.harness';
 import { cancelMoveMocks, resetCancelMove } from '@/app/_sessions/cancelMove.harness';
 import { accessFor } from '@/lib/utils/access';
 import { firstNameOf } from '@/lib/utils/person';
-import { sampleBookingFor, sampleParty } from '@/lib/utils/bookingTestFixtures';
+import { sampleBookingFor, sampleParty, NOW, at } from '@/lib/utils/bookingTestFixtures';
+
+export { NOW, at };
 import type { Booking, BookingAnswer, BookingParty } from '@/types/booking';
 import type { AppError, Remote, Viewer } from '@/types/mentor';
+import { stubMedia } from '@/test-utils/media';
+import { member as baseMember } from '@/test-utils/roles';
 
 export const remote = <T,>(data: T | null, over: Partial<Remote<T>> = {}): Remote<T> => ({
   data,
@@ -37,8 +41,6 @@ export const hist = (over: Partial<BookingHistoryResult> = {}): BookingHistoryRe
   ...over,
 });
 
-export const NOW = new Date('2026-10-03T12:00:00Z');
-export const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 export const party = (name = 'Amara Okafor'): BookingParty =>
   sampleParty({ id: 'p1', name, firstName: firstNameOf(name) });
 
@@ -51,19 +53,14 @@ export const booking = (over: Partial<Booking> = {}): Booking =>
     ...over,
   });
 
-export const MEMBER: Extract<Viewer, { kind: 'member' }> = {
-  kind: 'member',
-  id: 'me',
+export const MEMBER: Extract<Viewer, { kind: 'member' }> = baseMember({
   firstName: 'Gbenga',
   initials: 'G',
-  isMentee: false,
   isApprovedMentor: true,
   isMentor: true,
-  completedSessions: 0,
-  credits: null,
   timeZone: 'Africa/Lagos',
   bookingCounts: { pending: 2, upcoming: 3 },
-};
+});
 
 // A tab, panel or filter change: the screen edits its own query in place.
 export const replaceQuery = vi.fn();
@@ -202,17 +199,7 @@ export function resetHarness() {
   h.slots = [];
   h.fetchError = null;
   resetCancelMove();
-  // jsdom has no matchMedia. Follows the stub ExploreScreen.test.tsx uses.
-  window.matchMedia = vi.fn().mockImplementation((q: string) => ({
-    matches: h.narrow,
-    media: q,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
+  stubMedia(() => h.narrow);
   h.tab = 'upcoming';
   h.selectedBooking = null;
   h.filter = null;

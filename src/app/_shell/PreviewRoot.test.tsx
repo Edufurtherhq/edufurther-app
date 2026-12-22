@@ -1,10 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { components } from '@/lib/api/generated/schema';
 import { previewStore, resetPreviewStoreForTests } from '@/lib/api/data/previewStore';
 import type { Viewer } from '@/types/mentor';
 import { PreviewRoot } from './PreviewRoot';
+import { renderWithClient } from '@/test-utils/query';
+import { ok } from '@/test-utils/client';
 
 type Schemas = components['schemas'];
 
@@ -69,7 +70,6 @@ const session = (
   end_reason: null,
   ...o,
 });
-const ok = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) });
 
 function answerUsers(users = [row(), tunde]) {
   h.GET.mockImplementation(async (path: string) =>
@@ -78,14 +78,10 @@ function answerUsers(users = [row(), tunde]) {
 }
 
 const renderRoot = () =>
-  render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <PreviewRoot>
-        <p>The page</p>
-      </PreviewRoot>
-    </QueryClientProvider>,
+  renderWithClient(
+    <PreviewRoot>
+      <p>The page</p>
+    </PreviewRoot>,
   );
 
 const bar = () => screen.queryByRole('region', { name: 'Preview as user' });
@@ -218,13 +214,10 @@ describe('PreviewRoot: the bar', () => {
 
   it('a failed background refetch keeps the loaded users, with no error state', async () => {
     answerUsers();
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <PreviewRoot>
-          <p>The page</p>
-        </PreviewRoot>
-      </QueryClientProvider>,
+    const { qc: client } = renderWithClient(
+      <PreviewRoot>
+        <p>The page</p>
+      </PreviewRoot>,
     );
     act(() => previewStore.open());
     expect(await screen.findAllByRole('option')).toHaveLength(2);
@@ -294,20 +287,16 @@ describe('PreviewRoot: the page and the page-view log', () => {
       { params: { path: { preview_id: 's-1' } }, body: { path: '/admin/mentors' } },
     );
     view.rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <PreviewRoot>
-          <p>The page</p>
-        </PreviewRoot>
-      </QueryClientProvider>,
+      <PreviewRoot>
+        <p>The page</p>
+      </PreviewRoot>,
     );
     expect(h.pageView).toHaveBeenCalledOnce();
     h.pathname = '/home';
     view.rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <PreviewRoot>
-          <p>The page</p>
-        </PreviewRoot>
-      </QueryClientProvider>,
+      <PreviewRoot>
+        <p>The page</p>
+      </PreviewRoot>,
     );
     expect(h.pageView).toHaveBeenCalledTimes(2);
     expect(h.pageView.mock.calls[1]![1]).toMatchObject({ body: { path: '/home' } });
@@ -323,11 +312,9 @@ describe('PreviewRoot: the page and the page-view log', () => {
     expect(h.pageView).not.toHaveBeenCalled();
     h.pathname = '/home';
     view.rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <PreviewRoot>
-          <p>The page</p>
-        </PreviewRoot>
-      </QueryClientProvider>,
+      <PreviewRoot>
+        <p>The page</p>
+      </PreviewRoot>,
     );
     expect(screen.getByText('The page')).toBeInTheDocument();
     expect(previewStore.get().leaving).toBeNull();

@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ViewedFile } from '@/types/files';
 import { intakeSharer } from '@/lib/api/data/privateFiles';
 import { FileViewerLauncher } from './FileViewerLauncher';
+import { queryWrapper, renderWithClient } from '@/test-utils/query';
 
 const PDF: ViewedFile = {
   kind: 'intake',
@@ -51,12 +51,7 @@ beforeEach(() => {
 });
 
 const view = (file: ViewedFile) => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={client}>
-      <FileViewerLauncher file={file} onClose={vi.fn()} />
-    </QueryClientProvider>,
-  );
+  return renderWithClient(<FileViewerLauncher file={file} onClose={vi.fn()} />);
 };
 
 const objectEl = () =>
@@ -155,13 +150,11 @@ describe('the viewer narrows what it trusts', () => {
   });
 
   it('gives back every URL it minted, including one no render ever saw', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { unmount } = render(
       <StrictMode>
-        <QueryClientProvider client={client}>
-          <FileViewerLauncher file={PDF} onClose={vi.fn()} />
-        </QueryClientProvider>
+        <FileViewerLauncher file={PDF} onClose={vi.fn()} />
       </StrictMode>,
+      { wrapper: queryWrapper() },
     );
     await screen.findByRole('link', { name: /Download/ });
     unmount();
@@ -176,18 +169,9 @@ describe('the viewer narrows what it trusts', () => {
   });
 
   it('an intake id and a message id that match never share bytes', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const { rerender } = render(
-      <QueryClientProvider client={client}>
-        <FileViewerLauncher file={PDF} onClose={vi.fn()} />
-      </QueryClientProvider>,
-    );
+    const { rerender } = renderWithClient(<FileViewerLauncher file={PDF} onClose={vi.fn()} />);
     await screen.findByRole('link', { name: /Download/ });
-    rerender(
-      <QueryClientProvider client={client}>
-        <FileViewerLauncher file={{ ...PDF, kind: 'message' }} onClose={vi.fn()} />
-      </QueryClientProvider>,
-    );
+    rerender(<FileViewerLauncher file={{ ...PDF, kind: 'message' }} onClose={vi.fn()} />);
     await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
     expect(get.mock.calls[1]?.[0]).toBe('/api/v1/message-files/{file_id}');
     // The intake file's URL went back when the viewer let go of it.

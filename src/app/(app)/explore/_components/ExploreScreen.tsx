@@ -1,7 +1,7 @@
 'use client';
 
 import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { InviteBanner } from '@/components/molecules/InviteBanner/InviteBanner';
 import { MatchPill } from '@/components/molecules/MatchPill/MatchPill';
 import { MatchPrompt } from '@/components/molecules/MatchPrompt/MatchPrompt';
@@ -29,6 +29,8 @@ import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZo
 import { storedInviteCode } from '@/lib/utils/inviteCode';
 import { personCover } from '@/lib/utils/person';
 import { useHydrated } from '@/lib/utils/useHydrated';
+import { useIsNarrow } from '@/lib/utils/narrow';
+import { useDebounced } from '@/lib/utils/useDebouncedValue';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useOnline } from '@/lib/utils/useOnline';
 import type { Mentor } from '@/types/mentor';
@@ -64,7 +66,7 @@ export function ExploreScreen() {
   const { viewer, member, chrome, canBook } = useAppShell();
   const online = useOnline();
   // One card per row under 768px, two above — the match prompt goes after the first row.
-  const cardsPerRow = useMediaQuery('(max-width: 767px)') ? 1 : 2;
+  const cardsPerRow = useIsNarrow() ? 1 : 2;
   const guest = viewer.kind === 'guest';
   // Booking waits until the account is known; the Book buttons say why (bookBlocked.ts).
   const bookBlocked = bookBlockedFor(viewer);
@@ -77,18 +79,14 @@ export function ExploreScreen() {
   const inviter = useInviteLookup(heldCode).data;
 
   const [input, setInput] = useState('');
-  const [q, setQ] = useState('');
+  // Asks when typing pauses; Enter and Clear ask at once.
+  const [q, setQ] = useDebounced(input.trim(), SEARCH_DEBOUNCE_MS);
   const [offerings, setOfferings] = useState<string[]>([]);
   const [booking, setBookingState] = useState<Mentor | null>(null);
   // Mentors can't book (product, 2026-09-29): nothing opens the flow for them.
   const setBooking = (m: Mentor | null) => setBookingState(canBook ? m : null);
   const [bookingTypeId, setBookingTypeId] = useState<string | null>(null);
   const timeZone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;
-
-  useEffect(() => {
-    const t = setTimeout(() => setQ(input.trim()), SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(t);
-  }, [input]);
 
   const topics = useTopics();
   const results = useMentors({ q, offerings });

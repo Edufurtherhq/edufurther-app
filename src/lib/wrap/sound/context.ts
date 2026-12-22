@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '@/lib/utils/reducedMotion';
+
 /**
  * The audio graph, built once on the first user gesture (browsers refuse to
  * start audio before one, and building early would cost every Home visit).
@@ -42,13 +44,8 @@ export function resetEngineForTests(): void {
   engine = null;
 }
 
-export function reducedMotion(): boolean {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-}
+/** No haptics and no music swell for anyone who asked for less motion. */
+export const reducedMotion = prefersReducedMotion;
 
 /** Each heavy cue's buzz, one map for the file and the synth alike. */
 export const HAPTICS = {

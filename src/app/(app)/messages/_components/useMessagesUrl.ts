@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { pushQuery, replaceQuery } from '@/lib/utils/replaceQuery';
+import { patchQuery, type QueryPatch } from '@/lib/utils/queryParams';
 
 /**
  * `/messages?with={personId}` is the open chat and `?settings=1` opens Message
@@ -16,17 +16,7 @@ export function useMessagesUrl() {
   const settings = params.get('settings') === '1';
 
   const go = useCallback(
-    (patch: Record<string, string | null>, how: 'push' | 'replace') => {
-      const next = new URLSearchParams(params.toString());
-      for (const [k, v] of Object.entries(patch)) {
-        if (v === null) next.delete(k);
-        else next.set(k, v);
-      }
-      const qs = next.toString();
-      const url = qs ? `${pathname}?${qs}` : pathname;
-      if (how === 'push') pushQuery(url);
-      else replaceQuery(url);
-    },
+    (patch: QueryPatch, how: 'push' | 'replace') => patchQuery(pathname, params, patch, how),
     [params, pathname],
   );
 

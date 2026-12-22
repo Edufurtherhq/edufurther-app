@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -12,6 +11,7 @@ import {
 } from 'react';
 import { cx } from '@/lib/utils/cx';
 import { moveMenuFocus } from '@/lib/utils/focus';
+import { useDismiss } from '@/lib/utils/useDismiss';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
@@ -147,15 +147,8 @@ export function RowMenu({ label, items, triggerRef, trigger, menu: drawn }: RowM
     if (r.bottom > window.innerHeight - covered && b.top - gap - r.height >= 0) el.dataset.up = '';
   }, [open, trigger?.align]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!menu.current?.contains(t) && !button.current?.contains(t)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, [open]);
+  // A press outside closes it where it is; Escape closes it back to the button.
+  const onEscape = useDismiss(open, [menu, button], (why) => close(why === 'escape'));
 
   const onButtonKey = (e: KeyboardEvent) => {
     if (inert) return;
@@ -169,11 +162,8 @@ export function RowMenu({ label, items, triggerRef, trigger, menu: drawn }: RowM
   };
   const onMenuKey = (e: KeyboardEvent) => {
     const els = [...(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
-    if (moveMenuFocus(e, els)) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      close(true);
-    } else if (e.key === 'Tab') {
+    if (moveMenuFocus(e, els) || onEscape(e)) return;
+    if (e.key === 'Tab') {
       close(false);
     }
   };
@@ -200,11 +190,21 @@ export function RowMenu({ label, items, triggerRef, trigger, menu: drawn }: RowM
     <span className={styles.wrap}>
       {trigger?.ring ? (
         <IconButton ref={setButton} variant="ring" icon={trigger.icon} {...triggerProps} />
+      ) : !trigger?.className && !trigger?.text ? (
+        // The row "⋯": IconButton's 32px square, in the row actions' ink-600.
+        <IconButton
+          ref={setButton}
+          shape="square"
+          icon={trigger?.icon ?? 'more_horiz'}
+          glyph={trigger?.size ?? 20}
+          className={styles.trigger}
+          {...triggerProps}
+        />
       ) : (
         <button
           ref={setButton}
           type="button"
-          className={trigger?.className ?? styles.trigger}
+          className={trigger.className ?? styles.trigger}
           {...triggerProps}
         >
           <Icon name={trigger?.icon ?? 'more_horiz'} size={trigger?.size ?? 20} />

@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { FLOW_COPY, STEP_ORDER, stepLabel } from '@/lib/copy/mentorOnboarding';
 import { personCover } from '@/lib/utils/person';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
+import { useIsNarrow } from '@/lib/utils/narrow';
 import { LogoFrame } from '@/components/templates/LogoFrame/LogoFrame';
 import { StepCounterRow } from '../../_components/StepCounterRow';
 import { Waiting } from '../../_components/Waiting';
@@ -27,7 +27,7 @@ import { FieldError } from '@/components/molecules/FieldError/FieldError';
 export function MentorOnboardingScreen() {
   // The ref apart, so reading the rest of the flow isn't a ref read (react-hooks/refs).
   const { headingRef, ...f } = useMentorOnboardingFlow();
-  const phone = useMediaQuery('(max-width: 767px)');
+  const phone = useIsNarrow();
   const form = f.form;
   const viewerError = f.viewer.kind === 'error' ? f.viewer : null;
   const thisYear = new Date().getFullYear();

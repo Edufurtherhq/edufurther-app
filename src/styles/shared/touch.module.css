@@ -1,0 +1,14 @@
+/* A control drawn under 44px gets an invisible 44px tap area on phones,
+   centred on it (design rule 5, CTA hierarchy rule 5). The host is
+   position: relative and has no ::after of its own. */
+@media (max-width: 767px) {
+  .tapArea::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--touch-target-min));
+    height: var(--touch-target-min);
+    transform: translate(-50%, -50%);
+  }
+}

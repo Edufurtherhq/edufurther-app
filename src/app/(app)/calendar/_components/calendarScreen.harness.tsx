@@ -16,6 +16,7 @@ import type { WeeklyHours } from '@/lib/api/data/weeklyHours';
 import { emptyWeek } from '@/lib/utils/sessionTypeDraft';
 import type { AppError, Remote, Viewer } from '@/types/mentor';
 import { resetFlags } from '@/app/_shell/lockedPage.harness';
+import { member as baseMember } from '@/test-utils/roles';
 
 export const remote = <T,>(data: T | null, over: Partial<Remote<T>> = {}): Remote<T> => ({
   data,
@@ -52,23 +53,20 @@ export const DEFAULTS: MentorDefaults = {
   maxWindowDays: 56,
 };
 
-export const mentor = (over: Partial<Extract<Viewer, { kind: 'member' }>> = {}): Viewer => ({
-  kind: 'member',
-  id: 'm1',
-  firstName: 'Gbenga',
-  initials: 'G',
-  isMentee: false,
-  isApprovedMentor: true,
-  isMentor: true,
-  isListedMentor: true,
-  completedSessions: 0,
-  credits: null,
-  avatarUrl: null,
-  avatarFocus: null,
-  coverKey: null,
-  awaitingResponse: null,
-  ...over,
-});
+export const mentor = (over: Partial<Extract<Viewer, { kind: 'member' }>> = {}): Viewer =>
+  baseMember({
+    id: 'm1',
+    firstName: 'Gbenga',
+    initials: 'G',
+    isApprovedMentor: true,
+    isMentor: true,
+    isListedMentor: true,
+    avatarUrl: null,
+    avatarFocus: null,
+    coverKey: null,
+    awaitingResponse: null,
+    ...over,
+  });
 
 // The mutations: one spy each, reset by resetCalendar().
 export const saveHours = vi.fn();

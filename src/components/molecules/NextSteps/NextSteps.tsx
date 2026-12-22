@@ -1,4 +1,5 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import styles from './NextSteps.module.css';
 
@@ -15,9 +16,9 @@ export function NextSteps({ steps }: NextStepsProps) {
     <ol className={styles.list}>
       {steps.map((s) => (
         <li key={s.title} className={styles.step}>
-          <span className={styles.badge}>
+          <IconTile size={32} shape="full" tone="guide">
             <Icon name={s.icon} size={18} />
-          </span>
+          </IconTile>
           <span className={styles.text}>
             <span className={styles.title}>{s.title}</span>
             <span className={styles.body}>{s.body}</span>

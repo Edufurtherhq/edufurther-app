@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 import { SaveBar } from '@/components/molecules/SaveBar/SaveBar';
+import { focusOffSaveBar } from '@/components/molecules/SaveBar/saveBarFocus';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { EducationList } from '@/components/organisms/EducationList/EducationList';
@@ -121,11 +122,8 @@ export const ExpertisePanel = forwardRef<PanelHandle, { userId: string }>(functi
 
   // The save bar goes when the chips are clean again: focus it held moves to
   // the countries card rather than falling to the page (WCAG 2.4.3).
-  const keepFocus = () => {
-    const at = document.activeElement;
-    if (!at || at === document.body || at.closest('[data-save-bar]'))
-      requestAnimationFrame(() => guideHeading.current?.querySelector('h2')?.focus());
-  };
+  const keepFocus = () =>
+    focusOffSaveBar(() => guideHeading.current?.querySelector<HTMLElement>('h2'));
 
   const commonIds = COMMON.flatMap((label) => {
     const hit = catalog.find((c) => c.label === label);

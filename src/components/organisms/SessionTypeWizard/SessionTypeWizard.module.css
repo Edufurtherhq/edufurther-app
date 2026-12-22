@@ -29,27 +29,6 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
-.back {
-  width: var(--space-9);
-  height: var(--space-9);
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: var(--border-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  background: var(--surface-card);
-  color: var(--ink-700);
-  cursor: pointer;
-}
-.back:hover {
-  background: var(--surface-subtle);
-}
-.back:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-}
 .barTitles {
   display: flex;
   flex-direction: column;
@@ -498,6 +477,23 @@
 }
 
 /* ---- step 4 ---- */
+/* Session Types.dc.html step 4 "How mentees see it": the profile's card at
+   its own width (280px floor, 360px cap, as the profile grid draws it). */
+.preview {
+  flex: 0 1 320px;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.previewCaption {
+  font-size: var(--text-caption-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--ls-caption-xs);
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
 .summaries {
   flex: 1 1 360px;
   min-width: 0;

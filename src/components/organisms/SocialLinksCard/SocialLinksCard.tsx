@@ -23,6 +23,8 @@ import type { SocialKind } from '@/types/mentor';
 import type { SocialRow, SocialSave } from '@/types/mentorSettings';
 import styles from './SocialLinksCard.module.css';
 import { CardHeader } from '@/components/molecules/CardHeader/CardHeader';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
+import { radioKeyTarget } from '@/lib/utils/focus';
 
 type SocialLinksCardProps = {
   status: 'loading' | 'error' | 'ready';
@@ -155,14 +157,17 @@ export function SocialLinksCard({
     if (await onSave({ kind, value, id: form.editId })) close();
   };
 
-  // The picker is a radio group: one tab stop, the arrow keys move and pick.
+  // The picker is a radio group: one tab stop, the arrow keys move and pick, Home / End jump.
   const open = SOCIAL_PLATFORMS.filter((p) => !taken(p.kind));
   const onRadioKey = (e: KeyboardEvent<HTMLButtonElement>, k: SocialKind) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step || !open.length) return;
+    const to = radioKeyTarget(
+      e.key,
+      open.findIndex((p) => p.kind === k),
+      open.length,
+    );
+    if (to === null) return;
     e.preventDefault();
-    const at = open.findIndex((p) => p.kind === k);
-    const next = open[(at + step + open.length) % open.length]!;
+    const next = open[to]!;
     onFormChange?.();
     setForm((f) => (f ? { ...f, kind: next.kind, draft: '' } : f));
     document.getElementById(`${fieldId}-${next.kind}`)?.focus();
@@ -329,9 +334,9 @@ export function SocialLinksCard({
             const name = r.kind === 'website' ? `${label}, ${displayUrl(r.url)}` : label;
             return (
               <li key={r.id} className={styles.row}>
-                <span className={styles.disc}>
+                <IconTile size={36} shape="full" tone="mark">
                   <BrandIcon mark={r.mark} size={18} />
-                </span>
+                </IconTile>
                 <div className={styles.text}>
                   <span className={styles.rowTitle}>{label}</span>
                   <span className={styles.url}>{displayUrl(r.url)}</span>

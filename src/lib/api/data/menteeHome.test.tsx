@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { useMenteeStats } from './menteeHome';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const get = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...a: unknown[]) => get(...a) } }));
@@ -24,13 +24,11 @@ const window_ = (completed_sessions: number, minutes: number) => ({
 });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 beforeEach(() => {
   get.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+  client = testQueryClient({ queries: { retryDelay: 0 } });
 });
 
 describe('useMenteeStats', () => {

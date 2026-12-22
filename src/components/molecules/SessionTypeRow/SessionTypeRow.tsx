@@ -5,6 +5,7 @@ import { Badge } from '@/components/atoms/Badge/Badge';
 import { DETAILS_COPY, STARTER_COPY } from '@/lib/copy/sessionTypes';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { Switch } from '@/components/atoms/Switch/Switch';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import type { OwnSessionType } from '@/types/sessionType';
@@ -116,9 +117,9 @@ export function SessionTypeRow({
       className={cardClass({ className: cx(styles.row, !t.isLive && styles.hidden) })}
       aria-labelledby={nameId}
     >
-      <span className={styles.tile}>
+      <IconTile>
         <Icon name={t.icon} size={20} />
-      </span>
+      </IconTile>
       <div className={styles.body}>
         <div className={styles.titleRow}>
           <h2 id={nameId} className={styles.name}>

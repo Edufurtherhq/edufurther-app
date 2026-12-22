@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { Thread } from '@/types/messages';
 import { useRevealPreview } from './preview';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const POST = vi.fn();
 const GET = vi.fn();
@@ -42,10 +41,8 @@ const session = {
 };
 
 function setup() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const qc = testQueryClient();
+  const wrapper = queryWrapper(qc);
   return { qc, ...renderHook(() => useRevealPreview(), { wrapper }) };
 }
 

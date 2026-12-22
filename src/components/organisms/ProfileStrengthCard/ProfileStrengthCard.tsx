@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useId } from 'react';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { ProgressBar } from '@/components/atoms/ProgressBar/ProgressBar';
 import styles from './ProfileStrengthCard.module.css';
 
 /** One next step: opens its editor here (`onSelect`) or goes where it's done (`href`). */
@@ -42,17 +43,13 @@ export function ProfileStrengthCard({ id: cardId, percent, tips, lead }: Profile
         </span>
       </div>
       {lead && <p className={styles.lead}>{lead}</p>}
-      <div
-        role="meter"
+      <ProgressBar
+        value={value}
+        size="xs"
+        semantics="meter"
         aria-labelledby={`${id}-h`}
-        aria-valuenow={value}
-        aria-valuemin={0}
-        aria-valuemax={100}
         aria-valuetext={`${value}%`}
-        className={styles.track}
-      >
-        <div className={styles.fill} style={{ width: `${value}%` }} />
-      </div>
+      />
       {tips.length > 0 && (
         <ul className={styles.tips}>
           {tips.map((t) => {

@@ -198,18 +198,7 @@ input.control {
   color: var(--ink-600);
 }
 .retry {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--text-link);
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  cursor: pointer;
-}
-.retry:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
+  composes: textLink from '../../../styles/shared/textLink.module.css';
 }
 
 @media (max-width: 767px) {
