@@ -8,7 +8,7 @@ import { ApiError, apiError, normaliseError, retryAfterMinutes } from './errors'
 import { api } from './http';
 import { keys } from './keys';
 import { notePushMoment } from '@/lib/utils/push';
-import { OFFLINE_RETRY, plural } from '@/lib/copy/common';
+import { OFFLINE_RETRY, plural, SERVER_FAILED } from '@/lib/copy/common';
 
 export type BookingAction = 'accept' | 'decline' | 'withdraw' | 'cancel';
 
@@ -102,7 +102,7 @@ export function actionError(e: AppError, action: BookingAction): AppError {
   if (e.kind === 'validation')
     return { ...e, message: 'We couldn’t do that. Reload the page and try again.' };
   if (e.kind === 'offline') return { ...e, message: OFFLINE_RETRY };
-  return { ...e, message: 'Something went wrong on our side. Try again in a moment.' };
+  return { ...e, message: SERVER_FAILED };
 }
 
 /**

@@ -11,6 +11,9 @@ export const OFFLINE_RETRY = 'You’re offline. Try again when you’re back onl
 export const OFFLINE_KEPT =
   'You’re offline. Your changes are still here. Try again when you’re back online.';
 
+/** A read or write our side failed, with nothing more specific to say. */
+export const SERVER_FAILED = 'Something went wrong on our side. Try again in a moment.';
+
 /** A save that failed with nothing more specific to say. */
 export const SAVE_FAILED = 'That didn’t save. Try again.';
 

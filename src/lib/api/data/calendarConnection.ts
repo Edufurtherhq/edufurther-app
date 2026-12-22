@@ -127,7 +127,7 @@ function disconnectError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline, so we couldn’t disconnect Google Calendar. Try again when you reconnect.'
+        ? 'You’re offline, so we couldn’t disconnect Google Calendar. Try again when you’re back online.'
         : 'We couldn’t disconnect Google Calendar. Try again.',
   };
 }

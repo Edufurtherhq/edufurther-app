@@ -10,9 +10,8 @@ import type {
   SessionStatus,
 } from '@/lib/api/data/adminSessions';
 import { RESPOND_SOON_MIN } from '@/lib/utils/bookings';
-import { plural } from './common';
+import { CHECK_CONNECTION, plural } from './common';
 import { STATUS_WORDS } from './bookings';
-import { CHECK_CONNECTION } from './common';
 
 export const SESSIONS_PAGE = {
   title: 'Sessions',

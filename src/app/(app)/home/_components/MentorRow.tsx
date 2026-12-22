@@ -6,6 +6,7 @@ import { cx } from '@/lib/utils/cx';
 import { dayLabel } from '@/lib/utils/format';
 import { MESSAGE_BUTTON_COPY } from '@/lib/copy/messages';
 import styles from './MentorRow.module.css';
+import { plural } from '@/lib/copy/common';
 
 type MentorRowProps = {
   mentor: MetMentor;
@@ -28,7 +29,7 @@ type MentorRowProps = {
  */
 export function metHistory(m: MetMentor, timeZone: string): string {
   const n = m.sessionCount;
-  const sessions = `${n} session${n === 1 ? '' : 's'}`;
+  const sessions = plural(n, 'session');
   const booked = m.bookability === 'has_upcoming' || m.bookability === 'pending';
   if (booked && m.nextSessionAt)
     return `${sessions} · Next on ${dayLabel(m.nextSessionAt, timeZone)}`;

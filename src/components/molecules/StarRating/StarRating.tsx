@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { Star } from '@/components/atoms/Star/Star';
 import { cx } from '@/lib/utils/cx';
 import styles from './StarRating.module.css';
+import { plural } from '@/lib/copy/common';
 
 /** ReviewModal.dc.html `WORDS`. */
 const WORDS = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'] as const;
@@ -60,7 +61,7 @@ export function StarRating({ value, onChange, label, labelledBy }: StarRatingPro
             type="button"
             role="radio"
             aria-checked={value === n}
-            aria-label={`${n} star${n > 1 ? 's' : ''}, ${WORDS[n]}`}
+            aria-label={`${plural(n, 'star')}, ${WORDS[n]}`}
             tabIndex={n === focusable ? 0 : -1}
             className={styles.star}
             onClick={() => onChange(n)}

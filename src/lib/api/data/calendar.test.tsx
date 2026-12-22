@@ -238,7 +238,8 @@ describe('useSaveBlockedDays', () => {
       POST.mockRejectedValue(new TypeError('Failed to fetch'));
       const { result } = renderHook(() => useSaveBlockedDays('m1'), { wrapper });
       await expect(result.current.save(split)).rejects.toMatchObject({
-        message: 'You’re offline, so we couldn’t save your dates. Try again when you reconnect.',
+        message:
+          'You’re offline, so we couldn’t save your dates. Try again when you’re back online.',
       });
     } finally {
       onlineManager.setOnline(true);

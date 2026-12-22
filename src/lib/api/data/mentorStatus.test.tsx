@@ -60,10 +60,10 @@ describe('statusError', () => {
   it('offline names what didn’t happen: busy or available', () => {
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     expect(statusError(new TypeError('Failed to fetch'), true).message).toBe(
-      'You’re offline, so we couldn’t set you as busy. Try again when you reconnect.',
+      'You’re offline, so we couldn’t set you as busy. Try again when you’re back online.',
     );
     expect(statusError(new TypeError('Failed to fetch'), false).message).toBe(
-      'You’re offline, so we couldn’t set you as available. Try again when you reconnect.',
+      'You’re offline, so we couldn’t set you as available. Try again when you’re back online.',
     );
     online.mockRestore();
   });
@@ -157,13 +157,14 @@ describe('offline', () => {
     await expect(
       result.current.pause({ returnOn: null, reason: 'taking_a_break', note: null }),
     ).rejects.toMatchObject({
-      message: 'You’re offline, so we couldn’t set you as busy. Try again when you reconnect.',
+      message: 'You’re offline, so we couldn’t set you as busy. Try again when you’re back online.',
     });
   });
   it('going back fails at once with the offline copy', async () => {
     const { result } = renderHook(() => useResume('m1'), { wrapper });
     await expect(result.current.resume()).rejects.toMatchObject({
-      message: 'You’re offline, so we couldn’t set you as available. Try again when you reconnect.',
+      message:
+        'You’re offline, so we couldn’t set you as available. Try again when you’re back online.',
     });
   });
 });

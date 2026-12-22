@@ -45,7 +45,10 @@ export const Uploading: Story = { args: { uploading: true } };
 export const WrongType: Story = { args: { error: 'Choose a JPEG, PNG or WebP image.' } };
 export const TooBig: Story = { args: { error: 'Choose an image under 5 MB.' } };
 export const Offline: Story = {
-  args: { error: 'You’re offline, so the photo didn’t upload.', errorFrom: 'upload' },
+  args: {
+    error: 'You’re offline, so the photo didn’t upload. Try again when you’re back online.',
+    errorFrom: 'upload',
+  },
 };
 export const WithMenu: Story = { args: { onRemove: fn(), onRetryRemove: fn() } };
 export const Removing: Story = { args: { onRemove: fn(), removing: true } };

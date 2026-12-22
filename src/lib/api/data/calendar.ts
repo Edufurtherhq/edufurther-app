@@ -236,7 +236,7 @@ export function blockError(none: boolean): AppError {
   return {
     kind: offline ? 'offline' : 'server',
     message: offline
-      ? 'You’re offline, so we couldn’t save your dates. Try again when you reconnect.'
+      ? 'You’re offline, so we couldn’t save your dates. Try again when you’re back online.'
       : none
         ? 'We couldn’t save your blocked dates. Try again.'
         : 'Some of your dates didn’t save. Check them, then try again.',

@@ -2,6 +2,7 @@
 
 import { Select } from '@/components/atoms/Select/Select';
 import type { FieldControlProps } from '@/components/molecules/FormField/FormField';
+import { plural } from '@/lib/copy/common';
 
 type Option = { id: string; label: string };
 
@@ -19,7 +20,7 @@ type CountryPickerProps = FieldControlProps & {
 
 const COPY = {
   noMatch: (q: string) => `No countries match “${q}”.`,
-  count: (n: number) => `${n} ${n === 1 ? 'country' : 'countries'}`,
+  count: (n: number) => plural(n, 'country', 'countries'),
 };
 
 /**

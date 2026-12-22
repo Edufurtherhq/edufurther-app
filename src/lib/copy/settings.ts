@@ -177,7 +177,7 @@ export const SECURITY_COPY = {
   deleting: 'Deleting…',
   // Ours (the design draws no failure): what failed, what's safe, what to do.
   failed: 'We couldn’t delete your account. Nothing has changed. Try again.',
-  offline: 'You’re offline. Your account wasn’t deleted. Try again when you’re connected.',
+  offline: 'You’re offline. Your account wasn’t deleted. Try again when you’re back online.',
   wrongWord: 'Type DELETE in capital letters to confirm.',
   // PROVISIONAL (PRD wording, not in a design file yet): /login?deleted=1.
   deletedNotice: 'Your account is deleted. Contact support within 30 days to restore it.',

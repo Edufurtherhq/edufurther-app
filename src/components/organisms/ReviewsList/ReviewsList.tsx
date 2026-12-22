@@ -13,6 +13,7 @@ import { LOAD_MORE_COPY, showMoreLabel, showingCaption } from '@/lib/copy/loadMo
 import type { AppError, Review } from '@/types/mentor';
 import { REVIEWS_EMPTY } from '@/lib/copy/profile';
 import styles from './ReviewsList.module.css';
+import { pluralWord } from '@/lib/copy/common';
 
 type Gate = {
   firstName: string;
@@ -116,7 +117,7 @@ export function ReviewsList(p: ReviewsListProps) {
         // Error before empty (ui-states).
         <Notice tone="neutral" icon="error" title="We couldn’t load reviews">
           {p.error.kind === 'offline'
-            ? 'You’re offline. Reviews load again once you’re back online.'
+            ? 'You’re offline. Reviews load again when you’re back online.'
             : 'Something went wrong on our side.'}{' '}
           <button type="button" className={styles.inlineAction} onClick={p.onRetry}>
             Try again
@@ -175,7 +176,7 @@ function GateCard({
         {more > 0 && (
           <span className={styles.gatePill}>
             <Icon name="lock" size={16} />
-            {`+${more} more ${more === 1 ? 'review' : 'reviews'} from mentees`}
+            {`+${more} more ${pluralWord(more, 'review')} from mentees`}
           </span>
         )}
         <h3 className={styles.gateTitle}>See what mentees say about {firstName}</h3>

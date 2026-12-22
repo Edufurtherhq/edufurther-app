@@ -726,7 +726,7 @@ function saveError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline. Your preferences didn’t save. Try again when you reconnect.'
+        ? 'You’re offline. Your preferences didn’t save. Try again when you’re back online.'
         : 'Your preferences didn’t save. Try again in a moment.',
   };
 }

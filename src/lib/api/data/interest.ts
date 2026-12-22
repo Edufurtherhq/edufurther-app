@@ -60,7 +60,7 @@ function interestError(error: unknown): AppError {
     ...e,
     message:
       e.kind === 'offline'
-        ? 'You’re offline, so we couldn’t sign you up. Try again when you reconnect.'
+        ? 'You’re offline, so we couldn’t sign you up. Try again when you’re back online.'
         : 'We couldn’t sign you up just now. Try again.',
   };
 }

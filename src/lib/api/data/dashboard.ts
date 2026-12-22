@@ -268,7 +268,7 @@ function ratingTrend(
 ): KpiTrend | undefined {
   const n = current.reviewCount;
   if (n <= 0) return undefined;
-  const reviews = `${plural(n, 'review')}`;
+  const reviews = plural(n, 'review');
   if (current.averageRating == null || previous.averageRating == null) {
     // Keep the period, like every other trend line, so "1 review this quarter"
     // doesn't read as a lifetime total under the all-time rating.

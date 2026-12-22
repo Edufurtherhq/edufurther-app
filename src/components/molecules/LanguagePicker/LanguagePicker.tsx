@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { cx } from '@/lib/utils/cx';
 import styles from './LanguagePicker.module.css';
+import { plural } from '@/lib/copy/common';
 
 export type LanguageOption = { id: string; label: string };
 
@@ -48,7 +49,7 @@ export function LanguagePicker({
         ? 'Loading languages…'
         : results.length === 0
           ? noMatch
-          : `${results.length} language${results.length === 1 ? '' : 's'}`;
+          : plural(results.length, 'language');
   return (
     <div
       role="group"

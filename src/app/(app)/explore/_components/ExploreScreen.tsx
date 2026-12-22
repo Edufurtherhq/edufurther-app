@@ -38,6 +38,7 @@ import { bookBlockedFor } from '@/app/_shell/bookBlocked';
 import { MATCH_CALL_URL, isMenteeSide, teamCallUrl, useAppShell } from '@/app/_shell/useAppShell';
 import { pillLayout, useFloatingPrompt } from './useFloatingPrompt';
 import { useSearchEvent } from './useSearchEvent';
+import { plural } from '@/lib/copy/common';
 
 /** Results update this long after typing stops; Enter applies at once (Design decisions §1). */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -51,11 +52,11 @@ const MATCH_PROMPT_BODY =
   'Book a free 1-on-1 call with someone from the EduFurther team. We’ll help you plan your next steps and suggest mentors to start with.';
 
 function countLabel(q: string, topicCount: number, total: number | null): string {
-  const topics = topicCount ? ` for ${topicCount} topic${topicCount > 1 ? 's' : ''}` : '';
+  const topics = topicCount ? ` for ${plural(topicCount, 'topic')}` : '';
   // Design countMode=known when the API sends a total (backend reply #7, coming); unknown otherwise.
-  if (total !== null) return `${total} mentor${total === 1 ? '' : 's'}${topics}`;
+  if (total !== null) return `${plural(total, 'mentor')}${topics}`;
   if (q) return `Mentors matching “${q}”`;
-  if (topicCount) return `Mentors for ${topicCount} topic${topicCount > 1 ? 's' : ''}`;
+  if (topicCount) return `Mentors for ${plural(topicCount, 'topic')}`;
   return 'All mentors';
 }
 

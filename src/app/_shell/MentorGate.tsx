@@ -10,6 +10,7 @@ import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { Access, NavKey } from '@/lib/utils/access';
 import type { Viewer } from '@/types/mentor';
 import styles from './MentorGate.module.css';
+import { SERVER_FAILED } from '@/lib/copy/common';
 
 /** What any signed-in page says to someone who isn't signed in — or can't be. */
 export type MemberGateCopy = {
@@ -88,7 +89,7 @@ export function memberGate(viewer: Viewer, returnTo: string, copy: MemberGateCop
       <Gate
         illustration={ill}
         title="We couldn’t load your account"
-        description="Something went wrong on our side. Try again in a moment."
+        description={SERVER_FAILED}
         action={
           <Button size="large" onClick={viewer.retry} busy={viewer.retrying}>
             Try again

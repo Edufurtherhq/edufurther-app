@@ -128,7 +128,11 @@ describe('MentorResults', () => {
 
   it('offline with results: notice, and Book is disabled with a reason', () => {
     render(<MentorResults {...props({ mentors: [mentor()], offline: true, hasMore: true })} />);
-    expect(screen.getByText(/These are mentors from your last visit/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /These are mentors from your last visit\. Filters and booking work again when you’re back\s+online\./,
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Booking needs a connection' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Show more mentors' })).toBeDisabled();
   });

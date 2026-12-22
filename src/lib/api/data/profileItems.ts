@@ -34,7 +34,7 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** "Where you’re from saved. Your languages didn’t: try again." */
 export function partialCopy(saved: Part[], failed: Part, e: unknown): string {
   const done = saved.map((p) => PARTS[p]).join(' and ');
-  const why = offline(e) ? 'you’re offline. Try again when you’re connected.' : 'try again.';
+  const why = offline(e) ? 'you’re offline. Try again when you’re back online.' : 'try again.';
   return `${cap(done)} saved. ${cap(PARTS[failed])} didn’t: ${why}`;
 }
 

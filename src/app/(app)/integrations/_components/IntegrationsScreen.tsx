@@ -34,6 +34,7 @@ import { useAppShell } from '@/app/_shell/useAppShell';
 import { IntegrationsSkeleton } from './IntegrationsSkeleton';
 import { useCalendarConnect } from '@/app/_shell/useCalendarConnect';
 import styles from './IntegrationsScreen.module.css';
+import { SERVER_FAILED } from '@/lib/copy/common';
 
 /** PROVISIONAL — Integrations.dc.html draws no gate (docs/handoff/integrations-design-request.md). */
 const INTEGRATIONS_GATE: MemberGateCopy = {
@@ -196,7 +197,7 @@ export function IntegrationsScreen() {
                 : connectState.kind === 'failed'
                   ? {
                       title: 'We couldn’t start connecting.',
-                      body: 'Something went wrong on our side. Try again in a moment.',
+                      body: SERVER_FAILED,
                     }
                   : null,
     [connectState.kind, connected],
@@ -374,8 +375,8 @@ export function IntegrationsScreen() {
         title="We couldn’t load your integrations"
         description={
           !online
-            ? 'You’re offline. Your integrations will load when you reconnect.'
-            : 'Something went wrong on our side. Try again in a moment.'
+            ? 'You’re offline. Your integrations will load when you’re back online.'
+            : SERVER_FAILED
         }
         actions={
           <Button size="large" busy={video.retrying} onClick={video.retry}>

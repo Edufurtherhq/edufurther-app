@@ -109,7 +109,7 @@ export const WRAP_COPY = {
   reachDots: (mentees: number, returning: number) =>
     returning > 0
       ? `${plural(mentees, 'mentee')}, ${returning} of whom came back`
-      : `${plural(mentees, 'mentee')}`,
+      : plural(mentees, 'mentee'),
   reachCards: (n: number) =>
     `${n} mentee ${pluralWord(n, 'card')}, Mentee 01 to Mentee ${String(n).padStart(2, '0')}`,
   // The design says "Future"; the owner chose plain "Mentee" (15 Dec).

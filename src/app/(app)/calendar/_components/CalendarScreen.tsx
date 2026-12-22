@@ -55,6 +55,7 @@ import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { supportMailto } from '@/lib/utils/mailto';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useOnline } from '@/lib/utils/useOnline';
+import { SERVER_FAILED } from '@/lib/copy/common';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
 import { isRenderableZone, zoneLabel } from '@/lib/utils/timezones';
 import { lockedPageGate, memberGate, type MemberGateCopy } from '@/app/_shell/MentorGate';
@@ -182,7 +183,7 @@ export function CalendarScreen() {
           kind: 'failed',
           message:
             failure.kind === 'offline'
-              ? 'You’re offline, so we couldn’t save. Your changes are still here. Save again when you reconnect.'
+              ? 'You’re offline, so we couldn’t save. Your changes are still here. Save again when you’re back online.'
               : failure.partial
                 ? failure.message
                 : 'We couldn’t save your hours. Your changes are still here. Try again.',
@@ -394,9 +395,7 @@ export function CalendarScreen() {
       <Panel
         title="We couldn’t load your calendar"
         body={
-          !online
-            ? 'You’re offline. Your hours will load when you reconnect.'
-            : 'Something went wrong on our side. Try again in a moment.'
+          !online ? 'You’re offline. Your hours will load when you’re back online.' : SERVER_FAILED
         }
       >
         <Button

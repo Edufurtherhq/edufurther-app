@@ -20,7 +20,8 @@ export const PHOTO_ACCEPT = BANNER_ACCEPT;
 /** Copy for a failed photo upload: the server's 413/422 mean the file, not the network. */
 // Copy: ProfilePhoto.dc.html's notes (design, 2026-10-01).
 export function photoErrorCopy(e: AppError): string {
-  if (e.kind === 'offline') return 'You’re offline, so the photo didn’t upload.';
+  if (e.kind === 'offline')
+    return 'You’re offline, so the photo didn’t upload. Try again when you’re back online.';
   if (e.status === 413 || e.status === 422) return IMAGE_REFUSED;
   return 'The photo didn’t upload. Try again.';
 }

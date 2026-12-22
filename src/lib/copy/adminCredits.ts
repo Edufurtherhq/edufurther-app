@@ -7,7 +7,7 @@
 import { DELETED_NAME } from './bookings';
 import { plural } from './common';
 
-const credits = (n: number) => `${plural(n, 'credit')}`;
+const credits = (n: number) => plural(n, 'credit');
 
 export const CREDITS_TABS = {
   label: 'Credit pages',
@@ -21,7 +21,7 @@ export const FIND_COPY = {
   placeholder: 'Email, name or user ID',
   /** Q3: the empty search lists the mentees whose credits moved last. */
   recent: 'Recent mentees',
-  matches: (n: number) => `${plural(n, 'match', 'matches')}`,
+  matches: (n: number) => plural(n, 'match', 'matches'),
   noMatch: 'No mentee with that email, name or ID. Mentors don’t have credits.',
   loading: 'Loading mentees',
   pick: 'Pick a mentee to see their balance and history.',

@@ -115,7 +115,10 @@ export function sendError(e: unknown, editing: boolean): ReviewSendError {
   }
   const n = normaliseError(e);
   return n.kind === 'offline'
-    ? { ...n, message: 'You’re offline. Your review is still here; send it once you’re back.' }
+    ? {
+        ...n,
+        message: 'You’re offline. Your review is still here. Try again when you’re back online.',
+      }
     : { ...n, message: 'We couldn’t send your review. Try again.' };
 }
 

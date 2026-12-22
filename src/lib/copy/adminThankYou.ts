@@ -10,9 +10,8 @@ import type {
   ThankYouTab,
 } from '@/lib/api/data/adminThankYou';
 import { THANK_YOU_GIFT_CREDITS } from '@/lib/config/adminThankYou';
-import { plural } from './common';
+import { CHECK_CONNECTION, plural } from './common';
 import { CONFIRM_COPY } from './adminCredits';
-import { CHECK_CONNECTION } from './common';
 
 const people = (n: number) => plural(n, 'mentee');
 

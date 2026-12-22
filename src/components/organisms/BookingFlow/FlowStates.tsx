@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import styles from './BookingFlow.module.css';
 import { windowLabel } from '@/lib/utils/windowLabel';
 import { dayLabel, formatTime } from '@/lib/utils/format';
+import { SERVER_FAILED } from '@/lib/copy/common';
 
 // The flow's non-content states: the whole flow's (the offerings, the request
 // once sent) and the time step's (its slots).
@@ -28,7 +29,7 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
       headingLevel={3}
       size={100}
       title="We couldn’t load available times"
-      description="Something went wrong on our side. Try again in a moment."
+      description={SERVER_FAILED}
       actions={
         <Button size="large" onClick={onRetry}>
           Try again

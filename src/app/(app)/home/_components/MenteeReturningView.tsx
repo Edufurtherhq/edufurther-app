@@ -12,6 +12,7 @@ import { MentorsSkeleton } from './MenteeMentorsSection';
 import { MenteeNextSession } from './MenteeNextSession';
 import { returningKpis } from './menteeKpis';
 import styles from './MenteeHomeScreen.module.css';
+import { plural } from '@/lib/copy/common';
 
 type MenteeReturningViewProps = {
   stats: Remote<MenteeStats>;
@@ -117,7 +118,7 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
           title="Nothing booked yet"
           body={
             p.freeLeft
-              ? `Book a mentor you’ve met or someone new. ${p.freeLeft} ${p.freeLeft === 1 ? 'credit' : 'credits'} left this month.`
+              ? `Book a mentor you’ve met or someone new. ${plural(p.freeLeft, 'credit')} left this month.`
               : 'Book a mentor you’ve met or someone new.'
           }
           action={

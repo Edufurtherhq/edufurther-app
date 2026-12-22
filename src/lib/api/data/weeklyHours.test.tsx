@@ -217,6 +217,7 @@ describe('useSaveWeeklyHours', () => {
       const { result } = renderHook(() => useSaveWeeklyHours('m1'), { wrapper });
       await expect(result.current.save({ current, days: next() })).rejects.toMatchObject({
         kind: 'offline',
+        message: 'You’re offline. Your hours didn’t save. Try again when you’re back online.',
       });
     } finally {
       onlineManager.setOnline(true);
