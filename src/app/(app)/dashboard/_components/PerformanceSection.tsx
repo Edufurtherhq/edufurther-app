@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { PerformanceChart } from '@/components/organisms/PerformanceChart/PerformanceChart';
 import type { ChartSeries } from '@/components/organisms/PerformanceChart/model';
 import { useMentorMonthlyStats, type MonthlyStats } from '@/lib/api/data/mentorStats';
 import styles from './PerformanceSection.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 // Labels and colours are presentation, so they live here, not in the data
 // layer. "Missed" takes --red-500, not the design's --orange-500: the orange
@@ -50,12 +50,14 @@ export function PerformanceSection({
   }
   if (error) {
     return (
-      <div className={styles.frame} role="alert">
+      <div className={styles.frame}>
         <h2 className={styles.title}>Session performance</h2>
-        <p className={styles.errorText}>We couldn’t load your session performance.</p>
-        <Button variant="secondary-outlined" size="small" onClick={retry}>
-          Try again
-        </Button>
+        <LoadError
+          compact
+          title="We couldn’t load your session performance."
+          retryLabel="Try again"
+          onRetry={retry}
+        />
       </div>
     );
   }

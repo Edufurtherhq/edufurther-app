@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { KpiCard } from '@/components/molecules/KpiCard/KpiCard';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { EMPTY_STATS, type MenteeStats } from '@/lib/api/data/menteeHome';
@@ -13,6 +12,7 @@ import { MenteeNextSession } from './MenteeNextSession';
 import { returningKpis } from './menteeKpis';
 import styles from './MenteeHomeScreen.module.css';
 import { plural } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type MenteeReturningViewProps = {
   stats: Remote<MenteeStats>;
@@ -77,15 +77,12 @@ export function MenteeReturningView(p: MenteeReturningViewProps) {
       {upcoming.isLoading ? (
         <NextSkeleton />
       ) : upcoming.error ? (
-        <EmptyState
-          illustration="forms"
+        <LoadError
+          headingLevel={2}
           title="We couldn’t load your next session."
-          description="Your bookings are safe. This is just the view."
-          actions={
-            <Button variant="secondary-outlined" size="large" onClick={upcoming.retry}>
-              Try again
-            </Button>
-          }
+          body="Your bookings are safe. This is just the view."
+          retryLabel="Try again"
+          onRetry={upcoming.retry}
         />
       ) : p.nextBooking ? (
         <MenteeNextSession

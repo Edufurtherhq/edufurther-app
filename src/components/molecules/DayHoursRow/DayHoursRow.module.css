@@ -69,10 +69,6 @@
 .remove:hover {
   background: var(--ink-100);
 }
-.error {
-  font-size: var(--text-p-xs);
-  color: var(--text-danger);
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -178,11 +174,6 @@
 .cIcon:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-.cError {
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--text-danger);
 }
 
 @media (max-width: 767px) {

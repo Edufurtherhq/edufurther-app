@@ -50,3 +50,20 @@ export const Questions: Story = {
     </ol>
   ),
 };
+
+/** The server refused this question: the row turns red and says why (FieldError, announced). */
+export const Refused: Story = {
+  render: () => (
+    <ol style={{ listStyle: 'none', padding: 0, maxWidth: 840 }}>
+      <QuestionRow
+        num={1}
+        text="Which programs are you applying to?"
+        meta="Short answer · Required"
+        icon="short_text"
+        error="We couldn’t save this question. Try again."
+        onEdit={fn()}
+        onDelete={fn()}
+      />
+    </ol>
+  ),
+};

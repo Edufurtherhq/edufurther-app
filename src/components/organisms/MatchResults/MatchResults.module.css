@@ -48,11 +48,8 @@
   border-radius: var(--radius-xl);
 }
 
-.error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
+/* The failed read's room above and below (LoadError draws the rest). */
+.state {
   padding: var(--space-8) 0;
 }
 

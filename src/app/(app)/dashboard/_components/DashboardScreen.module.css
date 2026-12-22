@@ -22,11 +22,6 @@
   border-radius: var(--radius-xl);
   background: var(--surface-card);
 }
-.stateText {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  color: var(--text-secondary);
-}
 
 /* Active-mentor performance row (Mentor Dashboard v2.dc.html, notNew branch):
    the chart beside the session-quality panel, wrapping to a stack below ~840px.

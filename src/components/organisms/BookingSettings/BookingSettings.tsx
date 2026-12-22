@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, type Ref } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
 import { Card } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
@@ -11,6 +10,7 @@ import {
 } from '@/components/organisms/BookingRulesRows/BookingRulesRows';
 import { BOOKING_COPY, rulesNote } from '@/lib/copy/mentorSettings';
 import styles from './BookingSettings.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 export type BookingSettingsValue = BookingRules & { requiresApproval: boolean };
 
@@ -51,13 +51,12 @@ export function BookingSettings(props: BookingSettingsProps) {
       <div className={styles.stack}>
         <Card as="section" padding="none" className={styles.card}>
           <div className={styles.failed}>
-            <p role="alert" className={styles.failedText}>
-              <Icon name="error" size={18} className={styles.failedIcon} />
-              {BOOKING_COPY.loadError}
-            </p>
-            <Button size="small" variant="secondary-outlined" onClick={props.onRetry}>
-              {BOOKING_COPY.retry}
-            </Button>
+            <LoadError
+              compact
+              title={BOOKING_COPY.loadError}
+              retryLabel={BOOKING_COPY.retry}
+              onRetry={props.onRetry}
+            />
           </div>
         </Card>
       </div>

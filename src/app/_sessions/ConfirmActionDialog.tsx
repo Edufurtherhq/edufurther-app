@@ -27,6 +27,7 @@ import { MOVE_COPY } from '@/lib/copy/session';
 import type { AppError, SessionType } from '@/types/mentor';
 import type { Booking, PickableReason } from '@/types/booking';
 import styles from './sessionDialogs.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type ConfirmActionDialogProps = {
   action: Exclude<BookingAction, 'accept'>;
@@ -302,9 +303,7 @@ export function ConfirmActionDialog({
           {MOVE_COPY.switchSub(first, request)}
         </p>
         {moveBad && moving && (
-          <p id={`${fieldId}-mv-err`} role="alert" className={styles.moveError}>
-            {MOVE_COPY.pickFirst}
-          </p>
+          <FieldError id={`${fieldId}-mv-err`}>{MOVE_COPY.pickFirst}</FieldError>
         )}
       </div>
     </div>
@@ -634,9 +633,9 @@ export function ConfirmActionDialog({
                   : `${first} gets one tap to book it, held for ${HOLD_HOURS} hours.`}
               </p>
               {offerBad && (
-                <p id={`${fieldId}-sg-err`} role="alert" className={styles.confirmError}>
+                <FieldError id={`${fieldId}-sg-err`}>
                   Pick a time, or switch this off to give a reason instead.
-                </p>
+                </FieldError>
               )}
             </div>
           </div>

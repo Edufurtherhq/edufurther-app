@@ -16,6 +16,7 @@ import { cx } from '@/lib/utils/cx';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import type { ChatLock, MessageFile, MessageRecipient } from '@/types/messages';
 import styles from './SendMessage.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** The 2,000-character limit (backend `422`), and where the count starts. */
 const MAX = 2000;
@@ -246,16 +247,8 @@ export function SendMessage({
                   )}
                 </div>
               </div>
-              {error && (
-                <span id={errId} role="alert" className={styles.error}>
-                  {error}
-                </span>
-              )}
-              {fileError && (
-                <span id={fileErrId} role="alert" className={styles.error}>
-                  {fileError}
-                </span>
-              )}
+              {error && <FieldError id={errId}>{error}</FieldError>}
+              {fileError && <FieldError id={fileErrId}>{fileError}</FieldError>}
             </div>
 
             {phase === 'waiting' && (

@@ -5,6 +5,7 @@ import { Icon } from '@/components/atoms/Icon/Icon';
 import { Textarea } from '@/components/atoms/Input/Input';
 import { ChoiceChips } from '@/components/molecules/ChoiceChips/ChoiceChips';
 import styles from './MissedReasonForm.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type MissedReasonInput = { reason: string; note: string };
 
@@ -110,11 +111,7 @@ export function MissedReasonForm({
         aria-label={placeholder}
       />
       <CharCount count={note.length} max={noteMax} />
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
       <div className={styles.actions}>
         <Button
           type="submit"

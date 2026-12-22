@@ -3,6 +3,7 @@ import { cx } from '@/lib/utils/cx';
 import { UPLOAD_ACCEPT } from '@/lib/utils/files';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import styles from './FileField.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type FileFieldProps = {
   label: string;
@@ -18,6 +19,8 @@ type FileFieldProps = {
   /** Our copy for why the upload failed. */
   error?: string;
   onRetry?: () => void;
+  /** Ids of lines outside the field that describe it too (a refused answer's error). */
+  describedBy?: string;
 };
 
 /** Labelled file picker drawn as the design's dashed drop box. */
@@ -33,6 +36,7 @@ export function FileField({
   pendingName,
   error,
   onRetry,
+  describedBy,
 }: FileFieldProps) {
   const uploading = status === 'uploading';
   const id = useId();
@@ -59,7 +63,7 @@ export function FileField({
           accept={accept}
           required={required}
           aria-labelledby={`${id}-label`}
-          aria-describedby={error ? `${hintId} ${id}-error` : hintId}
+          aria-describedby={[hintId, error && `${id}-error`, describedBy].filter(Boolean).join(' ')}
           aria-invalid={status === 'error' || undefined}
           // Not `disabled`: that would drop keyboard focus out of the dialog mid-upload
           // (review of #62). While uploading, the picker doesn't open and a pick is ignored.
@@ -102,15 +106,17 @@ export function FileField({
         </span>
       </label>
       {status === 'error' && error && (
-        <p id={`${id}-error`} role="alert" className={styles.error}>
-          <Icon name="error" size={16} />
+        <FieldError id={`${id}-error`}>
           {error}
           {onRetry && (
-            <button type="button" className={styles.retry} onClick={onRetry}>
-              Try again
-            </button>
+            <>
+              {' '}
+              <button type="button" className={styles.retry} onClick={onRetry}>
+                Try again
+              </button>
+            </>
           )}
-        </p>
+        </FieldError>
       )}
     </div>
   );

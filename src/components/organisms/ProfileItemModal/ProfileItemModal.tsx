@@ -21,6 +21,7 @@ import { EDUCATION_FIELD_COPY, type EducationAudience } from '@/lib/copy/educati
 import type { TopicGroup } from '@/lib/utils/topicGroups';
 import type { AwardValues, EducationValues } from '@/types/mentor';
 import styles from './ProfileItemModal.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 export type ItemShell = { title: string; subtitle: string; icon: IconName };
 
@@ -307,11 +308,7 @@ export function ProfileItemModal(props: ProfileItemModalProps) {
             setTopics((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
           }
         />
-        {problems.topics && (
-          <p role="alert" className={styles.error}>
-            {problems.topics}
-          </p>
-        )}
+        {problems.topics && <FieldError>{problems.topics}</FieldError>}
       </>
     ) : (
       <BackgroundFields

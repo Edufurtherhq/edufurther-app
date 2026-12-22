@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/atoms/Button/Button';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { CalendarReconnectBanner } from '@/components/molecules/CalendarReconnectBanner/CalendarReconnectBanner';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
@@ -35,6 +34,7 @@ import type { StatsQuery } from '@/lib/api/data/mentorStats';
 import { SetupBanner, type SetupAction } from './SetupBanner';
 import { useWeekMoves } from './useWeekMoves';
 import styles from './DashboardScreen.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type Member = Extract<Viewer, { kind: 'member' }>;
 
@@ -97,22 +97,26 @@ function HeroLoading() {
  */
 function HeroError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className={styles.pageState} role="alert">
-      <p className={styles.stateText}>{HERO_COPY.bookingsError}</p>
-      <Button variant="secondary-outlined" onClick={onRetry}>
-        {HERO_COPY.retry}
-      </Button>
+    <div className={styles.pageState}>
+      <LoadError
+        compact
+        title={HERO_COPY.bookingsError}
+        retryLabel={HERO_COPY.retry}
+        onRetry={onRetry}
+      />
     </div>
   );
 }
 
 function DashboardError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className={styles.pageState} role="alert">
-      <p className={styles.stateText}>We couldn’t load your dashboard.</p>
-      <Button variant="secondary-outlined" onClick={onRetry}>
-        Try again
-      </Button>
+    <div className={styles.pageState}>
+      <LoadError
+        compact
+        title="We couldn’t load your dashboard."
+        retryLabel="Try again"
+        onRetry={onRetry}
+      />
     </div>
   );
 }

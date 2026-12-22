@@ -92,14 +92,6 @@
   color: var(--ink-900);
 }
 
-/* "Pick a time, or switch this off to cancel instead." under the switch. */
-.moveError {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--red-500);
-}
-
 /* Move session with no time: the design's dimmed primary (opacity 0.6), still
    pressable, so it can say what is missing. */
 .moveIncomplete {

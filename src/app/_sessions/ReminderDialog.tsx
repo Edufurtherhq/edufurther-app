@@ -8,6 +8,7 @@ import { reminderCopy, REMINDER_MAX } from '@/lib/copy/reminder';
 import { dayLabel, formatTime } from '@/lib/utils/format';
 import type { Booking } from '@/types/booking';
 import styles from './ReminderDialog.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 type ReminderDialogProps = {
   /** The mentee's pending request. */
@@ -76,11 +77,7 @@ export function ReminderDialog({
           aria-describedby={blank ? `${id}-blank` : undefined}
           className={styles.box}
         />
-        {blank && (
-          <p id={`${id}-blank`} role="alert" className={styles.error}>
-            {copy.blank}
-          </p>
-        )}
+        {blank && <FieldError id={`${id}-blank`}>{copy.blank}</FieldError>}
         {error && (
           <p role="alert" className={styles.error}>
             {error}

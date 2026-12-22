@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { SessionTypeWizard } from '@/components/organisms/SessionTypeWizard/SessionTypeWizard';
@@ -27,6 +27,7 @@ import { SESSION_TEMPLATES } from '@/lib/utils/sessionTemplates';
 import { typeLength, weeklySummary, type Draft } from '@/lib/utils/sessionTypeDraft';
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { lockedPageGate, memberGate, SESSION_TYPES_GATE } from '@/app/_shell/MentorGate';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 // Bundled, not lazy: they are the only word that a save or a publish went
 // through (and which hours didn't), so they must never fail to show.
 import styles from './SessionTypesScreen.module.css';
@@ -190,17 +191,12 @@ export function SessionTypeFormScreen({
           </div>
         ) : formFailed ? (
           <div className={styles.gate}>
-            <EmptyState
-              illustration="forms"
-              size={120}
+            <LoadError
               headingLevel={1}
               title="We couldn’t load this form"
-              description={topicsError.kind === 'offline' ? OFFLINE_RETRY : SERVER_FAILED}
-              actions={
-                <Button size="large" onClick={retryTopics}>
-                  Try again
-                </Button>
-              }
+              body={topicsError.kind === 'offline' ? OFFLINE_RETRY : SERVER_FAILED}
+              retryLabel="Try again"
+              onRetry={retryTopics}
             />
           </div>
         ) : loading ? (

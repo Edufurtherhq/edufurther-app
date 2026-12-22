@@ -9,9 +9,3 @@
   gap: var(--space-3);
   align-items: center;
 }
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}

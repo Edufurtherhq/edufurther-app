@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { ButtonLink } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { BookingList } from '@/components/organisms/BookingList/BookingList';
@@ -14,6 +14,7 @@ import { emptyFor } from './empties';
 import { PAGE_SIZE } from './useRevealed';
 import styles from './BookingsScreen.module.css';
 import { OFFLINE_RETRY, SERVER_FAILED } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type BookingsPanelProps = {
   tab: BookingTab;
@@ -101,16 +102,12 @@ export function BookingsPanel({
     const offline = error.kind === 'offline';
     return (
       <div className={styles.state}>
-        <EmptyState
-          illustration="forms"
-          size={120}
+        <LoadError
+          headingLevel={2}
           title="We couldn’t load your bookings"
-          description={offline ? OFFLINE_RETRY : SERVER_FAILED}
-          actions={
-            <Button size="large" onClick={retry}>
-              Try again
-            </Button>
-          }
+          body={offline ? OFFLINE_RETRY : SERVER_FAILED}
+          retryLabel="Try again"
+          onRetry={retry}
         />
       </div>
     );

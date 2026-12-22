@@ -9,7 +9,6 @@ import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { Tabs } from '@/components/atoms/Tabs/Tabs';
 import { TabPanel } from '@/components/atoms/Tabs/TabPanel';
-import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { BookSessionCard } from '@/components/organisms/BookSessionCard/BookSessionCard';
 import { FirstMenteesCard } from '@/components/organisms/FirstMenteesCard/FirstMenteesCard';
 import { ProfileStrengthCard } from '@/components/organisms/ProfileStrengthCard/ProfileStrengthCard';
@@ -68,6 +67,7 @@ import { useScrolledPast } from '@/lib/utils/useScrolledPast';
 import { BookPill } from './BookPill';
 import { scrollBehavior } from '@/lib/utils/scrollBehavior';
 import { shellHeader } from '@/components/templates/AppShell/shellHeader';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 // Dialogs a visitor opens from a button (the review) or only the owner ever
 // sees (the item editors, remove photo): each loads on open, not with the
@@ -560,15 +560,12 @@ export function MentorProfileScreen({ handle }: { handle: string }) {
         ) : profile.error && !p ? (
           // Only with nothing to show: a failed background refetch keeps the profile.
           <div className={styles.state}>
-            <EmptyState
-              illustration="forms"
+            <LoadError
+              headingLevel={2}
               title="We couldn’t load this profile"
-              description="Something went wrong on our side. Check your connection and try again."
-              actions={
-                <Button size="large" onClick={profile.retry}>
-                  Try again
-                </Button>
-              }
+              body="Something went wrong on our side. Check your connection and try again."
+              retryLabel="Try again"
+              onRetry={profile.retry}
             />
           </div>
         ) : profile.notFound || !p ? (

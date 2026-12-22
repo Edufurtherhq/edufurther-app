@@ -149,7 +149,10 @@ describe('IntroEditForm', () => {
       /under 300 characters/,
     );
     expect(screen.getByRole('textbox', { name: 'Headline' })).toBeInvalid();
-    expect(screen.getByText('Nope.')).toHaveAttribute('role', 'alert');
+    // FieldError: one alert per error (the headline's and the general line), never two.
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts.filter((a) => a.textContent?.includes('Nope.'))).toHaveLength(1);
+    expect(alerts).toHaveLength(2);
   });
 
   it('while saving: "Saving…", and no second save (the button keeps focus)', async () => {

@@ -23,6 +23,11 @@ export const DescribingAField: Story = {
   ),
 };
 
+/** Said by the page's live region already: drawn the same, not announced a second time. */
+export const AnnouncedElsewhere: Story = {
+  args: { live: false, children: 'We couldn’t save it. Check your connection and try again.' },
+};
+
 export const OtherIcon: Story = {
   args: { icon: 'info', children: 'That code has expired. We sent a new one.' },
 };

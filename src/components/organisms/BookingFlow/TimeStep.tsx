@@ -6,8 +6,9 @@ import { TimezonePicker } from '@/components/molecules/TimezonePicker/TimezonePi
 import { EARLY_TIME_NOTE } from '@/lib/copy/booking';
 import { isEarlyMorning } from '@/lib/utils/slots';
 import type { Remote } from '@/types/mentor';
-import { FlowSkeleton, LoadError, NoTimes } from './FlowStates';
+import { FlowSkeleton, NoTimes, TIMES_LOAD_ERROR } from './FlowStates';
 import styles from './BookingFlow.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type Props = {
   zone: string;
@@ -41,7 +42,7 @@ export function TimeStep(p: Props) {
       {p.slots.isLoading || p.seeking ? (
         <FlowSkeleton label="Loading available times" />
       ) : p.slots.error ? (
-        <LoadError onRetry={p.slots.retry} />
+        <LoadError headingLevel={3} {...TIMES_LOAD_ERROR} onRetry={p.slots.retry} />
       ) : p.noOpenDays ? (
         <NoTimes {...p.noTimes} />
       ) : (

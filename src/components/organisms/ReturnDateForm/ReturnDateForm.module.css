@@ -28,16 +28,6 @@
 .summaryIcon {
   color: var(--ink-500);
 }
-.error {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  /* Calendar v2.dc.html draws its errors in --red-600, not --text-danger (red-500). */
-  color: var(--red-600);
-}
 .footer {
   display: flex;
   justify-content: flex-end;

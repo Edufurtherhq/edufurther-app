@@ -43,15 +43,6 @@ input:focus-visible + .box {
 .icon {
   color: var(--blue-500);
 }
-.error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-medium);
-  color: var(--text-danger);
-}
 .retry {
   padding: 0;
   border: none;
