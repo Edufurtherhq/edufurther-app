@@ -3,7 +3,7 @@ import { problem } from '@/lib/api/mock/respond';
 import { CALL_REASONS, type CallOutcome } from '@/types/sessionCall';
 
 /**
- * MOCK (PENDING BACKEND) of POST /api/v1/sessions/{id}/call-report: the call
+ * MOCK of POST /api/v1/sessions/{id}/call-report: the call
  * page's outcome report (ADR 0016). Records nothing; 204, as the backend
  * will, or 422 for an outcome or reason code outside the contract (a failure
  * carries its code). ENABLE_MOCK_API=1 only.
