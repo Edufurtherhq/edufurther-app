@@ -14,7 +14,7 @@ import type {
   HelpRole,
   NewFeatureRequest,
 } from '@/types/help';
-import { normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { getJson, STALE_MS } from './help';
 import { keys } from './keys';
 
@@ -125,12 +125,8 @@ export function useSimilarRequests(title: string, role: HelpRole | null): Remote
     // A hint while typing: a failure shows nothing, and isn't worth a retry.
     retry: false,
   });
-  return {
-    data: enabled ? (query.data ?? null) : [],
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  const read = toRemote(query, enabled);
+  return { ...read, data: enabled ? read.data : [] };
 }
 
 /** Moves one request's vote count by `by` in every cached list and its detail. */

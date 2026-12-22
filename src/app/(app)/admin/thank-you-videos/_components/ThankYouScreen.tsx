@@ -434,12 +434,12 @@ export function ThankYouScreen() {
                   : undefined
               }
               footer={
-                list.more.hasMore || list.more.loadMoreFailed ? (
+                list.more.hasMore || list.more.loadMoreError ? (
                   <LoadMore
                     label={T.more}
                     onLoadMore={list.more.loadMore}
                     busy={list.more.loadingMore}
-                    error={list.more.loadMoreFailed ? T.moreFailed : null}
+                    error={list.more.loadMoreError ? T.moreFailed : null}
                   />
                 ) : undefined
               }

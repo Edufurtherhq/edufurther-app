@@ -126,7 +126,7 @@ export function ReviewsTab({
         error={r.list.error}
         onRetry={r.list.retry}
         hasMore={r.list.hasMore}
-        isLoadingMore={r.list.isLoadingMore}
+        loadingMore={r.list.loadingMore}
         loadMoreError={r.list.loadMoreError}
         onLoadMore={r.list.loadMore}
         total={total}

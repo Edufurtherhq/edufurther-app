@@ -19,7 +19,7 @@ type Props = ComponentProps<typeof PreviewUserPicker>;
 const more = (o: Partial<Props['more']> = {}): Props['more'] => ({
   hasMore: false,
   loadingMore: false,
-  loadMoreFailed: false,
+  loadMoreError: null,
   loadMore: vi.fn(),
   ...o,
 });
@@ -232,7 +232,7 @@ describe('PreviewUserPicker: states', () => {
   });
 
   it('loading more failed: its Try again asks for the page again', async () => {
-    const m = more({ hasMore: true, loadMoreFailed: true });
+    const m = more({ hasMore: true, loadMoreError: { kind: 'server', message: 'x' } });
     setup({ more: m });
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent('We couldn’t load more users.');
@@ -274,7 +274,7 @@ describe('PreviewUserPicker: more on scroll (IntersectionObserver)', () => {
   it('nothing watched with no more pages, while loading, or after a failure', () => {
     setup({ more: more({ hasMore: false }) });
     setup({ more: more({ hasMore: true, loadingMore: true }) });
-    setup({ more: more({ hasMore: true, loadMoreFailed: true }) });
+    setup({ more: more({ hasMore: true, loadMoreError: { kind: 'server', message: 'x' } }) });
     expect(observers).toHaveLength(0);
   });
 

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AppError, Remote } from '@/types/mentor';
 import { apiError, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -64,10 +65,7 @@ export function useCalendarConnection(
   });
   return {
     // `undefined` is "not loaded"; `null` is "nothing connected", and is an answer.
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
+    ...toRemote(query, userId !== null),
     retrying: query.isFetching,
   };
 }

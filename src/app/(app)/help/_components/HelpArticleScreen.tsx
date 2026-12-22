@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { HelpFooter } from '@/components/molecules/HelpFooter/HelpFooter';
 import { track } from '@/lib/analytics/track';
 import { useHelpArticle, useHelpIndex } from '@/lib/api/data/help';
-import { viewStatus } from '@/lib/api/data/queryStatus';
+import { remoteStatus } from '@/lib/api/data/queryStatus';
 import {
   articleContext,
   articleHref,
@@ -49,7 +49,7 @@ export function HelpArticleScreen({ articleKey }: { articleKey: string }) {
 
   if (gate) return gate;
   // Data that's there wins (a failed background refetch keeps the article).
-  const view = viewStatus({ data: a ?? undefined, isError: !!article.error });
+  const view = remoteStatus(article);
   const status =
     role === null
       ? 'loading'

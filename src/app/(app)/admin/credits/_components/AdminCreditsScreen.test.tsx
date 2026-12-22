@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { admin, renderScreen as renderAdmin } from '../../_test/adminHarness';
 import {
@@ -19,6 +19,7 @@ const fail = (status: number) => ({
   response: new Response(null, { status }),
 });
 const postFails = { on: false };
+const rulesFail = { on: false };
 const gone = new Set<string>();
 type Init = { params?: { path?: { user_id: string }; query?: Record<string, string> } };
 
@@ -35,7 +36,8 @@ vi.mock('@/lib/api/data/http', () => ({
       }
       if (path === '/api/v1/admin/credit-log')
         return ok(creditLog(query.type ?? null, query.cursor ?? null, query.mentee_id ?? null));
-      if (path === '/api/v1/admin/credit-rules') return ok(creditRules());
+      if (path === '/api/v1/admin/credit-rules')
+        return rulesFail.on ? fail(500) : ok(creditRules());
       return fail(404);
     },
     POST: async (
@@ -55,6 +57,7 @@ let phone = false;
 beforeEach(() => {
   resetMockCredits();
   postFails.on = false;
+  rulesFail.on = false;
   gone.clear();
   phone = false;
   window.matchMedia = (query: string) =>
@@ -275,5 +278,16 @@ describe('AdminCreditsScreen', () => {
     expect(
       screen.getByText(/each mentee’s credits reset to what their step pays/),
     ).toBeInTheDocument();
+  });
+
+  it('a failed background refetch keeps the rules on screen, with no error state', async () => {
+    const { qc } = renderScreen();
+    await userEvent.click(screen.getByRole('tab', { name: 'Credit rules' }));
+    expect(await screen.findByText('Profile finished')).toBeInTheDocument();
+    rulesFail.on = true;
+    await act(() => qc.refetchQueries({ queryKey: ['admin', 'admin-1', 'credit-rules'] }));
+    expect(qc.getQueryState(['admin', 'admin-1', 'credit-rules'])?.status).toBe('error');
+    expect(screen.getByText('Profile finished')).toBeInTheDocument();
+    expect(screen.queryByText('We couldn’t load credits')).toBeNull();
   });
 });

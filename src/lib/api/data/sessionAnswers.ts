@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { BookingAnswer } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
@@ -87,5 +87,5 @@ export function useBookingAnswers(
   });
   // The shared shape, so `isLoading` cannot come to mean one thing here and
   // another in the hook beside it.
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }

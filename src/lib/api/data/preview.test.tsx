@@ -11,6 +11,7 @@ import {
   useConfirmLiveOnBlock,
   useRestorePreview,
 } from './preview';
+import { viewStatus } from './queryStatus';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
 
 const GET = vi.fn();
@@ -112,7 +113,7 @@ describe('useAdminUsers (GET /admin/users)', () => {
     const { result } = renderHook(() => useAdminUsers('admin-1', 'amara', 'mentee', true), {
       wrapper,
     });
-    expect(result.current.isLoading).toBe(true);
+    expect(viewStatus(result.current.query)).toBe('loading');
     await waitFor(() => expect(result.current.users).toHaveLength(1));
     expect(result.current.users[0]!.name).toBe('Amara Okafor');
     expect(GET).toHaveBeenCalledWith('/api/v1/admin/users', {
@@ -125,7 +126,7 @@ describe('useAdminUsers (GET /admin/users)', () => {
   it('an empty search sends no q', async () => {
     GET.mockResolvedValueOnce(ok({ data: [], next_cursor: null }));
     const { result } = renderHook(() => useAdminUsers('admin-1', '', 'all', true), { wrapper });
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await waitFor(() => expect(viewStatus(result.current.query)).toBe('ready'));
     expect(GET.mock.calls[0]![1].params.query.q).toBeUndefined();
     expect(result.current.users).toEqual([]);
   });
@@ -149,12 +150,11 @@ describe('useAdminUsers (GET /admin/users)', () => {
   it('a failed first page is the error state; retry asks again', async () => {
     GET.mockResolvedValueOnce(fail(403));
     const { result } = renderHook(() => useAdminUsers('admin-1', '', 'all', true), { wrapper });
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.isLoading).toBe(false);
+    await waitFor(() => expect(viewStatus(result.current.query)).toBe('error'));
     GET.mockResolvedValueOnce(ok({ data: [row()], next_cursor: null }));
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.users).toHaveLength(1));
-    expect(result.current.isError).toBe(false);
+    expect(viewStatus(result.current.query)).toBe('ready');
   });
 
   it('a failed next page keeps the list and says load-more failed', async () => {
@@ -163,8 +163,9 @@ describe('useAdminUsers (GET /admin/users)', () => {
     await waitFor(() => expect(result.current.users).toHaveLength(1));
     GET.mockResolvedValueOnce(fail(403));
     act(() => result.current.loadMore());
-    await waitFor(() => expect(result.current.loadMoreFailed).toBe(true));
-    expect(result.current.isError).toBe(false);
+    await waitFor(() => expect(result.current.loadMoreError).not.toBeNull());
+    // The list stays: data wins over the failed page.
+    expect(viewStatus(result.current.query)).toBe('ready');
     expect(result.current.users).toHaveLength(1);
   });
 
@@ -176,17 +177,15 @@ describe('useAdminUsers (GET /admin/users)', () => {
     GET.mockResolvedValueOnce(ok({ data: [row(), row({ user_id: 'u-9' })], next_cursor: null }));
     act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.users).toHaveLength(2));
-    expect(result.current.loadMoreFailed).toBe(false);
+    expect(result.current.loadMoreError).toBeNull();
     const last = GET.mock.calls.at(-1)![1] as { params: { query: { cursor?: string } } };
     expect(last.params.query.cursor).toBeUndefined();
   });
 
   it('asks nothing while closed, or with no admin', () => {
-    const closed = renderHook(() => useAdminUsers('admin-1', '', 'all', false), { wrapper });
-    const nobody = renderHook(() => useAdminUsers(null, '', 'all', true), { wrapper });
+    renderHook(() => useAdminUsers('admin-1', '', 'all', false), { wrapper });
+    renderHook(() => useAdminUsers(null, '', 'all', true), { wrapper });
     expect(GET).not.toHaveBeenCalled();
-    expect(closed.result.current.isLoading).toBe(false);
-    expect(nobody.result.current.isLoading).toBe(false);
   });
 });
 

@@ -3,6 +3,7 @@ import type { CallOutcome, CallReason } from '@/types/sessionCall';
 import { isProblem } from './errors';
 import { api } from './http';
 import { isPreviewing } from './previewStore';
+import type { Same } from './typeGuards';
 
 /**
  * The call page's two calls (Join fix Part 2, ADR 0016; backend #868).
@@ -31,8 +32,6 @@ export type CallTokenResult =
   { ok: true; roomUrl: string; token: string } | { ok: false; problem: CallTokenProblem };
 
 type Schemas = components['schemas'];
-/** Both ways equal, or `never`: the page's closed lists must be the spec's. */
-type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
 const sameOutcomes: Same<CallOutcome, Schemas['CallOutcome']> = true;
 const sameReasons: Same<CallReason, Schemas['CallProblem']> = true;
 void sameOutcomes;

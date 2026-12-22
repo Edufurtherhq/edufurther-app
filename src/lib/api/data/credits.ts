@@ -1,5 +1,6 @@
 import type { components } from '@/lib/api/generated/schema';
-import type { Viewer } from '@/types/mentor';
+import type { CreditState, Viewer } from '@/types/mentor';
+import type { Same } from './typeGuards';
 
 /** A mentee's credit block as the app holds it (shell, explainer, admin Credits). */
 export type Credits = NonNullable<Extract<Viewer, { kind: 'member' }>['credits']>;
@@ -8,6 +9,9 @@ export type Credits = NonNullable<Extract<Viewer, { kind: 'member' }>['credits']
  * `CreditsRead` → `Credits`. The one mapper for the block: `/me` and the admin
  * mentee reads return the same shape from the same backend reader.
  */
+const sameCreditState: Same<CreditState, components['schemas']['CreditState']> = true;
+void sameCreditState;
+
 export function toCredits(c: components['schemas']['CreditsRead']): Credits {
   return {
     balance: c.balance,

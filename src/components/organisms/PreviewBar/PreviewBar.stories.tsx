@@ -61,7 +61,7 @@ function Wired({ user: initial, open = false }: { user: PreviewUser | null; open
               setUser(u);
               setPicking(false);
             }}
-            more={{ hasMore: false, loadingMore: false, loadMoreFailed: false, loadMore: fn() }}
+            more={{ hasMore: false, loadingMore: false, loadMoreError: null, loadMore: fn() }}
             onClose={() => setPicking(false)}
           />
         }

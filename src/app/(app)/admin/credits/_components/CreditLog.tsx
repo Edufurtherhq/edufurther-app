@@ -14,6 +14,7 @@ import {
 import { cx } from '@/lib/utils/cx';
 import { formatShortDate } from '@/lib/utils/format';
 import { CreditsError, SkeletonRows } from './CreditsError';
+import type { LoadMoreState } from '@/types/mentor';
 import styles from './CreditLog.module.css';
 
 const CHIPS = (Object.keys(LOG_COPY.chips) as CreditLogType[]).map((value) => ({
@@ -29,7 +30,7 @@ type CreditLogProps = {
   onRetry: () => void;
   timeZone?: string;
   onOpen: (entry: CreditEntry) => void;
-  more: { hasMore: boolean; loadingMore: boolean; loadMoreFailed: boolean; loadMore: () => void };
+  more: LoadMoreState;
 };
 
 /** Every credit change, newest first, filtered by chip (Admin.dc.html `tabLog`). */
@@ -108,7 +109,7 @@ export function CreditLog({
               label={LOG_COPY.more}
               onLoadMore={more.loadMore}
               busy={more.loadingMore}
-              error={more.loadMoreFailed ? CREDITS_STATES.errorTitle : null}
+              error={more.loadMoreError ? CREDITS_STATES.errorTitle : null}
             />
           )}
         </>

@@ -12,6 +12,7 @@ import type {
 } from '@/types/mentor';
 import { newestFirst } from '@/lib/utils/reviewable';
 import { ApiError, apiError, isProblem, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -146,12 +147,7 @@ export function useReviewableSessions(
     staleTime: 60_000,
     retry: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**
@@ -176,12 +172,7 @@ export function useMyReview(mentorId: string | null, enabled: boolean): Remote<M
     staleTime: 60_000,
     retry: false,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**
@@ -214,10 +205,7 @@ export function useAuthoredReview(
     retry: false,
   });
   return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
+    ...toRemote(query, enabled),
     fetchedAt: query.dataUpdatedAt,
     failedAt: query.errorUpdatedAt,
   };

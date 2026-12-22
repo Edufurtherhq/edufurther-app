@@ -12,6 +12,7 @@ import type {
   WireSessions,
   WireSupply,
   WireFunnelFigure,
+  WireFunnelLayer,
 } from '@/lib/api/data/pendingAnalytics';
 import { FUNNEL_COPY } from '@/lib/copy/adminAnalytics';
 import { dayKey } from '@/lib/utils/slots';
@@ -511,7 +512,7 @@ export function mockSection<K extends keyof WireSections>(
 }
 
 /** Funnels v2 (backend decision 338): key, label, count, layer. */
-type MockStep = [string, string, number, 'primary' | 'secondary'];
+type MockStep = [string, string, number, WireFunnelLayer];
 const FUNNELS: Record<string, MockStep[]> = {
   signup: [
     ['started', 'Started sign-up', 640, 'primary'],
@@ -602,8 +603,7 @@ export function mockFunnel(
     note: FUNNEL_COPY[name as WireFunnel['name']].note,
     // The backend's windows: booking 60 days, mentee activation 14, the rest 30.
     window_days: name === 'booking' ? 60 : name === 'mentee_activation' ? 14 : 30,
-    // Built apart from the literal: layer and figures are in the backend's
-    // next spec, not yet this one, so this type-checks before and after.
+    // Each step's layer and median, and the figures beside it (decisions 338, 351).
     ...v2(name, k, c),
   };
 }

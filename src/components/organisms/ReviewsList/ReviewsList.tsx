@@ -33,7 +33,7 @@ type ReviewsListProps = {
   error: AppError | null;
   onRetry: () => void;
   hasMore: boolean;
-  isLoadingMore: boolean;
+  loadingMore: boolean;
   loadMoreError: AppError | null;
   onLoadMore: () => void;
   /**
@@ -147,7 +147,7 @@ export function ReviewsList(p: ReviewsListProps) {
               )}
               caption={p.total !== null ? showingCaption(p.reviews.length, p.total) : undefined}
               onLoadMore={p.onLoadMore}
-              busy={p.isLoadingMore}
+              busy={p.loadingMore}
               error={p.loadMoreError ? LOAD_MORE_COPY.reviews.failed : null}
             />
           )}

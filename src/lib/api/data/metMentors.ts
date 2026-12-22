@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { CoverKey } from '@/lib/utils/cover';
 import type { Mentor, Remote } from '@/types/mentor';
-import { apiError, normaliseError, retryOnce } from './errors';
+import { apiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { bookableMentor } from '@/lib/utils/bookableMentor';
@@ -128,10 +129,5 @@ export function useMetMentors(active = true): Remote<MetMentor[]> {
       return data.data.map(toMetMentor);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
