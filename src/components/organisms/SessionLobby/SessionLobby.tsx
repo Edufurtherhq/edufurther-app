@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
-import { newTabProps } from '@/components/atoms/ExternalLink/ExternalLink';
+import { followLinkProps, type FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { AddToCalendarMenu } from '@/components/molecules/AddToCalendarMenu/AddToCalendarMenu';
@@ -39,19 +39,11 @@ export type LobbyLink = {
  */
 export type LobbyJoin =
   | { enabled: false; label: string; hint: string }
-  | {
+  | (FollowLink & {
       enabled: true;
       label: string;
       hint: string;
-      href: string;
-      /** Told when Join is followed (click or middle-click); cosmetic only. */
-      onFollow?: () => void;
-      /**
-       * Open in this window, not a new tab: the installed iPhone app, where a
-       * new tab is an in-app sheet signed into nothing (ADR 0013).
-       */
-      sameWindow?: boolean;
-    };
+    });
 
 type SessionLobbyProps = {
   /**
@@ -182,14 +174,7 @@ export function SessionLobby({
             // A plain <a>, not next/link: the route records an arrival, so
             // nothing may prefetch it. The browser opens the tab itself, so
             // there is no popup to block.
-            <ButtonAnchor
-              href={join.href}
-              {...(join.sameWindow ? {} : newTabProps(join.label))}
-              size="large"
-              fullWidth
-              onClick={join.onFollow}
-              onAuxClick={(e) => e.button === 1 && join.onFollow?.()}
-            >
+            <ButtonAnchor {...followLinkProps(join, join.label)} size="large" fullWidth>
               {join.label}
             </ButtonAnchor>
           ) : (

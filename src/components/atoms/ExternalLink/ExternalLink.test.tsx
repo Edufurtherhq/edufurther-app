@@ -1,7 +1,13 @@
 import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ExternalLink } from './ExternalLink';
+import {
+  ExternalLink,
+  followLabel,
+  followLinkProps,
+  newTabLabel,
+  newTabProps,
+} from './ExternalLink';
 
 describe('ExternalLink', () => {
   it('opens a new tab and says so in its name', () => {
@@ -38,5 +44,32 @@ describe('ExternalLink', () => {
     expect(ref.current).toBe(screen.getByRole('link'));
     await userEvent.click(screen.getByRole('link'));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe('newTabProps and FollowLink', () => {
+  it('a drawn ↗ is not read out', () => {
+    expect(newTabProps(newTabLabel('Join session'))['aria-label']).toBe(
+      'Join session (opens in a new tab)',
+    );
+  });
+
+  it('a FollowLink: a new tab, told on a click and on a middle-click only', () => {
+    const onFollow = vi.fn();
+    render(<a {...followLinkProps({ href: '/sessions/b1/enter', onFollow }, 'Join')}>Join</a>);
+    const link = screen.getByRole('link', { name: 'Join (opens in a new tab)' });
+    expect(link).toHaveAttribute('target', '_blank');
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.click();
+    link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    link.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(onFollow).toHaveBeenCalledTimes(2);
+  });
+
+  it('in this window: no new tab, and no arrow on its label', () => {
+    const way = { href: '/sessions/b1/enter?open=safari', sameWindow: true };
+    expect(followLinkProps(way, 'Join')).not.toHaveProperty('target');
+    expect(followLabel(way, 'Join')).toBe('Join');
+    expect(followLabel({ href: '/x' }, 'Join')).toBe('Join ↗');
   });
 });
