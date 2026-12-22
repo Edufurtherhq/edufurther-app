@@ -24,13 +24,6 @@
   font-weight: var(--weight-semibold);
 }
 
-.confirmError {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}
-
 /* `CancelModal.dc.html`: `grid-template-columns: 1fr 1fr` with both buttons
    full width — two equal columns filling the dialog, not a pair of auto-width
    buttons pushed to the right. On a sheet the design collapses the same grid to

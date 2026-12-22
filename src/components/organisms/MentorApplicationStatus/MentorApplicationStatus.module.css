@@ -198,13 +198,6 @@
   cursor: progress;
 }
 
-.menteeError {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}
-
 /* Loading: the approved page's shape, the commonest first visit after the email. */
 .loading {
   max-width: 560px;

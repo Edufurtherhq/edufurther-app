@@ -352,11 +352,12 @@ describe('Thank-you videos: the review', () => {
     const d = await openFirst();
     const before = listCalls();
     await user().click(within(d).getByRole('button', { name: 'Approve video' }));
-    expect(
-      await within(d).findByText(
-        'Someone else already reviewed this video. The list is now up to date.',
-      ),
-    ).toHaveAttribute('role', 'alert');
+    const said = await within(d).findByText(
+      'Someone else already reviewed this video. The list is now up to date.',
+    );
+    // Said once, by the dialog's always-mounted alert around the line.
+    expect(within(d).getAllByRole('alert')).toHaveLength(1);
+    expect(within(d).getByRole('alert')).toContainElement(said);
     expect(within(d).queryByRole('button', { name: /Approve|Reject|Delete/ })).toBeNull();
     await waitFor(() => expect(listCalls()).toBeGreaterThan(before));
   });

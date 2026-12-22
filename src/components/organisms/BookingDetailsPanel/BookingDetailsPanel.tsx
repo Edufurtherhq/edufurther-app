@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import type { AppError } from '@/types/mentor';
@@ -10,6 +9,8 @@ import { BookingDetails } from '../BookingDetails/BookingDetails';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import styles from './BookingDetailsPanel.module.css';
 import { OFFLINE_RETRY } from '@/lib/copy/common';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { StateCard } from '@/components/molecules/StateCard/StateCard';
 
 type PanelProps = Omit<Parameters<typeof BookingDetails>[0], 'titleId' | 'booking'> & {
   /** The sheet replaces the page on a phone; the aside sits beside the list. */
@@ -88,20 +89,8 @@ function Fallback({
           <Skeleton height="64px" radius="md" />
         </div>
       ) : (
-        <div className={styles.problem} role="alert">
-          <p className={styles.problemText}>
-            {error?.kind === 'notFound'
-              ? 'That booking isn’t there any more.'
-              : error?.kind === 'offline'
-                ? OFFLINE_RETRY
-                : 'We couldn’t load this booking.'}
-          </p>
-          {retry && error?.kind !== 'notFound' && (
-            <Button variant="secondary-outlined" size="medium" onClick={retry}>
-              Try again
-            </Button>
-          )}
-        </div>
+        // A booking that is gone has nothing to retry: the same card, no button.
+        <BookingProblem error={error} retry={retry} />
       )}
     </div>
   );
@@ -211,5 +200,20 @@ function Sheet({
       {body}
     </div>,
     document.body,
+  );
+}
+
+/** The booking didn't load: LoadError compact, or the same card with no Try again when there is nothing to retry. */
+function BookingProblem({ error, retry }: { error?: { kind: string } | null; retry?: () => void }) {
+  const title =
+    error?.kind === 'notFound'
+      ? 'That booking isn’t there any more.'
+      : error?.kind === 'offline'
+        ? OFFLINE_RETRY
+        : 'We couldn’t load this booking.';
+  return retry && error?.kind !== 'notFound' ? (
+    <LoadError compact title={title} retryLabel="Try again" onRetry={retry} />
+  ) : (
+    <StateCard compact illustration="forms" title={title} />
   );
 }

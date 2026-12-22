@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/atoms/Button/Button';
-import { Notice } from '@/components/molecules/Notice/Notice';
 import {
   DeleteConfirm,
   VisibilityConfirm,
@@ -29,6 +27,7 @@ import { stageText } from '@/lib/utils/stageText';
 import { useLatest } from '@/lib/utils/useLatest';
 import type { ProfileSessionType } from '@/types/mentor';
 import type { DeleteError, OwnSessionType } from '@/types/sessionType';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 const NEW_HREF = '/session-types/new';
 /** Where a hidden type comes back, said wherever the profile hides one. */
@@ -268,12 +267,12 @@ export function OwnerSessionTypes({ mentorId, shown, onActiveCount, onSay: say, 
   return (
     <>
       {own.error && (
-        <Notice tone="neutral" icon="error">
-          We couldn’t load your sessions for editing.{' '}
-          <Button variant="text" onClick={own.retry}>
-            Try again
-          </Button>
-        </Notice>
+        <LoadError
+          compact
+          title="We couldn’t load your sessions for editing."
+          retryLabel="Try again"
+          onRetry={own.retry}
+        />
       )}
       {own.isLoading ? (
         // The owner's list: card-sized placeholders, so the controls never

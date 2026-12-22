@@ -224,10 +224,6 @@
     gap: var(--space-5);
   }
 }
-.formError {
-  font-size: var(--text-p-sm);
-  color: var(--red-600);
-}
 .similar {
   display: flex;
   flex-direction: column;

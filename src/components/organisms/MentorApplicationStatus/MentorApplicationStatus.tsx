@@ -24,6 +24,7 @@ import {
   STATUS_PAGE_COPY,
 } from '@/lib/copy/mentorApplication';
 import styles from './MentorApplicationStatus.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /**
  * Where the approved screen's Google Calendar connection stands. `loading`:
@@ -302,11 +303,7 @@ function NotApproved({
           {NOT_APPROVED_COPY.mentee}
         </a>
       </p>
-      {props.menteeFailed && (
-        <p role="alert" className={styles.menteeError}>
-          {NOT_APPROVED_COPY.menteeError}
-        </p>
-      )}
+      {props.menteeFailed && <FieldError>{NOT_APPROVED_COPY.menteeError}</FieldError>}
     </div>
   );
 }

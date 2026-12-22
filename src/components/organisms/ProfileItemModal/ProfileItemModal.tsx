@@ -323,11 +323,7 @@ export function ProfileItemModal(props: ProfileItemModalProps) {
   const body = (
     <form ref={formRef} className={styles.form} onSubmit={submit} noValidate>
       {fields}
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
       <div className={styles.actions}>
         <Button type="button" variant="secondary-outlined" size="large" fullWidth onClick={onClose}>
           Cancel

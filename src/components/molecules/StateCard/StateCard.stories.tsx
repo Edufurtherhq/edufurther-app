@@ -93,3 +93,18 @@ export const CompactOneLine: Story = {
     />
   ),
 };
+
+/** On a tinted ground (the file viewer's body): the line darkens for contrast. */
+export const FailedOnTint: Story = {
+  render: () => (
+    <div style={{ padding: 24, background: 'var(--surface-subtle)' }}>
+      <LoadError
+        onTint
+        title="We couldn’t open this file"
+        body="Something went wrong on our side."
+        retryLabel="Try again"
+        onRetry={() => undefined}
+      />
+    </div>
+  ),
+};

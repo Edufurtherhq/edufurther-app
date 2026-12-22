@@ -51,10 +51,11 @@ describe('IntroEditForm', () => {
       await user.click(save);
       expect(onSave).not.toHaveBeenCalled();
       // Each field's FieldError is an alert too; the form line is one of them.
-      expect(screen.getByText('Fill in the required fields to continue.')).toHaveAttribute(
-        'role',
-        'alert',
-      );
+      expect(
+        screen
+          .getAllByRole('alert')
+          .filter((a) => a.textContent?.includes('Fill in the required fields to continue.')),
+      ).toHaveLength(1);
       expect(screen.getByRole('textbox', { name: 'First name' })).toHaveAccessibleDescription(
         'Add your first name.',
       );

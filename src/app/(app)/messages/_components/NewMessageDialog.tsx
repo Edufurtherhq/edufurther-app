@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
-import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { SearchField } from '@/components/molecules/SearchField/SearchField';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
@@ -12,6 +11,7 @@ import { LIST_COPY, NEW_MESSAGE_COPY } from '@/lib/copy/messages';
 import { useDebouncedValue } from '@/lib/utils/useDebouncedValue';
 import { personLine } from './chatRows';
 import styles from './NewMessageDialog.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 /**
  * New message (Messages.dc.html `modalNew`, Modal `kind` picker): the people
@@ -49,11 +49,13 @@ export function NewMessageDialog({
         />
         <div className={styles.people} aria-busy={people.isLoading || undefined}>
           {people.error && !people.data ? (
-            <div className={styles.line} role="alert">
-              {LIST_COPY.loadError}{' '}
-              <Button variant="text" size="small" onClick={people.retry}>
-                {LIST_COPY.tryAgain}
-              </Button>
+            <div className={styles.line}>
+              <LoadError
+                compact
+                title={LIST_COPY.loadError}
+                retryLabel={LIST_COPY.tryAgain}
+                onRetry={people.retry}
+              />
             </div>
           ) : people.isLoading && !people.data ? (
             [0, 1, 2].map((i) => (

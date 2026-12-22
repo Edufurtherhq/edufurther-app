@@ -5,7 +5,6 @@ import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { Notice } from '@/components/molecules/Notice/Notice';
 import { Snackbar, toastHasFocus } from '@/components/molecules/Snackbar/Snackbar';
 import { FloatingHelp } from '@/components/organisms/FloatingHelp/FloatingHelp';
 import { BookingLauncher } from '@/app/_shell/BookingLauncher/BookingLauncher';
@@ -52,6 +51,7 @@ import { profileLinkSource } from '@/lib/analytics/profileSource';
 import styles from './MenteeHomeScreen.module.css';
 import { scrollBehavior } from '@/lib/utils/scrollBehavior';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 // Each opens from a button (or ?invite=open), never at first paint: they load
 // on open (performance budget, 350kB first-load JS) and mount whole, so their
@@ -446,11 +446,12 @@ export function MenteeHomeScreen() {
       ) : fullLoading ? (
         <ReturningSkeleton />
       ) : candidate && fresh.error ? (
-        <Notice tone="neutral" icon="error" title="We couldn’t load your next steps.">
-          <button type="button" className={styles.inlineAction} onClick={fresh.retry}>
-            Try again
-          </button>
-        </Notice>
+        <LoadError
+          compact
+          title="We couldn’t load your next steps."
+          retryLabel="Try again"
+          onRetry={fresh.retry}
+        />
       ) : newView ? (
         <div ref={viewRef} className={styles.newView}>
           <MenteeNewView

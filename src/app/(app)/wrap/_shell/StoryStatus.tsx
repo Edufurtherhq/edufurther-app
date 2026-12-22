@@ -1,9 +1,9 @@
 'use client';
 
-import { Button } from '@/components/atoms/Button/Button';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import styles from './StoryStatus.module.css';
+import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 export type StoryStatusProps = {
   /** Close's name (each story words its own). */
@@ -25,11 +25,13 @@ export function StoryStatus({ closeLabel, onClose, loading, error }: StoryStatus
     <>
       <IconButton icon="close" aria-label={closeLabel} className={styles.close} onClick={onClose} />
       {error ? (
-        <div className={styles.body} role="alert">
-          <p className={styles.message}>{error.message}</p>
-          <Button variant="secondary-outlined" onClick={error.retry}>
-            {error.retryLabel}
-          </Button>
+        <div className={styles.body}>
+          <LoadError
+            compact
+            title={error.message}
+            retryLabel={error.retryLabel}
+            onRetry={error.retry}
+          />
         </div>
       ) : (
         <div className={styles.body}>

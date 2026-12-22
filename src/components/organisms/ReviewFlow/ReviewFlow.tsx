@@ -16,6 +16,7 @@ import { formatShortDate, formatTime } from '@/lib/utils/format';
 import { newestFirst } from '@/lib/utils/reviewable';
 import type { AttributeScore, ReviewAnswers, ReviewableSession } from '@/types/mentor';
 import styles from './ReviewFlow.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /** ReviewModal.dc.html `MIN`. */
 export const REVIEW_MIN_CHARS = 20;
@@ -497,9 +498,9 @@ export function ReviewFlow(p: ReviewFlowProps) {
 
       <div className={styles.footer}>
         {p.error ? (
-          <span className={styles.error} role="alert">
-            {p.error}
-          </span>
+          <div className={styles.error}>
+            <FieldError>{p.error}</FieldError>
+          </div>
         ) : (
           blocked && <span className={styles.blocked}>{blocked}</span>
         )}

@@ -70,38 +70,6 @@
   }
 }
 
-/* "Try again" inside a notice: a text action, blue-700 for contrast on the tint. */
-.inlineAction {
-  position: relative;
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  color: var(--text-link-hover);
-}
-/* A 44px tap target without changing the inline text's height (our accessibility
-   rule; same approach as KpiCard .link): a transparent overlay centred on the
-   button, as tall as --space-11 (44px) and spanning its width. */
-.inlineAction::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  height: var(--space-11);
-}
-.inlineAction:hover {
-  color: var(--text-link);
-}
-.inlineAction:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-md);
-}
-
 /* Skeletons — the figures' and card's own chrome, so the swap to content is calm. */
 .skelKpi {
   display: flex;

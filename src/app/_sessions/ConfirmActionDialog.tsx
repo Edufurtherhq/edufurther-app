@@ -405,11 +405,7 @@ export function ConfirmActionDialog({
               copy={MOVE_COPY.slots(first)}
               now={now}
             />
-            {move.error && (
-              <p role="alert" className={styles.confirmError}>
-                {move.error}
-              </p>
-            )}
+            {move.error && <FieldError>{move.error}</FieldError>}
           </div>
         ) : (
           <section className={styles.confirmBody} aria-busy="true" aria-label={MOVE_COPY.loading}>
@@ -717,17 +713,13 @@ export function ConfirmActionDialog({
         )}
 
         {tooLate && (
-          <p role="alert" className={styles.confirmError}>
+          <FieldError>
             This session starts in less than ten minutes, so it can’t be called off now. Nobody
             would get the message in time.
-          </p>
+          </FieldError>
         )}
 
-        {error && (
-          <p role="alert" className={styles.confirmError}>
-            {error.message}
-          </p>
-        )}
+        {error && <FieldError>{error.message}</FieldError>}
       </div>
     </ModalShell>
   );

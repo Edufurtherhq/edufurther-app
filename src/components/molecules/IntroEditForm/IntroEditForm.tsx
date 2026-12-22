@@ -143,9 +143,7 @@ export function IntroEditForm({
         </Button>
         {/* Keyed on the try, so a second Save with gaps is said again. */}
         {required.formError && (
-          <span key={required.attempt} role="alert" className={styles.formError}>
-            {SAVE_COPY.formError}
-          </span>
+          <FieldError key={required.attempt}>{SAVE_COPY.formError}</FieldError>
         )}
         <Button type="button" variant="text" size="medium" onClick={onCancel}>
           Cancel

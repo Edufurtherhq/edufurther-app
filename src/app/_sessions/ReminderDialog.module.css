@@ -18,13 +18,6 @@
   gap: var(--space-4);
 }
 
-.error {
-  margin: 0;
-  font-size: var(--text-p-sm);
-  line-height: var(--lh-p);
-  color: var(--text-danger);
-}
-
 /* Desktop only: under 768px the atom raises the text to 16px so iOS doesn't zoom. */
 @media (min-width: 768px) {
   .box {

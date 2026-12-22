@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LoadError, StateCard } from './StateCard';
@@ -124,5 +125,36 @@ describe('LoadError compact (an admin drawer)', () => {
     expect(container.querySelector('svg, img')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+});
+
+describe('LoadError retryRef and onTint', () => {
+  it('hands Try again to a screen that moves focus to it', () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <LoadError
+        compact
+        title="We couldn’t load your dates."
+        retryLabel="Try again"
+        onRetry={vi.fn()}
+        retryRef={ref}
+      />,
+    );
+    expect(ref.current).toBe(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
+
+  it('on a tint: the same state, one heading, no alert unless asked', () => {
+    render(
+      <LoadError
+        onTint
+        title="We couldn’t open this file"
+        body="Try again."
+        retryLabel="Try again"
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'We couldn’t open this file' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

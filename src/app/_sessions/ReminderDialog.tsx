@@ -78,11 +78,7 @@ export function ReminderDialog({
           className={styles.box}
         />
         {blank && <FieldError id={`${id}-blank`}>{copy.blank}</FieldError>}
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
+        {error && <FieldError>{error}</FieldError>}
         <div className={styles.actions}>
           <Button
             variant="secondary-outlined"

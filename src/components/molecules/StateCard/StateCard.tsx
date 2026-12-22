@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { EmptyState, type Illustration } from '@/components/molecules/EmptyState/EmptyState';
 import { cx } from '@/lib/utils/cx';
@@ -29,6 +29,8 @@ type StateCardProps = {
    * to `compact`; false when a live region on the page already says it.
    */
   live?: boolean;
+  /** On a tinted ground (the file viewer): the body line darkens for contrast, as EmptyState's. */
+  onTint?: boolean;
 };
 
 /**
@@ -45,6 +47,7 @@ export function StateCard({
   actions,
   compact = false,
   live = compact,
+  onTint = false,
 }: StateCardProps) {
   const role = live ? 'alert' : undefined;
   if (compact)
@@ -70,6 +73,7 @@ export function StateCard({
         headingLevel={headingLevel}
         title={title}
         description={body}
+        onTint={onTint}
       />
       {actions && <div className={styles.actions}>{actions}</div>}
     </div>
@@ -81,6 +85,8 @@ type LoadErrorProps = Omit<StateCardProps, 'illustration' | 'actions'> & {
   onRetry: () => void;
   /** The retry is on its way: Try again shows busy. */
   retrying?: boolean;
+  /** Try again's button, for a screen that moves focus to it (Calendar's partial failure). */
+  retryRef?: Ref<HTMLButtonElement>;
   /** A second way on beside Try again (Help: Message the team). */
   extra?: ReactNode;
   /** Admin.dc.html draws `forms`; Admin Emails.dc.html and Help.dc.html `inbox`. */
@@ -92,6 +98,7 @@ export function LoadError({
   retryLabel,
   onRetry,
   retrying = false,
+  retryRef,
   extra,
   illustration = 'forms',
   ...card
@@ -102,7 +109,13 @@ export function LoadError({
       illustration={illustration}
       actions={
         <>
-          <Button size="medium" variant="secondary-outlined" busy={retrying} onClick={onRetry}>
+          <Button
+            ref={retryRef}
+            size="medium"
+            variant="secondary-outlined"
+            busy={retrying}
+            onClick={onRetry}
+          >
             {retryLabel}
           </Button>
           {extra}

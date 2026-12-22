@@ -17,6 +17,7 @@ import { HelpAreasStep } from './HelpAreasStep';
 import { HoursStep } from './HoursStep';
 import { useMentorOnboardingFlow } from './useMentorOnboardingFlow';
 import styles from './MentorOnboardingScreen.module.css';
+import { FieldError } from '@/components/molecules/FieldError/FieldError';
 
 /**
  * Mentor Onboarding.dc.html, saved defaults (PRD F1): help areas → education
@@ -181,12 +182,7 @@ export function MentorOnboardingScreen() {
 
           <div className={styles.cta}>
             {f.submit.error && <Notice tone="danger">{FLOW_COPY.submitError}</Notice>}
-            {f.save.error && (
-              <p role="alert" className={styles.saveError}>
-                <Icon name="error" size={16} className={styles.saveErrorIcon} />
-                {FLOW_COPY.saveError}
-              </p>
-            )}
+            {f.save.error && <FieldError>{FLOW_COPY.saveError}</FieldError>}
             {/* Always in the DOM, so the line is heard when it appears. */}
             <p aria-live="polite" className={styles.need}>
               {showNeed ? (f.drafting ? FLOW_COPY.drafting : FLOW_COPY.fillRequired) : ''}

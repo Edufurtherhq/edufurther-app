@@ -26,12 +26,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
-/* hasError: 12px, red-500. */
-.error {
-  margin: 0;
-  font-size: var(--text-p-xs);
-  color: var(--text-danger);
-}
 /* Cancel / Save, 1fr 1fr. */
 .actions {
   display: grid;
