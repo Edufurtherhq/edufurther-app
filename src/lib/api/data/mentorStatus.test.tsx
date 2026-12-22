@@ -1,14 +1,12 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { onlineManager } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { ApiError } from './errors';
 import { statusError, toMentorStatus, usePause, useResume } from './mentorStatus';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const POST = vi.fn();
 vi.mock('./http', () => ({ api: { POST: (...a: unknown[]) => POST(...a) } }));
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-);
+const wrapper = queryWrapper();
 
 describe('toMentorStatus', () => {
   it('busy only when the mentor paused themselves', () => {
@@ -100,12 +98,10 @@ describe('useResume', () => {
   beforeEach(() => POST.mockReset());
   it('resumes, and refreshes the viewer, status, slots and cards', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 200 }) });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useResume('m1'), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     await result.current.resume();
     expect(POST.mock.calls[0]![0]).toBe('/api/v1/users/{user_id}/mentor-profile/resume');
@@ -121,12 +117,10 @@ describe('useResume', () => {
   });
   it('refreshes bookability: the own lists, the cards and the booking modal', async () => {
     POST.mockResolvedValue({ response: new Response(null, { status: 200 }) });
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
     const { result } = renderHook(() => useResume('m1'), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(qc),
     });
     await result.current.resume();
     const hit = invalidate.mock.calls.map((c) => JSON.stringify(c[0]!.queryKey));

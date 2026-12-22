@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { addDays, dayKey } from '@/lib/utils/slots';
 import { slotsQuery } from './booking';
 import { keys } from './keys';
 import { useOpenTimesCount } from './openTimes';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...a: unknown[]) => GET(...a) } }));
@@ -29,13 +29,11 @@ const slotsBody = {
 };
 
 let qc: QueryClient;
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-);
+const wrapper = queryWrapper(() => qc);
 beforeEach(() => {
   GET.mockReset();
   GET.mockResolvedValue(slotsBody);
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
 });
 
 describe('the slots keys', () => {

@@ -1,6 +1,5 @@
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { components } from '@/lib/api/generated/schema';
 import {
@@ -10,6 +9,7 @@ import {
   toSessionRoom,
   useSessionRoom,
 } from './sessionRoom';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 type SessionRead = components['schemas']['SessionRead'];
 
@@ -63,12 +63,10 @@ const row = (myJoin: string | null = null): SessionRead => ({
 const ok = (data: unknown) => ({ data, error: undefined, response: { ok: true, status: 200 } });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 beforeEach(() => {
   get.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = testQueryClient();
 });
 
 describe('toSessionRoom', () => {

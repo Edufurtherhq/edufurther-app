@@ -1,5 +1,6 @@
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { RECONNECT_COPY } from '@/lib/copy/integrations';
 import styles from './CalendarReconnectBanner.module.css';
 
@@ -63,7 +64,7 @@ export function CalendarReconnectBanner({
         <p role="status" className={styles.note}>
           {busy ? (
             <>
-              <Icon name="progress_activity" size={16} className={styles.spin} />
+              <Spinner size={16} tone="current" />
               {RECONNECT_COPY.busy}
             </>
           ) : (

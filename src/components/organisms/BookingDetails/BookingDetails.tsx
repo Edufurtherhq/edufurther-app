@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Button, ButtonLink } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { AnswerItem } from '@/components/molecules/AnswerItem/AnswerItem';
 import { SuggestionNotice } from '@/components/organisms/SuggestionNotice/SuggestionNotice';
@@ -273,14 +273,13 @@ export function BookingDetails({
           <h2 id={titleId} className={styles.title}>
             Booking details
           </h2>
-          <button
-            type="button"
+          <IconButton
+            icon="close"
+            size="lg"
             aria-label="Close details"
             onClick={onClose}
             className={styles.close}
-          >
-            <Icon name="close" size={20} />
-          </button>
+          />
         </div>
 
         <div className={styles.who}>

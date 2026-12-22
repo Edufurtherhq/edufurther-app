@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useRequestBooking, useSlots, useUploadIntakeFile } from './booking';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const noteInstallMoment = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/pwa/installPrompt', () => ({ noteInstallMoment }));
@@ -15,13 +15,11 @@ vi.mock('./http', () => ({
 }));
 
 let qc: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => qc);
 beforeEach(() => {
   POST.mockReset();
   GET.mockReset();
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = testQueryClient();
 });
 
 const cv = new File(['%PDF-1.7'], 'cv.pdf', { type: 'application/pdf' });

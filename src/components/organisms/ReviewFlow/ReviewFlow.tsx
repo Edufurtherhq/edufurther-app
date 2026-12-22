@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Textarea } from '@/components/atoms/Input/Input';
-import { Star } from '@/components/atoms/Star/Star';
 import { StepBars } from '@/components/atoms/StepBars/StepBars';
 import { ChoiceScale, type ScaleOption } from '@/components/molecules/ChoiceScale/ChoiceScale';
+import { ReviewItem } from '@/components/molecules/ReviewItem/ReviewItem';
 import { SessionPickRows } from '@/components/molecules/SessionPickRows/SessionPickRows';
 import { StarRating } from '@/components/molecules/StarRating/StarRating';
 import { cx } from '@/lib/utils/cx';
@@ -461,32 +460,22 @@ export function ReviewFlow(p: ReviewFlowProps) {
 
       {p.done && (
         <>
-          <article className={styles.preview}>
-            <div className={styles.previewHead}>
-              <Avatar size="md" tone="plain" initials={p.author.initials} alt="" />
-              <span className={styles.previewWho}>
-                <span className={styles.previewName}>{p.author.name}</span>
-                <span className={styles.previewSub}>
-                  {[
-                    p.author.institution,
-                    (p.mode === 'edit' ? p.sessionLabel : picked?.typeName) ?? null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              </span>
-              <span
-                className={styles.previewStars}
-                role="img"
-                aria-label={`Rated ${a.overall} out of 5`}
-              >
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <Star key={n} size={14} className={n <= a.overall ? styles.lit : styles.unlit} />
-                ))}
-              </span>
-            </div>
-            <p className={styles.previewText}>{a.text.trim()}</p>
-          </article>
+          <ReviewItem
+            look="preview"
+            review={{
+              author: p.author.name,
+              initials: p.author.initials,
+              institution:
+                [
+                  p.author.institution,
+                  (p.mode === 'edit' ? p.sessionLabel : picked?.typeName) ?? null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || null,
+              rating: a.overall,
+              text: a.text.trim(),
+            }}
+          />
           {until && (
             <span className={styles.editNote}>
               <Icon name="edit" size={16} />

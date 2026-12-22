@@ -1,12 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { h, member } from '@/app/_shell/help/help.harness';
 import { formatShortDate } from '@/lib/utils/format';
 import { FeatureRequestsScreen } from './FeatureRequestsScreen';
 import { RequestDetailScreen } from './RequestDetailScreen';
 import { REQUESTS, detail, request } from './requests.fixtures';
+import { testQueryClient, queryWrapper, renderWithClient } from '@/test-utils/query';
 
 vi.mock('@/app/_shell/useAppShell', async () =>
   (await import('@/app/_shell/help/help.harness')).mocks.appShell(),
@@ -38,10 +38,8 @@ function serve(input: RequestInfo | URL, init?: RequestInit) {
 
 let qc: QueryClient;
 function renderScreen(startWithForm = false) {
-  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  qc = testQueryClient();
+  const wrapper = queryWrapper(() => qc);
   return render(<FeatureRequestsScreen startWithForm={startWithForm} />, { wrapper });
 }
 
@@ -228,24 +226,13 @@ describe('RequestDetailScreen (/help/requests/[key])', () => {
         comments: [{ ...d.comments[0]!, createdAt: '2026-11-03T11:00:00Z' }],
       },
     ];
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={qc}>
-        <RequestDetailScreen requestKey="aB1" />
-      </QueryClientProvider>,
-    );
+    renderWithClient(<RequestDetailScreen requestKey="aB1" />);
     expect(await screen.findByText(/Requested Nov 3/)).toBeVisible();
     expect(screen.getByText('Nov 4', { selector: 'time' })).toBeVisible();
   });
 
   function renderDetail() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <RequestDetailScreen requestKey="aB1" />
-      </QueryClientProvider>,
-    );
-    return client;
+    return renderWithClient(<RequestDetailScreen requestKey="aB1" />).qc;
   }
   const detailRoute = () => {
     const d = detail();

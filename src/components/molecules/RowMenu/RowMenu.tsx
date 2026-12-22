@@ -200,11 +200,21 @@ export function RowMenu({ label, items, triggerRef, trigger, menu: drawn }: RowM
     <span className={styles.wrap}>
       {trigger?.ring ? (
         <IconButton ref={setButton} variant="ring" icon={trigger.icon} {...triggerProps} />
+      ) : !trigger?.className && !trigger?.text ? (
+        // The row "⋯": IconButton's 32px square, in the row actions' ink-600.
+        <IconButton
+          ref={setButton}
+          shape="square"
+          icon={trigger?.icon ?? 'more_horiz'}
+          glyph={trigger?.size ?? 20}
+          className={styles.trigger}
+          {...triggerProps}
+        />
       ) : (
         <button
           ref={setButton}
           type="button"
-          className={trigger?.className ?? styles.trigger}
+          className={trigger.className ?? styles.trigger}
           {...triggerProps}
         >
           <Icon name={trigger?.icon ?? 'more_horiz'} size={trigger?.size ?? 20} />

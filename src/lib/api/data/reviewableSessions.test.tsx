@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { toReviewableSession, useMyReviewableSessions } from './reviewableSessions';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...args: unknown[]) => GET(...args) } }));
@@ -23,12 +22,9 @@ const page = (rows: unknown[]) => ({
   response: new Response(null, { status: 200 }),
 });
 
-function wrapper({ children }: { children: ReactNode }) {
-  // `retryDelay: 0` only: the hook's own `retryOnce` decides whether to retry,
-  // and a 500 takes that retry — without this the backoff outlives the test.
-  const qc = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+// `retryDelay: 0` only: the hook's own `retryOnce` decides whether to retry,
+// and a 500 takes that retry — without this the backoff outlives the test.
+const wrapper = queryWrapper(() => testQueryClient({ queries: { retryDelay: 0 } }));
 
 beforeEach(() => GET.mockReset());
 

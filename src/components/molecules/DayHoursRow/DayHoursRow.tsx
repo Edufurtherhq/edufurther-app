@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { cx } from '@/lib/utils/cx';
 import { endOptions, startOptions, type DayHours, type Slot } from '@/lib/utils/sessionTypeDraft';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Select } from '@/components/atoms/Select/Select';
 import { Switch } from '@/components/atoms/Switch/Switch';
 import styles from './DayHoursRow.module.css';
@@ -118,24 +119,22 @@ export function DayHoursRow({
               );
             })}
             <div className={styles.cActions}>
-              <button
-                type="button"
+              <IconButton
+                icon="add"
+                size="sm"
                 className={styles.cIcon}
                 aria-label={`Add hours on ${day}`}
                 title="Add hours"
                 onClick={onAdd}
-              >
-                <Icon name="add" size={18} />
-              </button>
-              <button
-                type="button"
+              />
+              <IconButton
+                icon="content_copy"
+                size="sm"
                 className={styles.cIcon}
                 aria-label={`Copy ${day}’s hours to all days`}
                 title="Copy to all days"
                 onClick={onCopyAll}
-              >
-                <Icon name="content_copy" size={18} />
-              </button>
+              />
             </div>
           </div>
         )}

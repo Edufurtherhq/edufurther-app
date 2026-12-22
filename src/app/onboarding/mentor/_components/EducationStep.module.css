@@ -20,16 +20,8 @@
   font-size: var(--text-p-sm);
   font-weight: var(--weight-semibold);
 }
+/* IconButton lg square (44px); the design's quiet glyph and its red-on-grey hover. */
 .remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--touch-target-min);
-  height: var(--touch-target-min);
-  border: none;
-  background: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
   color: var(--ink-500);
 }
 .remove:hover {
@@ -82,7 +74,6 @@
 .add {
   align-self: flex-start;
 }
-.remove:focus-visible,
 .change:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);

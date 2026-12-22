@@ -103,19 +103,6 @@
   background: var(--photo-scrim);
   color: var(--white);
 }
-.spin {
-  animation: spin 900ms linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spin {
-    animation: none;
-  }
-}
 /* ProfilePhoto.dc.html's note under the photo: "Photo removed." or why it
    failed. 280px, a 1px inset ring (red for a failure) over the menu shadow. */
 .note {

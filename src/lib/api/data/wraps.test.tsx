@@ -1,6 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import {
   goodnessLetter,
   MOCK_WRAP_KEY,
@@ -10,6 +9,7 @@ import {
 } from '@/lib/api/mock/wraps';
 import { keys } from './keys';
 import { PROBLEM_READ_ONLY } from './previewMiddleware';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const h = vi.hoisted(() => ({
   GET: vi.fn(),
@@ -48,9 +48,7 @@ const fail = (status: number, error: unknown = {}) => ({
 });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 /** The letter and /current as a page would have them cached. */
 function seed(letter = goodnessLetter()) {
@@ -84,7 +82,7 @@ const cachedEdition = () =>
 beforeEach(() => {
   for (const f of [h.GET, h.PATCH, h.PUT, h.POST]) f.mockReset();
   h.previewing = false;
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+  client = testQueryClient({ queries: { retryDelay: 0 } });
 });
 
 describe('useWrapsCurrent', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { components } from '@/lib/api/generated/schema';
 import { toMatches, type WireMatches } from './mentorMatches';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const mentor = {
   id: 'm1',
@@ -135,9 +136,8 @@ describe('useMentorMatches', () => {
     const get = vi
       .spyOn(api, 'GET')
       .mockResolvedValue({ data: body, response: { ok: true, status: 200 } } as never);
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const wrapper = ({ children }: { children: React.ReactNode }) =>
-      createElement(QueryClientProvider, { client }, children);
+    const client = testQueryClient();
+    const wrapper = queryWrapper(client);
     const { result } = renderHook(
       () => useMentorMatches('me', [], [], { enabled: true, limit: 3, excludeMet: true }),
       { wrapper },

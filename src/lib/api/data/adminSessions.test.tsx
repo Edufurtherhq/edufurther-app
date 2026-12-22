@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { mockSessionDetail, mockSessionRows } from '@/lib/api/mock/adminSessions';
 import {
@@ -11,6 +9,7 @@ import {
   useAdminSessionsSummary,
   type SessionListQuery,
 } from './adminSessions';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 vi.mock('./http', () => ({ api: { GET: (...args: unknown[]) => GET(...args) } }));
@@ -22,13 +21,7 @@ const failRes = (status: number) => ({
   response: new Response(null, { status }),
 });
 
-function wrapper() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const Wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
-  return Wrapper;
-}
+const wrapper = () => queryWrapper();
 
 const NOW = new Date('2026-12-15T12:00:00Z');
 const rows = mockSessionRows(NOW);

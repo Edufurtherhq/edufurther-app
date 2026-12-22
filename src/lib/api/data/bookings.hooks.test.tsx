@@ -1,12 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { components } from '@/lib/api/generated/schema';
 import type { BookingStatus } from '@/types/booking';
 import { useMinuteClock } from '@/lib/utils/useMinuteClock';
 import { toBooking, useBookingHistory, usePendingBookings, useUpcomingBookings } from './bookings';
 import { useUnsettledRejoins } from './unsettledRejoins';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 type SessionRead = components['schemas']['SessionRead'];
 
@@ -68,12 +68,10 @@ const fail = (status: number) => ({
 });
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 beforeEach(() => {
   get.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = testQueryClient();
 });
 afterEach(() => vi.useRealTimers());
 

@@ -3,7 +3,7 @@
 import { COPY_TEXT } from '@/lib/copy/copyText';
 import { cx } from '@/lib/utils/cx';
 import { useCopyText } from '@/lib/utils/useCopyText';
-import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import styles from './CopyLinkButton.module.css';
 
@@ -36,15 +36,14 @@ export function CopyLinkButton({
   const { state, copy } = useCopyText(1800);
   return (
     <span className={styles.wrap}>
-      <button
-        type="button"
+      <IconButton
+        shape="square"
+        icon={state === 'copied' ? 'check' : icon}
         className={cx(styles.button, state === 'copied' && styles.copied)}
         aria-label={label}
         title={title}
         onClick={() => void copy(text).then((ok) => ok && onCopied?.())}
-      >
-        <Icon name={state === 'copied' ? 'check' : icon} size={20} />
-      </button>
+      />
       <span
         role="status"
         aria-live="polite"

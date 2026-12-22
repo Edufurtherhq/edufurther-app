@@ -24,6 +24,36 @@ describe('ProgressBar', () => {
     expect(screen.getByText('75%')).toBeInTheDocument();
   });
 
+  it('meter: a measure, named by a visible heading, with its values and value text', () => {
+    render(
+      <>
+        <h2 id="h">Profile strength</h2>
+        <ProgressBar
+          value={78}
+          size="xs"
+          semantics="meter"
+          aria-labelledby="h"
+          aria-valuetext="78%"
+        />
+      </>,
+    );
+    const m = screen.getByRole('meter', { name: 'Profile strength' });
+    expect(m).toHaveAttribute('aria-valuenow', '78');
+    expect(m).toHaveAttribute('aria-valuemin', '0');
+    expect(m).toHaveAttribute('aria-valuemax', '100');
+    expect(m).toHaveAttribute('aria-valuetext', '78%');
+    expect(m).not.toHaveAttribute('aria-label');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('decorative: drawn only, hidden from assistive tech, no role or values', () => {
+    const { container } = render(<ProgressBar value={92} size="xs" semantics="decorative" />);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('[aria-valuenow]')).toBeNull();
+    expect(container.querySelector('[style]')).toHaveStyle({ width: '92%' });
+  });
+
   it('chart shape: the track takes the chart class; pill is the default', () => {
     const { rerender } = render(<ProgressBar value={40} aria-label="Kept" />);
     expect(screen.getByRole('progressbar').className).not.toMatch(/chart/);

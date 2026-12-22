@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { forgetPushForSignOut, usePushNotifications } from './push';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics/track', () => ({ track }));
@@ -42,12 +41,7 @@ const ok = (data: unknown, status = 200) => ({ data, response: { ok: true, statu
 const fail = (status: number) => ({ data: undefined, error: {}, response: { ok: false, status } });
 const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc';
 
-const wrap = () => {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-  };
-};
+const wrap = () => queryWrapper();
 
 /** /push/config answers `config`; the device read answers `subscribed`. */
 const srv = { subscribed: false };

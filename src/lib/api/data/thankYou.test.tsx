@@ -1,6 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { VideoUploadError } from '@/lib/vendor/mux/directUpload';
 import { ApiError } from './errors';
 import {
@@ -10,6 +9,7 @@ import {
   useSendThankYouVideo,
   useThankYouInvite,
 } from './thankYou';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const get = vi.fn();
 const post = vi.fn();
@@ -39,15 +39,13 @@ const wire = {
 };
 
 let client: QueryClient;
-function wrapper({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
+const wrapper = queryWrapper(() => client);
 
 beforeEach(() => {
   get.mockReset();
   post.mockReset();
   put.mockReset();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
+  client = testQueryClient({ queries: { retryDelay: 0 } });
 });
 
 describe('toThankYouInvite', () => {

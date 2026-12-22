@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useProfileItems, type BackgroundSave } from './profileItems';
 import { keys } from './keys';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const PATCH = vi.fn();
 const PUT = vi.fn();
@@ -22,13 +21,9 @@ const fail = (status: number) => ({
 const before: BackgroundSave = { originId: 'ng', studyId: 'us', languageIds: ['en'] };
 
 function setup() {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const qc = testQueryClient();
   const spy = vi.spyOn(qc, 'invalidateQueries');
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper(qc);
   return { ...renderHook(() => useProfileItems('u1'), { wrapper }), spy };
 }
 

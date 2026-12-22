@@ -45,21 +45,14 @@
   font-size: var(--text-p-xs);
   color: var(--text-secondary);
 }
+/* Tag's fact chip (24px, ink-50, centred icon; a long stage list wraps inside
+   it), with the profile card's own spacing (Mentor Profile.dc.html session
+   card meta): 2px between icon and words, 2px above and below a wrapped line. */
 .chip {
-  display: flex;
-  /* Centred, as drawn (Mentor Profile.dc.html session card meta). A chip that
-     wraps to two lines centres its icon between them, as the design's flex row
-     would; on purpose, not a lost top alignment. */
-  align-items: center;
   gap: 2px;
-  /* 24px as drawn; a long stage list ("Exploring, Drafting, Revising…") may
-     wrap on a narrow card, so the chip grows rather than overflowing. */
-  min-height: 24px;
   max-width: 100%;
   padding: 2px var(--space-2);
   line-height: var(--lh-p);
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
 }
 /* The design's footer holds the offering's next time (left) and Book
    (right); with no time to show, Book keeps its place on the right. */

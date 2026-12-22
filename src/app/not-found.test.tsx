@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ERROR_PAGE } from '@/lib/copy/errorPage';
 
 vi.mock('next/navigation', () => ({
@@ -9,6 +8,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 import NotFound from './not-found';
+import { renderWithClient } from '@/test-utils/query';
 
 describe('not-found', () => {
   it('draws the 404 even with no query client: Next renders it without the root layout for an unknown server action', () => {
@@ -22,12 +22,7 @@ describe('not-found', () => {
   });
 
   it('inside the app (the usual case): uses the client already there, never a second one', () => {
-    const client = new QueryClient();
-    render(
-      <QueryClientProvider client={client}>
-        <NotFound />
-      </QueryClientProvider>,
-    );
+    const { qc: client } = renderWithClient(<NotFound />);
     expect(screen.getByRole('heading', { name: ERROR_PAGE.notFound.title })).toBeInTheDocument();
     // The viewer's /me query lives in the app's client, not a stray one.
     expect(client.getQueryCache().getAll().length).toBeGreaterThan(0);

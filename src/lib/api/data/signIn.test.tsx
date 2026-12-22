@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { QueryClient } from '@tanstack/react-query';
+import { testQueryClient, queryWrapper } from '@/test-utils/query';
 
 const GET = vi.fn();
 const PATCH = vi.fn();
@@ -124,7 +124,7 @@ describe('fetchSignInAccount (who just signed in)', () => {
   });
 
   it('reads the one /me afresh, and caches it where the page they land on reads it', async () => {
-    const qc = new QueryClient();
+    const qc = testQueryClient();
     // An older /me cached for this session: sign-in never routes on it.
     qc.setQueryData(keys.viewer.me('auth-1'), {
       me: { id: 'u1', first_name: 'Old', email: 'a@b.co' },
@@ -142,9 +142,7 @@ describe('fetchSignInAccount (who just signed in)', () => {
 });
 
 describe('useSaveName (either shape of name input)', () => {
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper();
   beforeEach(() => PATCH.mockReset());
 
   it('sends a full name as full_name, tidied, for the backend to split', async () => {
@@ -258,9 +256,7 @@ describe('zoneToSave (the device’s zone, only for an account without one)', ()
 });
 
 describe('useSaveName (a refused timezone never stops the name)', () => {
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper();
   const save = (result: { current: ReturnType<typeof useSaveName> }) =>
     result.current.mutateAsync({
       userId: 'u1',
@@ -330,9 +326,7 @@ describe('useSaveName (a refused timezone never stops the name)', () => {
 });
 
 describe('useSaveName (a proxy error after the save)', () => {
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-  );
+  const wrapper = queryWrapper();
   const save = () => {
     const { result } = renderHook(() => useSaveName(), { wrapper });
     return () => result.current.mutateAsync({ userId: 'u1', name: { fullName: 'Amara Okafor' } });
@@ -419,12 +413,10 @@ describe('useSaveName (a proxy error after the save)', () => {
   it('refreshes the viewer when /me says the name landed', async () => {
     PATCH.mockResolvedValue(res(503));
     GET.mockResolvedValueOnce(res(200, { id: 'u1', first_name: 'Amara' }));
-    const client = new QueryClient();
+    const client = testQueryClient();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     const { result } = renderHook(() => useSaveName(), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
-      ),
+      wrapper: queryWrapper(client),
     });
     await act(() =>
       result.current.mutateAsync({ userId: 'u1', name: { fullName: 'Amara Okafor' } }),

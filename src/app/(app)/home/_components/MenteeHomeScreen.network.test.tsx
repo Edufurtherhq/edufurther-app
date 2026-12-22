@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { userRead } from '@/lib/api/data/_test/meEntry';
@@ -7,6 +6,7 @@ import { useSaveGoals } from '@/lib/api/data/goals';
 import { COMPLETE_FOR_CREDIT } from '@/lib/copy/home';
 import type { Booking } from '@/types/booking';
 import type { Remote } from '@/types/mentor';
+import { testQueryClient, queryWrapper, renderWithClient } from '@/test-utils/query';
 
 /**
  * Home at the network boundary (the generated client, mocked here): the reads
@@ -159,10 +159,8 @@ const firstBooking = {
 };
 
 function renderHome() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  const qc = testQueryClient();
+  const wrapper = queryWrapper(qc);
   return render(<MenteeHomeScreen />, { wrapper });
 }
 
@@ -266,12 +264,11 @@ function SaveGoals() {
 }
 
 function renderWithSave() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={qc}>
+  return renderWithClient(
+    <>
       <MenteeHomeScreen />
       <SaveGoals />
-    </QueryClientProvider>,
+    </>,
   );
 }
 
