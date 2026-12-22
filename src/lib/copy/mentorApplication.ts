@@ -1,5 +1,6 @@
 import type { IconName } from '@/components/atoms/Icon/iconNames';
-import { supportMailto } from '@/lib/utils/mailto';
+import { supportMailBody, supportMailto } from '@/lib/utils/mailto';
+import { APPLICATION_LOAD_COPY, ONBOARDING_FLOW_COPY } from './onboardingFlow';
 
 /**
  * /mentor-application, word for word from the Mentor Onboarding PRD ("Flow
@@ -106,11 +107,11 @@ export const NOT_APPROVED_COPY = {
 
 export const STATUS_PAGE_COPY = {
   /** PROVISIONAL: GET /me failed. */
-  loadErrorTitle: 'We couldn’t load your application',
+  loadErrorTitle: APPLICATION_LOAD_COPY.loadErrorTitle,
   loadErrorBody: 'Your application is safe. Check your connection and try again.',
-  retry: 'Try again',
+  retry: ONBOARDING_FLOW_COPY.retry,
   /** PROVISIONAL: for screen readers while /me loads. */
-  loading: 'Loading your application…',
+  loading: APPLICATION_LOAD_COPY.loading,
 } as const;
 
 /**
@@ -125,21 +126,20 @@ export function reapplyMailto(a: {
   first: string;
 }): string {
   const subject = `Mentor application: please review again (${a.name})`;
-  const body = [
-    'Hi EduFurther team,',
-    '',
-    'Please take another look at my mentor application.',
-    '',
-    'What I’ve changed since the review:',
-    '- ',
-    '',
-    `Name: ${a.name}`,
-    `Account email: ${a.email}`,
-    `Review date: ${a.reviewDate}`,
-    `Reviewer’s note: ${a.note}`,
-    '',
-    'Thanks,',
-    a.first,
-  ].join('\n');
+  const body = supportMailBody(
+    [
+      'Please take another look at my mentor application.',
+      '',
+      'What I’ve changed since the review:',
+      '- ',
+    ],
+    [
+      `Name: ${a.name}`,
+      `Account email: ${a.email}`,
+      `Review date: ${a.reviewDate}`,
+      `Reviewer’s note: ${a.note}`,
+    ],
+    { firstName: a.first },
+  );
   return supportMailto(subject, body);
 }

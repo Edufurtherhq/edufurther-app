@@ -18,7 +18,9 @@ import {
   type Created,
 } from '@/lib/api/data/sessionTypes';
 import { useWeeklyHours } from '@/lib/api/data/weeklyHours';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 import { VIDEO_LABELS } from '@/lib/copy/integrations';
+import { LEAVE_COPY } from '@/lib/copy/leave';
 import { SESSIONS_COPY, WIZARD_COPY } from '@/lib/copy/sessionTypes';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { SESSION_TEMPLATES } from '@/lib/utils/sessionTemplates';
@@ -195,7 +197,7 @@ export function SessionTypeFormScreen({
               title="We couldn’t load this form"
               description={
                 topicsError.kind === 'offline'
-                  ? 'You’re offline. Try again when you reconnect.'
+                  ? OFFLINE_RETRY
                   : 'Something went wrong on our side. Try again in a moment.'
               }
               actions={
@@ -257,13 +259,11 @@ export function SessionTypeFormScreen({
       {modal?.kind === 'discard' && (
         // Copy confirmed by design (reply 2026-09-29, #5).
         <ConfirmDialog
-          title={edit ? 'Discard your changes?' : WIZARD_COPY.discardNew}
-          subtitle={
-            edit ? WIZARD_COPY.discardEditBody : 'What you’ve entered so far won’t be saved.'
-          }
+          title={edit ? LEAVE_COPY.discardTitle : WIZARD_COPY.discardNew}
+          subtitle={edit ? WIZARD_COPY.discardEditBody : WIZARD_COPY.discardNewBody}
           icon="delete"
-          keepLabel="Keep editing"
-          confirmLabel="Discard"
+          keepLabel={LEAVE_COPY.keep}
+          confirmLabel={LEAVE_COPY.discard}
           onKeep={close}
           onConfirm={toList}
         />

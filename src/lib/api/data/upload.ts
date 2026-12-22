@@ -1,5 +1,6 @@
 import type { AppError } from '@/types/mentor';
 import { ApiError, normaliseError, retryAfterMinutes } from './errors';
+import { plural } from '@/lib/copy/common';
 
 /**
  * One multipart file body for every upload endpoint (`POST /me/intake-files`,
@@ -39,7 +40,7 @@ export function uploadError(e: unknown): AppError {
     return {
       ...n,
       message: mins
-        ? `You’ve uploaded a lot of files in the last hour. Try again in ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`
+        ? `You’ve uploaded a lot of files in the last hour. Try again in ${plural(mins, 'minute')}.`
         : 'You’ve uploaded a lot of files in the last hour. Try again a little later.',
     };
   }

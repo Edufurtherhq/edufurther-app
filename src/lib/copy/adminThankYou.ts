@@ -10,8 +10,9 @@ import type {
   ThankYouTab,
 } from '@/lib/api/data/adminThankYou';
 import { THANK_YOU_GIFT_CREDITS } from '@/lib/config/adminThankYou';
-import { plural } from './admin';
+import { plural } from './common';
 import { CONFIRM_COPY } from './adminCredits';
+import { CHECK_CONNECTION } from './common';
 
 const people = (n: number) => plural(n, 'mentee');
 
@@ -73,7 +74,7 @@ export const THANK_YOU_TABLE = {
   moreFailed: 'We couldn’t load more videos.',
   error: {
     title: 'We couldn’t load the videos',
-    body: 'Check your connection and try again.',
+    body: CHECK_CONNECTION,
     retry: 'Try again',
   },
 } as const;
@@ -138,16 +139,14 @@ export const REMIND_SKIP_WHY: Record<RemindSkipReason, string> = {
   send_unknown: 'We’re not sure the email went out, so we won’t send another yet.',
 };
 
-const be = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 /** The same reasons, counted and short: "2 turned off these emails." */
 const SKIP_COUNT: Record<RemindSkipReason, (n: number) => string> = {
-  not_found: (n) => `${be(n, 'is', 'are')} no longer on the list.`,
+  not_found: (n) => `${plural(n, 'is', 'are')} no longer on the list.`,
   not_invited: (n) => `${n} already sent a video.`,
-  expired: (n) => `${be(n, 'link', 'links')} expired.`,
+  expired: (n) => `${plural(n, 'link')} expired.`,
   reminded_recently: (n) => `${n} reminded recently or due a reminder soon.`,
   opted_out: (n) => `${n} turned off these emails.`,
-  no_contact: (n) => `${be(n, 'has', 'have')} no email address.`,
+  no_contact: (n) => `${plural(n, 'has', 'have')} no email address.`,
   send_failed: (n) => `${n} didn’t send.`,
   send_unknown: (n) => `${n} may not have gone out.`,
 };

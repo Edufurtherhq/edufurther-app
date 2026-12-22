@@ -5,6 +5,7 @@
  * confirmation": the switch and its line come from `lib/copy/mentorSettings`.
  */
 import { VIDEO_LABELS } from './integrations';
+import { LEAVE_COPY } from './leave';
 
 /** The page and its titles. The URL stays /session-types. */
 export const SESSIONS_COPY = {
@@ -68,7 +69,8 @@ export const WIZARD_COPY = {
   leaveEdit: 'this session',
   leaveNew: 'this new session',
   discardNew: 'Discard this session?',
-  discardEditBody: 'Your changes to this session won’t be saved.',
+  discardEditBody: LEAVE_COPY.discardSub('this session'),
+  discardNewBody: 'What you’ve entered so far won’t be saved.',
   questionRemoved: (text: string) => `“${text}” will be removed from this session.`,
 } as const;
 

@@ -1,5 +1,6 @@
 import type { AppError, AppErrorKind } from '@/types/mentor';
 import { isProblem } from '@/lib/utils/problem';
+import { BOOKING_LIMIT_COPY } from '@/lib/copy/bookingErrors';
 
 /** The one Problem Details type matcher, for every data-layer caller. */
 export { isProblem };
@@ -49,17 +50,9 @@ export function apiError(status: number, body: unknown, response?: Response): Ap
  * and a link, which only it has.
  */
 const BOOKING_LIMITS: [string, AppErrorKind, string][] = [
-  ['booking-overlap', 'bookingOverlap', 'This time overlaps with another session you have.'],
-  [
-    'booking-with-mentor-exists',
-    'bookingWithMentorExists',
-    'You already have a session pending or coming up with this mentor.',
-  ],
-  [
-    'booking-limit-reached',
-    'bookingLimitReached',
-    'You already have 2 sessions pending or coming up.',
-  ],
+  ['booking-overlap', 'bookingOverlap', BOOKING_LIMIT_COPY.overlap],
+  ['booking-with-mentor-exists', 'bookingWithMentorExists', BOOKING_LIMIT_COPY.withMentor],
+  ['booking-limit-reached', 'bookingLimitReached', BOOKING_LIMIT_COPY.limitReached],
 ];
 
 /**

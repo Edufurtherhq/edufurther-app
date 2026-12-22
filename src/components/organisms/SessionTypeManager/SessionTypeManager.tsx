@@ -11,6 +11,7 @@ import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { Remote } from '@/types/mentor';
 import type { OwnSessionType } from '@/types/sessionType';
 import styles from './SessionTypeManager.module.css';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 
 type SessionTypeManagerProps = {
   list: Remote<OwnSessionType[]>;
@@ -195,7 +196,7 @@ function List({
           description={
             offline
               ? // Copy confirmed by design (reply 2026-09-29, #2).
-                'You’re offline. Try again when you reconnect.'
+                OFFLINE_RETRY
               : 'Something went wrong on our side. Try again in a moment.'
           }
           actions={

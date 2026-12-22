@@ -13,6 +13,7 @@ import { fileBody } from './upload';
 import { keys } from './keys';
 import { patchViewer } from './viewer';
 import { sessionKey, useSession } from './session';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 
 type UserProfileWrite = components['schemas']['UserProfileWrite'];
 
@@ -44,13 +45,13 @@ export function bannerProblem(file: File): string | null {
 
 /** Copy for a failed removal. */
 export function removeErrorCopy(e: AppError): string {
-  if (e.kind === 'offline') return 'You’re offline. Try again when you’re connected.';
+  if (e.kind === 'offline') return OFFLINE_RETRY;
   return 'The image wasn’t removed. Try again.';
 }
 
 /** Copy for a failed upload: the server's 413/422 mean the file, not the network. */
 export function bannerErrorCopy(e: AppError): string {
-  if (e.kind === 'offline') return 'You’re offline. Try again when you’re connected.';
+  if (e.kind === 'offline') return OFFLINE_RETRY;
   if (e.status === 413 || e.status === 422) return IMAGE_REFUSED;
   return 'The image didn’t upload. Try again.';
 }

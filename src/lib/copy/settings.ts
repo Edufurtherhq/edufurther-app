@@ -5,6 +5,10 @@
  */
 
 import { NOT_SURE_LABEL, PLAN_HINTS } from './onboarding';
+import { OFFLINE_KEPT, CHECK_CONNECTION, plural, pluralWord, FILL_REQUIRED } from './common';
+import { roleWord, supportMailBody, type SupportPerson } from '@/lib/utils/mailto';
+import { ADD_ANOTHER_COPY, PROFILE_FORM_COPY } from './profileForm';
+import { ORIGIN_MISSING, PICK_ONE_AREA } from './onboardingFlow';
 
 export const SETTINGS_COPY = {
   title: 'Settings',
@@ -15,7 +19,7 @@ export const SETTINGS_COPY = {
   setupSub: 'Finish setting up to see the rest of your settings.',
   tabsLabel: 'Settings',
   loadError: 'We couldn’t load your settings.',
-  loadErrorBody: 'Check your connection and try again.',
+  loadErrorBody: CHECK_CONNECTION,
   retry: 'Try again',
 } as const;
 
@@ -37,11 +41,11 @@ export const TAB_LABELS: Record<SettingsTab, string> = {
 };
 
 export const PROFILE_COPY = {
-  photo: 'Profile photo',
+  photo: PROFILE_FORM_COPY.photo,
   photoHint: 'JPG or PNG, max 5 MB.',
-  photoLabel: 'Your profile photo',
-  section: 'About you',
-  name: 'Full name',
+  photoLabel: PROFILE_FORM_COPY.photoLabel,
+  section: PROFILE_FORM_COPY.aboutSection,
+  name: PROFILE_FORM_COPY.name,
   // Where they're from, with onboarding's reason (owner 2026-11-21: moved
   // here from Goals; where they live is no longer asked).
   origin: 'Where you’re from',
@@ -50,40 +54,40 @@ export const PROFILE_COPY = {
   // Optional (founder, 21 Oct): onboarding never asks, most accounts have none.
   languages: 'Languages you speak (optional)',
   languagesHint: 'So you can have sessions in the language you’re most comfortable in.',
-  addLanguage: 'Add another language',
-  addLanguagePlaceholder: 'For example, Twi',
-  add: 'Add',
-  cancel: 'Cancel',
+  addLanguage: ADD_ANOTHER_COPY.addLanguage,
+  addLanguagePlaceholder: ADD_ANOTHER_COPY.addLanguagePlaceholder,
+  add: ADD_ANOTHER_COPY.add,
+  cancel: ADD_ANOTHER_COPY.cancel,
   // Ours: the catalog search behind "Add another language".
-  searchingLanguages: 'Searching…',
-  languageSearchFailed: 'We couldn’t search languages. Try again.',
-  noLanguageMatch: (q: string) => `No languages match “${q}”.`,
+  searchingLanguages: ADD_ANOTHER_COPY.searching,
+  languageSearchFailed: ADD_ANOTHER_COPY.languageSearchFailed,
+  noLanguageMatch: ADD_ANOTHER_COPY.noLanguageMatch,
   commonLanguagesFailed: 'We couldn’t load the language list.',
   retry: 'Try again',
   bio: 'A few lines about you (optional)',
   bioPlaceholder: 'Where you are now and where you’re headed',
   bioHint: 'Mentors read this before your session.',
-  bioDraftNote: 'We drafted this from your profile information. Edit it in your own words.',
+  bioDraftNote: PROFILE_FORM_COPY.draftNote,
 } as const;
 
 /** Inline errors on Save with gaps (handoff: required fields, 19 Oct). */
 export const PROFILE_ERRORS = {
-  name: 'Add your full name.',
-  origin: 'Select where you’re from.',
+  name: PROFILE_FORM_COPY.nameMissing,
+  origin: ORIGIN_MISSING,
 } as const;
 export type ProfileGap = keyof typeof PROFILE_ERRORS;
 
 export const SAVE_COPY = {
-  formError: 'Fill in the required fields to continue.',
-  profileBar: 'Unsaved changes to your profile',
+  formError: FILL_REQUIRED,
+  profileBar: PROFILE_FORM_COPY.saveBar,
   barLabel: 'Unsaved changes',
   discard: 'Discard',
   save: 'Save changes',
   saving: 'Saving…',
   waitForDraft: 'Your draft is still being written. Save once it’s in.',
-  profileSaved: 'Profile saved',
+  profileSaved: PROFILE_FORM_COPY.saved,
   profileFailed: 'We couldn’t save your profile. Your changes are still here. Try again.',
-  profileOffline: 'You’re offline. Your changes are still here. Try again when you’re connected.',
+  profileOffline: OFFLINE_KEPT,
   languagesFailed: 'Your details saved, but your languages didn’t. Try again.',
 } as const;
 
@@ -92,7 +96,7 @@ export const EDUCATION_COPY = {
   title: 'Education',
   sub: 'Where you’ve studied or are studying now.',
   add: 'Add education',
-  emptyTitle: 'Add where you’ve studied',
+  emptyTitle: PROFILE_FORM_COPY.educationEmptyTitle,
   emptyBody: 'Your degree and school help us match you with mentors who took the same path.',
   loading: 'Loading your education',
   edit: (title: string) => `Edit ${title}`,
@@ -111,8 +115,6 @@ export const EDUCATION_COPY = {
  * dates), and leaves the session sentence out at 0. Ours: the failed delete.
  * PROVISIONAL, for design: the /login notice after a deletion.
  */
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-
 export const SECURITY_COPY = {
   email: 'Email',
   verified: 'Verified',
@@ -120,22 +122,12 @@ export const SECURITY_COPY = {
   contactSupport: 'Contact support',
   /** The design's request to support, ready to send (owner S5: email changes go through support). */
   supportSubject: (name: string) => `Account email: please change it (${name})`,
-  supportBody: (p: { name: string; firstName: string; email: string; mentor: boolean }) =>
-    [
-      'Hi EduFurther team,',
-      '',
-      'Please change the email on my account.',
-      '',
-      'New email: ',
-      '',
-      `Name: ${p.name}`,
-      `Account email: ${p.email}`,
-      `Role: ${p.mentor ? 'Mentor' : 'Mentee'}`,
-      '',
-      'Thanks,',
-      p.firstName,
-      // CRLF: line breaks in a mailto body (RFC 6068).
-    ].join('\r\n'),
+  supportBody: (p: SupportPerson) =>
+    supportMailBody(
+      ['Please change the email on my account.', '', 'New email: '],
+      [`Name: ${p.name}`, `Account email: ${p.email}`, `Role: ${roleWord(p.mentor)}`],
+      p,
+    ),
   howYouLogIn: 'How you log in',
   viaGoogle: (email: string) => `With Google (${email}).`,
   viaCode: (email: string) => `With a 6-digit code sent to ${email}.`,
@@ -161,15 +153,15 @@ export const SECURITY_COPY = {
    */
   deleteWarn: (mentor: boolean, sessions: number, requests = 0) => {
     const parts = [
-      ...(sessions > 0 ? [`${sessions} upcoming ${plural(sessions, 'session', 'sessions')}`] : []),
-      ...(requests > 0 ? [`${requests} ${plural(requests, 'request', 'requests')}`] : []),
+      ...(sessions > 0 ? [`${sessions} upcoming ${pluralWord(sessions, 'session')}`] : []),
+      ...(requests > 0 ? [plural(requests, 'request')] : []),
     ];
     // One person or several is unknown (/me sends counts only): one booking
     // names "your mentor"; several say "the mentor on each", true either way.
     const n = sessions + requests;
     const told = mentor
-      ? plural(n, 'the mentee', 'the mentee on each')
-      : plural(n, 'your mentor', 'the mentor on each');
+      ? pluralWord(n, 'the mentee', 'the mentee on each')
+      : pluralWord(n, 'your mentor', 'the mentor on each');
     const sessionLine = parts.length
       ? `Your ${parts.join(' and ')} will be canceled and ${told} told. `
       : '';
@@ -206,18 +198,18 @@ export const GOALS_COPY = {
   countries: 'Countries you’re applying to',
   countriesHint: 'Up to 3, or Not sure yet. Not listed? Add it.',
   notSure: NOT_SURE_LABEL,
-  addCountry: 'Add another country',
+  addCountry: ADD_ANOTHER_COPY.addCountry,
   addCountryPlaceholder: 'For example, Sweden',
-  add: 'Add',
-  cancel: 'Cancel',
-  searchingCountries: 'Searching…',
+  add: ADD_ANOTHER_COPY.add,
+  cancel: ADD_ANOTHER_COPY.cancel,
+  searchingCountries: ADD_ANOTHER_COPY.searching,
   countrySearchFailed: 'We couldn’t search countries. Try again.',
-  noCountryMatch: (q: string) => `No countries match “${q}”.`,
+  noCountryMatch: ADD_ANOTHER_COPY.noCountryMatch,
   schools: 'Schools on your list (optional)',
   schoolsHint: 'Meet mentors who studied there and know the school from the inside.',
   addSchool: 'Add a school',
   removeSchool: (name: string) => `Remove ${name}`,
-  searchingSchools: 'Searching…',
+  searchingSchools: ADD_ANOTHER_COPY.searching,
   schoolSearchFailed: 'We couldn’t search schools. You can still add the name as you typed it.',
   schoolsFull: 'You’ve added 10 schools, the most you can add.',
   help: 'What you need help with',
@@ -237,7 +229,7 @@ export const GOALS_COPY = {
 export const GOALS_ERRORS = {
   degree: 'Pick what you’re applying for.',
   field: 'Add what you want to study.',
-  help: 'Pick at least one area.',
+  help: PICK_ONE_AREA,
   /** Saved before the cap (PRD fix 3): more than 3 still show, and must come down to 3. */
   helpMax: 'Pick up to 3 areas.',
 } as const;

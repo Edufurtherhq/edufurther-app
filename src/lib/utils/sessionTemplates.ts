@@ -1,4 +1,5 @@
 import type { SessionIcon } from '@/types/sessionType';
+import { plural } from '@/lib/copy/common';
 
 export type SessionTemplate = {
   /** URL key: /session-types/new?template={key}. */
@@ -56,5 +57,5 @@ export const SESSION_TEMPLATES: SessionTemplate[] = [
 /** The card's second line, e.g. "Line-by-line feedback on your statement of purpose. 60 min · 2 questions". */
 export function templateHint(t: SessionTemplate): string {
   const n = t.questions.length;
-  return `${t.pitch} ${t.durationMin} min · ${n} question${n === 1 ? '' : 's'}`;
+  return `${t.pitch} ${t.durationMin} min · ${plural(n, 'question')}`;
 }

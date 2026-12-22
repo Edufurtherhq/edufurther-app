@@ -6,7 +6,8 @@ import { RadioCards } from '@/components/molecules/RadioCards/RadioCards';
 // From its source, not TimezonePicker's re-export, which pulls the whole picker in.
 import { zoneLabel } from '@/lib/utils/timezones';
 import { BookingRulesRows } from '@/components/organisms/BookingRulesRows/BookingRulesRows';
-import { BOOKING_COPY, approvalShort } from '@/lib/copy/mentorSettings';
+import { approvalShort } from '@/lib/copy/approval';
+import { BOOKING_COPY } from '@/lib/copy/mentorSettings';
 import { RULES_COPY, venueLabel } from '@/lib/copy/sessionTypes';
 import { cx } from '@/lib/utils/cx';
 import { bookingRulesSummary } from '@/lib/utils/calendar';

@@ -15,7 +15,8 @@ import {
   HOW_CREDITS_WORK,
   type CreditsView,
 } from './credits';
-import { creditSteps, CREDIT_STEPS_LABEL, ladderComplete } from './creditLadder';
+import { LADDER_COPY } from '@/lib/copy/creditLadder';
+import { creditSteps, ladderComplete } from './creditLadder';
 
 const api = (o: {
   balance?: number;
@@ -307,7 +308,7 @@ describe('the monthly ladder (decision 370: each step +1, any order)', () => {
       ['Attend a session', '+1'],
       ['A friend joins', '+1'],
     ]);
-    expect(CREDIT_STEPS_LABEL).toBe('Earn up to 3 credits a month');
+    expect(LADDER_COPY.title).toBe('Earn up to 3 credits a month');
   });
   it('each row ticks on its own: attended without a friend, and the reverse', () => {
     expect(ticks(1, false, false)).toEqual([true, false, false]);

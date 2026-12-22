@@ -13,6 +13,7 @@ import type { Booking, BookingTab } from '@/types/booking';
 import { emptyFor } from './empties';
 import { PAGE_SIZE } from './useRevealed';
 import styles from './BookingsScreen.module.css';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 
 type BookingsPanelProps = {
   tab: BookingTab;
@@ -105,9 +106,7 @@ export function BookingsPanel({
           size={120}
           title="We couldn’t load your bookings"
           description={
-            offline
-              ? 'You’re offline. Try again when you reconnect.'
-              : 'Something went wrong on our side. Try again in a moment.'
+            offline ? OFFLINE_RETRY : 'Something went wrong on our side. Try again in a moment.'
           }
           actions={
             <Button size="large" onClick={retry}>

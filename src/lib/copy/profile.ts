@@ -1,5 +1,6 @@
 import { formatShortDate } from '@/lib/utils/format';
 import { MENTOR_PROFILE_ERRORS } from './mentorSettings';
+import { pluralWord } from './common';
 
 /**
  * The owner's Edit profile form on the Mentor Profile (Mentor Profile.dc.html
@@ -82,8 +83,8 @@ export const OWNER_SUPPORT_SUBJECT = (name: string) =>
  * exactly one, so "1 mentee mentored", never "1 mentees mentored".
  */
 export const TRACK_STAT_LABELS = {
-  sessions: (n: number) => (n === 1 ? 'session completed' : 'sessions completed'),
-  mentees: (n: number) => (n === 1 ? 'mentee mentored' : 'mentees mentored'),
+  sessions: (n: number) => pluralWord(n, 'session completed', 'sessions completed'),
+  mentees: (n: number) => pluralWord(n, 'mentee mentored', 'mentees mentored'),
 } as const;
 
 /** The Reviews tab with nothing to list (Mentor Profile.dc.html `emptyText`). */

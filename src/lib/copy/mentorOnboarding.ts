@@ -3,33 +3,34 @@
  * Onboarding.dc.html), word for word. The "next steps" list on the sent screen
  * lives with the status page (lib/copy/mentorApplication.ts).
  */
-import type { MentorGap, MentorStep } from '@/types/mentorOnboarding';
+import type { MentorGap } from '@/types/mentorOnboarding';
+import { STEP_ORDER } from './mentorSetupLock';
 import { STARTER_NAME } from '@/lib/utils/starterSession';
 import { EDUCATION_FIELD_COPY } from './education';
+import {
+  APPLICATION_LOAD_COPY,
+  ONBOARDING_FLOW_COPY,
+  ORIGIN_MISSING,
+  SCHOOL_SEARCH_FAILED,
+  stepLabel as sharedStepLabel,
+} from './onboardingFlow';
+import { PROFILE_FORM_COPY } from './profileForm';
 
-export const STEP_ORDER: MentorStep[] = ['help', 'education', 'about', 'hours'];
+export { STEP_ORDER };
 
-export const stepLabel = (n: number, total = STEP_ORDER.length) => `Step ${n} of ${total}`;
-
-/**
- * The setup lock's explainer for a mentor who hasn't sent their application
- * (lib/utils/access): the mentee's words with this body. Ours, not designed.
- */
-export const SETUP_LOCK_COPY = {
-  mentorBody: `Tell us how you can help mentees and when you’re free. It’s ${STEP_ORDER.length} short steps, then we review your application.`,
-} as const;
+export const stepLabel = (n: number, total = STEP_ORDER.length) => sharedStepLabel(n, total);
 
 export const FLOW_COPY = {
   requiredNote: 'All fields are required unless marked optional.',
   leaveLabel: 'your answers',
-  fillRequired: 'Fill in the required fields to continue.',
+  fillRequired: ONBOARDING_FLOW_COPY.fillRequired,
   drafting: 'Drafting your About. One moment…',
-  resume: 'Welcome back. We kept your answers, so you can pick up here.',
-  startOver: 'Start over',
+  resume: ONBOARDING_FLOW_COPY.resume,
+  startOver: ONBOARDING_FLOW_COPY.startOver,
   saved: 'Progress saved',
   savedShort: 'Saved',
-  back: 'Back',
-  continue: 'Continue',
+  back: ONBOARDING_FLOW_COPY.back,
+  continue: ONBOARDING_FLOW_COPY.continue,
   submit: 'Submit application',
   submitting: 'Submitting…',
   submitError:
@@ -38,10 +39,10 @@ export const FLOW_COPY = {
   saveError:
     'We couldn’t save this step. Your answers are still here. Check your connection and try again.',
   // Ours: loading and load failure aren't worded in the PRD or design.
-  loading: 'Loading your application…',
-  loadErrorTitle: 'We couldn’t load your application',
+  loading: APPLICATION_LOAD_COPY.loading,
+  loadErrorTitle: APPLICATION_LOAD_COPY.loadErrorTitle,
   loadErrorBody: 'Your answers are saved. Check your connection and try again.',
-  retry: 'Try again',
+  retry: ONBOARDING_FLOW_COPY.retry,
 } as const;
 
 export const HELP_COPY = {
@@ -57,7 +58,7 @@ export const EDUCATION_COPY = {
   removeSchool: (n: number) => `Remove school ${n}`,
   university: 'University',
   universityPlaceholder: 'Which school did you attend?',
-  schoolSearchFailed: 'We couldn’t search schools. You can still use the name as you typed it.',
+  schoolSearchFailed: SCHOOL_SEARCH_FAILED,
   inCountry: (country: string) => `In ${country}`,
   change: 'Change',
   countryOfStudy: 'Country of study',
@@ -75,9 +76,9 @@ export const EDUCATION_COPY = {
 } as const;
 
 export const ABOUT_COPY = {
-  title: 'About you',
+  title: PROFILE_FORM_COPY.aboutSection,
   sub: 'You’ve done what your mentees are working toward. Let your profile show it.',
-  photo: 'Profile photo',
+  photo: PROFILE_FORM_COPY.photo,
   photoHint: 'A clear photo of you. JPG or PNG. Up to 5MB.',
   origin: 'Where are you from?',
   originPlaceholder: 'Select your country',
@@ -151,7 +152,7 @@ export const GAP_COPY: Record<MentorGap, string> = {
   education: 'Add your school, degree, field of study and years.',
   studyCountry: 'Add the country you studied in.',
   photo: 'Add a profile photo.',
-  origin: 'Select where you’re from.',
+  origin: ORIGIN_MISSING,
   linkedin: 'Add your LinkedIn profile link.',
   linkedinFormat: 'Use your profile link, like linkedin.com/in/your-name.',
   days: 'Pick at least 1 day.',

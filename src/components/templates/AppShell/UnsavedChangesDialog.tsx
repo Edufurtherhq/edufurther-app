@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/templates/ConfirmDialog/ConfirmDialog';
 import { SaveChangesDialog } from '@/components/templates/SaveChangesDialog/SaveChangesDialog';
 import { unsavedSave } from '@/lib/utils/leaveGuard';
+import { LEAVE_COPY } from '@/lib/copy/leave';
 
 /**
  * Leaving a form with unsaved changes, by an in-app link or Logout. The
@@ -62,11 +63,11 @@ export function UnsavedChangesDialog({
     );
   return (
     <ConfirmDialog
-      title="Discard your changes?"
-      subtitle={`Your changes to ${what} won’t be saved.`}
+      title={LEAVE_COPY.discardTitle}
+      subtitle={LEAVE_COPY.discardSub(what)}
       icon="delete"
-      keepLabel="Keep editing"
-      confirmLabel={logout ? 'Discard and log out' : 'Discard'}
+      keepLabel={LEAVE_COPY.keep}
+      confirmLabel={logout ? LEAVE_COPY.discardLogout : LEAVE_COPY.discard}
       onKeep={onKeep}
       onConfirm={onDiscard}
     />

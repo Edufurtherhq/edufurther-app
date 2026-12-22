@@ -13,7 +13,7 @@ import {
 import { isRenderableZone } from '@/lib/utils/timezones';
 import { dayKey, hourIn } from '@/lib/utils/slots';
 import type { Booking, BookingStatus, BookingParty } from '@/types/booking';
-import { STATUS_WORDS as W } from '@/lib/copy/bookings';
+import { NEW_MENTEE, PARTY_COPY, SESSION_WHEN_COPY, STATUS_WORDS as W } from '@/lib/copy/bookings';
 import { REMINDER_SENT } from '@/lib/copy/reminder';
 import { LIVE_NOW } from '@/lib/copy/sessionLive';
 
@@ -248,7 +248,7 @@ export function nextSessionWhen(
   if (ms <= 0) return { label: LIVE_NOW, icon: 'radio_button_checked', live: true };
   if (ms < HOUR)
     return {
-      label: `Starts in ${Math.max(1, Math.round(ms / MINUTE))} min`,
+      label: SESSION_WHEN_COPY.startsInMin(Math.max(1, Math.round(ms / MINUTE))),
       icon: 'schedule',
       live: false,
     };
@@ -257,12 +257,12 @@ export function nextSessionWhen(
   const days = calendarDaysBetween(now, b.startsAt, timeZone);
   if (days === 0)
     return {
-      label: `Starts in ${Math.max(1, Math.round(ms / HOUR))} h`,
+      label: SESSION_WHEN_COPY.startsInHours(Math.max(1, Math.round(ms / HOUR))),
       icon: 'schedule',
       live: false,
     };
-  if (days === 1) return { label: 'Tomorrow', icon: 'event', live: false };
-  return { label: `In ${days} days`, icon: 'event', live: false };
+  if (days === 1) return { label: SESSION_WHEN_COPY.tomorrow, icon: 'event', live: false };
+  return { label: SESSION_WHEN_COPY.inDays(days), icon: 'event', live: false };
 }
 
 /**
@@ -272,24 +272,21 @@ export function nextSessionWhen(
  * means no data, and a mentee with no history is not an unreliable one.
  */
 export function attendanceLine(b: Booking): string {
-  if (b.side !== 'mentor') return 'Mentor';
+  if (b.side !== 'mentor') return PARTY_COPY.mentor;
   if (isNewMentee(b)) return NEW_MENTEE;
-  if (b.menteeAttendanceRate == null) return 'Mentee';
+  if (b.menteeAttendanceRate == null) return PARTY_COPY.mentee;
   // The denominator, because a percentage without one says very little: 100%
   // of two sessions and 100% of forty are not the same claim (backend #409).
   // Guarded rather than assumed — a rate with no count is still a rate.
   const over = b.menteeAttendanceSessions;
-  const count = over > 0 ? ` (${over} ${over === 1 ? 'session' : 'sessions'})` : '';
-  return `Attendance rate: ${b.menteeAttendanceRate}%${count}`;
+  return PARTY_COPY.attendance(b.menteeAttendanceRate, over > 0 ? PARTY_COPY.over(over) : '');
 }
 
 /**
- * The mentee is new to EduFurther: no finished session anywhere, so no rate
- * (the backend asks clients to say "New mentee" here). Not "first session with
- * you": there is no such signal, and the owner chose this one (#241).
+ * The mentee is new to EduFurther: no finished session anywhere, so no rate.
+ * Not "first session with you": there is no such signal, and the owner chose
+ * this one (#241). Its words: NEW_MENTEE (lib/copy/bookings).
  */
-export const NEW_MENTEE = 'New mentee';
-
 export function isNewMentee(b: Booking): boolean {
   return b.side === 'mentor' && b.menteeAttendanceRate == null && b.menteeAttendanceSessions === 0;
 }
@@ -305,7 +302,7 @@ export function isNewMentee(b: Booking): boolean {
  * ("the wording is the client's"), so it is recorded as a divergence.
  */
 export function partyLine(p: BookingParty): string {
-  if (p.degree && p.institution) return `${p.degree} at ${p.institution}`;
+  if (p.degree && p.institution) return PARTY_COPY.degreeAt(p.degree, p.institution);
   return p.degree ?? p.institution ?? '';
 }
 

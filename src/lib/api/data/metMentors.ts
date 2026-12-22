@@ -13,6 +13,7 @@ import { coverKey } from '@/lib/utils/cover';
 import { mentorProfilePath } from '@/lib/utils/mentorPath';
 import { clampFocus, firstNameOf, fullName, personCover, personInitials } from '@/lib/utils/person';
 import { sessionKey, useSession } from './session';
+import { MET_MENTOR_FALLBACK } from '@/lib/copy/people';
 
 /**
  * The mentors a mentee has met — GET /api/v1/me/mentors — for the home
@@ -56,7 +57,7 @@ type MetMentorRead = components['schemas']['MetMentorRead'];
 export function toMetMentor(r: MetMentorRead): MetMentor {
   const first = r.first_name?.trim() || '';
   const last = r.last_name?.trim() || '';
-  const name = fullName(first, last) || 'Your mentor';
+  const name = fullName(first, last) || MET_MENTOR_FALLBACK;
   return {
     id: r.id,
     slug: r.slug ?? null,

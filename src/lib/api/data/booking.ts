@@ -20,6 +20,7 @@ import { keys } from './keys';
 import { fileBody, uploadError } from './upload';
 import { notePushMoment } from '@/lib/utils/push';
 import { noteInstallMoment } from '@/lib/pwa/installPrompt';
+import { BOOKING_ERROR_COPY, BOOKING_LIMIT_COPY } from '@/lib/copy/bookingErrors';
 
 type AnswerWrite = components['schemas']['AnswerWrite'];
 
@@ -88,38 +89,27 @@ export function questionForPointer(body: unknown, sent: AnswerWrite[]): string |
 export function bookingError(e: AppError): AppError {
   switch (e.kind) {
     case 'unauthorized':
-      return { ...e, message: 'Log in to book this session.' };
+      return { ...e, message: BOOKING_ERROR_COPY.unauthorized };
     case 'conflict':
-      return { ...e, message: 'That time was just taken. Pick another time.' };
+      return { ...e, message: BOOKING_ERROR_COPY.conflict };
     case 'validation':
-      return { ...e, message: 'That time isn’t available any more. Pick another time.' };
+      return { ...e, message: BOOKING_ERROR_COPY.validation };
     case 'noCredit':
-      // PROVISIONAL copy — design request #37.
-      return { ...e, message: 'You’re out of credits, so this session can’t be booked yet.' };
-    // The three booking limits (backend #342). Copy approved by the owner; none
-    // of it suggests cancelling, and none of it says "pick another time",
-    // because another time would be refused in exactly the same way.
+      return { ...e, message: BOOKING_ERROR_COPY.noCredit };
+    // The three booking limits (backend #342): BOOKING_LIMIT_COPY says why.
     case 'bookingOverlap':
-      return { ...e, message: 'This time overlaps with another session you have.' };
+      return { ...e, message: BOOKING_LIMIT_COPY.overlap };
     case 'bookingLimitReached':
-      return {
-        ...e,
-        message:
-          'You already have 2 sessions pending or coming up. You can book another once one of them has taken place.',
-      };
+      return { ...e, message: BOOKING_ERROR_COPY.limitReached };
     case 'bookingWithMentorExists':
-      return {
-        ...e,
-        message:
-          'You already have a session pending or coming up with this mentor. You can book them again after it.',
-      };
+      return { ...e, message: BOOKING_ERROR_COPY.withMentor };
     case 'notFound':
-      return { ...e, message: 'This session can’t be booked any more.' };
+      return { ...e, message: BOOKING_ERROR_COPY.notFound };
     // The flow shows the finish-setup box for it; the words stay plain.
     case 'needsOnboarding':
       return e;
     default:
-      return { ...e, message: `We couldn’t send your request. ${e.message} Try again.` };
+      return { ...e, message: BOOKING_ERROR_COPY.failed(e.message) };
   }
 }
 

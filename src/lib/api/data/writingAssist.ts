@@ -3,6 +3,7 @@
 import type { components } from '@/lib/api/generated/schema';
 import { apiError, normaliseError } from './errors';
 import { api } from './http';
+import { OFFLINE_RETRY } from '@/lib/copy/common';
 
 /** Which long text: a mentor's About or a mentee's bio (both `about_me`, counted apart). */
 export type AssistField = components['schemas']['WritingAssistField'];
@@ -10,7 +11,7 @@ export type AssistField = components['schemas']['WritingAssistField'];
 /** Our words for each failure (PRD B7); the server's `detail` is never shown. */
 export const ASSIST_COPY = {
   limit: 'You’ve used today’s writing help. Try again tomorrow.',
-  offline: 'You’re offline. Try again when you’re connected.',
+  offline: OFFLINE_RETRY,
   // PROVISIONAL: the PRD names the 503 but not its copy (design request).
   unavailable: 'Writing help isn’t available right now. Try again later.',
 };

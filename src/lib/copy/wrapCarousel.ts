@@ -1,3 +1,5 @@
+import { plural, pluralWord } from './common';
+
 /**
  * The mentor's LinkedIn carousel (PRD 32, CarouselV2/V3.dc.html). Its pages
  * speak about the mentor to the people they share it with, so every line
@@ -11,8 +13,6 @@ export const possessive = (name: string) => `${name}'s`;
 
 /** "a Midweek MVP", "an Early Believer": the article for a stamp's name. */
 export const articleFor = (word: string) => (/^[aeiou]/i.test(word.trim()) ? 'an' : 'a');
-
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const WRAP_CAROUSEL_COPY = {
   /** Every page's footer: "Goodness · 2026 · 3/9". */
@@ -51,12 +51,12 @@ export const WRAP_CAROUSEL_COPY = {
 
   // Page 3, mentees.
   trusted: (n: number, first: string) =>
-    `${plural(n, 'mentee', 'mentees')} trusted ${first} with their academic goals.`,
+    `${pluralWord(n, 'mentee')} trusted ${first} with their academic goals.`,
   cameBackRest: ' for more sessions.',
 
   // Page 4, consistency.
   showedUp: (n: number, first: string) =>
-    `${plural(n, 'month', 'months')} of the year, ${first} showed up.`,
+    `${pluralWord(n, 'month')} of the year, ${first} showed up.`,
   monthsChart: (first: string, parts: string) =>
     `${possessive(first)} sessions by month: ${parts}.`,
   calendarChart: (first: string, parts: string) =>
@@ -65,9 +65,9 @@ export const WRAP_CAROUSEL_COPY = {
   busiestMonths: (months: string, first: string) =>
     `${months} were ${possessive(first)} busiest months.`,
   steadyPace: (n: number, first: string) =>
-    `${first} kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} every active month.`,
+    `${first} kept a steady pace: ${plural(n, 'session')} every active month.`,
   steadyMonths: (n: number, months: number, first: string) =>
-    `${first} kept a steady pace: ${n} ${n === 1 ? 'session' : 'sessions'} a month, in ${months} different months.`,
+    `${first} kept a steady pace: ${plural(n, 'session')} a month, in ${months} different months.`,
 
   // Page 5, rhythm.
   rhythmKicker: 'Mentoring rhythm',
@@ -134,12 +134,12 @@ export const WRAP_BOARD_COPY = {
   }),
   /** The carousel as a whole, for a screen reader. */
   region: (first: string) => `${possessive(first)} LinkedIn carousel`,
-  counter: (n: number) => `${n} ${plural(n, 'page', 'pages')} · 1080 × 1350 px.`,
+  counter: (n: number) => `${plural(n, 'page')} · 1080 × 1350 px.`,
   /** After the counter, when they can download. */
   counterDownload: ' Download the PDF and post it on LinkedIn as a document.',
   download: 'Download carousel PDF',
   preparing: (n: number, of: number) => `Preparing page ${n} of ${of}`,
-  saved: (n: number) => `Carousel saved · ${n} ${plural(n, 'page', 'pages')}, 1080 × 1350 PDF`,
+  saved: (n: number) => `Carousel saved · ${plural(n, 'page')}, 1080 × 1350 PDF`,
   downloadFailed: "Couldn't make the PDF. Try again.",
   howTo: 'On LinkedIn: Start a post → Add a document → upload the PDF → paste the text.',
   prev: 'Previous page',

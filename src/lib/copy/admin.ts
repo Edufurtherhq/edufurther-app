@@ -25,9 +25,6 @@ export const ADMIN_PAGES = {
   },
 } as const;
 
-/** "1 day", "3 days": singular at exactly one. */
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 /** An admin list's bulk bar, once any row is checked (Admin.dc.html `bulkOn`). */
 export const ADMIN_BULK = {
   region: 'Bulk actions',

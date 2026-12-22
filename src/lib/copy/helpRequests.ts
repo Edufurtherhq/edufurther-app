@@ -1,3 +1,5 @@
+import { plural } from './common';
+
 /**
  * Feature requests (Feature requests.dc.html): every word on /help/requests
  * and a request's page. Error and limit lines are ours (the design draws the
@@ -20,8 +22,8 @@ export const REQUESTS_COPY = {
     title: 'No requests yet',
     body: 'Be the first to tell us what would make EduFurther better for you.',
   },
-  comments: (n: number) => (n === 1 ? '1 comment' : `${n} comments`),
-  votes: (n: number) => (n === 1 ? '1 vote' : `${n} votes`),
+  comments: (n: number) => plural(n, 'comment'),
+  votes: (n: number) => plural(n, 'vote'),
   voteFailed: 'We couldn’t save your vote. Try again.',
 } as const;
 

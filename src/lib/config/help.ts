@@ -1,5 +1,5 @@
 import type { HelpRole } from '@/types/help';
-import { supportMailto } from '@/lib/utils/mailto';
+import { supportMailBody, supportMailto } from '@/lib/utils/mailto';
 
 /**
  * Help, Feature requests and What's new ship behind one flag: on in
@@ -16,17 +16,13 @@ export const HELP_SEARCH_MAX = 100;
 
 export const TEAM_EMAIL_SUBJECT = 'Help with EduFurther';
 
-export const TEAM_EMAIL_BODY = [
-  'Hi EduFurther team,',
-  '',
+export const TEAM_EMAIL_BODY = supportMailBody([
   'What I was trying to do:',
   '',
   '',
   'What happened:',
   '',
-  '',
-  'Thanks,',
-].join('\n');
+]);
 
 /** How "Message the team" reaches us. */
 export type TeamContact = { kind: 'email'; href: string };
