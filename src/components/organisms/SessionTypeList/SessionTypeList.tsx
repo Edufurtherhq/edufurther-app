@@ -61,15 +61,15 @@ export function SessionTypeList(p: SessionTypeListProps) {
           <h3 className={styles.name}>{s.name}</h3>
           {s.description && <p className={styles.desc}>{s.description}</p>}
           <div className={styles.chips}>
-            <span className={styles.chip}>
+            <Tag tone="fact" className={styles.chip}>
               <Icon name="schedule" size={14} />
               {s.durationMin} min
-            </span>
+            </Tag>
             {s.stage && (
-              <span className={styles.chip}>
+              <Tag tone="fact" className={styles.chip}>
                 <Icon name="flag" size={14} />
                 {s.stage}
-              </span>
+              </Tag>
             )}
             {s.requiresConfirmation !== undefined && (
               <BookingModeLabel requiresConfirmation={s.requiresConfirmation} />

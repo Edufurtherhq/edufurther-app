@@ -10,6 +10,10 @@
   background: var(--ink-100);
   overflow: hidden;
 }
+/* Mentor Profile.dc.html: the profile strength bar and the review attributes. */
+.xs {
+  height: 6px;
+}
 .sm {
   height: 8px;
 }

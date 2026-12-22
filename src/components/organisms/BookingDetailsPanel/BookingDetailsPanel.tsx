@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import type { AppError } from '@/types/mentor';
 import { BookingDetails } from '../BookingDetails/BookingDetails';
@@ -78,9 +78,13 @@ function Fallback({
         <h2 id={titleId} className={styles.fallbackTitle}>
           Booking details
         </h2>
-        <button type="button" aria-label="Close details" onClick={onClose} className={styles.close}>
-          <Icon name="close" size={20} />
-        </button>
+        <IconButton
+          icon="close"
+          size="lg"
+          aria-label="Close details"
+          onClick={onClose}
+          className={styles.close}
+        />
       </div>
       {isLoading ? (
         <div className={styles.skeleton} aria-hidden="true">

@@ -22,16 +22,6 @@
   letter-spacing: var(--ls-h2);
   font-weight: var(--weight-semibold);
 }
-.stars {
-  display: flex;
-  gap: 2px;
-}
-.star {
-  color: var(--rating-star);
-}
-.starOff {
-  color: var(--ink-200);
-}
 .count {
   font-size: var(--text-p-xs);
   line-height: normal;

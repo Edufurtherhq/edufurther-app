@@ -18,7 +18,8 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
   tone?: 'default' | 'danger';
   /**
    * ring: the DS CircleIconButton, 40px, white with a hairline ring and a 20px
-   * ink-700 glyph (Messages.dc.html list header). Ignores `size`, `shape` and `tone`.
+   * ink-700 glyph (Messages.dc.html list header). `size="sm"` draws the DS 36px
+   * circle (Session Types wizard back); the glyph stays 20px. Ignores `shape` and `tone`.
    */
   variant?: 'quiet' | 'ring';
   /** The glyph's px when the drawn control isn't one of the sizes (a 24px back arrow). */
@@ -69,7 +70,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       type={type ?? 'button'}
       className={cx(
         styles.button,
-        variant === 'ring' ? styles.ring : styles[size],
+        variant === 'ring' ? cx(styles.ring, size === 'sm' && styles.ringSm) : styles[size],
         variant !== 'ring' && shape === 'square' && styles.square,
         tone === 'danger' && styles.danger,
         className,

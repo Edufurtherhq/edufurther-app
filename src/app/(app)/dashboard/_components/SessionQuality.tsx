@@ -1,15 +1,11 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
 import { Badge } from '@/components/atoms/Badge/Badge';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
+import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
-import {
-  ProgressCircle,
-  type ProgressCircleTone,
-} from '@/components/atoms/ProgressCircle/ProgressCircle';
+import { ProgressCircle } from '@/components/atoms/ProgressCircle/ProgressCircle';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { Star } from '@/components/atoms/Star/Star';
 import { useMentorStats, type StatBlock, type StatsQuery } from '@/lib/api/data/mentorStats';
@@ -18,6 +14,18 @@ import { cx } from '@/lib/utils/cx';
 import styles from './SessionQuality.module.css';
 import { plural } from '@/lib/copy/common';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
+import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
+import { TIER_CLASS, TIERS, tierOf, type QualityTier } from './sessionQualityTier';
+
+// Drawn only once the panel is open: loaded on idle or the first hover or focus
+// on the disclosure (lazyPart's preload), so it is in before the press. Each
+// holds its own height while loading, so opening never jumps.
+const RatingGroup = lazyPart(() => import('./SessionQualityPanel').then((m) => m.RatingGroup), {
+  loading: () => <Skeleton width="120px" height="20px" />,
+});
+const WarningBlock = lazyPart(() => import('./SessionQualityPanel').then((m) => m.WarningBlock), {
+  loading: () => <Skeleton height="168px" radius="md" />,
+});
 
 /** Default fetch window (days) when the dashboard doesn't sync one to the chart. */
 const WINDOW_DAYS = 90;
@@ -38,40 +46,6 @@ function windowLabels(windowDays: number): {
   const period = `last ${months} months`;
   return { period, periodPhrase: `in the ${period}`, priorLabel: `the previous ${months} months` };
 }
-/**
- * Show-up rate cutoffs (Mentor Home PRD, design TIER): at or above ON_TRACK_MIN
- * reads "On track", at or above NEEDS_ATTENTION_MIN "Needs attention", below it
- * "At risk". A UI decision: the backend defines no quality band.
- */
-const ON_TRACK_MIN = 80;
-const NEEDS_ATTENTION_MIN = 50;
-
-type QualityTier = 'good' | 'fair' | 'low';
-
-/** Decided on the displayed (rounded) rate, so the tier never disagrees with the ring. */
-function tierOf(displayRate: number): QualityTier {
-  if (displayRate >= ON_TRACK_MIN) return 'good';
-  return displayRate >= NEEDS_ATTENTION_MIN ? 'fair' : 'low';
-}
-
-/** What each tier draws: the badge, the ring tone and the warning glyph. */
-const TIERS = {
-  good: { badge: 'On track', badgeColor: 'green', ring: 'success', icon: 'local_fire_department' },
-  fair: { badge: 'Needs attention', badgeColor: 'warning', ring: 'warning', icon: 'warning' },
-  low: { badge: 'At risk', badgeColor: 'red', ring: 'danger', icon: 'error' },
-} as const satisfies Record<
-  QualityTier,
-  {
-    badge: string;
-    badgeColor: 'green' | 'warning' | 'red';
-    ring: ProgressCircleTone;
-    icon: IconName;
-  }
->;
-
-/** The tier's CSS-module suffix: Good / Fair / Low. */
-const TIER_CLASS = { good: 'Good', fair: 'Fair', low: 'Low' } as const;
-
 /**
  * The line under the show-up rate, keyed on the same `onTrack` signal as the
  * badge so the two never contradict each other. When on track it reassures (noting a
@@ -259,46 +233,6 @@ function Empty({ period, periodPhrase }: { period: string; periodPhrase: string 
   );
 }
 
-/** The star row + rating value + a count-free link to the mentor's own Reviews tab. */
-function RatingGroup({
-  rating,
-  reviewCount,
-  profileHref,
-  periodPhrase,
-}: {
-  rating: number;
-  reviewCount: number;
-  profileHref: string;
-  periodPhrase: string;
-}) {
-  return (
-    <div className={styles.ratingGroup}>
-      {/* The rating is conveyed by the img label; the count link sits outside it
-          so a screen reader reaches it as a real link, not presentational text. */}
-      <span className={styles.stars} role="img" aria-label={`Rated ${rating} out of 5`}>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <span key={i} className={i <= Math.round(rating) ? styles.starOn : styles.starOff}>
-            <Star size={16} />
-          </span>
-        ))}
-      </span>
-      <span className={styles.ratingValue} aria-hidden="true">
-        {rating.toFixed(1)}
-      </span>
-      {/* The visible "(N)" is in the accessible name (WCAG 2.5.3 Label-in-Name,
-          so "click 14" works), scoped so it never reads as the all-time total. */}
-      <Link
-        href={`${profileHref}?tab=reviews`}
-        prefetch={false}
-        className={styles.reviewCountLink}
-        aria-label={`See all reviews, ${reviewCount} ${periodPhrase}`}
-      >
-        ({reviewCount})
-      </Link>
-    </div>
-  );
-}
-
 /** A single mentee quote, clamped to three lines. */
 function Quote({ quote }: { quote: ReviewQuote }) {
   return (
@@ -351,64 +285,6 @@ function Teaser({ text, tier }: { text: string; tier: QualityTier }) {
     <div className={cx(styles.teaser, styles[`ground${t}`])}>
       <Icon name={TIERS[tier].icon} size={20} className={cx(styles.tierIcon, styles[`tone${t}`])} />
       <span className={styles.teaserText}>{text}</span>
-    </div>
-  );
-}
-
-/**
- * The warning block under Needs attention and At risk (the design's `q.low`
- * alert), tinted by tier. The left-waiting copy only holds when a mentee was
- * actually waiting: mentees_left_waiting (backend #466) counts exactly that, so
- * it can be lower than the ring's miss rate; with none, the block names the rate.
- */
-function WarningBlock({
-  tier,
-  leftWaiting,
-  displayRate,
-}: {
-  tier: Exclude<QualityTier, 'good'>;
-  leftWaiting: number;
-  displayRate: number;
-}) {
-  const t = TIER_CLASS[tier];
-  return (
-    <div className={cx(styles.alert, styles[`ground${t}`], styles[`alertBorder${t}`])}>
-      <div className={styles.alertHead}>
-        <Icon
-          name={TIERS[tier].icon}
-          size={20}
-          className={cx(styles.tierIcon, styles[`tone${t}`])}
-        />
-        <div className={styles.alertBody}>
-          {leftWaiting > 0 ? (
-            <>
-              {/* The teaser carries the window qualifier; this sits under the
-                  ring's period subline, so it isn't repeated (design). */}
-              <p className={styles.bannerTitle}>
-                {leftWaiting} {leftWaiting === 1 ? 'mentee was' : 'mentees were'} left waiting
-              </p>
-              <p className={styles.bannerText}>
-                Keep only the hours you can reliably make, and block the days you’ll be away.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className={styles.bannerTitle}>Your show-up rate is {displayRate}%</p>
-              <p className={styles.bannerText}>
-                Hold your upcoming booked sessions to bring it back up.
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-      <div className={styles.alertActions}>
-        <ButtonLink href="/calendar" variant="secondary-outlined" size="medium">
-          Review your hours
-        </ButtonLink>
-        <ButtonLink href="/bookings?tab=history" variant="text" size="small">
-          See missed sessions
-        </ButtonLink>
-      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { HiddenFileInput } from '@/components/atoms/HiddenFileInput/HiddenFileInput';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { RowMenu } from '@/components/molecules/RowMenu/RowMenu';
 import { cx } from '@/lib/utils/cx';
 import styles from './PhotoPicker.module.css';
@@ -151,7 +152,7 @@ export function PhotoPicker({
     <>
       {busy && (
         <span className={cx(styles.busy, compact && styles.compactBusy)} aria-hidden>
-          <Icon name="progress_activity" size={compact ? 20 : 28} className={styles.spin} />
+          <Spinner size={compact ? 20 : 28} tone="current" />
         </span>
       )}
       {/* Always there, so uploading and a failed pick are heard (review of #99,

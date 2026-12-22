@@ -113,6 +113,16 @@
     inset: -2px;
   }
 }
+/* DS CircleIconButton size 36 (Session Types.dc.html wizard back). */
+.ringSm {
+  width: var(--space-9);
+  height: var(--space-9);
+}
+@media (max-width: 767px) {
+  .ringSm::after {
+    inset: calc(var(--space-1) * -1);
+  }
+}
 /* Busy, as Button's: dimmed a little, a spinner in the glyph's place. */
 .button[aria-busy='true'] {
   cursor: progress;

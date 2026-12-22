@@ -36,16 +36,6 @@
   align-items: flex-end;
   gap: 2px;
 }
-.stars {
-  display: flex;
-  gap: 2px;
-}
-.star {
-  color: var(--rating-star);
-}
-.off {
-  color: var(--ink-200);
-}
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -87,6 +77,18 @@
 .editButton {
   height: var(--button-h-medium);
   padding: var(--space-3) var(--space-5);
+}
+
+/* ReviewModal.dc.html done step: the review as it will appear, framed on its
+   own (no list above it), the line under the name in ink-600. */
+.preview {
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.preview .meta {
+  color: var(--ink-600);
 }
 
 /* AppShell.dc.html phone rule: `padding: var(--space-5) 0` matches its

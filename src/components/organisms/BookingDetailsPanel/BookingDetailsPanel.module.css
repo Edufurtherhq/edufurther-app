@@ -48,26 +48,9 @@
   font-weight: var(--weight-semibold);
 }
 
+/* IconButton `lg`, as BookingDetails' close; level with the heading's cap height. */
 .close {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--button-h-medium);
-  height: var(--button-h-medium);
   margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
-  border: none;
-  border-radius: var(--radius-full);
-  background: none;
-  color: var(--ink-700);
-  cursor: pointer;
-}
-.close:hover {
-  background: var(--ink-50);
-}
-.close:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
 }
 
 .skeleton {

@@ -3,11 +3,19 @@ import userEvent from '@testing-library/user-event';
 import { IconButton } from './IconButton';
 
 describe('IconButton', () => {
-  it('ring: the DS CircleIconButton, a 20px glyph whatever the size', () => {
-    render(<IconButton variant="ring" size="sm" icon="settings" aria-label="Message settings" />);
+  it('ring: the DS CircleIconButton, 40px by default, a 20px glyph whatever the size', () => {
+    render(<IconButton variant="ring" icon="settings" aria-label="Message settings" />);
     const b = screen.getByRole('button', { name: 'Message settings' });
     expect(b.className).toMatch(/ring/);
-    expect(b.className).not.toMatch(/\bsm\b|_sm/);
+    expect(b.className).not.toMatch(/ringSm/);
+    expect(b.querySelector('[aria-hidden]')).toHaveStyle({ '--icon-size': '20px' });
+  });
+
+  it('ring sm: the 36px circle, never the quiet sm square, the glyph still 20px', () => {
+    render(<IconButton variant="ring" size="sm" icon="arrow_back" aria-label="Back" />);
+    const b = screen.getByRole('button', { name: 'Back' });
+    expect(b.className).toMatch(/ringSm/);
+    expect(b.className).not.toMatch(/(^|\s|_)sm(_|\s|$)/);
     expect(b.querySelector('[aria-hidden]')).toHaveStyle({ '--icon-size': '20px' });
   });
 
