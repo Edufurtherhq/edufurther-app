@@ -3,6 +3,7 @@ import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { markLabel } from '@/lib/utils/socialLinks';
 import type { SocialMark } from '@/types/mentor';
 import styles from './SocialLink.module.css';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 
 type SocialLinkProps = {
   mark: SocialMark;
@@ -14,9 +15,9 @@ type SocialLinkProps = {
 export function SocialLink({ mark, href }: SocialLinkProps) {
   return (
     <ExternalLink className={styles.link} href={href} label={markLabel(mark)}>
-      <span className={styles.disc}>
+      <IconTile size={24} shape="full" tone="mark">
         <BrandIcon mark={mark} size={13} />
-      </span>
+      </IconTile>
       {markLabel(mark)}
     </ExternalLink>
   );

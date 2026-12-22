@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile, type IconTileTone } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { cx } from '@/lib/utils/cx';
 import styles from './IntegrationRow.module.css';
@@ -13,8 +14,8 @@ export type RowStatus = {
 
 type IntegrationRowProps = {
   icon: IconName;
-  /** blue, green: an app's glyph on a white ringed tile. ink: a setting's, on ink-50. */
-  tone: 'blue' | 'green' | 'ink';
+  /** app-blue, app-green: an app's glyph on a white ringed tile. neutral: a setting's, on ink-50. */
+  tone: Extract<IconTileTone, 'app-blue' | 'app-green' | 'neutral'>;
   label: string;
   /** e.g. "Coming soon". */
   badge?: string;
@@ -59,9 +60,10 @@ export function IntegrationRow({
   return (
     <div className={cx(styles.row, variant === 'setting' && styles.setting, className)}>
       <div className={styles.main}>
-        <span aria-hidden className={cx(styles.tile, styles[tone])}>
+        {/* An app's glyph on a white ringed tile; a setting's on ink-50. */}
+        <IconTile tone={tone}>
           <Icon name={icon} size={variant === 'setting' ? 20 : 22} />
-        </span>
+        </IconTile>
         <div className={styles.text}>
           <span className={styles.label}>
             {label}

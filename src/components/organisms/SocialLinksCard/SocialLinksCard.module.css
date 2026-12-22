@@ -96,17 +96,6 @@
   padding: var(--space-3) var(--space-5);
   border-top: var(--border-hairline) solid var(--border-muted);
 }
-.disc {
-  width: var(--space-9);
-  height: var(--space-9);
-  flex: none;
-  border-radius: var(--radius-full);
-  background: var(--surface-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-}
 .text {
   flex: 1;
   min-width: 0;

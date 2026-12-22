@@ -56,7 +56,7 @@ export function VideoSection({ provider, onPick, customUrl, heading = true }: Vi
           checked={provider === 'daily'}
           onChange={() => onPick('daily')}
           icon="video_chat"
-          tone="blue"
+          tone="app-blue"
           label={DAILY_COPY.label}
           by={DAILY_COPY.by}
           description={DAILY_COPY.desc}
@@ -75,7 +75,7 @@ export function VideoSection({ provider, onPick, customUrl, heading = true }: Vi
           checked={provider === 'google_meet'}
           onChange={() => onPick('google_meet')}
           icon="videocam"
-          tone="green"
+          tone="app-green"
           label={MEET_COPY.label}
           note={MEET_COPY.note}
         />
@@ -87,7 +87,7 @@ export function VideoSection({ provider, onPick, customUrl, heading = true }: Vi
             value="custom"
             checked
             icon="link"
-            tone="blue"
+            tone="app-blue"
             label={CUSTOM_COPY.label}
             by={customUrl ?? undefined}
             description={CUSTOM_COPY.note}

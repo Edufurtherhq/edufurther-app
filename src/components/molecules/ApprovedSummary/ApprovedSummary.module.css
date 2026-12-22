@@ -27,26 +27,6 @@
   align-items: flex-start;
 }
 
-.tile,
-.markTile {
-  flex: none;
-  width: var(--space-10);
-  height: var(--space-10);
-  border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tile {
-  background: var(--blue-50);
-  color: var(--blue-700);
-}
-
-.markTile {
-  box-shadow: inset 0 0 0 1px var(--ink-200);
-}
-
 .mark {
   width: 20px;
   height: 20px;

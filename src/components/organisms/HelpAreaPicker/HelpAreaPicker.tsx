@@ -1,4 +1,5 @@
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import { HELP_AREAS } from '@/lib/copy/onboarding';
 import type { TopicOption } from '@/lib/utils/topicGroups';
 import { cx } from '@/lib/utils/cx';
@@ -106,9 +107,10 @@ export function HelpAreaPicker({
             ) : (
               <>
                 <span className={styles.top}>
-                  <span className={styles.iconBox}>
+                  {/* On a chosen card's blue-50 the tile goes white. */}
+                  <IconTile size={36} shape="md" tone="guide" ground={on ? 'card' : undefined}>
                     <Icon name={copy?.icon ?? 'help'} size={20} />
-                  </span>
+                  </IconTile>
                   <Icon
                     name={on ? 'check_circle' : 'radio_button_unchecked'}
                     size={20}

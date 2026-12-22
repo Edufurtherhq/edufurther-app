@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref 
 import { Button } from '@/components/atoms/Button/Button';
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { FactTile } from '@/components/molecules/FactTile/FactTile';
@@ -348,9 +349,9 @@ function InviteCard({
 }) {
   return (
     <div className={styles.bgEmpty}>
-      <span className={styles.bgEmptyIcon}>
+      <IconTile shape="full" ground="card">
         <Icon name={icon} size={20} />
-      </span>
+      </IconTile>
       <div className={styles.bgEmptyText}>
         <span className={styles.bgEmptyTitle}>{title}</span>
         <span className={styles.bgEmptyBody}>{body}</span>

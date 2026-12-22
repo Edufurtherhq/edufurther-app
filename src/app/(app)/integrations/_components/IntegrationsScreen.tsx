@@ -217,7 +217,7 @@ export function IntegrationsScreen() {
   const paymentsRow = (
     <IntegrationRow
       icon="payments"
-      tone="green"
+      tone="app-green"
       label={PAYMENTS_COPY.label}
       badge="Coming soon"
       description={PAYMENTS_COPY.cardDesc}
@@ -271,7 +271,7 @@ export function IntegrationsScreen() {
   const calendarRow = (
     <IntegrationRow
       icon="calendar_month"
-      tone="blue"
+      tone="app-blue"
       label="Google Calendar"
       description="We check when you’re busy and hide those times from your booking page. We never edit your calendar."
       status={

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { cardClass } from '@/components/atoms/Card/Card';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { formatDay, formatTime } from '@/lib/utils/format';
 import { dayKey } from '@/lib/utils/slots';
@@ -94,9 +95,9 @@ export function FirstMenteesCard(p: FirstMenteesCardProps) {
       data-first-mentees
     >
       <div className={styles.row}>
-        <span className={styles.icon} aria-hidden>
+        <IconTile shape="full" tone="success" ring>
           <Icon name={mentee ? 'handshake' : 'campaign'} size={22} />
-        </span>
+        </IconTile>
         <div className={styles.text}>
           <span className={styles.caption}>New mentor</span>
           <h2 id={headingId} className={styles.title}>

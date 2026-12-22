@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button, ButtonAnchor } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { IconTile } from '@/components/atoms/IconTile/IconTile';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Input } from '@/components/atoms/Input/Input';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
@@ -89,7 +90,7 @@ export function SecuritySettings(p: SecuritySettingsProps) {
         <IntegrationRow
           variant="setting"
           icon="mail"
-          tone="ink"
+          tone="neutral"
           label={C.email}
           badge={p.verified ? C.verified : undefined}
           badgeColor="green"
@@ -112,7 +113,7 @@ export function SecuritySettings(p: SecuritySettingsProps) {
           variant="setting"
           className={styles.divided}
           icon="key"
-          tone="ink"
+          tone="neutral"
           label={C.howYouLogIn}
           value={
             p.provider === null ? (
@@ -140,7 +141,11 @@ export function SecuritySettings(p: SecuritySettingsProps) {
             checked={p.analytics.granted}
             onChange={p.analytics.onChange}
             busy={p.analytics.busy}
-            leading={<Tile icon="monitoring" />}
+            leading={
+              <IconTile tone="neutral">
+                <Icon name="monitoring" size={20} />
+              </IconTile>
+            }
             classes={{
               row: styles.row,
               text: styles.text,
@@ -216,7 +221,11 @@ function NotificationsCard(n: DeviceNotifications) {
         busy={n.busy}
         loading={n.state === 'loading'}
         noSwitch={blocked}
-        leading={<Tile icon="notifications" />}
+        leading={
+          <IconTile tone="neutral">
+            <Icon name="notifications" size={20} />
+          </IconTile>
+        }
         after={
           n.failure === 'failed' && (
             <span className={styles.failed} role="alert">
@@ -227,14 +236,6 @@ function NotificationsCard(n: DeviceNotifications) {
         classes={{ row: styles.row, text: styles.text, label: styles.rowTitle, hint: styles.meta }}
       />
     </section>
-  );
-}
-
-function Tile({ icon }: { icon: IconName }) {
-  return (
-    <span className={styles.tile} aria-hidden>
-      <Icon name={icon} size={20} />
-    </span>
   );
 }
 

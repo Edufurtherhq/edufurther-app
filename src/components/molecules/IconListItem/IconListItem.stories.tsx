@@ -73,7 +73,7 @@ export const Features: Story = {
         as="li"
         variant="feature"
         icon="school"
-        tone="blue"
+        tone="guide"
         title="Mentors who’ve been through it"
         meta="Every mentor got into grad school and knows the applications you’re facing now."
       />
@@ -81,7 +81,7 @@ export const Features: Story = {
         as="li"
         variant="feature"
         icon="redeem"
-        tone="blue"
+        tone="guide"
         title="Your first session is free"
         meta="Pick a mentor and a time that suits you."
       />

@@ -30,7 +30,7 @@ export const App: Story = {
     <Card>
       <IntegrationRow
         icon="calendar_month"
-        tone="blue"
+        tone="app-blue"
         label="Google Calendar"
         description="We check when you’re busy and hide those times from your booking page."
         status={{ tone: 'good', text: 'Connected as amara@example.com' }}
@@ -47,7 +47,7 @@ export const Setting: Story = {
       <IntegrationRow
         variant="setting"
         icon="mail"
-        tone="ink"
+        tone="neutral"
         label="Email"
         badge="Verified"
         badgeColor="green"

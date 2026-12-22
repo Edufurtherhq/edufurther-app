@@ -20,15 +20,6 @@
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
-.disc {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--surface-subtle);
-}
 /* Phones: 44px targets (ours; the design's chip is 32px). */
 @media (max-width: 767px) {
   .link {

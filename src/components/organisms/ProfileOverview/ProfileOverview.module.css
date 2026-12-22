@@ -121,17 +121,6 @@
   border-radius: var(--radius-xl);
   background: var(--blue-50);
 }
-.bgEmptyIcon {
-  width: var(--space-10);
-  height: var(--space-10);
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--surface-card);
-  color: var(--blue-500);
-}
 .bgEmptyText {
   flex: 1;
   min-width: 200px;
