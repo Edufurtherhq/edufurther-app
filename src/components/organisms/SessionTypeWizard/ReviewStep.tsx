@@ -1,4 +1,4 @@
-import { SessionPreviewCard } from '@/components/molecules/SessionPreviewCard/SessionPreviewCard';
+import { Button } from '@/components/atoms/Button/Button';
 import { SummarySection } from '@/components/molecules/SummarySection/SummarySection';
 import {
   QUESTION_KIND_LABELS,
@@ -19,6 +19,12 @@ import {
   venueLabel,
 } from '@/lib/copy/sessionTypes';
 import { bookingRulesSummary } from '@/lib/utils/calendar';
+import { stageText } from '@/lib/utils/stageText';
+import {
+  BOOK_SESSION,
+  SessionTypeCard,
+  SessionTypeCardFoot,
+} from '@/components/organisms/SessionTypeList/SessionTypeCard';
 import type { Topic } from '@/types/mentor';
 import type { Defaults } from './SchedulingStep';
 import styles from './SessionTypeWizard.module.css';
@@ -73,8 +79,11 @@ export function ReviewStep({
     custom && d.approval !== 'inherit'
       ? approvalShort(d.approval === 'on')
       : RULES_COPY.inheritApproval(mine ? approvalShort(mine.requiresApproval) : null);
-  // The card shows the length mentees will book; unknown until the defaults load.
+  // The card shows the length and booking mode mentees will book; unknown
+  // until the defaults load.
   const length = custom ? d.durationMin : mine?.durationMin;
+  const requiresConfirmation =
+    custom && d.approval !== 'inherit' ? d.approval === 'on' : mine?.requiresApproval;
   return (
     <div className={styles.body4}>
       <div className={styles.summaries}>
@@ -116,15 +125,30 @@ export function ReviewStep({
           ]}
         />
       </div>
-      <SessionPreviewCard
-        name={d.name}
-        description={d.description}
-        facts={[
-          ...(length ? [`${length} min`] : []),
-          DETAILS_COPY.free,
-          ...(topicLabels.length ? topicLabels : ['Any topic']),
-        ]}
-      />
+      {/* Session Types.dc.html step 4 aside: the profile's own card, so it can't drift. */}
+      <aside className={styles.preview} aria-label={REVIEW_COPY.preview}>
+        <span className={styles.previewCaption} aria-hidden>
+          {REVIEW_COPY.preview}
+        </span>
+        <SessionTypeCard
+          as="div"
+          nameAs="span"
+          session={{
+            name: d.name || REVIEW_COPY.untitled,
+            description: d.description,
+            // The profile's category is the first topic (backend service_offerings[0]).
+            category: topicLabels[0] ?? null,
+            stage: stageText(d.stages),
+            durationMin: length ?? null,
+            requiresConfirmation,
+          }}
+          footer={
+            <SessionTypeCardFoot inert>
+              <Button variant="secondary-outlined">{BOOK_SESSION}</Button>
+            </SessionTypeCardFoot>
+          }
+        />
+      </aside>
     </div>
   );
 }

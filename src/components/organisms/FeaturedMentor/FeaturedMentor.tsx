@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { MentorProof } from '@/components/molecules/MentorProof/MentorProof';
 import { PhotoFrame } from '@/components/molecules/PhotoFrame/PhotoFrame';
-import { formatNextAvailable } from '@/lib/utils/format';
+import { MentorBookAction, MentorOffer } from '@/components/organisms/MentorCard/MentorOffer';
 import type { FeaturedMentor as Featured } from '@/types/mentor';
 import styles from './FeaturedMentor.module.css';
 
@@ -74,58 +73,18 @@ export function FeaturedMentor({
           studyCountry={m.studyCountry}
         />
         {m.bio && <p className={styles.bio}>{m.bio}</p>}
-        {/* Same bottom block as MentorCard: offer line, then availability. Not
-            rendered when empty, so it doesn't add a flex gap. */}
-        {(m.offer === 'free' || m.nextAvailableAt || m.nextAvailableState === 'none') && (
-          <div className={styles.meta}>
-            {m.offer === 'free' && (
-              <p className={styles.offer}>
-                <span className={styles.offerDot} aria-hidden />
-                Free mentorship available
-              </p>
-            )}
-            {m.nextAvailableAt ? (
-              <p className={styles.next}>
-                <Icon name="bolt" size={14} />
-                Next available:{' '}
-                <strong className={styles.nextTime}>
-                  {formatNextAvailable(m.nextAvailableAt, timeZone)}
-                </strong>
-              </p>
-            ) : m.nextAvailableState === 'none' ? (
-              <p className={styles.next}>
-                <Icon name="event_busy" size={14} />
-                No open times at the moment
-              </p>
-            ) : null}
-          </div>
-        )}
+        {/* MentorCard's bottom block and action (DRY: one offer line, one Book-or-profile). */}
+        <MentorOffer mentor={m} timeZone={timeZone} look="featured" />
         <div className={styles.actions}>
           {/* The backend only features bookable mentors, but caches it for a minute: a
-              mentor who just paused must not get a Book that opens nothing. */}
-          {!canBook || m.takingBookings === false ? (
-            <ButtonLink
-              href={m.profileHref}
-              prefetch={false}
-              variant="secondary-outlined"
-              size="medium"
-              // aria-label, not an sr-only span: Chrome reads that span as a block ("View profile : name").
-              aria-label={`View profile: ${m.name}`}
-            >
-              View profile
-            </ButtonLink>
-          ) : (
-            <Button
-              variant="secondary-outlined"
-              size="medium"
-              disabled={offline || !!bookBlocked}
-              onClick={() => onBook(m)}
-            >
-              {offline
-                ? 'Booking needs a connection'
-                : (bookBlocked ?? `Book session with ${m.firstName}`)}
-            </Button>
-          )}
+              mentor who just paused gets "View profile", never a Book that opens nothing. */}
+          <MentorBookAction
+            mentor={m}
+            onBook={onBook}
+            offline={offline}
+            bookBlocked={bookBlocked}
+            canBook={canBook}
+          />
         </div>
       </div>
     </section>

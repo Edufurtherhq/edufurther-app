@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { CoverArt } from '@/lib/utils/cover';
 import { MentorCoverCard } from './MentorCoverCard';
 
@@ -38,5 +38,29 @@ describe('MentorCoverCard', () => {
     expect(
       container.firstElementChild!.firstElementChild!.querySelector('[aria-hidden]'),
     ).toBeNull();
+  });
+
+  it('never an empty rating: a rating with no reviews shows no star line', () => {
+    const props = {
+      name: 'Grace Eze',
+      headline: '',
+      initials: 'GE',
+      photoUrl: null,
+      cover: 'rose' as const,
+      bannerUrl: null,
+      artIcons: [],
+      art: 'none' as const,
+      place: 'From Nigeria',
+      tags: [],
+      copy: { book: 'Book a session', message: 'Message' },
+    };
+    const { rerender } = render(
+      <MentorCoverCard {...props} rating={4} reviewCount={0} completedSessions={3} />,
+    );
+    expect(screen.queryByText('4.0')).toBeNull();
+    expect(screen.getByText('3 sessions')).toBeInTheDocument();
+    rerender(<MentorCoverCard {...props} rating={4} reviewCount={2} completedSessions={3} />);
+    expect(screen.getByText('4.0')).toBeInTheDocument();
+    expect(screen.getByText('(2 reviews)')).toBeInTheDocument();
   });
 });

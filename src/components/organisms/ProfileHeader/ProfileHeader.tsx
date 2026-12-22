@@ -3,18 +3,17 @@ import type { ReactNode, Ref } from 'react';
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { Star } from '@/components/atoms/Star/Star';
 import { Tag } from '@/components/atoms/Tag/Tag';
 import { CoverBanner } from '@/components/molecules/CoverBanner/CoverBanner';
+import { MentorRating, unratedLead } from '@/components/molecules/MentorProof/MentorProof';
 import { ProfilePhoto, type PhotoUpload } from '@/components/molecules/ProfilePhoto/ProfilePhoto';
 import { CoverHeader } from '@/components/organisms/CoverHeader/CoverHeader';
 import { cx } from '@/lib/utils/cx';
 import { coverVars, topicIcon } from '@/lib/utils/cover';
-import { formatRating, sessionsLabel } from '@/lib/utils/format';
+import { sessionsLabel } from '@/lib/utils/format';
 import { personCover } from '@/lib/utils/person';
 import type { MentorProfile } from '@/types/mentor';
 import styles from './ProfileHeader.module.css';
-import { pluralWord } from '@/lib/copy/common';
 
 type ProfileHeaderProps = {
   profile: MentorProfile;
@@ -95,24 +94,8 @@ export function ProfileHeader({
   // once the API has a join date (backend request #14).
   const proof =
     m.reviewCount > 0 && m.rating !== null ? (
-      onShowReviews ? (
-        <button
-          type="button"
-          className={cx(styles.item, styles.ratingButton)}
-          onClick={onShowReviews}
-        >
-          <Star size={14} className={styles.star} />
-          <strong className={styles.strong}>{formatRating(m.rating)}</strong>({m.reviewCount}{' '}
-          {pluralWord(m.reviewCount, 'review')})
-        </button>
-      ) : (
-        <span className={styles.item}>
-          <Star size={14} className={styles.star} />
-          <strong className={styles.strong}>{formatRating(m.rating)}</strong>({m.reviewCount}{' '}
-          {pluralWord(m.reviewCount, 'review')})
-        </span>
-      )
-    ) : m.completedSessions >= 3 ? (
+      <MentorRating rating={m.rating} reviewCount={m.reviewCount} onClick={onShowReviews} />
+    ) : unratedLead(m.completedSessions) === 'No reviews yet' ? (
       <strong className={styles.strong}>No reviews yet</strong>
     ) : null;
 

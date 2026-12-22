@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { MentorProof } from './MentorProof';
+import { MentorProof, MentorRating } from './MentorProof';
 
 describe('MentorProof', () => {
   it('shows the rating when there are reviews', () => {
     render(<MentorProof rating={4.9} reviewCount={11} completedSessions={23} />);
     expect(screen.getByText('4.9')).toBeInTheDocument();
-    expect(screen.getByText(/\(11 reviews\) · 23 sessions/)).toBeInTheDocument();
+    expect(screen.getByText('(11 reviews)')).toBeInTheDocument();
+    expect(screen.getByText('· 23 sessions')).toBeInTheDocument();
   });
   it('never shows an empty star rating for a new mentor', () => {
     render(<MentorProof rating={null} reviewCount={0} completedSessions={0} />);
@@ -39,5 +40,27 @@ describe('MentorProof', () => {
     render(<MentorProof rating={null} reviewCount={0} completedSessions={12} />);
     expect(screen.getByText('No reviews yet')).toBeInTheDocument();
     expect(screen.queryByText('New mentor')).not.toBeInTheDocument();
+  });
+});
+
+describe('MentorRating', () => {
+  it('draws nothing without reviews, even with a rating', () => {
+    const { container } = render(<MentorRating rating={4.5} reviewCount={0} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('as a button, opens what it is given', () => {
+    const onClick = vi.fn();
+    render(<MentorRating rating={4.86} reviewCount={1} onClick={onClick} />);
+    const button = screen.getByRole('button', { name: /4\.9\s*\(1 review\)/ });
+    button.click();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('score look: the score alone, read as out of 5', () => {
+    render(<MentorRating rating={4.9} reviewCount={3} look="score" />);
+    expect(screen.getByText('4.9')).toBeInTheDocument();
+    expect(screen.queryByText(/review/)).toBeNull();
+    expect(screen.getByText('out of 5')).toBeInTheDocument();
   });
 });

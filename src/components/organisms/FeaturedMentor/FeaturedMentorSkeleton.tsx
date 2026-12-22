@@ -14,7 +14,7 @@ export function FeaturedMentorSkeleton() {
         </div>
         <Skeleton width="35%" height="17px" />
         <Skeleton width="90%" height="35px" />
-        <div className={styles.meta}>
+        <div className={styles.skeletonMeta}>
           <Skeleton width="40%" height="17px" />
           <Skeleton width="45%" height="17px" />
         </div>

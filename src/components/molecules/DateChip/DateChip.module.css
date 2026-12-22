@@ -13,7 +13,7 @@
   background: var(--blue-50);
   color: var(--blue-700);
 }
-.month {
+.top {
   font-size: var(--text-caption-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--ls-caption-xs);
@@ -24,4 +24,23 @@
   font-size: var(--text-h6);
   font-weight: var(--weight-semibold);
   line-height: 1.2;
+}
+
+/* Bookings.dc.html: the 48px day block at the head of a booking row. */
+.bookings {
+  align-self: flex-start;
+  gap: 2px;
+  width: 48px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-md);
+  background: var(--ink-50);
+  color: var(--ink-900);
+}
+.bookings .top {
+  color: var(--ink-600);
+}
+.bookings .day {
+  font-family: inherit;
+  font-size: var(--text-p-md);
+  line-height: inherit;
 }
