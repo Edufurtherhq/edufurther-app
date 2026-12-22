@@ -37,17 +37,6 @@
   font-size: var(--text-p-xs);
   color: var(--text-tertiary);
 }
-.rating {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.star {
-  color: var(--rating-star);
-}
-.score {
-  color: var(--text-primary);
-}
 .place {
   display: flex;
   align-items: center;

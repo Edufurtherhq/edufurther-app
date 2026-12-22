@@ -162,6 +162,9 @@ export const REVIEW_COPY = {
   rules: STEP_COPY[2].title,
   length: 'Session length',
   hours: 'Availability',
+  /** Step 4's aside: the profile's session card, as mentees see it. */
+  preview: 'How mentees see it',
+  untitled: 'Untitled session',
   /** With the mentor's weekly hours, once they've loaded. */
   weekly: (summary: string | null) =>
     summary ? `Your weekly availability (${summary})` : 'Your weekly availability',

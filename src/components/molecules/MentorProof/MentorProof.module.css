@@ -9,8 +9,37 @@
   color: var(--text-primary);
   font-weight: var(--weight-semibold);
 }
+/* MentorRating: star, score, (N reviews). */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* The dense row's score alone (Mentor Profile.dc.html similar mentors). */
+.score {
+  gap: 2px;
+  font-size: var(--text-p-xs);
+  line-height: normal;
+}
 .star {
   color: var(--rating-star);
+}
+/* Mentor Profile.dc.html `goReviews`: the rating as a bare button. */
+.button {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+.button:hover .strong {
+  text-decoration: underline;
+}
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 .new {
   color: var(--blue-500);

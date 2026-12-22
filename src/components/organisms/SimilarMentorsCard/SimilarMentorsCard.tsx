@@ -3,9 +3,9 @@ import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
-import { Star } from '@/components/atoms/Star/Star';
+import { MentorRating } from '@/components/molecules/MentorProof/MentorProof';
 import { NOT_TAKING_TITLE } from '@/lib/copy/profile';
-import { formatFreeDay, formatRating, inSentence } from '@/lib/utils/format';
+import { formatFreeDay, inSentence } from '@/lib/utils/format';
 import type { Mentor, SimilarMentor } from '@/types/mentor';
 import styles from './SimilarMentorsCard.module.css';
 
@@ -94,14 +94,13 @@ export function SimilarMentorsCard({
                   </span>
                   {meta && <span className={styles.meta}>{meta}</span>}
                 </div>
-                {/* Never an empty star rating (product rule). */}
-                {m.reviewCount > 0 && m.rating !== null && (
-                  <span className={styles.rating}>
-                    <Star size={12} className={styles.star} />
-                    {formatRating(m.rating)}
-                    <span className="sr-only"> out of 5</span>
-                  </span>
-                )}
+                {/* MentorRating draws nothing without reviews (product rule). */}
+                <MentorRating
+                  rating={m.rating}
+                  reviewCount={m.reviewCount}
+                  look="score"
+                  size={12}
+                />
               </div>
               <div className={styles.bottom}>
                 {m.takingBookings === false ? (

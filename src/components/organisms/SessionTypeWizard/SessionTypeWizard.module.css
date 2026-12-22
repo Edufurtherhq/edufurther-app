@@ -477,6 +477,23 @@
 }
 
 /* ---- step 4 ---- */
+/* Session Types.dc.html step 4 "How mentees see it": the profile's card at
+   its own width (280px floor, 360px cap, as the profile grid draws it). */
+.preview {
+  flex: 0 1 320px;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.previewCaption {
+  font-size: var(--text-caption-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--ls-caption-xs);
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
 .summaries {
   flex: 1 1 360px;
   min-width: 0;

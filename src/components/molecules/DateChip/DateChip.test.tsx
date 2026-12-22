@@ -18,4 +18,14 @@ describe('DateChip', () => {
     expect(hidden).toEqual(['Oct', '4']);
     expect(container.querySelector('.sr-only')).toHaveTextContent('October 4, 2026');
   });
+
+  it('bookings look: weekday over day, in the viewer’s zone, hidden when the row says the date', () => {
+    const { container } = render(
+      <DateChip iso="2026-10-04T23:30:00Z" timeZone="Africa/Lagos" look="bookings" decorative />,
+    );
+    const chip = container.firstElementChild!;
+    expect(chip).toHaveAttribute('aria-hidden', 'true');
+    expect(chip.textContent).toBe('Mon5');
+    expect(container.querySelector('.sr-only')).toBeNull();
+  });
 });

@@ -1,12 +1,13 @@
 import { Avatar } from '@/components/atoms/Avatar/Avatar';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { CoverBanner } from '@/components/molecules/CoverBanner/CoverBanner';
+import { MentorRating } from '@/components/molecules/MentorProof/MentorProof';
 import { CoverHeader } from '@/components/organisms/CoverHeader/CoverHeader';
 import { coverVars, type CoverArt, type CoverIcon, type CoverKey } from '@/lib/utils/cover';
 import type { PhotoFocus } from '@/lib/utils/person';
 import { cx } from '@/lib/utils/cx';
+import { sessionsLabel } from '@/lib/utils/format';
 import styles from './MentorCoverCard.module.css';
-import { pluralWord } from '@/lib/copy/common';
 
 type MentorCoverCardProps = {
   name: string;
@@ -60,6 +61,7 @@ export function MentorCoverCard({
   copy,
   showMessage = false,
 }: MentorCoverCardProps) {
+  const rated = reviewCount > 0 && rating !== null;
   return (
     <CoverHeader
       className={styles.card}
@@ -92,23 +94,12 @@ export function MentorCoverCard({
       <div className={styles.text}>
         <span className={styles.name}>{name}</span>
         {headline && <span className={styles.headline}>{headline}</span>}
-        {(rating !== null || completedSessions > 0) && (
+        {/* As the profile header: the rating only with reviews, never an empty star. */}
+        {(rated || completedSessions > 0) && (
           <span className={styles.proof}>
-            {rating !== null && (
-              <span className={styles.rating}>
-                <Icon name="star" size={14} className={styles.star} />
-                <strong className={styles.score}>{rating.toFixed(1)}</strong>
-                <span>
-                  ({reviewCount} {pluralWord(reviewCount, 'review')})
-                </span>
-              </span>
-            )}
-            {rating !== null && completedSessions > 0 && <span aria-hidden>·</span>}
-            {completedSessions > 0 && (
-              <span>
-                {completedSessions} {pluralWord(completedSessions, 'session')}
-              </span>
-            )}
+            <MentorRating rating={rating} reviewCount={reviewCount} />
+            {rated && completedSessions > 0 && <span aria-hidden>·</span>}
+            {completedSessions > 0 && <span>{sessionsLabel(completedSessions)}</span>}
           </span>
         )}
         <span className={styles.place}>

@@ -73,23 +73,6 @@
   align-items: center;
   gap: var(--space-1);
 }
-/* Mentor Profile.dc.html `goReviews`: the proof line's rating as a bare button. */
-.ratingButton {
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-  border-radius: var(--radius-xs);
-}
-.ratingButton:hover .strong {
-  text-decoration: underline;
-}
-.ratingButton:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-}
 /* The rating's separator travels with the sessions count after it. */
 .sep {
   display: flex;
@@ -98,9 +81,6 @@
 }
 .strong {
   color: var(--text-primary);
-}
-.star {
-  color: var(--rating-star);
 }
 /* A status in the actions row (e.g. "Not taking bookings"): muted text, not a
    button. Provisional: not drawn. */

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { DetailsButton } from '@/components/molecules/DetailsButton/DetailsButton';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { BookingDayBadge } from '@/components/molecules/BookingDayBadge/BookingDayBadge';
+import { DateChip } from '@/components/molecules/DateChip/DateChip';
 import { BookingStatusTag } from '@/components/molecules/BookingStatusTag/BookingStatusTag';
 import { AnswerPreview } from '@/components/molecules/AnswerPreview/AnswerPreview';
 import { DeadlinePill } from '@/components/molecules/DeadlinePill/DeadlinePill';
@@ -96,7 +96,8 @@ export function BookingRow({
 
   return (
     <div className={cx(styles.row, selected && styles.selected)}>
-      <BookingDayBadge startsAt={b.startsAt} timeZone={timeZone} />
+      {/* Decorative: the row's heading and time line already say the full date. */}
+      <DateChip iso={b.startsAt} timeZone={timeZone} look="bookings" decorative />
       <div className={styles.content}>
         <span className={styles.title}>
           <span className={styles.heading}>{bookingHeading(b)}</span>
