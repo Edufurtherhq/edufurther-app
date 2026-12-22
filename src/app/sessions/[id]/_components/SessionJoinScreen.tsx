@@ -86,7 +86,7 @@ import {
 } from './lobbyModel';
 import { track } from '@/lib/analytics/track';
 import { canHandOffToSafari } from '@/lib/utils/standalone';
-import { clearNolinks, nolinkCount, recordNolink } from './nolinkCount';
+import { clearNolinks, nolinkCount, recordNolink } from './entryCount';
 import { useJoinBounce } from './useJoinBounce';
 import styles from './SessionJoinScreen.module.css';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
