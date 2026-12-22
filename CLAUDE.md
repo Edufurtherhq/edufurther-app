@@ -49,6 +49,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 pnpm test
 node scripts/check-boundaries.mjs        # the mechanical half
+node scripts/check-tokens.mjs            # one colour, one token
 node scripts/review-page.mjs /           # needs the app running
 ```
 
