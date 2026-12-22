@@ -6,7 +6,8 @@ import type { AppError, Remote } from '@/types/mentor';
 import { track } from '@/lib/analytics/track';
 import { deviceTimeZone } from '@/lib/utils/format';
 import { emptyWeek, hhmm, type DayHours, type Slot } from '@/lib/utils/sessionTypeDraft';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { refreshBookability } from './sessionTypes';
@@ -117,12 +118,7 @@ export function useWeeklyHours(userId: string | null): Remote<WeeklyHours> {
     },
     staleTime: 60 * 1000,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && userId !== null,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, userId !== null);
 }
 
 /**

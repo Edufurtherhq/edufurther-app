@@ -6,8 +6,14 @@ import { addDays, dayKey } from '@/lib/utils/slots';
 import { ApiError } from './errors';
 import { countOpenTimes, useOpenTimesCount } from './openTimes';
 
+// The starts a type has; slotsQuery itself is covered in slotsQuery.test.tsx.
 const fetchSlotStarts = vi.fn();
-vi.mock('./booking', () => ({ fetchSlotStarts: (...a: unknown[]) => fetchSlotStarts(...a) }));
+vi.mock('./booking', () => ({
+  slotsQuery: (m: string, t: string, w: { start: string; end: string }) => ({
+    queryKey: ['booking', 'slots', m, t, w.start, w.end],
+    queryFn: async () => ({ starts: await fetchSlotStarts(m, t, w), nextAfterWindow: null }),
+  }),
+}));
 let types: { data: Partial<OwnSessionType>[] | null; error: unknown };
 vi.mock('./sessionTypes', () => ({
   useOwnSessionTypes: () => ({ ...types, isLoading: !types.data, retry: vi.fn() }),

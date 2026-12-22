@@ -32,6 +32,7 @@ import {
 import { useLatest } from '@/lib/utils/useLatest';
 import { keyForAttempt } from './attempt';
 import { ApiError, apiError, isProblem, normaliseError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
@@ -166,12 +167,7 @@ export function useOwnSessionTypes(enabled: boolean): Remote<OwnSessionType[]> {
     },
     staleTime: 30 * 1000,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: query.isPending && enabled,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 /**

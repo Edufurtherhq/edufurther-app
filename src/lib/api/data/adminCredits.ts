@@ -140,8 +140,7 @@ export function useAdminMentees(adminId: string | null, q: string) {
     mentees: query.data ?? [],
     /** What `mentees` answer: the debounced text. */
     term: query.isPlaceholderData ? null : term,
-    isLoading: enabled && query.isPending,
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
   };
 }
@@ -181,8 +180,7 @@ export function useMenteeCredits(adminId: string | null, menteeId: string | null
   return {
     mentee: query.data?.pages[0]?.mentee ?? null,
     history: query.data?.pages.flatMap((p) => p.entries) ?? [],
-    isLoading: enabled && query.isPending,
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
     ...loadMoreOf(query),
   };
@@ -215,8 +213,7 @@ export function useCreditLog(adminId: string | null, type: CreditLogType) {
   });
   return {
     entries: query.data?.pages.flatMap((p) => p.entries) ?? [],
-    isLoading: enabled && query.isPending,
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
     ...loadMoreOf(query),
   };
@@ -240,9 +237,7 @@ export function useCreditRules(adminId: string | null) {
   });
   return {
     rules: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    // A failed background refetch keeps the rules on screen.
-    isError: query.isError && !query.data,
+    query,
     retry: () => void query.refetch(),
   };
 }

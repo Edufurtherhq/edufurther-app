@@ -16,11 +16,12 @@ import type { Booking, BookingParty, BookingSide, BookingStatus } from '@/types/
 import type { AppError, Remote } from '@/types/mentor';
 import { ApiError, apiError, normaliseError, retryOnce } from './errors';
 import { api } from './http';
-import { remote } from './remote';
+import { toRemote } from './queryStatus';
 import { keys } from './keys';
 import { isStaleCursor } from './loadMore';
 import { sessionKey, useSession } from './session';
 import { toPersonFace } from './personFace';
+import type { Same } from './typeGuards';
 import { DELETED_NAME } from '@/lib/copy/bookings';
 
 type SessionRead = components['schemas']['SessionRead'];
@@ -98,6 +99,12 @@ export function toAttendance(a: string | null | undefined): BookingParty['attend
 function cancelledBy(s: SessionRead): BookingSide | null {
   return s.status === 'cancelled' ? (s.cancelled_by ?? null) : null;
 }
+
+const sameProvider: Same<
+  NonNullable<Booking['provider']>,
+  components['schemas']['MeetingProvider']
+> = true;
+void sameProvider;
 
 /**
  * One API session as this screen reads it. Which side the viewer is on is
@@ -218,10 +225,10 @@ export function useUpcomingBookings(
   );
   // Named fields, not a spread: spreading reads every tracked property of the
   // query result and re-renders on all of them.
-  return remote(
-    { data, isPending: query.isPending, isError: query.isError, error: query.error },
-    () => void query.refetch(),
+  return toRemote(
+    { data, isPending: query.isPending, error: query.error, refetch: query.refetch },
     enabled,
+    'loading',
   );
 }
 
@@ -318,10 +325,10 @@ export function usePendingBookings(userId: string | null, active = true): Remote
   const query = usePendingRows(userId, enabled);
   const rows = query.data;
   const waiting = useMemo(() => rows?.filter((r) => !isLapsed(r)), [rows]);
-  return remote(
-    { data: waiting, isPending: query.isPending, isError: query.isError, error: query.error },
-    () => void query.refetch(),
+  return toRemote(
+    { data: waiting, isPending: query.isPending, error: query.error, refetch: query.refetch },
     enabled,
+    'loading',
   );
 }
 
@@ -353,7 +360,7 @@ export function useBooking(
     networkMode: 'always',
     retry: retryOnce,
   });
-  return remote(query, () => void query.refetch(), enabled);
+  return toRemote(query, enabled, 'loading');
 }
 
 export type BookingHistoryResult = {

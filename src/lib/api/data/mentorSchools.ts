@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import type { Remote } from '@/types/mentor';
-import { apiError, normaliseError } from './errors';
+import { apiError } from './errors';
+import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 
@@ -42,10 +43,5 @@ export function useMentorSchools(active = true, limit = SCHOOLS_SHOWN): Remote<s
       return toSchoolNames(data);
     },
   });
-  return {
-    data: query.data ?? null,
-    isLoading: active && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, active);
 }

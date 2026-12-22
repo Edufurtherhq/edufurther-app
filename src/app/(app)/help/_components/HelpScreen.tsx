@@ -6,7 +6,7 @@ import { HelpFooter } from '@/components/molecules/HelpFooter/HelpFooter';
 import { PageHeader } from '@/components/molecules/PageHeader/PageHeader';
 import { track } from '@/lib/analytics/track';
 import { useHelpIndex, useHelpSearch } from '@/lib/api/data/help';
-import { viewStatus } from '@/lib/api/data/queryStatus';
+import { remoteStatus } from '@/lib/api/data/queryStatus';
 import { HELP_SEARCH_MIN } from '@/lib/config/help';
 import { HELP_COPY as C } from '@/lib/copy/help';
 import { replaceQuery } from '@/lib/utils/replaceQuery';
@@ -64,7 +64,7 @@ export function HelpScreen() {
 
   if (gate) return gate;
   // Data that's there wins: a failed background refetch never blanks the page.
-  const status = viewStatus({ data: index.data ?? undefined, isError: !!index.error });
+  const status = remoteStatus(index);
 
   return (
     <div className={styles.page}>

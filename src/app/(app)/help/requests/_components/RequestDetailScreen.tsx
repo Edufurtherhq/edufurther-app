@@ -4,6 +4,7 @@ import { HelpFooter } from '@/components/molecules/HelpFooter/HelpFooter';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { track } from '@/lib/analytics/track';
 import { useFeatureRequest } from '@/lib/api/data/help';
+import { remoteStatus } from '@/lib/api/data/queryStatus';
 import { useAddComment } from '@/lib/api/data/helpRequests';
 import { REQUEST_DETAIL_COPY as C } from '@/lib/copy/helpRequests';
 import { useHelpPage } from '../../_components/useHelpPage';
@@ -36,16 +37,14 @@ export function RequestDetailScreen({ requestKey }: { requestKey: string }) {
 
   if (gate) return gate;
   const d = detail.data;
+  // A removed request is missing even with an old copy on screen; any other
+  // failed refetch keeps the request (data wins).
   const status =
-    role === null || (detail.isLoading && !d)
+    role === null
       ? 'loading'
       : detail.error?.kind === 'notFound'
         ? 'missing'
-        : detail.error
-          ? 'error'
-          : d
-            ? 'ready'
-            : 'loading';
+        : remoteStatus(detail);
 
   return (
     <div className={styles.page}>

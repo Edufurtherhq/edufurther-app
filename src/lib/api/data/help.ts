@@ -12,7 +12,8 @@ import type {
   HelpSearch,
   WhatsNew,
 } from '@/types/help';
-import { ApiError, normaliseError, retryOnce } from './errors';
+import { ApiError, retryOnce } from './errors';
+import { toRemote } from './queryStatus';
 import { HELP_SEARCH_MIN } from '@/lib/config/help';
 import { keys } from './keys';
 
@@ -63,12 +64,7 @@ function useHelpQuery<T>(queryKey: readonly unknown[], url: string, enabled: boo
     staleTime: STALE_MS,
     retry,
   });
-  return {
-    data: query.data ?? null,
-    isLoading: enabled && query.isPending,
-    error: query.error ? normaliseError(query.error) : null,
-    retry: () => void query.refetch(),
-  };
+  return toRemote(query, enabled);
 }
 
 const qs = (params: Record<string, string>) => new URLSearchParams(params).toString();

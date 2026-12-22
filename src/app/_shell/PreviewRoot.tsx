@@ -15,6 +15,7 @@ import {
   useRestorePreview,
 } from '@/lib/api/data/preview';
 import { previewStore, type PreviewUser } from '@/lib/api/data/previewStore';
+import { viewStatus } from '@/lib/api/data/queryStatus';
 import { api } from '@/lib/api/data/http';
 import { useSession } from '@/lib/api/data/session';
 import { useViewer } from '@/lib/api/data/viewer';
@@ -199,7 +200,7 @@ export function PreviewRoot({ children }: { children: ReactNode }) {
               role={role}
               onRole={setRole}
               users={users.users}
-              status={users.isError ? 'error' : users.isLoading ? 'loading' : 'ready'}
+              status={viewStatus(users.query)}
               onRetry={users.retry}
               currentId={state.user?.id ?? null}
               miss={state.miss}
