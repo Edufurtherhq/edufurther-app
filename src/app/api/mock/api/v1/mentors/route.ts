@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { mockAvailabilityState, mockNextAvailableAt } from '@/lib/api/mock/availability';
+import { MOCK_COUNTRIES } from '@/lib/api/mock/catalog';
 import { MENTORS, OFFERINGS, mockCountries } from '@/lib/api/mock/fixtures';
 import { ok, problem } from '@/lib/api/mock/respond';
 
@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const q = (sp.get('q') ?? '').trim().toLowerCase();
   const offerings = sp.getAll('offering').filter(Boolean);
+  const countries = sp.getAll('country').filter(Boolean);
   const limit = Number(sp.get('limit') ?? 10);
   const cursor = sp.get('cursor');
   // Backend #521: only mentors whose stored time is open and inside N days.
@@ -26,6 +28,8 @@ export async function GET(req: NextRequest) {
   if (offerings.length > 10) return invalid('At most 10 offerings.');
   if (offerings.some((o) => !OFFERINGS.some((x) => x.code === o)))
     return invalid('Unknown offering.');
+  const studied = countries.map((c) => MOCK_COUNTRIES.find((x) => x.code === c)?.display_name);
+  if (studied.includes(undefined)) return invalid('unknown country');
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) return invalid('limit must be 1..50.');
   if (within !== null && (!Number.isInteger(within) || within < 1 || within > 14))
     return invalid('available_within_days must be 1..14.');
@@ -51,6 +55,7 @@ export async function GET(req: NextRequest) {
       (!q || hay.includes(q)) &&
       (offerings.length === 0 ||
         offerings.some((o) => (m.offerings ?? []).some((x) => x.slug === o))) &&
+      (studied.length === 0 || studied.includes(mockCountries(m.id).primary_study_country ?? '')) &&
       (within === null || freeWithin(card(m), now + within * 86_400_000))
     );
   });

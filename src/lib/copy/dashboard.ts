@@ -83,3 +83,6 @@ export const SETUP_STEP_COPY = {
   google: { title: 'Connect Google Calendar', action: 'Connect' },
   share: { title: 'Share your profile', action: 'Copy link' },
 } as const;
+
+/** Mentor Dashboard v2.dc.html `?toast=approved`: the approved screen was already seen. */
+export const ALREADY_APPROVED_TOAST = 'You’re already approved';

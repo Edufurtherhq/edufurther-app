@@ -1,4 +1,4 @@
-import { countryInSentence } from '@/lib/utils/format';
+import { countryInSentence, studiedInLabel } from '@/lib/utils/format';
 import { HELP_AREAS } from '@/lib/copy/onboarding';
 import type { MatchReason } from '@/types/onboarding';
 
@@ -11,7 +11,7 @@ export function joinAnd(items: string[]): string {
 function phrase(r: MatchReason): string | null {
   switch (r.code) {
     case 'study_country':
-      return `Studied in ${countryInSentence(r.country.label)}`;
+      return studiedInLabel(r.country.label);
     case 'degree':
       return r.level;
     case 'help_areas': {

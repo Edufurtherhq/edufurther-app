@@ -15,6 +15,15 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+/* Focused by script only, when the chip it held goes. */
+.filters:focus {
+  outline: none;
+}
+/* The country chip hugs its words; a long name is cut inside the page's width. */
+.applied {
+  display: flex;
+  min-width: 0;
+}
 @media (max-width: 767px) {
   .page {
     gap: var(--space-6);

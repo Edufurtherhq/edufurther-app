@@ -92,7 +92,14 @@ export type AnalyticsEvents = {
   invite_viewed: Record<string, never>;
 
   // Explore: where is demand unmet, and what sends people to profiles?
-  mentor_search_performed: { query_length: number; filter_count: number; result_count: number };
+  // `source`: `link` when the address brought it (the landing page's search, a
+  // shared link, a refresh or Back), `typed` once anything is changed here.
+  mentor_search_performed: {
+    query_length: number;
+    filter_count: number;
+    result_count: number;
+    source: 'link' | 'typed';
+  };
   mentor_profile_viewed: { source: ProfileViewSource };
 
   // Booking: which step and which surface lose bookings?

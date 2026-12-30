@@ -5,7 +5,7 @@ import { useSearchEvent } from './useSearchEvent';
 
 vi.mock('@/lib/analytics/track', () => ({ track: vi.fn() }));
 
-type Results = Parameters<typeof useSearchEvent>[2];
+type Results = Parameters<typeof useSearchEvent>[1];
 const results = (over: Partial<Results> = {}): Results => ({
   mentors: [{}, {}],
   total: 7,
@@ -14,12 +14,19 @@ const results = (over: Partial<Results> = {}): Results => ({
   error: null,
   ...over,
 });
-type Args = { q: string; offerings: string[]; r: Results };
+type Args = { q: string; offerings: string[]; country?: string; link?: boolean; r: Results };
 const mount = (initial: Args) =>
-  renderHook(({ q, offerings, r }: Args) => useSearchEvent(q, offerings, r), {
-    initialProps: initial,
-    wrapper: StrictMode,
-  });
+  renderHook(
+    ({ q, offerings, country, link, r }: Args) =>
+      useSearchEvent(
+        { q, offerings, country: country ?? null, source: link ? 'link' : 'typed' },
+        r,
+      ),
+    {
+      initialProps: initial,
+      wrapper: StrictMode,
+    },
+  );
 
 describe('useSearchEvent: mentor_search_performed (PRD 30)', () => {
   beforeEach(() => vi.mocked(track).mockClear());
@@ -40,6 +47,7 @@ describe('useSearchEvent: mentor_search_performed (PRD 30)', () => {
       query_length: 6,
       filter_count: 1,
       result_count: 3,
+      source: 'typed',
     });
   });
 
@@ -55,6 +63,7 @@ describe('useSearchEvent: mentor_search_performed (PRD 30)', () => {
       query_length: 2,
       filter_count: 0,
       result_count: 2,
+      source: 'typed',
     });
   });
 
@@ -64,6 +73,18 @@ describe('useSearchEvent: mentor_search_performed (PRD 30)', () => {
     expect(track).toHaveBeenCalledTimes(1);
     rerender({ q: '', offerings: [], r: results() });
     rerender({ q: '', offerings: ['a', 'b'], r: results() });
+    expect(track).toHaveBeenCalledTimes(2);
+  });
+
+  it('a country counts as a filter, never by name, and says a link brought it', () => {
+    const { rerender } = mount({ q: '', offerings: [], country: 'GB', link: true, r: results() });
+    expect(track).toHaveBeenLastCalledWith('mentor_search_performed', {
+      query_length: 0,
+      filter_count: 1,
+      result_count: 7,
+      source: 'link',
+    });
+    rerender({ q: '', offerings: [], country: 'US', r: results() });
     expect(track).toHaveBeenCalledTimes(2);
   });
 });

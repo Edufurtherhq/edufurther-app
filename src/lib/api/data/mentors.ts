@@ -226,7 +226,8 @@ export type MentorsResult = LoadMoreState & {
   dismissRestarted: () => void;
 };
 
-export function useMentors(filters: MentorFilters): MentorsResult {
+/** `enabled` false: loading, nothing asked yet (Explore checks a linked country first). */
+export function useMentors(filters: MentorFilters, enabled = true): MentorsResult {
   const [restarted, setRestarted] = useState(false);
   const session = useSession();
   const key = keys.mentors.list(filters, sessionKey(session));
@@ -234,7 +235,7 @@ export function useMentors(filters: MentorFilters): MentorsResult {
   const query = useInfiniteQuery({
     queryKey: key,
     // Wait for the session so a signed-in visitor doesn't fetch the guest list first.
-    enabled: session.status !== 'unknown',
+    enabled: enabled && session.status !== 'unknown',
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const { data, response } = await api.GET('/api/v1/mentors', {
@@ -242,6 +243,7 @@ export function useMentors(filters: MentorFilters): MentorsResult {
           query: {
             q: filters.q || undefined,
             offering: filters.offerings.length ? filters.offerings : undefined,
+            country: filters.country ? [filters.country] : undefined,
             cursor: pageParam,
             limit: MENTOR_PAGE_SIZE,
           },

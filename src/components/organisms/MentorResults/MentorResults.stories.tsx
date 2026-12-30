@@ -113,6 +113,7 @@ const meta: Meta<typeof MentorResults> = {
     total: 57,
     timeZone: 'Africa/Lagos',
     hasFilters: true,
+    hasTopics: true,
     query: '',
     onClearSearch: fn(),
     onBook: fn(),
