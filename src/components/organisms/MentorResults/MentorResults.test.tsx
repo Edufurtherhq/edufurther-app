@@ -14,6 +14,7 @@ const props = (over: Partial<MentorResultsProps> = {}): MentorResultsProps => ({
   total: null,
   timeZone: 'UTC',
   hasFilters: false,
+  hasTopics: false,
   query: '',
   onClearSearch: vi.fn(),
   onBook: vi.fn(),
@@ -49,13 +50,38 @@ describe('MentorResults', () => {
     expect(screen.getByText(/You’re offline/)).toBeInTheDocument();
   });
 
-  it('empty with filters: offers Clear search', async () => {
+  it('empty with filters: offers Clear filters', async () => {
     const onClearSearch = vi.fn();
     render(<MentorResults {...props({ hasFilters: true, query: 'zzz', onClearSearch })} />);
     expect(screen.getByRole('heading', { name: 'No mentors match that' })).toBeInTheDocument();
-    expect(screen.getByText(/No one matches “zzz”/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(
+      screen.getByText('No one matches “zzz”. Try a different name, school or program.'),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(onClearSearch).toHaveBeenCalled();
+  });
+
+  it('empty with a country: names it, with the search when there is one', () => {
+    const country = { hasFilters: true, studiedIn: 'Studied in Japan' };
+    const { rerender } = render(<MentorResults {...props({ ...country, query: 'oxford' })} />);
+    expect(
+      screen.getByText(
+        'No one matches “oxford” with “Studied in Japan”. Try a different search, or clear your filters to see every mentor.',
+      ),
+    ).toBeInTheDocument();
+    // Topics too: the country alone may have mentors, so it isn't blamed.
+    rerender(<MentorResults {...props({ ...country, hasTopics: true })} />);
+    expect(
+      screen.getByText(
+        'No one matches “Studied in Japan” for these topics. Try other topics, or clear your filters to see every mentor.',
+      ),
+    ).toBeInTheDocument();
+    rerender(<MentorResults {...props(country)} />);
+    expect(
+      screen.getByText(
+        'No one matches “Studied in Japan” yet. Clear your filters to see every mentor.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('empty with no filters is "no mentors at all" — no Clear button, no Notify me (held)', () => {

@@ -3,10 +3,19 @@ import userEvent from '@testing-library/user-event';
 import type { Mentor } from '@/types/mentor';
 import { ExploreScreen } from './ExploreScreen';
 import { stubMedia } from '@/test-utils/media';
+import { goTo } from '@/test-utils/address';
 import { sampleMentor } from '@/lib/utils/mentorTestFixtures';
 
 // The booking modal's Finish setup navigates with the router.
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock('next/navigation', async () => (await import('@/test-utils/address')).navigation);
+vi.mock('@/lib/utils/replaceQuery', async () => (await import('@/test-utils/address')).history);
+vi.mock('@/lib/api/data/catalog', () => ({
+  useCountries: () => ({
+    countries: [{ id: 'c-gb', label: 'United Kingdom', code: 'GB' }],
+    status: 'ready',
+    retry: vi.fn(),
+  }),
+}));
 
 let canBook = true;
 vi.mock('@/app/_shell/useAppShell', () => ({
@@ -32,10 +41,16 @@ vi.mock('@/lib/api/data/invite', () => ({
 }));
 
 const mentor: Mentor = sampleMentor({ topics: [] });
+const askedFor = vi.fn();
+const featuredOn = vi.fn();
 vi.mock('@/lib/api/data/mentors', () => ({
   useTopics: () => ({ topics: [], isLoading: false, error: null, retry: vi.fn() }),
-  useFeaturedMentor: () => ({ featured: null, isLoading: false }),
-  useMentors: () => ({
+  useFeaturedMentor: (on: boolean) => {
+    featuredOn(on);
+    return { featured: null, isLoading: false };
+  },
+  useMentors: (filters: unknown) => ({
+    asked: askedFor(filters),
     mentors: [mentor],
     isLoading: false,
     isRefreshing: false,
@@ -106,6 +121,7 @@ beforeEach(() => {
   inviter = null;
   lookupFor.mockReset();
   localStorage.clear();
+  goTo('/explore');
 });
 
 describe('ExploreScreen — mentors can’t book (product, 2026-09-29)', () => {
@@ -169,5 +185,28 @@ describe('ExploreScreen — analytics (PRD 30)', () => {
       is_guest: true,
     });
     track.mockRestore();
+  });
+});
+
+describe('ExploreScreen — opened from Home’s search', () => {
+  it('shows the search and the country, asks for both, and hides the featured mentor', () => {
+    goTo('/explore?q=oxford&country=GB');
+    render(<ExploreScreen />);
+    expect(screen.getByRole('searchbox', { name: 'Search mentors' })).toHaveValue('oxford');
+    expect(screen.getByText('Studied in the United Kingdom')).toBeInTheDocument();
+    expect(askedFor).toHaveBeenLastCalledWith({ q: 'oxford', offerings: [], country: 'GB' });
+    expect(featuredOn).toHaveBeenLastCalledWith(false);
+  });
+
+  it('× takes the country off, keeps the search, and leaves focus with the filters', async () => {
+    goTo('/explore?q=oxford&country=GB');
+    render(<ExploreScreen />);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Remove Studied in the United Kingdom' }),
+    );
+    expect(screen.queryByText('Studied in the United Kingdom')).toBeNull();
+    expect(askedFor).toHaveBeenLastCalledWith({ q: 'oxford', offerings: [], country: null });
+    expect(window.location.search).toBe('?q=oxford');
+    expect(screen.getByRole('group', { name: 'Filter mentors' })).toHaveFocus();
   });
 });

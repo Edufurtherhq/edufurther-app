@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { ExploreScreen } from './_components/ExploreScreen';
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function ExplorePage() {
-  return <ExploreScreen />;
+  // The screen reads ?q= and ?country= (useSearchParams), which needs a Suspense boundary.
+  return (
+    <Suspense>
+      <ExploreScreen />
+    </Suspense>
+  );
 }

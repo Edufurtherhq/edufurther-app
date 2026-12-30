@@ -290,6 +290,11 @@ export function countryInSentence(country: string): string {
     : country;
 }
 
+/** "Studied in the United Kingdom": the profile, match reasons and Explore's country filter. */
+export function studiedInLabel(country: string): string {
+  return `Studied in ${countryInSentence(country)}`;
+}
+
 /**
  * "From Nigeria, studied in the United States", or whichever half is known
  * (Mentor Profile.dc.html header, Mentor Settings.dc.html `previewPlace`).
@@ -299,7 +304,7 @@ export function locationLine(from: string | null, studiedIn: string | null): str
   const s = studiedIn && countryInSentence(studiedIn);
   if (f && s) return `From ${f}, studied in ${s}`;
   if (f) return `From ${f}`;
-  if (s) return `Studied in ${s}`;
+  if (studiedIn) return studiedInLabel(studiedIn);
   return null;
 }
 

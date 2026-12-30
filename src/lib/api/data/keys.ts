@@ -1,7 +1,12 @@
 import type { PrivateFileKind } from '@/types/files';
 
 /** Every query key, in one module (data-layer skill). */
-export type MentorFilters = { q: string; offerings: string[] };
+export type MentorFilters = {
+  q: string;
+  offerings: string[];
+  /** Where the mentor mainly studied: an ISO alpha-2 code, null for any. */
+  country: string | null;
+};
 
 export const keys = {
   topics: {
@@ -51,7 +56,12 @@ export const keys = {
     // `who`: the owner gets their own page in any state, with owner-only fields.
     profile: (handle: string, who: string) => ['mentors', 'profile', handle, who] as const,
     list: (f: MentorFilters, who: string) =>
-      ['mentors', 'list', who, { q: f.q, offerings: [...f.offerings].sort() }] as const,
+      [
+        'mentors',
+        'list',
+        who,
+        { q: f.q, offerings: [...f.offerings].sort(), country: f.country },
+      ] as const,
     // `offering`: the topic chip's slug (null = all). `who`: guests fetch one.
     reviews: (handle: string, offering: string | null, who: string) =>
       ['mentors', 'reviews', handle, offering, who] as const,

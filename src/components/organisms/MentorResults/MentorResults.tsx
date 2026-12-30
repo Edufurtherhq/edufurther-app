@@ -24,6 +24,10 @@ export type MentorResultsProps = {
   hasFilters: boolean;
   /** Only used in the filtered-empty body. */
   query: string;
+  /** The country filter as its chip says it ("Studied in Canada"). Same use. */
+  studiedIn?: string | null;
+  /** Topics are picked. Same use. */
+  hasTopics: boolean;
   onClearSearch: () => void;
   onBook: (m: Mentor) => void;
   /** The viewer's own mentor id, when they are one: their card has no Book button. */
@@ -48,6 +52,21 @@ export type MentorResultsProps = {
   interstitial?: ReactNode;
   interstitialAfter?: number;
 };
+
+/** Names what was asked for, so it's clear what to change (owner, 30 Dec 2026). */
+function emptyBody(query: string, studiedIn: string | null, topics: boolean): string {
+  const forTopics = topics ? ' for these topics' : '';
+  if (studiedIn) {
+    const asked = [query, studiedIn].filter(Boolean).map((s) => `“${s}”`);
+    const tries = [query && 'a different search', topics && 'other topics'].filter(Boolean);
+    const lead = `No one matches ${asked.join(' with ')}${forTopics || (query ? '' : ' yet')}.`;
+    return tries.length
+      ? `${lead} Try ${tries.join(' or ')}, or clear your filters to see every mentor.`
+      : `${lead} Clear your filters to see every mentor.`;
+  }
+  if (!query) return 'No mentors help with these topics yet. Try other topics to see more mentors.';
+  return `No one matches “${query}”${forTopics}. Try a different name, school or program${topics ? ', or other topics' : ''}.`;
+}
 
 /**
  * The Explore results region: loading, error, empty (filtered / no mentors at
@@ -98,14 +117,10 @@ export function MentorResults(p: MentorResultsProps) {
             // Topics match ANY-of (backend reply #1, revised), so the design's "match all of
             // that" / "remove a topic" doesn't hold. Ours, approved as built (design request #13).
             title="No mentors match that"
-            body={
-              p.query
-                ? `No one matches “${p.query}” for these topics. Try a different name, school or program, or other topics.`
-                : 'No mentors help with these topics yet. Try other topics to see more mentors.'
-            }
+            body={emptyBody(p.query, p.studiedIn ?? null, p.hasTopics)}
             actions={
               <Button size="large" onClick={p.onClearSearch}>
-                Clear search
+                Clear filters
               </Button>
             }
           />

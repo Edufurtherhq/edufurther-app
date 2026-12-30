@@ -21,6 +21,10 @@ vi.mock('@/app/_shell/useAppShell', async (actual) => ({
   }),
 }));
 
+vi.mock('next/navigation', async () => (await import('@/test-utils/address')).navigation);
+vi.mock('@/lib/api/data/catalog', () => ({
+  useCountries: () => ({ countries: [], status: 'ready', retry: vi.fn() }),
+}));
 vi.mock('@/lib/api/data/invite', () => ({
   useInviteLookup: () => ({ data: null, isLoading: false, error: null, retry: vi.fn() }),
 }));
