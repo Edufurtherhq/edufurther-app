@@ -33,7 +33,7 @@ const page = (next: string | null) => ({
   data: { data: [row(1)], next_cursor: next, total: 2 },
   response: { status: 200 },
 });
-type Init = { params: { query: { cursor?: string } } };
+type Init = { params: { query: { cursor?: string; country?: string[] } } };
 const cursors = () => get.mock.calls.map(([, init]) => (init as Init).params.query.cursor);
 
 describe('useMentors: a stale cursor', () => {
@@ -43,7 +43,7 @@ describe('useMentors: a stale cursor', () => {
     get.mockResolvedValueOnce(page('c2'));
     get.mockResolvedValueOnce({ data: undefined, response: { status: 422 } });
     get.mockResolvedValue(page(null));
-    const filters = { q: '', offerings: [] };
+    const filters = { q: '', offerings: [], country: null };
     const { result } = renderHook(() => useMentors(filters), { wrapper });
     await waitFor(() => expect(result.current.mentors).toHaveLength(1));
     expect(result.current.hasMore).toBe(true);
@@ -54,5 +54,24 @@ describe('useMentors: a stale cursor', () => {
     await waitFor(() => expect(cursors()).toEqual([undefined, 'c2', undefined]));
     await waitFor(() => expect(result.current.hasMore).toBe(false));
     expect(result.current.loadMoreError).toBeNull();
+  });
+});
+
+describe('useMentors: the country filter', () => {
+  beforeEach(() => get.mockReset());
+
+  it('asks for nothing until enabled, then sends the code', async () => {
+    get.mockResolvedValue(page(null));
+    const { result, rerender } = renderHook(
+      ({ on, country }: { on: boolean; country: string | null }) =>
+        useMentors({ q: '', offerings: [], country }, on),
+      { wrapper, initialProps: { on: false, country: null as string | null } },
+    );
+    expect(result.current.isLoading).toBe(true);
+    expect(get).not.toHaveBeenCalled();
+    rerender({ on: true, country: 'GB' });
+    await waitFor(() => expect(result.current.mentors).toHaveLength(1));
+    expect(get).toHaveBeenCalledTimes(1);
+    expect((get.mock.calls[0]![1] as Init).params.query.country).toEqual(['GB']);
   });
 });

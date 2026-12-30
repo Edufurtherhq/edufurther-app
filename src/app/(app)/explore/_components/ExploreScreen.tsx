@@ -1,12 +1,14 @@
 'use client';
 
 import { HowThisWorks, showHowThisWorks } from '@/app/_shell/help/HowThisWorks';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { InviteBanner } from '@/components/molecules/InviteBanner/InviteBanner';
 import { MatchPill } from '@/components/molecules/MatchPill/MatchPill';
 import { MatchPrompt } from '@/components/molecules/MatchPrompt/MatchPrompt';
 import { Notice } from '@/components/molecules/Notice/Notice';
 import { PageHero } from '@/components/molecules/PageHero/PageHero';
+import { RemovableChip } from '@/components/molecules/RemovableChip/RemovableChip';
 import { SearchField } from '@/components/molecules/SearchField/SearchField';
 import { TopicFilter } from '@/components/molecules/TopicFilter/TopicFilter';
 import { FeaturedMentor } from '@/components/organisms/FeaturedMentor/FeaturedMentor';
@@ -24,13 +26,12 @@ import { useInviteLookup } from '@/lib/api/data/invite';
 import { profileLinkSource } from '@/lib/analytics/profileSource';
 import { useFeaturedMentor, useMentors, useTopics } from '@/lib/api/data/mentors';
 import { INVITE_LANDING_COPY } from '@/lib/copy/invite';
-import { viewerZone } from '@/lib/utils/format';
+import { inSentence, studiedInLabel, viewerZone } from '@/lib/utils/format';
 import { FIRST_PAINT_ZONE, useDeviceTimeZone } from '@/lib/utils/useDeviceTimeZone';
 import { storedInviteCode } from '@/lib/utils/inviteCode';
 import { personCover } from '@/lib/utils/person';
 import { useHydrated } from '@/lib/utils/useHydrated';
 import { useIsNarrow } from '@/lib/utils/narrow';
-import { useDebounced } from '@/lib/utils/useDebouncedValue';
 import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import { useOnline } from '@/lib/utils/useOnline';
 import type { Mentor } from '@/types/mentor';
@@ -39,11 +40,9 @@ import styles from './ExploreScreen.module.css';
 import { bookBlockedFor } from '@/app/_shell/bookBlocked';
 import { MATCH_CALL_URL, isMenteeSide, teamCallUrl, useAppShell } from '@/app/_shell/useAppShell';
 import { pillLayout, useFloatingPrompt } from './useFloatingPrompt';
+import { useExploreFilters } from './useExploreFilters';
 import { useSearchEvent } from './useSearchEvent';
 import { plural } from '@/lib/copy/common';
-
-/** Results update this long after typing stops; Enter applies at once (Design decisions §1). */
-const SEARCH_DEBOUNCE_MS = 300;
 
 /**
  * Design matchPrompt, the team-call prompt: signed-in mentees with ≤ 2 sessions
@@ -53,12 +52,18 @@ const MATCH_PROMPT_MAX_SESSIONS = 2;
 const MATCH_PROMPT_BODY =
   'Book a free 1-on-1 call with someone from the EduFurther team. We’ll help you plan your next steps and suggest mentors to start with.';
 
-function countLabel(q: string, topicCount: number, total: number | null): string {
+function countLabel(
+  q: string,
+  topicCount: number,
+  studiedIn: string | null,
+  total: number | null,
+): string {
   const topics = topicCount ? ` for ${plural(topicCount, 'topic')}` : '';
   // Design countMode=known when the API sends a total (backend reply #7, coming); unknown otherwise.
   if (total !== null) return `${plural(total, 'mentor')}${topics}`;
   if (q) return `Mentors matching “${q}”`;
   if (topicCount) return `Mentors for ${plural(topicCount, 'topic')}`;
+  if (studiedIn) return `Mentors who ${inSentence(studiedIn)}`;
   return 'All mentors';
 }
 
@@ -78,10 +83,10 @@ export function ExploreScreen() {
   const heldCode = hydrated && guest ? storedInviteCode() : null;
   const inviter = useInviteLookup(heldCode).data;
 
-  const [input, setInput] = useState('');
-  // Asks when typing pauses; Enter and Clear ask at once.
-  const [q, setQ] = useDebounced(input.trim(), SEARCH_DEBOUNCE_MS);
-  const [offerings, setOfferings] = useState<string[]>([]);
+  const filters = useExploreFilters(online);
+  const { q, offerings, country, checkingCountry, hasFilters, clearAll } = filters;
+  const studiedIn = country && studiedInLabel(country.name);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const [booking, setBookingState] = useState<Mentor | null>(null);
   // Mentors can't book (product, 2026-09-29): nothing opens the flow for them.
   const setBooking = (m: Mentor | null) => setBookingState(canBook ? m : null);
@@ -89,8 +94,9 @@ export function ExploreScreen() {
   const timeZone = useDeviceTimeZone() ?? FIRST_PAINT_ZONE;
 
   const topics = useTopics();
-  const results = useMentors({ q, offerings });
-  useSearchEvent(q, offerings, results);
+  const search = { q, offerings, country: country?.code ?? null };
+  const results = useMentors(search, !checkingCountry);
+  useSearchEvent({ ...search, source: filters.source }, results);
   const sessionTypes = useSessionTypes(booking?.id ?? null);
   // The offering being booked: the one picked in the modal, else the first.
   const typeId = bookingTypeId ?? sessionTypes.data?.[0]?.id ?? null;
@@ -102,12 +108,8 @@ export function ExploreScreen() {
 
   // Hidden while searching and on the no-mentors / error states (Design decisions: featured).
   const noSupply =
-    !results.isLoading &&
-    !results.error &&
-    results.mentors.length === 0 &&
-    offerings.length === 0 &&
-    !q;
-  const featuredOn = !q && !results.error && !noSupply;
+    !results.isLoading && !results.error && results.mentors.length === 0 && !hasFilters;
+  const featuredOn = !q && !country && !checkingCountry && !results.error && !noSupply;
   const featuredQuery = useFeaturedMentor(featuredOn);
   const featured = featuredQuery.featured;
 
@@ -127,14 +129,6 @@ export function ExploreScreen() {
   const showPill = showMatchPrompt && floating.passed && !booking;
   const pill = pillLayout(floating, pillMinimised);
 
-  const hasFilters = offerings.length > 0 || q.length > 0;
-  const clearAll = () => {
-    setInput('');
-    setQ('');
-    setOfferings([]);
-  };
-  const toggle = (slug: string) =>
-    setOfferings((cur) => (cur.includes(slug) ? cur.filter((s) => s !== slug) : [...cur, slug]));
   const closeBooking = () => {
     setBooking(null);
     setBookingTypeId(null);
@@ -205,15 +199,21 @@ export function ExploreScreen() {
           />
         )}
 
-        <div className={styles.filters}>
+        <div
+          ref={filtersRef}
+          role="group"
+          aria-label="Filter mentors"
+          tabIndex={-1}
+          className={styles.filters}
+        >
           {/* Topics that fail to load leave search working; chips are hidden, not faked. */}
           {!topics.error && (
             <TopicFilter
               heading="What do you need help with?"
               topics={topics.topics}
               selected={offerings}
-              onToggle={toggle}
-              showClear={hasFilters || input.length > 0}
+              onToggle={filters.toggleOffering}
+              showClear={hasFilters || filters.input.length > 0}
               onClear={clearAll}
               isLoading={topics.isLoading}
               disabled={!online}
@@ -222,15 +222,30 @@ export function ExploreScreen() {
           <SearchField
             label="Search mentors"
             placeholder="Search mentors by name, school or program"
-            value={input}
-            onChange={setInput}
-            onSubmit={(v) => setQ(v.trim())}
-            onClear={() => {
-              setInput('');
-              setQ('');
-            }}
+            value={filters.input}
+            onChange={filters.setInput}
+            onSubmit={(v) => filters.setQ(v.trim())}
+            onClear={filters.clearSearch}
             disabled={!online}
           />
+          {/* Its line is held while a linked country is checked, so nothing jumps. */}
+          {checkingCountry && <Skeleton width="180px" height="32px" radius="md" />}
+          {studiedIn && (
+            <div className={styles.applied}>
+              <RemovableChip
+                removeLabel={`Remove ${studiedIn}`}
+                busy={!online}
+                onRemove={() => {
+                  filters.clearCountry();
+                  // The × goes with the chip. The group, not the field: a phone's
+                  // keyboard would open over the results.
+                  filtersRef.current?.focus({ preventScroll: true });
+                }}
+              >
+                {studiedIn}
+              </RemovableChip>
+            </div>
+          )}
         </div>
 
         <MentorResults
@@ -239,11 +254,13 @@ export function ExploreScreen() {
           isRefreshing={results.isRefreshing}
           error={results.error}
           onRetry={results.retry}
-          countLabel={countLabel(q, offerings.length, results.total)}
+          countLabel={countLabel(q, offerings.length, studiedIn, results.total)}
           total={results.total}
           timeZone={timeZone}
           hasFilters={hasFilters}
           query={q}
+          studiedIn={studiedIn}
+          hasTopics={offerings.length > 0}
           onClearSearch={clearAll}
           onBook={setBooking}
           bookBlocked={bookBlocked}

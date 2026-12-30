@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Icon } from '@/components/atoms/Icon/Icon';
-import { ALREADY_APPROVED_TOAST } from '@/lib/copy/mentorApplication';
+import { ALREADY_APPROVED_TOAST } from '@/lib/copy/dashboard';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { patchQuery } from '@/lib/utils/queryParams';
 import styles from './ApprovedToast.module.css';
