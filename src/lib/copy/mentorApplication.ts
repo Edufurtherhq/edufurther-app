@@ -85,9 +85,6 @@ export const CALENDAR_ROW_COPY = {
     'Google Calendar connected. Your busy times are now hidden from your booking page.',
 } as const;
 
-/** Mentor Dashboard v2.dc.html `?toast=approved`: the approved screen was already seen. */
-export const ALREADY_APPROVED_TOAST = 'You’re already approved';
-
 export const NOT_APPROVED_COPY = {
   title: 'Your application wasn’t approved this time',
   body: (first: string) =>
