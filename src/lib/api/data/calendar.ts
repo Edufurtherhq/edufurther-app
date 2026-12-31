@@ -10,7 +10,7 @@ import { apiError } from './errors';
 import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
-import { refreshBookability } from './sessionTypes';
+import { refreshBookability } from './sessionTypesCache';
 
 type SessionRead = components['schemas']['SessionRead'];
 type ExceptionRead = components['schemas']['AvailabilityExceptionRead'];

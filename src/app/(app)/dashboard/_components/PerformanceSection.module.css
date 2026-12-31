@@ -13,3 +13,55 @@
   font-weight: var(--weight-semibold);
   color: var(--ink-900);
 }
+
+/* The loading frame stands as tall as the drawn chart (PerformanceChart.module.css,
+   same padding, border and gap as .frame): header, legend row, then the plot at the
+   SVG's 600 / 262. Below 440px of card the chart stacks its controls (NARROW_MAX):
+   the container query reads the same content width. */
+.loading {
+  container-type: inline-size;
+}
+.loadingHeader {
+  /* The title and the two switches as drawn, so the header wraps where the
+     chart's does. A period line wider than the title (two years, a big count)
+     keeps the chart's wrapped up to about 50px further: not known until the figures are. */
+  --loading-title-w: 166px;
+  --loading-controls-w: 269px;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+/* The title line over the period line. */
+.loadingHeading {
+  height: calc((var(--text-p-md) + var(--text-p-xs)) * var(--lh-p) + var(--space-1));
+}
+/* A track switch: its segment and 2px of padding each side. */
+.loadingControls {
+  height: calc(var(--segment-h-sm) + 4px);
+}
+/* The legend chips. */
+.loadingLegend {
+  height: 28px;
+}
+@container (width < 440px) {
+  .loadingHeader {
+    --loading-controls-w: 100%;
+  }
+  /* The chart-type switch and the Showing menu (44px at any width). */
+  .loadingLegend {
+    height: var(--touch-target-min);
+  }
+}
+@media (max-width: 768px) {
+  /* The switches grow to 44px targets. */
+  .loadingControls {
+    height: calc(var(--touch-target-min) + 4px);
+  }
+  @container (width < 440px) {
+    .loadingLegend {
+      height: calc(var(--touch-target-min) + 4px);
+    }
+  }
+}

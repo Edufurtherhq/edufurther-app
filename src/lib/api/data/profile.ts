@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/lib/api/generated/schema';
 import { coverArt, coverKey } from '@/lib/utils/cover';
-import { stageText } from '@/lib/utils/stageText';
+import { stagesOf, stageText } from '@/lib/utils/stageText';
 import { markOf } from '@/lib/utils/socialLinks';
 import { safeSocialUrl } from '@/lib/utils/socialUrl';
 import type {
@@ -29,7 +29,6 @@ import type { Same } from './typeGuards';
 import { useMeSlice, type MeRead } from './me';
 import { nextAvailable, toMentor } from './mentors';
 import { sessionKey, useSession } from './session';
-import { stagesOf } from './sessionTypes';
 
 type MentorPublicRead = components['schemas']['MentorPublicRead'];
 type SessionTypeRead = components['schemas']['SessionTypeRead'];
