@@ -5,7 +5,7 @@ import { GoalsSaveError, type GoalsRead } from '@/lib/api/data/goals';
 import { GOALS_COPY, GOALS_ERRORS, SAVE_COPY, SETTINGS_COPY } from '@/lib/copy/settings';
 import { unsavedSave } from '@/lib/utils/leaveGuard';
 import { GoalsPanel } from './GoalsPanel';
-import type { PanelHandle } from './ProfilePanel';
+import type { PanelHandle } from './panelHandle';
 
 let read: {
   read: GoalsRead | null;

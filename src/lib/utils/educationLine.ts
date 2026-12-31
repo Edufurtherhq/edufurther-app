@@ -1,3 +1,5 @@
+import type { EducationEntry } from '@/types/mentor';
+
 /** One saved degree as Settings › Education lists it. */
 export type EducationRow = {
   id: string;
@@ -9,6 +11,18 @@ export type EducationRow = {
   start: string | null;
   end: string | null;
 };
+
+const year = (date: string | null) => date?.slice(0, 4) || null;
+
+/** A saved degree as the list shows it: with no abbreviation, its level's name. */
+export const educationRow = (e: EducationEntry): EducationRow => ({
+  id: e.id,
+  degree: e.values.degree === 'Other' ? e.levelName : e.values.degree,
+  course: e.values.course,
+  school: e.values.school,
+  start: year(e.dateStart),
+  end: year(e.dateEnd),
+});
 
 const joined = (sep: string, ...parts: (string | null)[]) => parts.filter(Boolean).join(sep);
 

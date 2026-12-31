@@ -85,6 +85,8 @@ vi.mock('@/app/_profile/OwnerItemEditor', () => ({
       editor:{target.kind}:{target.id ?? 'new'}
     </button>
   ),
+}));
+vi.mock('@/app/_profile/OwnerEntryDelete', () => ({
   OwnerEntryDelete: ({
     target,
     onDeleted,

@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EDUCATION_COPY, SETTINGS_COPY } from '@/lib/copy/settings';
 import type { EducationEntry } from '@/types/mentor';
-import { EducationPanel, rowOf } from './EducationPanel';
+import { EducationPanel } from './EducationPanel';
 import { pickOption } from '@/test-utils/select';
 
 let read: {
@@ -131,9 +131,9 @@ describe('EducationPanel', () => {
   });
 
   it('a degree saved without an abbreviation shows its level’s name', () => {
-    expect(rowOf(entry({ values: { ...entry().values, degree: 'Other' } })).degree).toBe(
-      'Bachelor’s Degree',
-    );
+    ready([entry({ values: { ...entry().values, degree: 'Other' } })]);
+    render(<EducationPanel userId="u1" />);
+    expect(screen.getByRole('listitem')).toHaveTextContent('Bachelor’s Degree, Microbiology');
   });
 
   it('nothing saved: the empty state', () => {

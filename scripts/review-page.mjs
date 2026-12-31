@@ -47,6 +47,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { packageConfig } from './lib/files.mjs';
 
 const CWD = process.cwd();
@@ -198,8 +199,17 @@ function makeWeightTracker(page) {
         .sizes()
         .then((s) => s.responseBodySize)
         .catch(() => NaN)
-        .then((size) => {
-          const len = Number.isFinite(size) && size > 0 ? size : header;
+        .then(async (size) => {
+          let len = Number.isFinite(size) && size > 0 ? size : header;
+          // The browser can give no usable size (daily-js on the call page came
+          // back below zero, so 70kB of script went uncounted and the page passed).
+          // Code is then weighed as `next start` sends it: gzipped.
+          if (!Number.isFinite(len) && (type === 'script' || type === 'stylesheet')) {
+            len = await res.body().then(
+              (b) => gzipSync(b).length,
+              () => NaN,
+            );
+          }
           return { type, start, len };
         }),
     );

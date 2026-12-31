@@ -142,7 +142,7 @@ const yearOf = (d: string | null | undefined) => d?.slice(0, 4) || null;
 
 /**
  * A saved degree (the /me EducationRead) as the drawer lists it. Not Settings'
- * `rowOf`: that reads the editor's EducationEntry (picked chip, level id),
+ * `educationRow`: that reads the editor's EducationEntry (picked chip, level id),
  * which this read-only view never builds.
  */
 export function toAdminEducation(e: EducationRead): AdminEducation {
