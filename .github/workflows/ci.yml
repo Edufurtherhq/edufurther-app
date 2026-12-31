@@ -362,4 +362,6 @@ jobs:
         with:
           name: page-review
           path: .review/
+          # The folder's name starts with a dot: without this nothing is uploaded.
+          include-hidden-files: true
           retention-days: 7
