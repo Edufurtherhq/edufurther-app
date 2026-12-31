@@ -109,8 +109,14 @@ describe('the new-mentor hero’s code', () => {
   });
 
   it.each(['active', 'notReady'] as const)('is never asked for at %s', async (stage) => {
+    const user = userEvent.setup();
+    // lazyPart's own preload on, as in production (vitest.setup turns it off):
+    // the first pointer on a button brings every part that isn't on demand.
+    vi.stubGlobal('__EF_NO_PRELOAD__', false);
     dash = makeDashboard(stage);
     await renderScreen();
+    vi.unstubAllGlobals();
+    await user.hover(screen.getByRole('button', { name: 'Share profile' }));
     await act(async () => {
       await new Promise((r) => setTimeout(r, 20));
     });

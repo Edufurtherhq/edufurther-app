@@ -16,7 +16,7 @@ const PerformanceChart = lazyPart(
     import('@/components/organisms/PerformanceChart/PerformanceChart').then(
       (m) => m.PerformanceChart,
     ),
-  { loading: () => <ChartLoading /> },
+  { onDemand: true, loading: () => <ChartLoading /> },
 );
 
 /**

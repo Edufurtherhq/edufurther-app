@@ -39,8 +39,10 @@ import { LoadError } from '@/components/molecules/StateCard/StateCard';
 type Member = Extract<Viewer, { kind: 'member' }>;
 
 // Only a new mentor sees it, so it loads apart from the page (its 350 kB
-// first-load budget). MentorHome asks for it as soon as it's sure to be drawn.
+// first-load budget). MentorHome asks for it as soon as it's sure to be drawn;
+// on demand, so the idle preload never brings it to a mentor past that stage.
 const NewMentorHero = lazyPart(() => import('./NewMentorHero').then((m) => m.NewMentorHero), {
+  onDemand: true,
   loading: () => <HeroLoading />,
 });
 
