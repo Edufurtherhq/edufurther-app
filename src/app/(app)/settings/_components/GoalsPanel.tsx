@@ -24,7 +24,7 @@ import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { fieldOk } from '@/lib/utils/onboardingAnswers';
 import { useRequiredFields } from '@/lib/utils/useRequiredFields';
 import type { MenteeGoalValues } from '@/types/settings';
-import type { PanelHandle } from './ProfilePanel';
+import type { PanelHandle } from './panelHandle';
 import styles from './GoalsPanel.module.css';
 
 /** How long "Goals saved…" stays (the design's flash: 5s). */

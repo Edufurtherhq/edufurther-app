@@ -358,12 +358,17 @@ describe('SettingsScreen', () => {
       viewer = member();
     });
 
-    it('sits after Profile, its panel kept in the page', () => {
-      panel.dirty = false;
-      render(<SettingsScreen />);
+    it('sits after Profile, its panel in the page once shown, and kept there', () => {
+      const { rerender } = render(<SettingsScreen />);
       const names = screen.getAllByRole('tab').map((t) => t.textContent);
       expect(names.slice(0, 2)).toEqual(['Profile', 'Goals']);
-      expect(screen.getByTestId('goals-panel')).toBeInTheDocument();
+      expect(screen.queryByTestId('goals-panel')).toBeNull();
+      segment = 'goals';
+      rerender(<SettingsScreen />);
+      expect(screen.getByTestId('goals-panel')).toBeVisible();
+      segment = 'profile';
+      rerender(<SettingsScreen />);
+      expect(screen.getByTestId('goals-panel')).not.toBeVisible();
     });
 
     it('leaving Goals with unsaved changes asks about Goals, and saves that panel', async () => {
@@ -380,10 +385,12 @@ describe('SettingsScreen', () => {
     });
 
     it('an unsaved edit on a hidden tab doesn’t stop a switch from a clean one', async () => {
-      segment = 'goals';
       goals.dirty = false;
       panel.dirty = true;
-      render(<SettingsScreen />);
+      const { rerender } = render(<SettingsScreen />);
+      segment = 'goals';
+      rerender(<SettingsScreen />);
+      expect(screen.getByTestId('profile-panel')).not.toBeVisible();
       await userEvent.click(screen.getByRole('tab', { name: 'Education' }));
       expect(dialog()).toBeNull();
       expect(push).toHaveBeenCalledWith('/settings/education');
@@ -407,14 +414,16 @@ describe('the mentee’s tabs as shipped', () => {
 
   it('in review, Profile, Expertise and Social links are all there to edit (no review lock)', () => {
     viewer = { ...member(true), mentorStage: 'pending' } as Viewer;
-    segment = 'profile';
-    const { unmount } = render(<SettingsScreen />);
-    expect(screen.getByTestId('mentor-profile-panel')).toBeInTheDocument();
-    expect(screen.getByTestId('expertise-panel')).toBeInTheDocument();
-    unmount();
-    segment = 'links';
-    render(<SettingsScreen />);
-    expect(screen.getByTestId('links-panel')).toBeInTheDocument();
+    for (const [seg, id] of [
+      ['profile', 'mentor-profile-panel'],
+      ['expertise', 'expertise-panel'],
+      ['links', 'links-panel'],
+    ] as const) {
+      segment = seg;
+      const { unmount } = render(<SettingsScreen />);
+      expect(screen.getByTestId(id)).toBeVisible();
+      unmount();
+    }
   });
 });
 

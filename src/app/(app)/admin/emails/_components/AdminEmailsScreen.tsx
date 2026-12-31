@@ -20,8 +20,8 @@ const panelId = (t: Tab) => `admin-emails-${t}`;
 /**
  * /admin/emails (PRD 28; Admin Emails.dc.html list and variables views). The
  * only place the email hooks are called. `?view=variables` opens Values, as
- * the design's `?view=` does. Both panels stay mounted, so a tab switch keeps
- * the search and filters.
+ * the design's `?view=` does. A panel once shown stays mounted, so a tab
+ * switch keeps the search and filters.
  */
 export function AdminEmailsScreen() {
   const viewer = useViewer();

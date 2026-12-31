@@ -57,7 +57,8 @@ type Options<P> = {
   /**
    * A heavy part (the thank-you review's video player, a few hundred kB) that
    * loads only when it first renders: never preloaded on idle or on intent, so
-   * a page that never opens it never downloads it.
+   * a page that never opens it never downloads it. A page that knows which of
+   * them are close calls their `preload` itself (Settings' tab row).
    */
   onDemand?: boolean;
 };
@@ -246,7 +247,10 @@ class PartBoundary extends Component<BoundaryProps, BoundaryState> {
 
 let nextPartId = 0;
 
-/** `load` resolves to the component, e.g. `() => import('./X').then((m) => m.X)`. */
+/**
+ * `load` resolves to the component, e.g. `() => import('./X').then((m) => m.X)`.
+ * Every prop reaches it, `ref` included when the component takes one (React 19).
+ */
 export function lazyPart<P extends object>(load: Loader<P>, options: Options<P> = {}) {
   const id = nextPartId++;
   let pending: Promise<ComponentType<P>> | null = null;
