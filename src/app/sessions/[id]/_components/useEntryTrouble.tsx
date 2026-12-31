@@ -2,13 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import type { FollowLink } from '@/components/atoms/ExternalLink/ExternalLink';
-import { MoveToMeetConfirm } from '@/components/templates/MoveToMeetConfirm/MoveToMeetConfirm';
+import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { track } from '@/lib/analytics/track';
 import { enterPath, meetPath } from '@/lib/utils/sessionEnter';
 import { canHandOffToSafari } from '@/lib/utils/standalone';
 import type { SessionRoom } from '@/types/booking';
 import { clearEntries, entryCount, recordEntry } from './entryCount';
 import { isMine, standingOf, troubleOf, type DrawnPhase, type Trouble } from './lobbyModel';
+
+// Asked only while the other person is in the call: never part of the first load.
+const MoveToMeetConfirm = lazyPart(
+  () =>
+    import('@/components/templates/MoveToMeetConfirm/MoveToMeetConfirm').then(
+      (m) => m.MoveToMeetConfirm,
+    ),
+  { close: (p) => p.onClose() },
+);
 
 /**
  * Getting in when the EduFurther video call won't open (decision 392), for the
