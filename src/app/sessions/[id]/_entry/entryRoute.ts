@@ -11,7 +11,7 @@ import {
   safariHandoff,
   type EnterProblem,
 } from '@/lib/utils/sessionEnter';
-import { ACCESS_TOKEN_HEADER } from '@/lib/vendor/supabase/server';
+import { ACCESS_TOKEN_HEADER } from '@/lib/vendor/supabase/headers';
 import { safeDecode } from '@/lib/utils/text';
 
 /** Which entry route a log line is from. */

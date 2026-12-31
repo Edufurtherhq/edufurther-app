@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
-import { SESSION_HINT_HEADER } from '@/lib/vendor/supabase/server';
+import { SESSION_HINT_HEADER } from '@/lib/vendor/supabase/headers';
 import type { SessionState } from '@/lib/vendor/supabase/browser';
 import { fontVariables } from './fonts';
 import { Providers } from './providers';

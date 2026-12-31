@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { BookingFlow, type BookingFlowProps } from '@/components/organisms/BookingFlow/BookingFlow';
 import { Toast } from '@/components/molecules/Toast/Toast';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
+import { useSignInReady } from '@/lib/api/data/signInReady';
 import { FINISH_SETUP_COPY } from '@/lib/copy/booking';
 import { accessFor } from '@/lib/utils/access';
 import {
@@ -60,6 +61,7 @@ function useFinishSetup(mentor: FlowProps['mentor']) {
 
 /** A guest's booking: the flow with the page-side sign-in for its guest step. */
 function GuestBookingFlow(props: FlowProps) {
+  useSignInReady();
   const guest = useBookingSignIn({ profileHref: props.mentor.profileHref });
   const { setupUnfinished, onFinishSetup } = useFinishSetup(props.mentor);
   return (

@@ -1,23 +1,17 @@
-import { createBrowserClient } from '@supabase/ssr';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { LoginProvider } from '@/types/settings';
-import { COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL, authConfigured } from './config';
+import { whenQuiet } from '@/lib/utils/whenQuiet';
+import { within } from '@/lib/utils/within';
+import { authConfigured } from './config';
+import { loadSdk, loadedSdk, whenSdkLoads } from './loadSdk';
+import { readSessionCookie, sessionKeyName } from './sessionCookie';
 
 /**
- * The only browser-side Supabase client (vendor seam: nothing else imports
- * @supabase/*). The session lives in cookies (@supabase/ssr), never in
- * localStorage, so src/proxy.ts can refresh it and the token never sits in JS
- * storage between visits. PKCE is the default flow.
+ * The browser's side of auth. A normal page view reads the session from its
+ * cookie, which src/proxy.ts refreshed on the way in; the SDK (sdk.ts) loads
+ * only when it is needed: to refresh, to sign in or out, and once a member's
+ * page is quiet, to keep the session fresh. Only the SDK refreshes or writes.
  */
-let client: SupabaseClient | null = null;
-
-function supabase(): SupabaseClient | null {
-  if (!authConfigured || typeof window === 'undefined') return null;
-  client ??= createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    cookieOptions: COOKIE_OPTIONS,
-  });
-  return client;
-}
+const available = () => authConfigured && typeof window !== 'undefined';
 
 export type AuthFailure =
   'rateLimited' | 'invalidCode' | 'banned' | 'offline' | 'unavailable' | 'unknown';
@@ -38,33 +32,73 @@ function failure(err: { status?: number; code?: string; message?: string } | nul
   return 'unknown';
 }
 
+/** The SDK never arrived, so nothing was asked of Supabase. */
+const notLoaded = (): AuthFailure => (navigator.onLine === false ? 'offline' : 'unavailable');
+
 export type SessionState = { status: 'none' } | { status: 'present'; userId: string };
 
-/** Current access token, refreshed by the SDK when near expiry; null when signed out. */
+/**
+ * The SDK's own margin (auth-js EXPIRY_MARGIN_MS): its getSession refreshes a
+ * token with less than this left, so up to there the cookie's token is exactly
+ * what it would answer.
+ */
+const REFRESH_MARGIN_MS = 90_000;
+
+/**
+ * The session to act with now, refreshed by the SDK when near expiry; null when
+ * signed out. Rejects (SdkUnavailable) when only the SDK can say and it can't be
+ * loaded: like a dropped connection, never like a sign-out.
+ */
+async function liveSession(): Promise<{ accessToken: string; userId: string } | null> {
+  if (!available()) return null;
+  const stored = await readSessionCookie();
+  if (stored.status === 'none') return null;
+  if (stored.status === 'present' && stored.msLeft > REFRESH_MARGIN_MS) return stored;
+  try {
+    const { data } = await (await loadSdk()).auth.getSession();
+    return data.session
+      ? { accessToken: data.session.access_token, userId: data.session.user.id }
+      : null;
+  } catch (e) {
+    // Can't be refreshed now, but still good: the SDK, too, keeps such a token in use.
+    if (stored.status === 'present' && stored.msLeft > 0) return stored;
+    throw e;
+  }
+}
+
+/** Current access token; see liveSession. */
 export async function getAccessToken(): Promise<string | null> {
-  const sb = supabase();
-  if (!sb) return null;
-  const { data } = await sb.auth.getSession();
-  return data.session?.access_token ?? null;
+  return (await liveSession())?.accessToken ?? null;
 }
 
 /**
- * The signed-in user's id, read from the SDK now: right after sign-in the
- * session store (onSessionChange) may not have caught up yet.
+ * The signed-in user's id, read now: right after sign-in the session store
+ * (onSessionChange) may not have caught up yet. Null when signed out, or when
+ * it can't be told.
  */
 export async function sessionUserId(): Promise<string | null> {
-  const sb = supabase();
-  if (!sb) return null;
-  const { data } = await sb.auth.getSession();
-  return data.session?.user.id ?? null;
+  try {
+    return (await liveSession())?.userId ?? null;
+  } catch {
+    // An expired token still says whose session this is.
+    const stored = await readSessionCookie();
+    return stored.status === 'present' ? stored.userId : null;
+  }
 }
 
-/** Force a refresh (after a 401). Null when the session can't be renewed. */
+/**
+ * Force a refresh (after a 401). Null when the session can't be renewed, which
+ * ends it; so it rejects when the SDK can't be loaded, as nothing was refused.
+ */
 export async function refreshAccessToken(): Promise<string | null> {
-  const sb = supabase();
-  if (!sb) return null;
-  const { data, error } = await sb.auth.refreshSession();
+  if (!available()) return null;
+  const { data, error } = await (await loadSdk()).auth.refreshSession();
   return error ? null : (data.session?.access_token ?? null);
+}
+
+/** Fetch the SDK ahead of a sign-in, so the first press doesn't wait for it. */
+export function prepareSignIn(): void {
+  if (available()) loadSdk().catch(() => {});
 }
 
 /**
@@ -75,8 +109,9 @@ export async function sendEmailCode(
   email: string,
   redirectTo: string,
 ): Promise<{ ok: true } | { ok: false; reason: AuthFailure }> {
-  const sb = supabase();
-  if (!sb) return { ok: false, reason: 'unavailable' };
+  if (!available()) return { ok: false, reason: 'unavailable' };
+  const sb = await loadSdk().catch(() => null);
+  if (!sb) return { ok: false, reason: notLoaded() };
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
@@ -98,8 +133,9 @@ export async function sendEmailCode(
 export async function signInWithGoogle(
   redirectTo: string,
 ): Promise<{ ok: true } | { ok: false; reason: AuthFailure }> {
-  const sb = supabase();
-  if (!sb) return { ok: false, reason: 'unavailable' };
+  if (!available()) return { ok: false, reason: 'unavailable' };
+  const sb = await loadSdk().catch(() => null);
+  if (!sb) return { ok: false, reason: notLoaded() };
   try {
     const { error } = await sb.auth.signInWithOAuth({
       provider: 'google',
@@ -115,8 +151,9 @@ export async function verifyEmailCode(
   email: string,
   code: string,
 ): Promise<{ ok: true } | { ok: false; reason: AuthFailure }> {
-  const sb = supabase();
-  if (!sb) return { ok: false, reason: 'unavailable' };
+  if (!available()) return { ok: false, reason: 'unavailable' };
+  const sb = await loadSdk().catch(() => null);
+  if (!sb) return { ok: false, reason: notLoaded() };
   const { error } = await sb.auth.verifyOtp({ email, token: code, type: 'email' });
   return error ? { ok: false, reason: failure(error) } : { ok: true };
 }
@@ -154,9 +191,10 @@ function text(v: unknown): string | null {
   return typeof v === 'string' && v.trim() ? v.trim() : null;
 }
 
-/** What the signed-in Supabase user says about itself; null when signed out. */
+/** What the signed-in Supabase user says about itself; null when signed out or it can't be read. */
 export async function signedInUser(now = Date.now()): Promise<SignedInUser | null> {
-  const sb = supabase();
+  if (!available()) return null;
+  const sb = await loadSdk().catch(() => null);
   if (!sb) return null;
   const { data } = await sb.auth.getUser();
   const user = data.user;
@@ -186,27 +224,31 @@ export async function signedInUser(now = Date.now()): Promise<SignedInUser | nul
 /** Past this, Logout stops waiting for Supabase and ends the session here. */
 export const SIGN_OUT_TIMEOUT_MS = 3000;
 
+/**
+ * End this device's session through the SDK ('local'; the backend sees the
+ * token stop arriving), loading it if need be. A stalled request (captive
+ * portal, a slow refresh) would leave Logout doing nothing, so it is bounded.
+ */
+async function endLocally(): Promise<{ error: unknown }> {
+  const ended = loadSdk()
+    .then((sb) => sb.auth.signOut({ scope: 'local' }))
+    .catch((e: unknown) => ({ error: e }));
+  return (await within(SIGN_OUT_TIMEOUT_MS, ended)) ?? { error: new Error('sign-out timed out') };
+}
+
 export async function signOut(): Promise<void> {
-  const sb = supabase();
-  if (!sb) return;
-  // 'local': end this device's session. The backend sees the token stop arriving.
-  const ended = sb.auth.signOut({ scope: 'local' }).catch((e: unknown) => ({ error: e }));
-  // A stalled request (captive portal, a refresh holding the SDK's lock) would
-  // leave Logout doing nothing.
-  const timedOut = new Promise<{ error: Error }>((resolve) =>
-    setTimeout(() => resolve({ error: new Error('sign-out timed out') }), SIGN_OUT_TIMEOUT_MS),
-  );
-  const { error } = await Promise.race([ended, timedOut]);
+  if (!available()) return;
+  const { error } = await endLocally();
   // The SDK keeps the session when it can't refresh it first (Supabase
-  // unreachable) or didn't finish. Logging out must still end it here: drop
-  // the auth cookies; the token then expires on its own.
+  // unreachable), didn't finish or never loaded. Logging out must still end it
+  // here: drop the auth cookies; the token then expires on its own.
   if (error) {
     clearAuthCookies();
     // A refresh still in flight could write a new session cookie while /login
     // loads, leaving the user signed in after Logout. Stop the SDK's own
     // refreshing, and clear once more as this page goes: after `pagehide`
     // nothing on it can run.
-    void sb.auth.stopAutoRefresh();
+    void loadedSdk()?.auth.stopAutoRefresh();
     window.addEventListener('pagehide', clearAuthCookies, { once: true });
   }
 }
@@ -219,17 +261,14 @@ export async function signOut(): Promise<void> {
  * The SDK's error isn't the answer: on a network error it still drops the
  * session here and reports the error, and a sign-out past the time limit may
  * finish in the background. So whether a session remains is asked of the SDK
- * itself; false only when one does.
+ * itself, or of the cookie when it never loaded; false only when one does.
  */
 export async function endSessionHere(): Promise<boolean> {
-  const sb = supabase();
-  if (!sb) return true;
-  const ended = sb.auth.signOut({ scope: 'local' }).catch((e: unknown) => ({ error: e }));
-  const timedOut = new Promise<{ error: Error }>((resolve) =>
-    setTimeout(() => resolve({ error: new Error('sign-out timed out') }), SIGN_OUT_TIMEOUT_MS),
-  );
-  const { error } = await Promise.race([ended, timedOut]);
+  if (!available()) return true;
+  const { error } = await endLocally();
   if (!error) return true;
+  const sb = loadedSdk();
+  if (!sb) return (await readSessionCookie()).status === 'none';
   try {
     const { data } = await sb.auth.getSession();
     return !data.session;
@@ -240,31 +279,104 @@ export async function endSessionHere(): Promise<boolean> {
 
 /**
  * The SDK's session cookies (`sb-<project>-auth-token`, chunked as `.0`, `.1`…)
- * and the PKCE verifier beside them. The SDK deletes the verifier only when an
- * exchange succeeds, so a sign-in someone abandoned leaves one behind for 400
- * days — on a shared machine, past the logout that was meant to clear it.
+ * and the PKCE verifiers beside them (`-code-verifier`, and one per started flow
+ * with their index). The SDK deletes a verifier only when an exchange succeeds,
+ * so a sign-in someone abandoned leaves one behind for 400 days — on a shared
+ * machine, past the logout that was meant to clear it.
  */
 function clearAuthCookies() {
   for (const part of document.cookie.split(';')) {
     const name = part.split('=')[0]?.trim();
-    if (name && /^sb-.+-auth-token(\.\d+|-code-verifier)?$/.test(name)) {
+    if (
+      name &&
+      /^sb-.+-auth-token(\.\d+|(-flows?(-[\w-]+)?)?-code-verifier(\.\d+)?)?$/.test(name)
+    ) {
       document.cookie = `${name}=; Max-Age=0; path=/`;
     }
   }
 }
 
 /**
- * Subscribe to sign-in / sign-out / refresh. Calls back at once with the current
- * state (Supabase's INITIAL_SESSION event). Returns the unsubscribe function.
+ * Subscribe to sign-in / sign-out / refresh. Answers at once with the current
+ * state; returns the unsubscribe function.
+ *
+ * The first answer is the cookie's. Then:
+ * - signed in: the SDK loads once the page is quiet and takes over, which also
+ *   keeps the token fresh in a tab left open;
+ * - signed out: it isn't loaded. Whoever signs in here loads it, and it takes
+ *   over from then;
+ * - the cookie can't answer (expired, unreadable): the SDK loads now and does.
+ *
+ * Until it takes over, another tab signing in or out is noticed as the SDK
+ * notices it: by the message it posts to the other tabs, and on coming back to
+ * this one. The message only says "look": it carries tokens, which aren't read.
  */
 export function onSessionChange(cb: (s: SessionState) => void): () => void {
-  const sb = supabase();
-  if (!sb) {
+  if (!available()) {
     cb({ status: 'none' });
     return () => {};
   }
-  const { data } = sb.auth.onAuthStateChange((_event, session) => {
-    cb(session ? { status: 'present', userId: session.user.id } : { status: 'none' });
+  let ended = false;
+  let sdkOn = false;
+  let signedIn = false;
+  const report = (userId: string | null) => {
+    if (ended) return;
+    signedIn = userId !== null;
+    cb(userId === null ? { status: 'none' } : { status: 'present', userId });
+  };
+
+  const look = async (first = false) => {
+    const stored = await readSessionCookie();
+    if (ended || sdkOn) return;
+    if (stored.status === 'none') return report(null);
+    const msLeft = stored.status === 'present' ? stored.msLeft : 0;
+    if (stored.status === 'present' && msLeft > 0) report(stored.userId);
+    if (first && msLeft > REFRESH_MARGIN_MS) return whenQuiet(() => void look());
+    // Can't load now: said nothing, and the next look tries again.
+    loadSdk().catch(() => {});
+  };
+
+  const again = () => void look();
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') again();
+  };
+  let channel: BroadcastChannel | null = null;
+  try {
+    channel = new BroadcastChannel(sessionKeyName());
+    channel.addEventListener('message', again);
+  } catch {
+    // Not in this browser: coming back to the tab still looks.
+  }
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('online', again);
+  const stopLooking = () => {
+    channel?.close();
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('online', again);
+  };
+
+  let unsubscribe = () => {};
+  const cancelWait = whenSdkLoads((sb) => {
+    sdkOn = true;
+    stopLooking();
+    const { data } = sb.auth.onAuthStateChange((event, session) => {
+      if (session) return report(session.user.id);
+      if (event !== 'INITIAL_SESSION' || !signedIn) return report(null);
+      // The SDK's opening word is also null when a refresh couldn't reach
+      // Supabase. Already shown signed in, that isn't a sign-out while the
+      // cookie stands; a real one clears it (and says SIGNED_OUT).
+      void readSessionCookie().then((stored) => {
+        if (stored.status !== 'present') report(null);
+      });
+    });
+    unsubscribe = () => data.subscription.unsubscribe();
   });
-  return () => data.subscription.unsubscribe();
+
+  void look(true);
+  return () => {
+    ended = true;
+    cancelWait();
+    stopLooking();
+    unsubscribe();
+  };
 }

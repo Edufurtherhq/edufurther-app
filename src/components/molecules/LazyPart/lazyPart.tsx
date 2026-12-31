@@ -14,6 +14,7 @@ import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { LOAD_FAILED_COPY as C } from '@/lib/copy/loadFailed';
 import { hasUnsavedChanges } from '@/lib/utils/leaveGuard';
 import { useHydrated } from '@/lib/utils/useHydrated';
+import { onIdle, whenQuiet } from '@/lib/utils/whenQuiet';
 
 /**
  * A part of a page that loads when it's needed, not with the page: a dialog,
@@ -117,19 +118,9 @@ function preloadAll() {
   preloads.forEach((p) => p());
 }
 
-const onIdle = (run: () => void) => {
-  const ric = window.requestIdleCallback;
-  if (ric) ric(run, { timeout: 3000 });
-  else setTimeout(run, 0);
-};
-
-// After the page has loaded and gone quiet, so the parts never compete with
-// it for the network; or at the first sign of intent, whichever comes first.
+// Once the page is quiet, or at the first sign of intent, whichever comes first.
 function schedulePreload() {
-  const idle = () => onIdle(preloadAll);
-  const afterLoad = () => setTimeout(idle, 2500);
-  if (document.readyState === 'complete') afterLoad();
-  else window.addEventListener('load', afterLoad, { once: true });
+  whenQuiet(preloadAll);
   const intent = (e: Event) => {
     if ((e.target as Element | null)?.closest?.('button, a, [role="button"]')) preloadAll();
   };
