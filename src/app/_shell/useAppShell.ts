@@ -1,6 +1,5 @@
 'use client';
 
-import { MENTOR_ONBOARDING_LIVE } from '@/lib/config/auth';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type {
@@ -28,6 +27,7 @@ import { useViewer } from '@/lib/api/data/viewer';
 import {
   accessFor,
   inSetup,
+  isMenteeSide,
   isUnder,
   setupCredits,
   viewerRole,
@@ -88,17 +88,6 @@ export function chromeFor(viewer: Viewer): ShellChrome {
 }
 
 type Member = Extract<Viewer, { kind: 'member' }>;
-
-/**
- * Who gets "Talk to our team" (account menu, Explore's prompt): mentees,
- * and new members with no goal yet. A mentor profile in any state, pending
- * included, is a mentor: one role per account (product, 2026-09-29/30).
- */
-export function isMenteeSide(member: Member | null): member is Member {
-  // A mentor sign-up is becoming a mentor, not looking for one (while mentor
-  // onboarding is on; off, they're treated as a mentee).
-  return !!member && !member.isMentor && !(member.signedUpAsMentor && MENTOR_ONBOARDING_LIVE);
-}
 
 /**
  * The account menu (AppShell.dc.html `menuItems`), in the design's order:

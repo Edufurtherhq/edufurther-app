@@ -15,6 +15,7 @@ import {
   type DraftQuestion,
 } from '@/lib/utils/sessionTypeDraft';
 import { deviceTimeZone } from '@/lib/utils/format';
+import { stagesOf } from '@/lib/utils/stageText';
 import { planQuestions, toPatchBody, type SavedQuestion } from '@/lib/utils/sessionTypeEdit';
 import { ApiError, apiError } from './errors';
 import { toRemote } from './queryStatus';
@@ -22,13 +23,12 @@ import { api } from './http';
 import { keys } from './keys';
 import {
   createError,
-  refreshBookability,
   refreshLimitsOnRefusal,
-  stagesOf,
   type CreateError,
   type SessionTypePatchBody,
   type SessionTypeWriteBody,
 } from './sessionTypes';
+import { refreshBookability } from './sessionTypesCache';
 import { planHoursSave, toWeeklyHours } from './weeklyHours';
 
 type OwnSessionTypeRead = components['schemas']['OwnSessionTypeRead'];

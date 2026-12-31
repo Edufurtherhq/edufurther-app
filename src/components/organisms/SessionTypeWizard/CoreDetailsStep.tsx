@@ -10,12 +10,10 @@ import { DETAILS_COPY } from '@/lib/copy/sessionTypes';
 import {
   DESCRIPTION_MAX,
   MAX_TOPICS,
-  STAGE_CHIPS,
-  STAGE_LABELS,
   type Draft,
   type FieldErrors,
-  type Stage,
 } from '@/lib/utils/sessionTypeDraft';
+import { STAGE_CHIPS, STAGE_LABELS, type Stage } from '@/lib/utils/stageText';
 import type { Topic } from '@/types/mentor';
 import styles from './SessionTypeWizard.module.css';
 

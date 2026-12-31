@@ -1,11 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { MentorDashboard, MentorStage } from '@/lib/api/data/dashboard';
+import type { MentorDashboard } from '@/lib/api/data/dashboard';
 import { viewers } from '@/app/_shell/lockedPage.harness';
 import { track } from '@/lib/analytics/track';
 import { MENTOR_SHARE_COPY } from '@/lib/copy/mentorShare';
 import { profileShared } from '@/lib/api/data/profileLinks';
 import { DashboardScreen } from './DashboardScreen';
+import { makeDashboard, remote } from './dashboardScreen.harness';
 
 vi.mock('@/lib/analytics/track', async (orig) => ({
   ...(await orig<typeof import('@/lib/analytics/track')>()),
@@ -60,39 +61,8 @@ vi.mock('@/lib/api/data/mentorStatus', () => ({
 let dash: MentorDashboard;
 vi.mock('@/lib/api/data/dashboard', () => ({ useMentorDashboard: () => dash }));
 
-const remote = { data: null, isLoading: false, error: null, retry: vi.fn() };
-function make(stage: MentorStage | null, over: Partial<MentorDashboard> = {}, stepsLeft = true) {
-  dash = {
-    isLoading: false,
-    error: null,
-    retry: vi.fn(),
-    metrics: [],
-    nextSession: remote,
-    upcomingCount: 0,
-    stage,
-    data: {
-      isNew: stage !== 'active',
-      firstName: 'Gbenga',
-      shareUrl: 'https://edufurther.com/mentors/gbenga',
-      shareName: 'Gbenga Adeyemi',
-      profileHref: '/mentors/gbenga',
-      listed: true,
-      approvedAt: null,
-      setup: {
-        doneCount: 3,
-        total: 4,
-        pct: 75,
-        next: stepsLeft
-          ? {
-              key: 'google',
-              title: 'Connect Google Calendar',
-              action: { label: 'Connect', href: '/integrations' },
-            }
-          : null,
-      },
-    },
-    ...over,
-  };
+function make(...args: Parameters<typeof makeDashboard>) {
+  dash = makeDashboard(...args);
 }
 
 const banner = () => screen.queryByRole('region', { name: 'Account setup' });

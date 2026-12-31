@@ -95,7 +95,8 @@ export function MenteeHomeScreen() {
   // tab stays open (as on Bookings).
   const now = useMinuteClock();
 
-  // Mentee-side = any member who isn't a mentor (mirrors isMenteeSide in useAppShell).
+  // Any member who isn't a mentor. Wider than isMenteeSide (lib/utils/access),
+  // which leaves out a mentor sign-up while mentor onboarding is on.
   const menteeSide = !!member && !member.isMentor;
   const userId = member?.id ?? null;
   const completed = member?.completedSessions ?? 0;

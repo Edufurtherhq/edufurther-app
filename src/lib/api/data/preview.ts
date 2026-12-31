@@ -10,7 +10,7 @@ import { ApiError, apiError, retryOnce } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { loadMoreOf, useStaleCursorRestart } from './loadMore';
-import { reloadMessages } from './messages';
+import { reloadMessages } from './messagesCache';
 import {
   previewStore,
   type PreviewRole,

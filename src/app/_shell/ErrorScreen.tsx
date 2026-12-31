@@ -6,9 +6,9 @@ import { Button, ButtonLink } from '@/components/atoms/Button/Button';
 import { ErrorPage } from '@/components/organisms/ErrorPage/ErrorPage';
 import { useViewer } from '@/lib/api/data/viewer';
 import { ERROR_PAGE, type ErrorPageType } from '@/lib/copy/errorPage';
+import { isMenteeSide } from '@/lib/utils/access';
 import { reportErrorOnce } from '@/lib/vendor/errors';
 import { focusPageHeading } from './RouteFocusManager';
-import { isMenteeSide } from './useAppShell';
 
 const A = ERROR_PAGE.actions;
 

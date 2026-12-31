@@ -339,3 +339,39 @@ describe('roleSwitchFor: step 1’s switch, for a fresh account only (owner, 202
     expect(roleSwitchFor(freshMentor(), 'mentor')).toBeNull();
   });
 });
+
+describe('isMenteeSide (who gets "Talk to our team", menu and Explore)', () => {
+  it.each([
+    ['a mentee', { isMentor: false, isApprovedMentor: false, isMentee: true }, true],
+    [
+      'a new member, no goal and no mentor profile',
+      { isMentor: false, isApprovedMentor: false, isMentee: false },
+      true,
+    ],
+    ['a pending mentor', { isMentor: true, isApprovedMentor: false, isMentee: false }, false],
+    ['an approved mentor', { isMentor: true, isApprovedMentor: true, isMentee: false }, false],
+    [
+      'a mentor who also has a goal',
+      { isMentor: true, isApprovedMentor: false, isMentee: true },
+      false,
+    ],
+  ] as const)('%s → %s', async (_who, flags, yes) => {
+    const { isMenteeSide } = await load();
+    expect(isMenteeSide(member(flags))).toBe(yes);
+  });
+
+  it('no member yet: no', async () => {
+    const { isMenteeSide } = await load();
+    expect(isMenteeSide(null)).toBe(false);
+  });
+
+  it('a mentor sign-up is not offered the team call (it helps people find a mentor)', async () => {
+    const { isMenteeSide } = await load();
+    const signUp = member({ signedUpAsMentor: true, onboardingComplete: false });
+    expect(isMenteeSide(signUp)).toBe(false);
+    expect(isMenteeSide(member())).toBe(true);
+    // Mentor onboarding off: they're treated as a mentee.
+    const off = await load(true, false);
+    expect(off.isMenteeSide(signUp)).toBe(true);
+  });
+});

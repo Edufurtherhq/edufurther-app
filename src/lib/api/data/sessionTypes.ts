@@ -11,24 +11,17 @@ import {
 import type { components } from '@/lib/api/generated/schema';
 import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { AppError, Remote } from '@/types/mentor';
-import type {
-  ApplicationStage,
-  DeleteError,
-  DeleteResult,
-  OwnSessionType,
-  SessionIcon,
-} from '@/types/sessionType';
+import type { DeleteError, DeleteResult, OwnSessionType, SessionIcon } from '@/types/sessionType';
 import {
-  STAGE_CHIPS,
   copyForField,
   fieldForPointer,
   resolveDefaults,
-  type Stage,
   type BookingDefaults,
   type FieldErrors,
   type toCreateBody,
   type toWindows,
 } from '@/lib/utils/sessionTypeDraft';
+import { stagesOf } from '@/lib/utils/stageText';
 import { useLatest } from '@/lib/utils/useLatest';
 import { keyForAttempt } from './attempt';
 import { ApiError, apiError, isProblem, normaliseError } from './errors';
@@ -36,6 +29,7 @@ import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
 import { sessionKey, useSession } from './session';
+import { ROW_WRITE, refreshBookability, rowWrite, settleRowWrite } from './sessionTypesCache';
 
 type OwnSessionTypeRead = components['schemas']['OwnSessionTypeRead'];
 /**
@@ -74,30 +68,6 @@ export function autoIcon(topicCodes: readonly (string | null | undefined)[]): Se
   const first = topicCodes[0];
   if (!first) return 'video_call';
   return TOPIC_ICON[first] ?? 'video_call';
-}
-
-/** A stored old stage onto the six, exactly as the backend reads it (backend PR 1). `other` goes. */
-const OLD_STAGE: Record<string, Stage> = {
-  early_exploration: 'exploring',
-  drafting_stage: 'preparing_documents',
-  revisions: 'preparing_documents',
-  post_submission: 'awaiting_decision',
-  interviewing: 'interview_prep',
-};
-const SIX = new Set<string>(STAGE_CHIPS);
-
-/**
- * The stages a session type is aimed at, in the mentor's order; `[]` = any
- * stage. An old slug reads as the one it became; two that became one stay once, at
- * the first one's place; `other` is dropped, so only `other` reads as any stage.
- */
-export function stagesOf(r: { application_stages?: readonly string[] | null }): Stage[] {
-  const out: Stage[] = [];
-  for (const s of r.application_stages ?? []) {
-    const six = SIX.has(s) ? (s as Stage) : OLD_STAGE[s];
-    if (six && !out.includes(six)) out.push(six);
-  }
-  return out;
 }
 
 export function toOwnSessionType(r: OwnSessionTypeRead): OwnSessionType {
@@ -181,59 +151,8 @@ export function useSessionsUsingRules(enabled: boolean): number | null {
   return own.data.filter((s) => s.usesDefaultRules && !s.pendingDeletion).length;
 }
 
-/**
- * PATCH is_active — the Live switch. Optimistic: the switch moves at once and
- * rolls back if the server refuses; `onFailed` lets the row say so (a silent
- * rollback reads as the app ignoring the click).
- */
-/**
- * Every write to a row shares one key, so the list is refetched once, after
- * the last one settles: a refetch while another write is pending could return
- * its old state and flicker the row back (review of #80). A write from another
- * screen (the profile's quick edits) joins it through `rowWrite`.
- */
-export const ROW_WRITE = ['sessionTypes', 'rowWrite'] as const;
-// A real setTimeout: a test with fake timers must advance them to see the refetch.
-const settling = new WeakSet<QueryClient>();
-function settleRowWrite(qc: QueryClient) {
-  // Checked after this mutation stops counting as pending, and once for writes
-  // settling in the same tick: otherwise each sees the other and none refetches.
-  if (settling.has(qc)) return;
-  settling.add(qc);
-  setTimeout(() => {
-    settling.delete(qc);
-    if (qc.isMutating({ mutationKey: ROW_WRITE }) > 0) return;
-    void refreshBookability(qc);
-  }, 0);
-}
-/**
- * Everything a change to what a mentor offers can move: the own lists, what
- * mentees see (Explore cards, the profile, the featured type) and what they
- * can book (the modal's types and slots). The one refresh for every write that
- * changes bookability: session types, defaults, hours, blocked days, status.
- * Resolves once all three have refetched.
- */
-export function refreshBookability(qc: QueryClient) {
-  return Promise.all([
-    qc.invalidateQueries({ queryKey: keys.sessionTypes.all }),
-    qc.invalidateQueries({ queryKey: keys.mentors.all }),
-    qc.invalidateQueries({ queryKey: keys.booking.all }),
-  ]);
-}
 /** Restores in flight, by row, so each "Keep it" waits on its own. */
 const RESTORE = [...ROW_WRITE, 'restore'] as const;
-/**
- * Everything a row write needs, in one piece so none is forgotten: the shared
- * key, failing at once offline (our copy says so) rather than pausing (a paused
- * write would count as pending and hold every refetch back), and the settle.
- */
-export function rowWrite(qc: QueryClient, mutationKey: readonly string[] = ROW_WRITE) {
-  return {
-    mutationKey,
-    networkMode: 'always' as const,
-    onSettled: () => settleRowWrite(qc),
-  };
-}
 
 /**
  * A refused write (422) may be a window above a platform cap lowered since the
@@ -252,6 +171,11 @@ export function refreshLimitsOnRefusal(
   }
 }
 
+/**
+ * PATCH is_active — the Live switch. Optimistic: the switch moves at once and
+ * rolls back if the server refuses; `onFailed` lets the row say so (a silent
+ * rollback reads as the app ignoring the click).
+ */
 export function useSetLive(onFailed: (id: string, live: boolean) => void) {
   const failed = useLatest(onFailed);
   const qc = useQueryClient();

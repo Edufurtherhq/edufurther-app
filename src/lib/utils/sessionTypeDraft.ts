@@ -4,22 +4,10 @@
  * hours → per-type windows, and 422 pointers → the field and step that own them.
  */
 import { DETAILS_COPY } from '@/lib/copy/sessionTypes';
-import type { ApplicationStage, SessionIcon } from '@/types/sessionType';
+import type { SessionIcon } from '@/types/sessionType';
 import type { SessionTemplate } from './sessionTemplates';
+import { STAGE_LABELS, type Stage } from './stageText';
 import { windowLabel } from './windowLabel';
-
-export type Stage = ApplicationStage;
-
-/** "Best for mentees who are…": the design's six chips, in its order, and their words. */
-export const STAGE_LABELS: Record<Stage, string> = {
-  exploring: 'Exploring',
-  researching: 'Researching schools & scholarships',
-  preparing_documents: 'Preparing documents',
-  applying: 'Applying',
-  interview_prep: 'Preparing for interview',
-  awaiting_decision: 'Waiting for a decision',
-};
-export const STAGE_CHIPS = Object.keys(STAGE_LABELS) as Stage[];
 
 export type QuestionKind = 'free_text' | 'file_upload' | 'single' | 'multi';
 export const QUESTION_KIND_LABELS: Record<QuestionKind, string> = {

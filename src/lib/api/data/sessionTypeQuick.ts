@@ -7,7 +7,7 @@ import { apiError } from './errors';
 import { api } from './http';
 import { keys } from './keys';
 import { generalCopy, ItemSaveError } from './profileItems';
-import { rowWrite } from './sessionTypes';
+import { rowWrite } from './sessionTypesCache';
 
 export type QuickEdit = {
   id: string;

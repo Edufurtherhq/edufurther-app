@@ -9,7 +9,7 @@ import { apiError, normaliseError } from './errors';
 import { toRemote } from './queryStatus';
 import { api } from './http';
 import { keys } from './keys';
-import { refreshBookability } from './sessionTypes';
+import { refreshBookability } from './sessionTypesCache';
 
 /** The mentor's listing as Calendar shows it (the header pill and the busy card). */
 export type MentorStatus = {

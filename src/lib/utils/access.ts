@@ -229,6 +229,16 @@ export function viewerRole(v: Member): RouteRole {
 }
 
 /**
+ * Who gets "Talk to our team" (account menu, Explore's prompt): mentees,
+ * and new members with no goal yet. A mentor profile in any state, pending
+ * included, is a mentor: one role per account (product, 2026-09-29/30). So is
+ * a mentor sign-up, by viewerRole's rule.
+ */
+export function isMenteeSide(member: Member | null): member is Member {
+  return !!member && viewerRole(member) === 'mentee';
+}
+
+/**
  * The other onboarding a member may switch to from step 1 of `from`'s, or
  * null (owner, 2026-10-20): only a fresh account (no goal, no mentor profile,
  * no step saved) on its own role's flow, and only while the other flow is on.

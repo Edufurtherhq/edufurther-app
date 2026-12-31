@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { CalendarReconnectBanner } from '@/components/molecules/CalendarReconnectBanner/CalendarReconnectBanner';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
+import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useAppShell } from '@/app/_shell/useAppShell';
 import { useCalendarReconnect } from '@/app/_shell/useCalendarReconnect';
 import { useSetupDetour } from '@/app/_shell/useSetupDetour';
@@ -25,7 +26,6 @@ import { useWrapsCurrent } from '@/lib/api/data/wraps';
 import { ApprovedToast } from './ApprovedToast';
 import { DashboardHeader } from './DashboardHeader';
 import { KpiGrid } from './KpiGrid';
-import { NewMentorHero } from './NewMentorHero';
 import { NextSessionCard } from './NextSessionCard';
 import { NotLiveNotice } from './NotLiveNotice';
 import { PerformanceSection } from './PerformanceSection';
@@ -37,6 +37,14 @@ import styles from './DashboardScreen.module.css';
 import { LoadError } from '@/components/molecules/StateCard/StateCard';
 
 type Member = Extract<Viewer, { kind: 'member' }>;
+
+// Only a new mentor sees it, so it loads apart from the page (its 350 kB
+// first-load budget). MentorHome asks for it as soon as it's sure to be drawn;
+// on demand, so the idle preload never brings it to a mentor past that stage.
+const NewMentorHero = lazyPart(() => import('./NewMentorHero').then((m) => m.NewMentorHero), {
+  onDemand: true,
+  loading: () => <HeroLoading />,
+});
 
 const sharedKey = (id: string) => `ef-dash-shared-${id}`;
 function readShared(id: string): boolean {
@@ -81,7 +89,7 @@ function DashboardLoading() {
   );
 }
 
-/** Where the hero goes, while the upcoming sessions that pick its stage load. */
+/** Where the hero goes, while the upcoming sessions that pick its stage, then its code, load. */
 function HeroLoading() {
   return (
     <div className={styles.loading} role="status" aria-busy>
@@ -146,6 +154,14 @@ function MentorHome({ member }: { member: Member }) {
   const wraps = useWrapsCurrent(member.id);
   const wrapReady = useWrapHomeReady(wraps, now);
 
+  // The hero's code, before the wrap or the upcoming sessions are in: a stage
+  // still open (null) is one of the hero's two (mentorStage).
+  const stage = dash.stage;
+  const heroComing = !!dash.data && stage !== 'active' && stage !== 'notReady';
+  useEffect(() => {
+    if (heroComing) void NewMentorHero.preload();
+  }, [heroComing]);
+
   // A copy or share from anywhere (the share modal, the setup banner, the Share
   // move) is counted once (link_shared and our record, profileShared), and marks
   // both the setup step and this week's Share move (design shared()).
@@ -194,7 +210,6 @@ function MentorHome({ member }: { member: Member }) {
       ? { label: next.action.label, href: next.action.href }
       : { label: next.action.label, onClick: () => copyShareLink(shareUrl, shareName) };
 
-  const stage = dash.stage;
   // Not bookable with nothing left to set up: never "let's get booked" above a
   // notice that says they can't be (GitHub review, PR 410).
   const subline =
