@@ -95,7 +95,7 @@ export function MenteeHomeScreen() {
   // tab stays open (as on Bookings).
   const now = useMinuteClock();
 
-  // Any member without a mentor profile. Wider than isMenteeSide (lib/utils/access),
+  // Any member who isn't a mentor. Wider than isMenteeSide (lib/utils/access),
   // which leaves out a mentor sign-up while mentor onboarding is on.
   const menteeSide = !!member && !member.isMentor;
   const userId = member?.id ?? null;
