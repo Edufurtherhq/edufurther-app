@@ -99,7 +99,7 @@ describe('MentorProfileScreen — education', () => {
       school_name_raw: 'Unilag',
       institution_id: null,
       degree_abbreviation: 'BSc',
-      degree_level_id: 'dl-undergraduate',
+      degree_level_id: 'dl-bachelors',
       study_course: 'Sociology',
       date_start: '2015-01-01',
       date_end: '2019-01-01',

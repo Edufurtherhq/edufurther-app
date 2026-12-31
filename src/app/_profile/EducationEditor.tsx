@@ -7,15 +7,10 @@ import {
 } from '@/components/organisms/ProfileItemModal/ProfileItemModal';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { useDegreeLevels, useFieldsOfStudy } from '@/lib/api/data/catalog';
-import {
-  educationBody,
-  educationPatch,
-  useEducationEdit,
-  useOwnEducation,
-} from '@/lib/api/data/profileEntries';
+import { educationBody, useEducationEdit, useOwnEducation } from '@/lib/api/data/profileEntries';
 import { useInstitutionSearch } from '@/lib/api/data/mentorApplication';
 import type { EducationAudience } from '@/lib/copy/education';
-import { levelCodeFor } from '@/lib/utils/degrees';
+import { educationPatch, levelCodeFor } from '@/lib/utils/degrees';
 import type { EducationEntry } from '@/types/mentor';
 
 // The form has no country row (the meta shows the school's country), so no ids to map.
