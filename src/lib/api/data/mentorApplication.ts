@@ -17,6 +17,7 @@ import {
   yearOf,
   yearToApiDate,
 } from '@/lib/utils/mentorOnboarding';
+import { educationPatch } from '@/lib/utils/degrees';
 import type { AppError } from '@/types/mentor';
 import type {
   MentorAnswers,
@@ -308,12 +309,7 @@ export function planEducation(
       add.push({ key: s.key, body });
       continue;
     }
-    const before = savedBody(was);
-    const changed = Object.fromEntries(
-      (Object.keys(body) as (keyof EducationBody)[])
-        .filter((k) => body[k] !== before[k])
-        .map((k) => [k, body[k]]),
-    ) as Partial<EducationBody>;
+    const changed = educationPatch(savedBody(was), body);
     if (Object.keys(changed).length) edit.push({ id: was.id, body: changed });
   }
   // Clearing "current" goes before setting it on another, so two are never current at once.

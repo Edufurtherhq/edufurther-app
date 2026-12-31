@@ -3,6 +3,7 @@
  * H8 table, keyed by catalog slug or reason code so wording changes in one place.
  */
 import type { IconName } from '@/components/atoms/Icon/iconNames';
+import type { DegreeLevelCode } from '@/lib/utils/degrees';
 import { CHECK_CONNECTION } from './common';
 import { ONBOARDING_FLOW_COPY, PICK_ONE_AREA, stepLabel } from './onboardingFlow';
 
@@ -79,13 +80,17 @@ export const HELP_LIMIT = 3;
  * ISCED 2011, where an MBA is a Master's-level degree, so MBA keeps the
  * mentee's word in `raw` (PRD H8).
  */
-export const DEGREE_OPTIONS: { value: string; label: string; code: string; raw: string | null }[] =
-  [
-    { value: 'bachelors', label: 'Bachelor’s', code: 'bachelors', raw: null },
-    { value: 'masters', label: 'Master’s', code: 'masters', raw: null },
-    { value: 'mba', label: 'MBA', code: 'masters', raw: 'MBA' },
-    { value: 'doctorate', label: 'PhD', code: 'doctorate', raw: null },
-  ];
+export const DEGREE_OPTIONS: {
+  value: string;
+  label: string;
+  code: DegreeLevelCode;
+  raw: string | null;
+}[] = [
+  { value: 'bachelors', label: 'Bachelor’s', code: 'bachelors', raw: null },
+  { value: 'masters', label: 'Master’s', code: 'masters', raw: null },
+  { value: 'mba', label: 'MBA', code: 'masters', raw: 'MBA' },
+  { value: 'doctorate', label: 'PhD', code: 'doctorate', raw: null },
+];
 
 /**
  * What "Applying for" offers: Master's and beyond (owner 2026-11-21).

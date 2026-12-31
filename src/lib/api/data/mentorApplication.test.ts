@@ -242,6 +242,18 @@ describe('planEducation', () => {
     expect(planEducation([edu()], [same], levels)).toEqual({ remove: [], edit: [], add: [] });
   });
 
+  it('MBA changed to Master’s sends the level they share, so the server keeps it', () => {
+    const mba = edu({
+      degree_abbreviation: 'MBA',
+      degree_level: { id: 'dl-masters', code: 'masters', display_name: 'Master’s Degree' },
+    });
+    const plan = planEducation([mba], [draft({ id: 'e1', degree: 'masters' })], levels);
+    expect(plan.edit[0]!.body).toMatchObject({
+      degree_abbreviation: 'Master’s',
+      degree_level_id: 'dl-masters',
+    });
+  });
+
   it('adds new schools, sends only what changed, and removes the dropped ones', () => {
     const kept = draft({
       id: 'e1',

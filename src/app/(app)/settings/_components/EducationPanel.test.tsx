@@ -50,7 +50,7 @@ vi.mock('@/lib/api/data/catalog', () => ({
   useFieldsOfStudy: () => null,
   useDegreeLevels: () => ({
     levels: [
-      { id: 'dl-undergraduate', code: 'undergraduate' },
+      { id: 'dl-bachelors', code: 'bachelors' },
       { id: 'dl-masters', code: 'masters' },
     ],
     status: 'ready',
@@ -95,8 +95,8 @@ const entry = (over: Partial<EducationEntry> = {}): EducationEntry => ({
   },
   dateStart: '2018-09-01',
   dateEnd: '2022-07-01',
-  levelId: 'dl-undergraduate',
-  levelName: 'Undergraduate',
+  levelId: 'dl-bachelors',
+  levelName: 'Bachelor’s Degree',
   ...over,
 });
 
@@ -132,7 +132,7 @@ describe('EducationPanel', () => {
 
   it('a degree saved without an abbreviation shows its level’s name', () => {
     expect(rowOf(entry({ values: { ...entry().values, degree: 'Other' } })).degree).toBe(
-      'Undergraduate',
+      'Bachelor’s Degree',
     );
   });
 

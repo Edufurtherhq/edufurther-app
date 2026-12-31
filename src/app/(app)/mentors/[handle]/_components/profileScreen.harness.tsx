@@ -181,8 +181,8 @@ export const ownEducation = [
     },
     dateStart: '2023-08-15',
     dateEnd: '2027-05-15',
-    levelId: 'dl-phd',
-    levelName: 'PhD',
+    levelId: 'dl-doctorate',
+    levelName: 'Doctorate (PhD)',
   },
   {
     id: 'e2',
@@ -452,10 +452,9 @@ const catalogMock = () => ({
   useFieldsOfStudy: () => null,
   useDegreeLevels: () => ({
     levels: [
-      { id: 'dl-undergraduate', code: 'undergraduate' },
+      { id: 'dl-bachelors', code: 'bachelors' },
       { id: 'dl-masters', code: 'masters' },
-      { id: 'dl-mba', code: 'mba' },
-      { id: 'dl-phd', code: 'phd' },
+      { id: 'dl-doctorate', code: 'doctorate' },
     ],
     status: 'ready',
     retry: vi.fn(),

@@ -16,7 +16,7 @@ const VIEWER_EDUCATION: MockEducation[] = [
     id: 'ed-viewer-1',
     school_name_raw: 'University of Lagos',
     degree_abbreviation: 'BSc',
-    degree_level_id: 'dl-undergraduate',
+    degree_level_id: 'dl-bachelors',
     study_course: 'Microbiology',
     date_start: '2018-09-01',
     date_end: '2022-07-01',
