@@ -64,6 +64,18 @@ const goQuiet = async () => {
   await settle();
   await vi.advanceTimersByTimeAsync(10);
 };
+/** The page as another tab has it: its own copy of everything, the cookies shared. */
+const inAnotherTab = async (withSdk: boolean) => {
+  const { seen } = watch();
+  if (withSdk) {
+    const other = await sdk.loadSdk();
+    stops.push(() => void other.auth.dispose());
+  }
+  await settle();
+  expect(seen.at(-1)).toBe('u1');
+  await openPage();
+  return seen;
+};
 const visible = () => document.dispatchEvent(new Event('visibilitychange'));
 
 beforeEach(async () => {
@@ -188,32 +200,58 @@ describe('onSessionChange', () => {
     ['its message', () => otherTabSays('SIGNED_IN')],
     ['coming back to this tab', visible],
   ])('a guest learns of a sign-in in another tab by %s', async (_, nudge) => {
+    vi.useFakeTimers();
     const { seen } = watch();
     await settle();
     expect(seen).toEqual(['none']);
     storeSession(fakeSession({ user: 'u7' }));
     nudge();
-    await vi.waitFor(() => expect(seen.at(-1)).toBe('u7'));
-    await vi.waitFor(() => expect(sdk.loadedSdk()).not.toBeNull());
+    await settle();
+    expect(seen.at(-1)).toBe('u7');
+    expect(sdk.loadedSdk()).toBeNull();
+    await goQuiet();
+    expect(sdk.loadedSdk()).not.toBeNull();
   });
 
   it('a sign-out in another tab is noticed before the SDK is here, and after', async () => {
+    vi.useFakeTimers();
     storeSession(fakeSession());
     const { seen } = watch();
-    await vi.waitFor(() => expect(seen).toEqual(['u1']));
+    await settle();
+    expect(seen).toEqual(['u1']);
     clearCookies();
     otherTabSays('SIGNED_OUT');
-    await vi.waitFor(() => expect(seen.at(-1)).toBe('none'));
+    await settle();
+    expect(seen.at(-1)).toBe('none');
     expect(sdk.loadedSdk()).toBeNull();
 
     storeSession(fakeSession());
     otherTabSays('SIGNED_IN');
-    await vi.waitFor(() => expect(sdk.loadedSdk()).not.toBeNull());
-    await vi.waitFor(() => expect(seen.at(-1)).toBe('u1'));
     await settle();
+    await goQuiet();
+    expect(sdk.loadedSdk()).not.toBeNull();
+    expect(seen.at(-1)).toBe('u1');
     clearCookies();
     otherTabSays('SIGNED_OUT');
-    await vi.waitFor(() => expect(seen.at(-1)).toBe('none'));
+    await settle();
+    expect(seen.at(-1)).toBe('none');
+  });
+
+  it('nudged while the page loads: reported each time, but the SDK still waits, once', async () => {
+    vi.useFakeTimers();
+    storeSession(fakeSession());
+    const { seen } = watch();
+    await settle();
+    const timers = vi.getTimerCount();
+    for (const nudge of [visible, () => otherTabSays('TOKEN_REFRESHED'), visible]) {
+      nudge();
+      await settle();
+    }
+    expect(seen).toEqual(['u1', 'u1', 'u1', 'u1']);
+    expect(sdk.loadedSdk()).toBeNull();
+    expect(vi.getTimerCount()).toBe(timers);
+    await goQuiet();
+    expect(sdk.loadedSdk()).not.toBeNull();
   });
 
   it('signing out here is reported, and the cookies go', async () => {
@@ -233,6 +271,29 @@ describe('onSessionChange', () => {
     await vi.waitFor(() => expect(seen.at(-1)).toBe('u1'));
     expect(seen).not.toContain('none');
     expect(server.refreshes).toBe(1);
+  });
+
+  it('expired on arrival, and Supabase unreachable: still the member, whose calls fail', async () => {
+    vi.useFakeTimers();
+    storeSession(fakeSession({ left: -600 }));
+    server.down = true;
+    const { seen } = watch();
+    const asked = page.getAccessToken().catch((e: unknown) => e);
+    await settle();
+    await vi.advanceTimersByTimeAsync(40_000);
+    await settle();
+    expect(new Set(seen)).toEqual(new Set(['u1']));
+    expect(await asked).toBeInstanceOf(TypeError);
+    expect(await page.sessionUserId()).toBe('u1');
+    expect(authCookies()).toEqual([KEY]);
+  });
+
+  it('expired on arrival, and the refresh refused: signed out', async () => {
+    storeSession(fakeSession({ left: -600 }));
+    const { seen } = watch();
+    await vi.waitFor(() => expect(seen.at(-1)).toBe('none'));
+    expect(seen).not.toContain('u1');
+    expect(authCookies()).toEqual([]);
   });
 
   it('expired since, and Supabase unreachable as the SDK arrives: still signed in', async () => {
@@ -315,6 +376,24 @@ describe('the SDK can’t be loaded', () => {
     expect(document.cookie).toContain('theme=dark');
   });
 
+  it.each([
+    ['one without the SDK', false],
+    ['one whose SDK is running', true],
+  ])('signOut tells the other tabs: %s', async (_, withSdk) => {
+    blocked = false;
+    storeSession(fakeSession());
+    const seen = await inAnotherTab(withSdk);
+    blocked = true;
+    const heard: unknown[] = [];
+    const wire = new BroadcastChannel(KEY);
+    wire.onmessage = (e) => heard.push(e.data);
+    stops.push(() => wire.close());
+    await page.signOut();
+    await vi.waitFor(() => expect(seen.at(-1)).toBe('none'));
+    // The SDK's own message, with nothing of the session in it.
+    expect(heard).toEqual([{ event: 'SIGNED_OUT', session: null }]);
+  });
+
   it('endSessionHere: false while a session is stored, and nothing is forced', async () => {
     storeSession(fakeSession());
     expect(await page.endSessionHere()).toBe(false);
@@ -335,10 +414,73 @@ describe('the SDK can’t be loaded', () => {
     expect(seen).not.toContain('none');
   });
 
-  it('one retry, then the next caller tries afresh', async () => {
+  it('after both tries fail, the next caller tries afresh', async () => {
+    storeSession(fakeSession({ left: -5 }));
+    await expect(page.getAccessToken()).rejects.toBeInstanceOf(TypeError);
+    blocked = false;
+    server.next = fakeSession({ n: 2 });
+    expect(await page.getAccessToken()).toBe(server.next.access_token);
+  });
+
+  it('a blip: one retry gets it', async () => {
     setTimeout(() => (blocked = false), 100);
     server.next = fakeSession();
     expect(await page.verifyEmailCode('a@b.co', '1')).toEqual({ ok: true });
+  });
+});
+
+describe('the SDK’s file itself', () => {
+  /** A page whose `import('./sdk')` does what `get` does. */
+  const openWith = async (get: () => Promise<void>) => {
+    vi.resetModules();
+    vi.doMock('./sdk', async (original) => {
+      await get();
+      return original();
+    });
+    page = await import('./browser');
+    sdk = await import('./loadSdk');
+  };
+  afterEach(() => {
+    vi.doUnmock('./sdk');
+  });
+
+  it('fails to import, twice: unreachable, not signed out', async () => {
+    const get = vi.fn(() => Promise.reject(new Error('ChunkLoadError')));
+    await openWith(get);
+    storeSession(fakeSession({ left: -5 }));
+    await expect(page.getAccessToken()).rejects.toBeInstanceOf(TypeError);
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(authCookies()).toEqual([KEY]);
+  });
+
+  it('still loading past Logout’s limit: ended here, and its late arrival changes nothing', async () => {
+    let arrive = () => {};
+    await openWith(() => new Promise((r) => (arrive = r)));
+    vi.useFakeTimers();
+    storeSession(fakeSession());
+    const { seen } = watch();
+    const heard: unknown[] = [];
+    const wire = new BroadcastChannel(KEY);
+    wire.onmessage = (e) => heard.push(e.data);
+    stops.push(() => wire.close());
+    const done = page.signOut();
+    await settle();
+    await vi.advanceTimersByTimeAsync(page.SIGN_OUT_TIMEOUT_MS - 1);
+    expect(authCookies()).toEqual([KEY]);
+    await vi.advanceTimersByTimeAsync(1);
+    await done;
+    expect(authCookies()).toEqual([]);
+    await settle();
+    expect(heard).toEqual([{ event: 'SIGNED_OUT', session: null }]);
+    expect(seen.at(-1)).toBe('none');
+
+    arrive();
+    await settle(100);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(sdk.loadedSdk()).not.toBeNull();
+    expect(authCookies()).toEqual([]);
+    expect(seen.at(-1)).toBe('none');
+    expect(server.refreshes).toBe(0);
   });
 });
 

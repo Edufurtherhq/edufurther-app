@@ -9,11 +9,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const RETRY_MS = 600;
 
 /**
- * The SDK's file couldn't be fetched. That says nothing about the session, so it
- * must never read as signed out. A TypeError, as fetch rejects when the network
+ * The SDK's file, or Supabase behind it, couldn't be reached. That says nothing
+ * about the session, so it must never read as signed out. A TypeError, as fetch rejects when the network
  * is unreachable: the data layer already calls that offline (normaliseError).
  */
-export class SdkUnavailable extends TypeError {}
+export class AuthUnreachable extends TypeError {}
 
 let loading: Promise<SupabaseClient> | null = null;
 let loaded: SupabaseClient | null = null;
@@ -34,7 +34,7 @@ export function loadSdk(): Promise<SupabaseClient> {
       () => {
         // The next caller tries afresh.
         loading = null;
-        throw new SdkUnavailable('The sign-in service could not be loaded');
+        throw new AuthUnreachable('The sign-in service could not be loaded');
       },
     );
   return loading;

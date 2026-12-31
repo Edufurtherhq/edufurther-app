@@ -132,15 +132,31 @@ function loadConfig() {
   ) {
     fail('config: "vendorSeams" must be an object of { module: [allowed dirs] }.');
   }
+  const onDemand = user.onDemand === undefined ? DEFAULTS.onDemand : checkOnDemand(user.onDemand);
   return {
     roots,
     clientModules: user.clientModules ?? DEFAULTS.clientModules,
     vendorSeams: user.vendorSeams ?? DEFAULTS.vendorSeams,
     allowRawHex: user.allowRawHex ?? DEFAULTS.allowRawHex,
-    onDemand: { ...DEFAULTS.onDemand, ...user.onDemand },
+    onDemand,
     ignore: user.ignore ?? DEFAULTS.ignore,
     explicitRoot: Boolean(user.root || user.roots),
   };
+}
+
+// A slip here would switch rule 4 off and still report green, so each is an error.
+function checkOnDemand(user) {
+  if (user === null || typeof user !== 'object' || Array.isArray(user)) {
+    fail('config: "onDemand" must be an object of { modules, allow, entries }.');
+  }
+  for (const [key, value] of Object.entries(user)) {
+    if (!Object.hasOwn(DEFAULTS.onDemand, key)) fail(`config: unknown key "onDemand.${key}".`);
+    if (!Array.isArray(value)) fail(`config: "onDemand.${key}" must be an array.`);
+  }
+  for (const key of ['modules', 'entries']) {
+    if (!user[key]?.length) fail(`config: "onDemand.${key}" must name at least one.`);
+  }
+  return { ...DEFAULTS.onDemand, ...user };
 }
 
 function fail(msg) {
@@ -310,6 +326,8 @@ if (files.length === 0) {
 }
 
 const violations = [];
+/** Every specifier the scanned files import, for rule 4's config check. */
+const imported = new Set();
 
 function report(rule, file, line, message) {
   violations.push({ rule, file, line, message });
@@ -332,6 +350,7 @@ for (const file of files) {
 
   // ---- rule 1 + 2 + vendor seams, per import
   for (const spec of importsOf(source)) {
+    imported.add(spec);
     const resolved = resolveSpec(spec, file, rootRel);
 
     // rule 1 — only the page fetches data. Everything below it receives props.
@@ -403,8 +422,16 @@ if (config.onDemand.modules.length) {
   // By file name, wherever it is: Next's own names mark what a page opens with.
   const names = new Set(config.onDemand.entries);
   const entries = files.filter((f) => names.has(posix.basename(f)));
-  if (entries.length === 0) {
-    fail('config: "onDemand.entries" matches no file, so the rule would enforce nothing.');
+  // A name that matches nothing enforces nothing.
+  for (const name of names) {
+    if (!entries.some((f) => posix.basename(f) === name)) {
+      fail(`config: "onDemand.entries" names ${name}, but no scanned file has that name.`);
+    }
+  }
+  for (const m of config.onDemand.modules) {
+    if (![...imported].some((spec) => isUnder(spec, [m]))) {
+      fail(`config: "onDemand.modules" names ${m}, but no scanned file imports it.`);
+    }
   }
   const known = new Set(files);
   const toFile = (path) =>

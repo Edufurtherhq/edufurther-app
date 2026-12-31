@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -11,12 +11,16 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-function check(files: Record<string, string>, cwd = dir) {
+function run(files: Record<string, string>, cwd = dir) {
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), text);
   }
-  const r = spawnSync(process.execPath, [script, '--json'], { cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script, '--json'], { cwd, encoding: 'utf8' });
+}
+
+function check(files: Record<string, string>, cwd = dir) {
+  const r = run(files, cwd);
   return (JSON.parse(r.stdout) as { violations: { rule: string; file: string; message: string }[] })
     .violations;
 }
@@ -52,7 +56,31 @@ describe('check-boundaries: on-demand modules stay out of the first load', () =>
     ).toEqual([]);
   });
 
+  const good = { modules: ['sdk'], entries: ['page.tsx'] };
+  it.each([
+    ['a mistyped key', { ...good, module: [] }, 'unknown key "onDemand.module"'],
+    ['a name that isn’t in a list', { ...good, entries: 'page.tsx' }, 'must be an array'],
+    ['not an object', ['sdk'], 'must be an object'],
+    ['no modules', { entries: ['page.tsx'] }, '"onDemand.modules" must name'],
+    ['an empty list of entries', { ...good, entries: [] }, '"onDemand.entries" must name'],
+    ['an entry no file has', { ...good, entries: ['page.tsx', 'pgae.tsx'] }, 'names pgae.tsx'],
+    ['a module nothing imports', { ...good, modules: ['sdk', 'skd'] }, 'names skd'],
+  ])('refuses a config that would check less than it says: %s', (_, onDemand, says) => {
+    const r = run({
+      'package.json': JSON.stringify({ checkBoundaries: { root: 'src', onDemand } }),
+      'src/app/page.tsx': `export const load = () => import('sdk');`,
+    });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain(says);
+  });
+
   it('this app: no page or layout reaches the Supabase SDK', () => {
+    const app = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as {
+      checkBoundaries: { onDemand: { modules: string[] } };
+    };
+    expect(app.checkBoundaries.onDemand.modules).toEqual(
+      expect.arrayContaining(['@supabase/ssr', '@supabase/supabase-js']),
+    );
     expect(check({}, process.cwd()).filter((v) => v.rule === 'on-demand')).toEqual([]);
   });
 });

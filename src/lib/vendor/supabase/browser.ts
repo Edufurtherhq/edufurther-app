@@ -2,7 +2,7 @@ import type { LoginProvider } from '@/types/settings';
 import { whenQuiet } from '@/lib/utils/whenQuiet';
 import { within } from '@/lib/utils/within';
 import { authConfigured } from './config';
-import { loadSdk, loadedSdk, whenSdkLoads } from './loadSdk';
+import { AuthUnreachable, loadSdk, loadedSdk, whenSdkLoads } from './loadSdk';
 import { readSessionCookie, sessionKeyName } from './sessionCookie';
 
 /**
@@ -46,8 +46,8 @@ const REFRESH_MARGIN_MS = 90_000;
 
 /**
  * The session to act with now, refreshed by the SDK when near expiry; null when
- * signed out. Rejects (SdkUnavailable) when only the SDK can say and it can't be
- * loaded: like a dropped connection, never like a sign-out.
+ * signed out. Rejects (AuthUnreachable) when it must be refreshed and neither the
+ * SDK nor Supabase can be reached: like a dropped connection, never a sign-out.
  */
 async function liveSession(): Promise<{ accessToken: string; userId: string } | null> {
   if (!available()) return null;
@@ -55,13 +55,20 @@ async function liveSession(): Promise<{ accessToken: string; userId: string } | 
   if (stored.status === 'none') return null;
   if (stored.status === 'present' && stored.msLeft > REFRESH_MARGIN_MS) return stored;
   try {
-    const { data } = await (await loadSdk()).auth.getSession();
-    return data.session
-      ? { accessToken: data.session.access_token, userId: data.session.user.id }
-      : null;
+    const { data, error } = await (await loadSdk()).auth.getSession();
+    if (data.session) {
+      return { accessToken: data.session.access_token, userId: data.session.user.id };
+    }
+    // Refused (the SDK has cleared the cookie), or signed out: no session. By
+    // name: the SDK's own check would bring it into the first load.
+    if (error?.name !== 'AuthRetryableFetchError') return null;
+    throw new AuthUnreachable('The sign-in service could not be reached');
   } catch (e) {
+    // Read again: trying takes the SDK up to 30 s, and the cookie may have moved on.
+    const now = await readSessionCookie();
+    if (now.status === 'none') return null;
     // Can't be refreshed now, but still good: the SDK, too, keeps such a token in use.
-    if (stored.status === 'present' && stored.msLeft > 0) return stored;
+    if (now.status === 'present' && now.msLeft > 0) return now;
     throw e;
   }
 }
@@ -244,12 +251,28 @@ export async function signOut(): Promise<void> {
   // here: drop the auth cookies; the token then expires on its own.
   if (error) {
     clearAuthCookies();
+    tellOtherTabs();
     // A refresh still in flight could write a new session cookie while /login
     // loads, leaving the user signed in after Logout. Stop the SDK's own
     // refreshing, and clear once more as this page goes: after `pagehide`
     // nothing on it can run.
     void loadedSdk()?.auth.stopAutoRefresh();
     window.addEventListener('pagehide', clearAuthCookies, { once: true });
+  }
+}
+
+/**
+ * What the SDK posts to the other tabs as it signs out (auth-js
+ * _notifyAllSubscribers), for when it couldn't: without it they would stay drawn
+ * as signed in. It carries no part of the session.
+ */
+function tellOtherTabs() {
+  try {
+    const channel = new BroadcastChannel(sessionKeyName());
+    channel.postMessage({ event: 'SIGNED_OUT', session: null });
+    channel.close();
+  } catch {
+    // Not in this browser: they find out on their next call.
   }
 }
 
@@ -318,20 +341,27 @@ export function onSessionChange(cb: (s: SessionState) => void): () => void {
   }
   let ended = false;
   let sdkOn = false;
-  let signedIn = false;
+  // A session with time left waits for the page to go quiet, once.
+  let quiet: 'no' | 'waiting' | 'yes' = 'no';
   const report = (userId: string | null) => {
     if (ended) return;
-    signedIn = userId !== null;
     cb(userId === null ? { status: 'none' } : { status: 'present', userId });
   };
 
-  const look = async (first = false) => {
+  const look = async () => {
     const stored = await readSessionCookie();
     if (ended || sdkOn) return;
     if (stored.status === 'none') return report(null);
     const msLeft = stored.status === 'present' ? stored.msLeft : 0;
     if (stored.status === 'present' && msLeft > 0) report(stored.userId);
-    if (first && msLeft > REFRESH_MARGIN_MS) return whenQuiet(() => void look());
+    if (quiet !== 'yes' && msLeft > REFRESH_MARGIN_MS) {
+      if (quiet === 'waiting') return;
+      quiet = 'waiting';
+      return whenQuiet(() => {
+        quiet = 'yes';
+        void look();
+      });
+    }
     // Can't load now: said nothing, and the next look tries again.
     loadSdk().catch(() => {});
   };
@@ -361,18 +391,18 @@ export function onSessionChange(cb: (s: SessionState) => void): () => void {
     stopLooking();
     const { data } = sb.auth.onAuthStateChange((event, session) => {
       if (session) return report(session.user.id);
-      if (event !== 'INITIAL_SESSION' || !signedIn) return report(null);
+      if (event !== 'INITIAL_SESSION') return report(null);
       // The SDK's opening word is also null when a refresh couldn't reach
-      // Supabase. Already shown signed in, that isn't a sign-out while the
-      // cookie stands; a real one clears it (and says SIGNED_OUT).
-      void readSessionCookie().then((stored) => {
-        if (stored.status !== 'present') report(null);
-      });
+      // Supabase. That isn't a sign-out while the cookie stands: the member's
+      // calls then fail as unreachable. A real one clears it.
+      void readSessionCookie().then((stored) =>
+        report(stored.status === 'present' ? stored.userId : null),
+      );
     });
     unsubscribe = () => data.subscription.unsubscribe();
   });
 
-  void look(true);
+  void look();
   return () => {
     ended = true;
     cancelWait();

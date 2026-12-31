@@ -47,9 +47,17 @@ than swapping it after load (failure log #37). The vendor SDK must stay replacea
     It is asked when the token has under 90 s left (the SDK's own margin), after a 401, to
     sign in or out, on the sign-in screens as they open, and for a member once the page is
     quiet, where it takes over `onSessionChange` and keeps the token fresh. A guest's page
-    never loads it. If it can't load, a call fails as if offline; nobody is signed out.
+    never loads it.
+  - Unreachable isn't signed out. If the SDK can't load, or Supabase can't be reached to
+    renew an expired token, the session stays while its cookie does: the person's calls fail
+    as if offline, `/me` among them, so the app shows its account error with a retry (or the
+    offline notice). A refusal clears the cookie and signs them out, as before. One
+    exception, also as before: a 401 whose forced refresh can't reach Supabase ends the session.
   - Until it takes over, another tab's sign-in or sign-out is noticed by the SDK's own
     message between tabs, and on coming back to the tab. Only the cookie is read, not the message.
+    Such news doesn't load the SDK early either: a token with time left still waits for quiet.
+  - Log-out clears the cookies itself when the SDK can't finish within 3 s, and posts the
+    SDK's own `SIGNED_OUT` message (no token in it), so the other tabs follow.
   - `@supabase/ssr` and `@supabase/supabase-js` are **pinned to exact versions**: the helpers
     are imported by file path (the index brings the whole SDK), and the cookie format is the
     package's to change. `sessionCookie.contract.test.ts` reads what the real client writes,

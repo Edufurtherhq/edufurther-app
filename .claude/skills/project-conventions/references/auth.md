@@ -10,7 +10,8 @@ Supabase, passwordless email code (+ magic link) — backend auth reply 2026-09-
 
 - **What reads the session.** `getAccessToken` and `sessionUserId` read the `sb-<project>-auth-token` cookie themselves (`lib/vendor/supabase/sessionCookie.ts`), through `@supabase/ssr`'s own helpers. Unverified: a Bearer for our API and a cache identity, never an authorization decision. Unreadable means "ask the SDK", never "signed out". No part of it is logged.
 - **When the SDK loads** (`loadSdk.ts`, one shared load with one retry): under 90 s left on the token, a 401, any sign-in or sign-out call, the sign-in screens and the guest booking step as they open (`useSignInReady`), and a member's page once it is quiet. A guest's page never loads it. Only the SDK refreshes or writes the session.
-- **When it can't load:** API calls reject like a dropped connection, sign-in says `offline` or `unavailable`, `signOut` still clears this device's cookies. Never signed out by it.
+- **When it can't load, or Supabase can't be reached to renew an expired token:** API calls reject like a dropped connection (the viewer is `error`, with its retry), sign-in says `offline` or `unavailable`. Never drawn as a guest by it while the cookie stands; a refused refresh clears the cookie and does sign out.
+- **`signOut` always ends it here:** when the SDK can't finish within 3 s it clears the cookies and posts the SDK's own `SIGNED_OUT` message, without a token, so other tabs follow.
 - **Versions are pinned** (`@supabase/ssr`, `@supabase/supabase-js`): the helpers come by file path and the cookie format is the package's own. Raise one only with `sessionCookie.contract.test.ts` green.
 - **Never import `sdk.ts` or `@supabase/*` statically** from anything a page reaches: `checkBoundaries.onDemand` fails.
 
