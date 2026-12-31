@@ -66,26 +66,6 @@ export async function verifiedMember(): Promise<VerifiedMember | null> {
 }
 
 /**
- * Request header the proxy sets for the page render: the signed-in user's id,
- * or "none". A hint for which chrome to draw first (no wordmark-then-sidebar
- * swap on refresh), never an authorization claim: data calls carry their own
- * token. On every path the proxy runs on, it replaces or removes whatever a
- * client sent under this name; paths its matcher skips (e.g. ones with a dot)
- * can carry a client's own value, which only changes that client's chrome.
- */
-export const SESSION_HINT_HEADER = 'x-ef-session';
-
-/**
- * Request header carrying the access token the proxy just verified (and, if
- * needed, refreshed and saved), for the two requests that call the API on the
- * server: `/` and `/sessions/{id}/enter` (ADR 0009). Neither builds a Supabase
- * client: one there could refresh the token without being able to save the new
- * cookies, leaving the browser a rotated-out refresh token. Set only for those
- * paths; any client value is removed on every path.
- */
-export const ACCESS_TOKEN_HEADER = 'x-ef-access-token';
-
-/**
  * Proxy (src/proxy.ts): refresh an expiring session, pass the new cookies to
  * both the request (for this render) and the response (for the browser), and
  * hand `respond` the verified user id: null when there's no session (or auth

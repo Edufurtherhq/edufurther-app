@@ -2,7 +2,7 @@
 /**
  * check-boundaries.mjs — the mechanical half of the frontend standards.
  *
- * Three rules, zero dependencies:
+ * Four rules, zero dependencies:
  *
  *   1. No component imports the generated API client.
  *      One contract change should touch one directory, not thirty components.
@@ -13,6 +13,10 @@
  *
  *   3. No raw hex in components.
  *      A literal is a copy no design update will ever reach.
+ *
+ *   4. A module marked on-demand is never in the first load.
+ *      No entry (a page, a layout) reaches it through static imports; import()
+ *      and type-only imports are fine. One stray import puts it back in every page.
  *
  * Exit codes:
  *   0  clean
@@ -29,6 +33,11 @@
  *       "clientModules": ["lib/api/generated"],
  *       "vendorSeams": { "@vendor/sdk": ["lib/vendor"] },
  *       "allowRawHex": ["components/brand", "components/icons"],
+ *       "onDemand": {
+ *         "modules": ["@vendor/heavy-sdk"],
+ *         "allow": ["@vendor/heavy-sdk/one-small-file"],
+ *         "entries": ["page.tsx", "layout.tsx"]
+ *       },
  *       "ignore": ["**\/*.stories.tsx"]
  *     }
  *   }
@@ -52,6 +61,7 @@ const DEFAULTS = {
   clientModules: ['lib/api/generated', 'lib/api/client', 'api/generated'],
   vendorSeams: {},
   allowRawHex: [],
+  onDemand: { modules: [], allow: [], entries: [] },
   ignore: [],
 };
 
@@ -122,14 +132,31 @@ function loadConfig() {
   ) {
     fail('config: "vendorSeams" must be an object of { module: [allowed dirs] }.');
   }
+  const onDemand = user.onDemand === undefined ? DEFAULTS.onDemand : checkOnDemand(user.onDemand);
   return {
     roots,
     clientModules: user.clientModules ?? DEFAULTS.clientModules,
     vendorSeams: user.vendorSeams ?? DEFAULTS.vendorSeams,
     allowRawHex: user.allowRawHex ?? DEFAULTS.allowRawHex,
+    onDemand,
     ignore: user.ignore ?? DEFAULTS.ignore,
     explicitRoot: Boolean(user.root || user.roots),
   };
+}
+
+// A slip here would switch rule 4 off and still report green, so each is an error.
+function checkOnDemand(user) {
+  if (user === null || typeof user !== 'object' || Array.isArray(user)) {
+    fail('config: "onDemand" must be an object of { modules, allow, entries }.');
+  }
+  for (const [key, value] of Object.entries(user)) {
+    if (!Object.hasOwn(DEFAULTS.onDemand, key)) fail(`config: unknown key "onDemand.${key}".`);
+    if (!Array.isArray(value)) fail(`config: "onDemand.${key}" must be an array.`);
+  }
+  for (const key of ['modules', 'entries']) {
+    if (!user[key]?.length) fail(`config: "onDemand.${key}" must name at least one.`);
+  }
+  return { ...DEFAULTS.onDemand, ...user };
 }
 
 function fail(msg) {
@@ -193,6 +220,25 @@ function importsOf(source) {
   return found;
 }
 
+// What the bundler puts beside the importer: static imports and re-exports,
+// type-only ones left out. The clause can't cross a quote or a semicolon, so a
+// bare `import './x'` is never swallowed by the next statement.
+const STATIC_IMPORT_RE =
+  /(?:^|[\n;])\s*(?:import|export)\s+(type\s+)?(?:([\w$*{},\s]+?)\s*from\s*)?['"]([^'"]+)['"]/g;
+
+function staticImportsOf(source) {
+  const found = [];
+  for (const [, typeOnly, clause, spec] of stripComments(source).matchAll(STATIC_IMPORT_RE)) {
+    const names = clause
+      ?.match(/^\{([\s\S]*)\}$/)?.[1]
+      .split(',')
+      .filter((n) => n.trim());
+    if (typeOnly || (names?.length && names.every((n) => /^\s*type\s/.test(n)))) continue;
+    found.push(spec);
+  }
+  return found;
+}
+
 /**
  * Resolve an import specifier to a repo-relative posix path, or null when it is
  * a bare package we do not track.
@@ -235,11 +281,12 @@ const HEX_RE = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
 // ignore the checker.
 const HEX_ALLOWLIST = new Set(['#000', '#fff', '#000000', '#ffffff', '#0000', '#00000000']);
 
+function stripComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+}
+
 function stripCommentsAndImports(source) {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
-    .replace(/^\s*(?:import|export)[^\n]*from[^\n]*$/gm, '');
+  return stripComments(source).replace(/^\s*(?:import|export)[^\n]*from[^\n]*$/gm, '');
 }
 
 // ------------------------------------------------------------------ main ----
@@ -279,6 +326,8 @@ if (files.length === 0) {
 }
 
 const violations = [];
+/** Every specifier the scanned files import, for rule 4's config check. */
+const imported = new Set();
 
 function report(rule, file, line, message) {
   violations.push({ rule, file, line, message });
@@ -301,6 +350,7 @@ for (const file of files) {
 
   // ---- rule 1 + 2 + vendor seams, per import
   for (const spec of importsOf(source)) {
+    imported.add(spec);
     const resolved = resolveSpec(spec, file, rootRel);
 
     // rule 1 — only the page fetches data. Everything below it receives props.
@@ -366,6 +416,51 @@ for (const file of files) {
   }
 }
 
+// ---- rule 4 — on-demand modules stay out of the first load
+if (config.onDemand.modules.length) {
+  const isUnder = (spec, mods) => mods.some((m) => spec === m || spec.startsWith(`${m}/`));
+  // By file name, wherever it is: Next's own names mark what a page opens with.
+  const names = new Set(config.onDemand.entries);
+  const entries = files.filter((f) => names.has(posix.basename(f)));
+  // A name that matches nothing enforces nothing.
+  for (const name of names) {
+    if (!entries.some((f) => posix.basename(f) === name)) {
+      fail(`config: "onDemand.entries" names ${name}, but no scanned file has that name.`);
+    }
+  }
+  for (const m of config.onDemand.modules) {
+    if (![...imported].some((spec) => isUnder(spec, [m]))) {
+      fail(`config: "onDemand.modules" names ${m}, but no scanned file imports it.`);
+    }
+  }
+  const known = new Set(files);
+  const toFile = (path) =>
+    [path, ...EXTENSIONS.map((e) => path + e), ...EXTENSIONS.map((e) => `${path}/index${e}`)].find(
+      (p) => known.has(p),
+    );
+  // Breadth first from every entry at once; `from` keeps the way back, to show it.
+  const from = new Map(entries.map((e) => [e, null]));
+  for (const file of from.keys()) {
+    const source = readFileSync(join(CWD, file), 'utf8');
+    for (const spec of staticImportsOf(source)) {
+      if (isUnder(spec, config.onDemand.modules) && !isUnder(spec, config.onDemand.allow)) {
+        const chain = [];
+        for (let f = file; f; f = from.get(f)) chain.unshift(f);
+        report(
+          'on-demand',
+          file,
+          lineOf(source, source.indexOf(spec)),
+          `puts ${spec} in the first load. Reach it with import(). Way in: ${chain.join(' > ')}`,
+        );
+        continue;
+      }
+      const resolved = resolveSpec(spec, file, rootRel);
+      const next = resolved && toFile(resolved);
+      if (next && !from.has(next)) from.set(next, file);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- output ----
 
 if (JSON_OUT) {
@@ -385,6 +480,7 @@ const RULE_TITLES = {
   'upward-import': 'Imports never point upward',
   'raw-hex': 'No raw hex in components',
   'vendor-seam': 'A vendor SDK enters through one seam',
+  'on-demand': 'An on-demand module is never in the first load',
 };
 
 if (!QUIET || violations.length) {

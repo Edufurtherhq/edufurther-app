@@ -13,6 +13,7 @@ import {
   type SignInRole,
 } from '@/lib/api/data/auth';
 import { useInviteLookup } from '@/lib/api/data/invite';
+import { useSignInReady } from '@/lib/api/data/signInReady';
 import { INVITE_COPY } from '@/lib/copy/auth';
 import { SECURITY_COPY } from '@/lib/copy/settings';
 import { storedInviteCode } from '@/lib/utils/inviteCode';
@@ -50,6 +51,7 @@ function withNext(path: string, next: string | null) {
  * redirect (`afterAuth=toast`).
  */
 export function AuthScreen({ mode, role, next, google, deleted = false }: AuthScreenProps) {
+  useSignInReady();
   // The one-shot flag lives in sessionStorage: false on the server, read once
   // on the client after hydration, and kept, since reading it clears it.
   const taken = useRef<boolean | null>(null);

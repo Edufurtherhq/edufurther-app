@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { RESOLVE_IN_BROWSER, fetchHome } from '@/lib/api/data/home';
 import { HomeResolver } from './_shell/HomeResolver';
-import { ACCESS_TOKEN_HEADER } from '@/lib/vendor/supabase/server';
+import { ACCESS_TOKEN_HEADER } from '@/lib/vendor/supabase/headers';
 
 /**
  * `/` has no page of its own: each viewer goes to their home (lib/api/data/home).

@@ -37,6 +37,31 @@ than swapping it after load (failure log #37). The vendor SDK must stay replacea
   route that records an arrival. A client's own copy is removed on every path first.
 - **API calls:** `authMiddleware.ts` adds `Bearer <token>`, refreshes once on 401 and
   retries a pre-sent clone (so `POST /sessions` keeps its Idempotency-Key), else signs out.
+- *Amended 2026-12-31:* **the browser reads the session from its cookie; the SDK loads only
+  when needed.** It was about 60 kB gzipped in the first load of every page, to read a token
+  the proxy had just refreshed.
+  - `sessionCookie.ts` reads the token, user id and expiry with `@supabase/ssr`'s own helpers.
+    It verifies nothing and decides nothing: the token is only sent to our API, as before.
+    Anything it can't read goes to the SDK, never to "signed out".
+  - `loadSdk.ts` is the one way to the SDK: one load, one client, one place that refreshes.
+    It is asked when the token has under 90 s left (the SDK's own margin), after a 401, to
+    sign in or out, on the sign-in screens as they open, and for a member once the page is
+    quiet, where it takes over `onSessionChange` and keeps the token fresh. A guest's page
+    never loads it.
+  - Unreachable isn't signed out. If the SDK can't load, or Supabase can't be reached to
+    renew a token (near expiry, or after a 401), the session stays while its cookie does: the person's calls fail
+    as if offline, `/me` among them, so the app shows its account error with a retry (or the
+    offline notice). A refusal clears the cookie and signs them out, as before.
+  - Until it takes over, another tab's sign-in or sign-out is noticed by the SDK's own
+    message between tabs, and on coming back to the tab. Only the cookie is read, not the message.
+    Such news doesn't load the SDK early either: a token with time left still waits for quiet.
+  - Log-out clears the cookies itself when the SDK can't finish within 3 s, and posts the
+    SDK's own `SIGNED_OUT` message (no token in it), so the other tabs follow.
+  - `@supabase/ssr` and `@supabase/supabase-js` are **pinned to exact versions**: the helpers
+    are imported by file path (the index brings the whole SDK), and the cookie format is the
+    package's to change. `sessionCookie.contract.test.ts` reads what the real client writes,
+    and checks the 90 s; run it before raising either version.
+  - `checkBoundaries.onDemand` fails CI if a page or layout reaches the SDK by a static import.
 - **No config, no auth:** with `NEXT_PUBLIC_SUPABASE_URL` / `_ANON_KEY` unset, auth is off
   and the app runs as a guest, or as the mock viewer in dev (ADR 0006).
 
@@ -63,13 +88,14 @@ Bad:
 ## Evidence
 
 - `src/proxy.ts`
-- `src/lib/vendor/supabase/server.ts` (`refreshSessionCookies`, `exchangeCodeForSession`,
-  `SESSION_HINT_HEADER`, `ACCESS_TOKEN_HEADER`)
+- `src/lib/vendor/supabase/server.ts` (`refreshSessionCookies`, `exchangeCodeForSession`)
+- `src/lib/vendor/supabase/headers.ts` (`SESSION_HINT_HEADER`, `ACCESS_TOKEN_HEADER`)
 - `src/lib/vendor/supabase/config.ts` (`authConfigured`, `COOKIE_OPTIONS`)
-- `src/lib/vendor/supabase/browser.ts` (`signInWithGoogle`, `verifyEmailCode`, `signOut`)
+- `src/lib/vendor/supabase/browser.ts` (`getAccessToken`, `onSessionChange`, `signInWithGoogle`,
+  `verifyEmailCode`, `signOut`), `sessionCookie.ts`, `loadSdk.ts`, `sdk.ts`
 - `src/lib/api/data/authMiddleware.ts`, `src/lib/api/data/http.ts`
 - `src/app/layout.tsx` (reads `SESSION_HINT_HEADER`)
-- `package.json` → `checkBoundaries.vendorSeams`
+- `package.json` → `checkBoundaries.vendorSeams`, `checkBoundaries.onDemand`
 - `.claude/skills/project-conventions/references/auth.md`
 - git: `feat(auth): passwordless sign-in, the real viewer and the account menu (B1)`
   (2026-09-27); `fix(shell): the first paint has the right chrome…` (2026-09-30)
