@@ -9,6 +9,7 @@ import { isEnterPath } from '@/lib/utils/sessionEnter';
 import { loginPathFor, loginRequired } from '@/lib/utils/loginRequired';
 import { PROXY_SECRET_HEADER, backendOrigin, proxySecret } from '@/lib/backend';
 import { posthogHosts } from '@/lib/posthogHost';
+import { contentPolicyHeaders } from '@/lib/securityHeaders';
 import {
   CHOSE_EXPLORE_COOKIE,
   choseExplore,
@@ -136,7 +137,14 @@ export function proxy(request: NextRequest) {
     if (accessToken && (path === '/' || isEnterPath(path))) {
       headers.set(ACCESS_TOKEN_HEADER, accessToken);
     }
-    return NextResponse.next({ request: { headers } });
+    // The content policy, with a nonce for this page load only (ADR 0017). Next
+    // would take a nonce from an enforced policy first, so a client's own goes.
+    const policy = contentPolicyHeaders();
+    headers.delete('content-security-policy');
+    for (const [k, v] of Object.entries(policy.request)) headers.set(k, v);
+    const res = NextResponse.next({ request: { headers } });
+    for (const [k, v] of Object.entries(policy.response)) res.headers.set(k, v);
+    return res;
   });
 }
 
