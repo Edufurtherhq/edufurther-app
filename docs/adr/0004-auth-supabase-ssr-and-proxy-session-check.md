@@ -49,10 +49,9 @@ than swapping it after load (failure log #37). The vendor SDK must stay replacea
     quiet, where it takes over `onSessionChange` and keeps the token fresh. A guest's page
     never loads it.
   - Unreachable isn't signed out. If the SDK can't load, or Supabase can't be reached to
-    renew an expired token, the session stays while its cookie does: the person's calls fail
+    renew a token (near expiry, or after a 401), the session stays while its cookie does: the person's calls fail
     as if offline, `/me` among them, so the app shows its account error with a retry (or the
-    offline notice). A refusal clears the cookie and signs them out, as before. One
-    exception, also as before: a 401 whose forced refresh can't reach Supabase ends the session.
+    offline notice). A refusal clears the cookie and signs them out, as before.
   - Until it takes over, another tab's sign-in or sign-out is noticed by the SDK's own
     message between tabs, and on coming back to the tab. Only the cookie is read, not the message.
     Such news doesn't load the SDK early either: a token with time left still waits for quiet.

@@ -44,6 +44,9 @@ export type SessionState = { status: 'none' } | { status: 'present'; userId: str
  */
 const REFRESH_MARGIN_MS = 90_000;
 
+/** By name: the SDK's own check would bring it into the first load. */
+const unreachable = (error: { name?: string } | null) => error?.name === 'AuthRetryableFetchError';
+
 /**
  * The session to act with now, refreshed by the SDK when near expiry; null when
  * signed out. Rejects (AuthUnreachable) when it must be refreshed and neither the
@@ -59,9 +62,8 @@ async function liveSession(): Promise<{ accessToken: string; userId: string } | 
     if (data.session) {
       return { accessToken: data.session.access_token, userId: data.session.user.id };
     }
-    // Refused (the SDK has cleared the cookie), or signed out: no session. By
-    // name: the SDK's own check would bring it into the first load.
-    if (error?.name !== 'AuthRetryableFetchError') return null;
+    // Refused (the SDK has cleared the cookie), or signed out: no session.
+    if (!unreachable(error)) return null;
     throw new AuthUnreachable('The sign-in service could not be reached');
   } catch (e) {
     // Read again: trying takes the SDK up to 30 s, and the cookie may have moved on.
@@ -94,12 +96,13 @@ export async function sessionUserId(): Promise<string | null> {
 }
 
 /**
- * Force a refresh (after a 401). Null when the session can't be renewed, which
- * ends it; so it rejects when the SDK can't be loaded, as nothing was refused.
+ * Force a refresh (after a 401). Null when it is refused, which ends the session.
+ * Rejects (AuthUnreachable) when the SDK or Supabase can't be reached: nothing was refused.
  */
 export async function refreshAccessToken(): Promise<string | null> {
   if (!available()) return null;
   const { data, error } = await (await loadSdk()).auth.refreshSession();
+  if (unreachable(error)) throw new AuthUnreachable('The sign-in service could not be reached');
   return error ? null : (data.session?.access_token ?? null);
 }
 

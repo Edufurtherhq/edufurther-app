@@ -69,3 +69,28 @@ it('a guest’s call carries no token', async () => {
   expect(asked).toEqual([null]);
   expect(server.refreshes).toBe(0);
 });
+
+it('a 401 when Supabase can’t be reached is a failed call, not a sign-out', async () => {
+  vi.useFakeTimers();
+  storeSession(fakeSession());
+  good = 'none';
+  server.down = true;
+  const call = api.GET('/api/v1/me').catch((e: unknown) => e);
+  // The SDK tries for up to 30 s.
+  await vi.advanceTimersByTimeAsync(40_000);
+  expect(await call).toBeInstanceOf(TypeError);
+  expect(h.resetIdentity).not.toHaveBeenCalled();
+  expect(authCookies()).toHaveLength(1);
+  server.down = false;
+  vi.useRealTimers();
+});
+
+it('a 401 whose refresh is refused ends the session', async () => {
+  storeSession(fakeSession({ user: 'u2' }));
+  good = 'none';
+  server.next = null;
+  const { response } = await api.GET('/api/v1/me');
+  expect(response.status).toBe(401);
+  expect(h.resetIdentity).toHaveBeenCalledTimes(1);
+  expect(authCookies()).toEqual([]);
+});
