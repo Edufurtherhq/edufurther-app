@@ -22,13 +22,13 @@ import { api } from './http';
 import { keys } from './keys';
 import {
   createError,
-  refreshBookability,
   refreshLimitsOnRefusal,
   stagesOf,
   type CreateError,
   type SessionTypePatchBody,
   type SessionTypeWriteBody,
 } from './sessionTypes';
+import { refreshBookability } from './sessionTypesCache';
 import { planHoursSave, toWeeklyHours } from './weeklyHours';
 
 type OwnSessionTypeRead = components['schemas']['OwnSessionTypeRead'];

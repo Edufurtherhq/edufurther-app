@@ -11,8 +11,8 @@ import {
   useSetLive,
   useMentorDefaults,
   useRetryWindows,
-  rowWrite,
 } from './sessionTypes';
+import { rowWrite } from './sessionTypesCache';
 import { keys } from './keys';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
 import { ok, fail } from '@/test-utils/client';

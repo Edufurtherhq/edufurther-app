@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { keys } from './keys';
-import { refreshBookability } from './sessionTypes';
+import { refreshBookability } from './sessionTypesCache';
 
 describe('refreshBookability', () => {
   it('invalidates exactly the own lists, the mentor reads and the booking modal', async () => {
