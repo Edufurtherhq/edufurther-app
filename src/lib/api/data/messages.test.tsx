@@ -13,8 +13,8 @@ import {
   useMarkRead,
   useThread,
   useUnreadChats,
-  reloadMessages,
 } from './messages';
+import { reloadMessages } from './messagesCache';
 import type { WireChatPerson, WireMessage, WireThread } from './messages';
 import { previewStore, resetPreviewStoreForTests } from './previewStore';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
