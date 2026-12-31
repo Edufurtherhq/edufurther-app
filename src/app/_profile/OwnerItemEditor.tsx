@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { ProfileItemModal } from '@/components/organisms/ProfileItemModal/ProfileItemModal';
-import { DeleteEntryConfirm } from '@/components/templates/DeleteEntryConfirm/DeleteEntryConfirm';
 import { useCountries, useLanguageSearch } from '@/lib/api/data/catalog';
 import { useTopics } from '@/lib/api/data/mentors';
-import { useAwardEdit, useEducationEdit } from '@/lib/api/data/profileEntries';
+import { useAwardEdit } from '@/lib/api/data/profileEntries';
 import { useProfileItems } from '@/lib/api/data/profileItems';
 import { groupTopics } from '@/lib/utils/topicGroups';
 import { EducationEditor, itemFrame } from '@/app/_profile/EducationEditor';
@@ -171,34 +170,6 @@ function OwnEducationEditor({
       audience="mentor"
       onClose={onClose}
       onSaved={(outcome) => onSaved('education', outcome)}
-    />
-  );
-}
-
-type DeleteProps = {
-  target: { kind: 'award' | 'education'; id: string };
-  userId: string;
-  onClose: () => void;
-  /** After the delete landed and the profile refetched. */
-  onDeleted: () => void;
-};
-
-/** The owner's delete confirm for a degree or an award, with its request. */
-export function OwnerEntryDelete({ target, userId, onClose, onDeleted }: DeleteProps) {
-  const awards = useAwardEdit(userId);
-  const education = useEducationEdit(userId);
-  const edit = target.kind === 'award' ? awards : education;
-  return (
-    <DeleteEntryConfirm
-      kind={target.kind}
-      pending={edit.removing}
-      error={edit.error}
-      onKeep={onClose}
-      onConfirm={() =>
-        target.kind === 'award'
-          ? awards.removeAward(target.id, onDeleted)
-          : education.removeEducation(target.id, onDeleted)
-      }
     />
   );
 }

@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useRef, useState } from 'react';
+import { createRef, forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { LOAD_FAILED_COPY } from '@/lib/copy/loadFailed';
 import { useFocusTrap } from '@/lib/utils/useFocusTrap';
 import {
@@ -260,6 +260,28 @@ describe('lazyPart', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('a ref reaches the part, whether its code was still loading or already in', async () => {
+    type Handle = { save: () => string };
+    const Panel = forwardRef<Handle, { name: string }>(function Panel({ name }, ref) {
+      useImperativeHandle(ref, () => ({ save: () => `saved ${name}` }));
+      return <p>{name}</p>;
+    });
+    const Part = lazyPart(async () => Panel);
+    const loading = createRef<Handle>();
+    render(<Part ref={loading} name="first" />);
+    expect(loading.current).toBeNull();
+    expect(await screen.findByText('first')).toBeInTheDocument();
+    expect(loading.current?.save()).toBe('saved first');
+    const loaded = createRef<Handle>();
+    render(<Part ref={loaded} name="second" />);
+    // In the same pass: the loaded path, not next/dynamic's.
+    expect(loaded.current?.save()).toBe('saved second');
+    // The types say what the part takes: this one has no ref.
+    const Plain = lazyPart(async () => Tool);
+    // @ts-expect-error Tool takes no ref
+    void (<Plain ref={loaded} />);
   });
 
   it('knows a missing file from other failures', () => {

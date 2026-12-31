@@ -18,7 +18,7 @@ import { BOOKING_COPY } from '@/lib/copy/mentorSettings';
 import { SAVE_COPY } from '@/lib/copy/settings';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { resolveDefaults } from '@/lib/utils/sessionTypeDraft';
-import type { PanelHandle } from './ProfilePanel';
+import type { PanelHandle } from './panelHandle';
 
 /** How long "Changes saved" stays (the design's flash, as Profile's). */
 

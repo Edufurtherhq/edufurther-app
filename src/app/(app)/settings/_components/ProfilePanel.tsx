@@ -21,6 +21,7 @@ import type { CoverKey } from '@/lib/utils/cover';
 import { personCover, type PhotoFocus } from '@/lib/utils/person';
 import type { MenteeProfileValues } from '@/types/settings';
 import { useAssistOutcome } from '@/app/_shell/useAssistOutcome';
+import type { PanelHandle } from './panelHandle';
 import styles from './ProfilePanel.module.css';
 
 /** The design's eight languages, in its order (Mentee Settings.dc.html `mLangs`). */
@@ -44,14 +45,6 @@ const gapsOf = (v: MenteeProfileValues): ProfileGap[] => [
   ...(checkFullName(v.name) ? ['name' as const] : []),
   ...(v.originId ? [] : ['origin' as const]),
 ];
-
-/** What the screen needs to guard a tab switch. */
-export type PanelHandle = {
-  dirty: () => boolean;
-  /** Saves; false when it couldn't (gaps shown, or the write failed). */
-  save: () => Promise<boolean>;
-  discard: () => void;
-};
 
 /**
  * Settings › Profile (Mentee Settings.dc.html `isMProfile`, saveMode
