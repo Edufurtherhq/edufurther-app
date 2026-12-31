@@ -173,14 +173,6 @@ export function educationBody(
   };
 }
 
-export function educationPatch(before: EducationBody, after: EducationBody) {
-  return Object.fromEntries(
-    (Object.keys(after) as (keyof EducationBody)[])
-      .filter((k) => after[k] !== before[k])
-      .map((k) => [k, after[k]]),
-  ) as Partial<EducationBody>;
-}
-
 /**
  * The owner's degrees (ProfileItemModal.dc.html `education`): POST
  * /users/{id}/education, PATCH and DELETE /users/{id}/education/{entry_id}.

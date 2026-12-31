@@ -1,5 +1,6 @@
 import type { DayHours } from '@/lib/utils/sessionTypeDraft';
 import type { MentorAnswers, MentorGap, MentorStep, SchoolDraft } from '@/types/mentorOnboarding';
+import type { DegreeLevelCode } from './degrees';
 import { linkedInHandle, linkedInUrl } from './socialLinks';
 
 /**
@@ -7,7 +8,12 @@ import { linkedInHandle, linkedInUrl } from './socialLinks';
  * (backend degree_levels slugs); `raw` the abbreviation saved with it, as in
  * mentee onboarding H8 (MBA = masters + "MBA", HND = diploma + "HND").
  */
-export const MENTOR_DEGREES: { value: string; label: string; code: string; raw: string }[] = [
+export const MENTOR_DEGREES: {
+  value: string;
+  label: string;
+  code: DegreeLevelCode;
+  raw: string;
+}[] = [
   { value: 'hnd', label: 'HND', code: 'diploma', raw: 'HND' },
   { value: 'bachelors', label: 'Bachelor’s', code: 'bachelors', raw: 'Bachelor’s' },
   { value: 'masters', label: 'Master’s', code: 'masters', raw: 'Master’s' },
@@ -25,9 +31,6 @@ const SAVED_ALIASES: Record<string, string> = {
   meng: 'masters',
 };
 
-/** The profile editor's level codes, where they differ from the catalogue's. */
-const LEVEL_ALIASES: Record<string, string> = { undergraduate: 'bachelors', phd: 'doctorate' };
-
 /** A saved entry's degree back to a chip: by abbreviation, then by level alone. */
 export function mentorDegreeFromSaved(
   abbreviation: string | null | undefined,
@@ -39,9 +42,8 @@ export function mentorDegreeFromSaved(
     : undefined;
   if (byRaw) return byRaw.value;
   if (raw && SAVED_ALIASES[raw]) return SAVED_ALIASES[raw];
-  const code = (levelCode && LEVEL_ALIASES[levelCode]) ?? levelCode;
   // MBA and Master's share a level: the plain one when only the level is known.
-  return MENTOR_DEGREES.find((d) => d.code === code && d.value !== 'mba')?.value ?? '';
+  return MENTOR_DEGREES.find((d) => d.code === levelCode && d.value !== 'mba')?.value ?? '';
 }
 
 export const degreeLabel = (value: string) =>

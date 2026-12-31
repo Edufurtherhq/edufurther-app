@@ -208,10 +208,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ handle: string 
         degree_level_id:
           MOCK_DEGREE_LEVELS.find((l) =>
             (e.degree ?? '').toLowerCase().startsWith('phd')
-              ? l.code === 'phd'
+              ? l.code === 'doctorate'
               : /^m/i.test(e.degree ?? '')
                 ? l.code === 'masters'
-                : l.code === 'undergraduate',
+                : l.code === 'bachelors',
           )?.id ?? null,
         study_course: e.study_course ?? null,
         date_start: e.date_start ?? null,

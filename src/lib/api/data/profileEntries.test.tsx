@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { educationBody, educationPatch, useAwardEdit, useEducationEdit } from './profileEntries';
+import { educationPatch } from '@/lib/utils/degrees';
+import { educationBody, useAwardEdit, useEducationEdit } from './profileEntries';
 import { keys } from './keys';
 import { testQueryClient, queryWrapper } from '@/test-utils/query';
 import { fail } from '@/test-utils/client';
@@ -195,7 +196,7 @@ describe('useEducationEdit', () => {
         end: 2022,
         current: false,
       },
-      'dl-undergraduate',
+      'dl-bachelors',
     );
     act(() => result.current.addEducation(body, done));
     await waitFor(() => expect(done).toHaveBeenCalledTimes(1));

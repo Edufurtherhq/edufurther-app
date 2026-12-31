@@ -1,3 +1,5 @@
+import type { DegreeLevelCode } from '@/lib/utils/degrees';
+
 /**
  * MOCK store for the owner's scholarships and awards (POST, PATCH, DELETE
  * /users/{id}/awards). Seeded from the profile the first time the owner's
@@ -40,18 +42,18 @@ export function awardProblem(body: Record<string, unknown>, partial: boolean): s
 
 // ---- education -------------------------------------------------------------
 
-/** The catalog's degree levels (backend lookups migration), with mock ids. */
-export const MOCK_DEGREE_LEVELS = [
-  ['undergraduate', 'Undergraduate'],
-  // The live catalog's codes (PRD H8, ISCED 2011), which onboarding stores.
-  ['bachelors', 'Bachelor’s'],
-  ['doctorate', 'Doctorate'],
-  ['diploma', 'Diploma'],
-  ['masters', 'Masters'],
-  ['mba', 'MBA'],
-  ['phd', 'PhD'],
-  ['postdoc', 'Postdoctoral'],
-].map(([code, display_name]) => ({ id: `dl-${code}`, code: code!, display_name: display_name! }));
+/** The live catalog's degree levels and nothing else (PRD H8, ISCED 2011), with mock ids. */
+const LEVEL_NAMES: Record<DegreeLevelCode, string> = {
+  diploma: 'Certificate / Diploma',
+  bachelors: 'Bachelor’s Degree',
+  masters: 'Master’s Degree',
+  doctorate: 'Doctorate (PhD)',
+};
+export const MOCK_DEGREE_LEVELS = Object.entries(LEVEL_NAMES).map(([code, display_name]) => ({
+  id: `dl-${code}`,
+  code,
+  display_name,
+}));
 
 export type MockEducation = {
   id: string;

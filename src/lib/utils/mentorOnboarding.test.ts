@@ -55,11 +55,11 @@ describe('degrees', () => {
     expect(mentorDegreeFromSaved(null, null)).toBe('');
   });
 
-  it('places the profile editor’s abbreviations and its undergraduate level on a chip', () => {
-    expect(mentorDegreeFromSaved('BSc', 'undergraduate')).toBe('bachelors');
+  it('places the profile editor’s abbreviations on a chip, and a level alone', () => {
+    expect(mentorDegreeFromSaved('BSc', 'bachelors')).toBe('bachelors');
     expect(mentorDegreeFromSaved('BA', null)).toBe('bachelors');
-    expect(mentorDegreeFromSaved(null, 'undergraduate')).toBe('bachelors');
-    expect(mentorDegreeFromSaved(null, 'phd')).toBe('phd');
+    expect(mentorDegreeFromSaved(null, 'bachelors')).toBe('bachelors');
+    expect(mentorDegreeFromSaved(null, 'doctorate')).toBe('phd');
     expect(mentorDegreeFromSaved('MSc', 'masters')).toBe('masters');
     expect(mentorDegreeFromSaved('MPH', null)).toBe('masters');
     expect(mentorDegreeFromSaved('MEng', null)).toBe('masters');
