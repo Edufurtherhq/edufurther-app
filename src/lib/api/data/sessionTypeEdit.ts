@@ -15,6 +15,7 @@ import {
   type DraftQuestion,
 } from '@/lib/utils/sessionTypeDraft';
 import { deviceTimeZone } from '@/lib/utils/format';
+import { stagesOf } from '@/lib/utils/stageText';
 import { planQuestions, toPatchBody, type SavedQuestion } from '@/lib/utils/sessionTypeEdit';
 import { ApiError, apiError } from './errors';
 import { toRemote } from './queryStatus';
@@ -23,7 +24,6 @@ import { keys } from './keys';
 import {
   createError,
   refreshLimitsOnRefusal,
-  stagesOf,
   type CreateError,
   type SessionTypePatchBody,
   type SessionTypeWriteBody,

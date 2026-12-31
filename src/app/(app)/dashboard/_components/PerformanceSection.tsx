@@ -29,7 +29,7 @@ function ChartLoading() {
       <span className="sr-only">Loading your session performance</span>
       <div className={styles.loadingHeader}>
         <div className={styles.loadingHeading}>
-          <Skeleton width="180px" height="20px" />
+          <Skeleton width="var(--loading-title-w)" height="20px" />
         </div>
         <Skeleton
           width="var(--loading-controls-w)"

@@ -9,7 +9,7 @@ import type { components } from '@/lib/api/generated/schema';
 import { OFFERINGS } from './fixtures';
 import { conferencing } from './mentorStatusStore';
 import type { MockResult } from './respond';
-import { STAGE_CHIPS } from '@/lib/utils/sessionTypeDraft';
+import { STAGE_CHIPS } from '@/lib/utils/stageText';
 
 /** What a write may send since backend PR 1 step 2: the six, nothing else. */
 const SIX_STAGES = new Set<string>(STAGE_CHIPS);

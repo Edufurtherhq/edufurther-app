@@ -1,5 +1,4 @@
-import { STAGE_CHIPS } from './sessionTypeDraft';
-import { stageText } from './stageText';
+import { STAGE_CHIPS, stageText } from './stageText';
 
 describe('stageText', () => {
   it('says each stage in the wizard’s words, in order, once; none is null', () => {

@@ -11,24 +11,17 @@ import {
 import type { components } from '@/lib/api/generated/schema';
 import { SESSIONS_COPY } from '@/lib/copy/sessionTypes';
 import type { AppError, Remote } from '@/types/mentor';
-import type {
-  ApplicationStage,
-  DeleteError,
-  DeleteResult,
-  OwnSessionType,
-  SessionIcon,
-} from '@/types/sessionType';
+import type { DeleteError, DeleteResult, OwnSessionType, SessionIcon } from '@/types/sessionType';
 import {
-  STAGE_CHIPS,
   copyForField,
   fieldForPointer,
   resolveDefaults,
-  type Stage,
   type BookingDefaults,
   type FieldErrors,
   type toCreateBody,
   type toWindows,
 } from '@/lib/utils/sessionTypeDraft';
+import { stagesOf } from '@/lib/utils/stageText';
 import { useLatest } from '@/lib/utils/useLatest';
 import { keyForAttempt } from './attempt';
 import { ApiError, apiError, isProblem, normaliseError } from './errors';
@@ -75,30 +68,6 @@ export function autoIcon(topicCodes: readonly (string | null | undefined)[]): Se
   const first = topicCodes[0];
   if (!first) return 'video_call';
   return TOPIC_ICON[first] ?? 'video_call';
-}
-
-/** A stored old stage onto the six, exactly as the backend reads it (backend PR 1). `other` goes. */
-const OLD_STAGE: Record<string, Stage> = {
-  early_exploration: 'exploring',
-  drafting_stage: 'preparing_documents',
-  revisions: 'preparing_documents',
-  post_submission: 'awaiting_decision',
-  interviewing: 'interview_prep',
-};
-const SIX = new Set<string>(STAGE_CHIPS);
-
-/**
- * The stages a session type is aimed at, in the mentor's order; `[]` = any
- * stage. An old slug reads as the one it became; two that became one stay once, at
- * the first one's place; `other` is dropped, so only `other` reads as any stage.
- */
-export function stagesOf(r: { application_stages?: readonly string[] | null }): Stage[] {
-  const out: Stage[] = [];
-  for (const s of r.application_stages ?? []) {
-    const six = SIX.has(s) ? (s as Stage) : OLD_STAGE[s];
-    if (six && !out.includes(six)) out.push(six);
-  }
-  return out;
 }
 
 export function toOwnSessionType(r: OwnSessionTypeRead): OwnSessionType {

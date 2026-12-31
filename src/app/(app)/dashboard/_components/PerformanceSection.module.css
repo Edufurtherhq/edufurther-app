@@ -22,7 +22,10 @@
   container-type: inline-size;
 }
 .loadingHeader {
-  /* The range and chart-type switches, side by side. */
+  /* The title and the two switches as drawn, so the header wraps where the
+     chart's does. A period line wider than the title (two years, a big count)
+     keeps the chart's wrapped up to about 50px further: not known until the figures are. */
+  --loading-title-w: 166px;
   --loading-controls-w: 269px;
 
   display: flex;
@@ -46,9 +49,9 @@
   .loadingHeader {
     --loading-controls-w: 100%;
   }
-  /* The chart-type switch and the Showing menu. */
+  /* The chart-type switch and the Showing menu (44px at any width). */
   .loadingLegend {
-    height: calc(var(--segment-h-sm) + 4px);
+    height: var(--touch-target-min);
   }
 }
 @media (max-width: 768px) {

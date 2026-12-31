@@ -13,7 +13,7 @@ import type {
 } from '@/lib/api/data/adminAnalytics';
 import type { WireFeatureKey, WireProfileViewSource } from '@/lib/api/data/pendingAnalytics';
 import { formatCount } from '@/lib/utils/format';
-import { STAGE_LABELS } from '@/lib/utils/sessionTypeDraft';
+import { STAGE_LABELS } from '@/lib/utils/stageText';
 import { SESSION_STATUS_LABELS } from './adminSessions';
 import { CHECK_CONNECTION, plural } from './common';
 
