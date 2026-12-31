@@ -38,7 +38,7 @@ import { useAssistOutcome } from '@/app/_shell/useAssistOutcome';
 import { checkFullName, NAME_PROBLEM_COPY, tidyName } from '@/lib/utils/name';
 import { useRequiredFields } from '@/lib/utils/useRequiredFields';
 import type { MentorProfileValues } from '@/types/mentorSettings';
-import type { PanelHandle } from './ProfilePanel';
+import type { PanelHandle } from './panelHandle';
 import styles from './MentorProfilePanel.module.css';
 
 /** The design's eight languages, in its order (Mentor Settings.dc.html `languages`). */

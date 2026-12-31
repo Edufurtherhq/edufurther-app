@@ -29,10 +29,10 @@ import {
 import { useOwnEducation } from '@/lib/api/data/profileEntries';
 import { MENTOR_EXPERTISE_COPY as C } from '@/lib/copy/mentorSettings';
 import { EDUCATION_COPY, SAVE_COPY } from '@/lib/copy/settings';
+import { educationRow } from '@/lib/utils/educationLine';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { rankByMatch } from '@/lib/utils/text';
-import { rowOf } from './EducationPanel';
-import type { PanelHandle } from './ProfilePanel';
+import type { PanelHandle } from './panelHandle';
 import styles from './ExpertisePanel.module.css';
 
 /** The design's countries, in its order (Mentor Settings.dc.html `guideTo`). */
@@ -259,7 +259,7 @@ export const ExpertisePanel = forwardRef<PanelHandle, { userId: string }>(functi
         </div>
         <EducationList
           status={own.status}
-          rows={own.entries.map(rowOf)}
+          rows={own.entries.map(educationRow)}
           onAdd={() => setItem({ kind: 'education', id: null })}
           onEdit={(id) => setItem({ kind: 'education', id })}
           onDelete={(id) => setDeleting({ kind: 'education', id })}

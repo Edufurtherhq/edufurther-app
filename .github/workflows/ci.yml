@@ -343,7 +343,9 @@ jobs:
           # /sessions/j-1 is the join page minutes before a call (sessions mock).
           # /bookings and /messages: unmeasured until /bookings went over the JS
           # budget unseen (the move view, PR 661, in its eager cancel dialog).
-          for route in /explore /home "/home?mockViewer=mentee-returning" "/dashboard?mockViewer=mentor" /sessions/j-1 /bookings /messages /mentors/olajuwon-samuel /session-types "/session-types/new?template=sop-review" "/invite/damilola-7k2x?mockViewer=guest" "/invite/gone-0000?mockViewer=guest" /invite/tunde-9q4z ; do
+          # /settings/<tab>: a mentee's first panel and a mentor's. Unmeasured while the
+          # screen carried all eight panels (each now loads when its tab shows).
+          for route in /explore /home "/home?mockViewer=mentee-returning" "/dashboard?mockViewer=mentor" /sessions/j-1 /bookings /messages /mentors/olajuwon-samuel /session-types "/session-types/new?template=sop-review" "/invite/damilola-7k2x?mockViewer=guest" "/invite/gone-0000?mockViewer=guest" /invite/tunde-9q4z /settings/profile "/settings/booking?mockViewer=mentor" ; do
             # Every route runs, so one push shows every page over budget.
             node scripts/review-page.mjs "$route" || failed="$failed $route"
           done

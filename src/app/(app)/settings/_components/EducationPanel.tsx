@@ -7,24 +7,16 @@ import { EducationList } from '@/components/organisms/EducationList/EducationLis
 import { DeleteEntryConfirm } from '@/components/templates/DeleteEntryConfirm/DeleteEntryConfirm';
 import { useEducationEdit, useOwnEducation } from '@/lib/api/data/profileEntries';
 import { EDUCATION_COPY } from '@/lib/copy/settings';
-import { educationTitle, educationWhere, type EducationRow } from '@/lib/utils/educationLine';
+import {
+  educationRow,
+  educationTitle,
+  educationWhere,
+  type EducationRow,
+} from '@/lib/utils/educationLine';
 import { focusIfShown } from '@/lib/utils/focus';
-import type { EducationEntry } from '@/types/mentor';
 import { EducationEditor } from '@/app/_profile/EducationEditor';
 
 /** How long a toast stays (the design's flash: 5s). */
-
-const year = (date: string | null) => date?.slice(0, 4) || null;
-
-/** A saved degree as the list shows it: with no abbreviation, its level's name. */
-export const rowOf = (e: EducationEntry): EducationRow => ({
-  id: e.id,
-  degree: e.values.degree === 'Other' ? e.levelName : e.values.degree,
-  course: e.values.course,
-  school: e.values.school,
-  start: year(e.dateStart),
-  end: year(e.dateEnd),
-});
 
 /**
  * Settings › Education (Mentee Settings.dc.html `isMEdu`): your degrees, each
@@ -66,12 +58,12 @@ export function EducationPanel({ userId }: { userId: string }) {
     <>
       <EducationList
         status={own.status}
-        rows={own.entries.map(rowOf)}
+        rows={own.entries.map(educationRow)}
         onAdd={() => setEditing({ id: null })}
         onEdit={(id) => setEditing({ id })}
         onDelete={(id) => {
           const entry = own.entries.find((e) => e.id === id);
-          if (entry) setDeleting(rowOf(entry));
+          if (entry) setDeleting(educationRow(entry));
         }}
         onRetry={own.retry}
         retrying={own.retrying}
