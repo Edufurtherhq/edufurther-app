@@ -39,6 +39,7 @@ import { useEntryTrouble } from '../../_components/useEntryTrouble';
 import { SessionLoadError } from '../../_components/SessionLoadError';
 import joinStyles from '../../_components/SessionJoinScreen.module.css';
 import { CallInfo } from './CallInfo';
+import { CallLeft } from './CallLeft';
 import { CallMessage, CallMessageActions } from './CallMessage';
 import { callHeader, callMessage } from './callModel';
 import { MoveCard } from './MoveCard';
@@ -47,6 +48,8 @@ import styles from './CallScreen.module.css';
 
 // None of these is on screen while the call starts, which already loads daily-js:
 // each comes on idle or on first use (performance budget, 350kB first-load JS).
+// CallLeft stays with the page: a failed load can reload it, which would start
+// the call again just after they left.
 const BottomSheet = lazyPart(
   () => import('@/components/templates/BottomSheet/BottomSheet').then((m) => m.BottomSheet),
   { close: (p) => p.onClose() },
@@ -55,7 +58,6 @@ const ConfirmDialog = lazyPart(
   () => import('@/components/templates/ConfirmDialog/ConfirmDialog').then((m) => m.ConfirmDialog),
   { close: (p) => p.onKeep() },
 );
-const CallLeft = lazyPart(() => import('./CallLeft').then((m) => m.CallLeft));
 
 const BACK = { href: '/bookings', label: CALL_COPY.header.bookings };
 
