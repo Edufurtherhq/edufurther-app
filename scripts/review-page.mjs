@@ -34,6 +34,8 @@
  *     meaningless zero.
  *   - Weight is summed from content-length. A response without that header is
  *     not counted, so this can read lower than your network tab.
+ *   - Daily's own page inside the call page: its hosts are answered here with an
+ *     empty page, so a review never opens a room, a camera or a microphone.
  *   - These are lab numbers on your machine's connection. Field data beats them.
  *
  * Exit codes:
@@ -132,7 +134,9 @@ try {
   skipped.push('axe accessibility scan (@axe-core/playwright not installed)');
 }
 
-const launchOpts = {};
+// A review never opens a real camera or microphone: a page that asks gets
+// Chromium's fake ones, on any machine.
+const launchOpts = { args: ['--use-fake-device-for-media-stream'] };
 if (process.env.REVIEW_BROWSER_PATH) {
   launchOpts.executablePath = process.env.REVIEW_BROWSER_PATH;
 }
@@ -248,6 +252,14 @@ function makeWeightTracker(page) {
 
 // ------------------------------------------------------------------ review ---
 
+/**
+ * Daily's own domain and the two daily-js falls back to when a load is slow
+ * (its bundle's list, 0.96.0). Check it when daily-js is upgraded.
+ */
+const DAILY_DOMAINS = ['daily.co', 'dailywebrtc.com', 'dailywebrtc.net'];
+const isDaily = ({ hostname }) =>
+  DAILY_DOMAINS.some((d) => hostname === d || hostname.endsWith(`.${d}`));
+
 async function reviewWidth(width) {
   const result = {
     width,
@@ -276,6 +288,17 @@ async function reviewWidth(width) {
   await context.addInitScript(() => {
     globalThis.__EF_NO_PRELOAD__ = true;
   });
+  // A review never reaches Daily. The call page (ADR 0016) opens Daily's frame
+  // by itself on load, so Daily's hosts are answered here with an empty page:
+  // nothing leaves the machine, and the page stays on "Starting your call…",
+  // before anyone is in a call. So Daily's own bytes are not in the budget; ours,
+  // daily-js included, are.
+  await context.route(isDaily, (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><html lang="en"><title>Video call</title></html>',
+    }),
+  );
   const page = await context.newPage();
   await page.addInitScript(VITALS_SCRIPT);
 
