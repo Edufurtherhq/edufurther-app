@@ -3,7 +3,8 @@ import type {
   AccountMenuGroup,
   AccountMenuLeaf,
 } from '@/components/molecules/AccountMenu/AccountMenu';
-import { accountItems, countsFor, isMenteeSide } from './useAppShell';
+import { accountItems, countsFor } from './useAppShell';
+import { isMenteeSide } from '@/lib/utils/access';
 import { creditsView } from '@/lib/utils/credits';
 import { member as baseMember } from '@/test-utils/roles';
 
@@ -224,30 +225,6 @@ describe('countsFor (the Bookings and Messages badges)', () => {
     expect(countsFor(member({ awaitingResponse: 0 }))).toEqual({});
     expect(countsFor(member())).toEqual({});
     expect(countsFor(null)).toEqual({});
-  });
-});
-
-describe('isMenteeSide (who gets "Talk to our team", menu and Explore)', () => {
-  it.each([
-    ['a mentee', { isMentor: false, isApprovedMentor: false, isMentee: true }, true],
-    [
-      'a new member, no goal and no mentor profile',
-      { isMentor: false, isApprovedMentor: false, isMentee: false },
-      true,
-    ],
-    ['a pending mentor', { isMentor: true, isApprovedMentor: false, isMentee: false }, false],
-    ['an approved mentor', { isMentor: true, isApprovedMentor: true, isMentee: false }, false],
-    [
-      'a mentor who also has a goal',
-      { isMentor: true, isApprovedMentor: false, isMentee: true },
-      false,
-    ],
-  ] as const)('%s → %s', (_who, flags, yes) => {
-    expect(isMenteeSide(member(flags))).toBe(yes);
-  });
-
-  it('no member yet: no', () => {
-    expect(isMenteeSide(null)).toBe(false);
   });
 });
 

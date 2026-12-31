@@ -20,7 +20,6 @@ vi.mock('@/lib/api/data/catalog', () => ({
 let canBook = true;
 vi.mock('@/app/_shell/useAppShell', () => ({
   MATCH_CALL_URL: '',
-  isMenteeSide: () => false,
   useAppShell: () => ({
     viewer: { kind: 'guest' },
     member: null,

@@ -3,7 +3,8 @@
 import { FloatingHelp } from '@/components/organisms/FloatingHelp/FloatingHelp';
 import type { AccountMenuLeaf } from '@/components/molecules/AccountMenu/AccountMenu';
 import { teamContact } from '@/lib/config/help';
-import { MATCH_CALL_URL, helpOpened, helpPage, isMenteeSide, teamCallUrl } from './useAppShell';
+import { isMenteeSide } from '@/lib/utils/access';
+import { MATCH_CALL_URL, helpOpened, helpPage, teamCallUrl } from './useAppShell';
 import type { Viewer } from '@/types/mentor';
 
 type Member = Extract<Viewer, { kind: 'member' }>;
