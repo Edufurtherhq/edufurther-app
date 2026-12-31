@@ -11,13 +11,8 @@ import { EducationList } from '@/components/organisms/EducationList/EducationLis
 import { AwardList } from '@/components/organisms/MentorExpertise/AwardList';
 import { GuideCountriesCard } from '@/components/organisms/MentorExpertise/GuideCountriesCard';
 import { TopicsCard } from '@/components/organisms/MentorExpertise/TopicsCard';
-import {
-  OwnerEntryDelete,
-  OwnerItemEditor,
-  type ItemKind,
-  type ItemOutcome,
-  type ItemTarget,
-} from '@/app/_profile/OwnerItemEditor';
+import type { ItemKind, ItemOutcome, ItemTarget } from '@/app/_profile/OwnerItemEditor';
+import { OwnerEntryDelete, OwnerItemEditor } from '@/app/_profile/OwnerItemEditor.lazy';
 import { useCountries } from '@/lib/api/data/catalog';
 import {
   GUIDE_MAX,

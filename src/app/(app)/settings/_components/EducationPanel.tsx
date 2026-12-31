@@ -14,7 +14,7 @@ import {
   type EducationRow,
 } from '@/lib/utils/educationLine';
 import { focusIfShown } from '@/lib/utils/focus';
-import { EducationEditor } from '@/app/_profile/EducationEditor';
+import { EducationEditor } from '@/app/_profile/EducationEditor.lazy';
 
 /** How long a toast stays (the design's flash: 5s). */
 

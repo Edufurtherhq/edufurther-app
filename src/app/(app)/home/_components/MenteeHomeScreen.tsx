@@ -49,6 +49,7 @@ import { goalLineFrom, recommendedFrom } from './recommended';
 import { useNewMentee } from './useNewMentee';
 import { completeForCredit, sheetRowFor } from './completeForCredit';
 import { profileLinkSource } from '@/lib/analytics/profileSource';
+import { EducationEditor } from '@/app/_profile/EducationEditor.lazy';
 import styles from './MenteeHomeScreen.module.css';
 import { scrollBehavior } from '@/lib/utils/scrollBehavior';
 import { patchQuery } from '@/lib/utils/queryParams';
@@ -59,10 +60,6 @@ import { LoadError } from '@/components/molecules/StateCard/StateCard';
 // focus handling is unchanged.
 const InviteModal = lazyPart(
   () => import('@/components/templates/InviteModal/InviteModal').then((m) => m.InviteModal),
-  { close: (p) => p.onClose() },
-);
-const EducationEditor = lazyPart(
-  () => import('@/app/_profile/EducationEditor').then((m) => m.EducationEditor),
   { close: (p) => p.onClose() },
 );
 const MetMentorsModal = lazyPart(() => import('./MetMentorsModal').then((m) => m.MetMentorsModal), {
