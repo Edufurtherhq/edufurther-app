@@ -22,9 +22,12 @@ describe('SECURITY_HEADERS: enforced on every route', () => {
   });
 
   it('no site can frame the app, and no file is read as another type', () => {
-    expect(sent['Content-Security-Policy']).toBe("frame-ancestors 'none'");
     expect(sent['X-Frame-Options']).toBe('DENY');
     expect(sent['X-Content-Type-Options']).toBe('nosniff');
+  });
+
+  it('sets no content policy of its own: on Vercel Next would read its nonce from that one', () => {
+    expect(Object.keys(sent).join()).not.toMatch(/content-security-policy/i);
   });
 
   it('sends no opener policy: the calendar popup needs its opener (ADR 0001)', () => {

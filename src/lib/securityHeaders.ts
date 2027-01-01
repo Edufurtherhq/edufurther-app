@@ -67,10 +67,9 @@ export const SECURITY_HEADERS = [
       // origin, never a path such as /sessions/{id}. Not `no-referrer`: that
       // also strips the origin, which sign-in providers may need.
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-      // No site may put ours in a frame, our own pages included (none do).
-      // Browsers ignore frame-ancestors in a report-only policy, so it is this
-      // small enforced one; X-Frame-Options says the same to older browsers.
-      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+      // No site may put ours in a frame, our own pages included (none do). Not an
+      // enforced `frame-ancestors` policy: on Vercel Next read that one instead of
+      // the page's own (contentPolicyHeaders) and gave its scripts no nonce.
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       {
@@ -149,7 +148,8 @@ export function contentSecurityPolicy(
 /**
  * One page load's policy: `request` goes to the render, where Next reads the
  * nonce for its own scripts out of the policy and the layout reads NONCE_HEADER;
- * `response` goes to the browser. A new random nonce every call.
+ * `response` goes to the browser. A new random nonce every call. The request's
+ * is under the enforced name, which Next reads first; no browser ever sees it.
  */
 export function contentPolicyHeaders(): {
   request: Record<string, string>;
@@ -158,7 +158,7 @@ export function contentPolicyHeaders(): {
   const nonce = btoa(crypto.randomUUID());
   const policy = contentSecurityPolicy(nonce);
   return {
-    request: { [NONCE_HEADER]: nonce, [REPORT_ONLY_HEADER]: policy },
+    request: { [NONCE_HEADER]: nonce, 'Content-Security-Policy': policy },
     response: {
       [REPORT_ONLY_HEADER]: policy,
       'Reporting-Endpoints': `${REPORT_GROUP}="${CSP_REPORT_PATH}"`,

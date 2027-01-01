@@ -395,7 +395,7 @@ describe('proxy: the content policy, report-only, with a nonce per page load (AD
     const res = await open();
     const nonce = nonceIn(res.headers.get(CSP));
     expect(nonce).toMatch(/^[A-Za-z0-9+/]{32,}={0,2}$/);
-    expect(forwarded(res, CSP)).toBe(res.headers.get(CSP));
+    expect(forwarded(res, 'content-security-policy')).toBe(res.headers.get(CSP));
     expect(forwarded(res, 'x-nonce')).toBe(nonce);
     expect(res.headers.get('reporting-endpoints')).toBe('csp="/api/csp-report"');
     // Nothing is blocked yet.
@@ -416,8 +416,8 @@ describe('proxy: the content policy, report-only, with a nonce per page load (AD
       'content-security-policy': theirs,
     });
     expect(forwarded(res, 'x-nonce')).toBe(nonceIn(res.headers.get(CSP)));
-    expect(forwarded(res, CSP)).not.toContain('theirs');
-    expect(forwarded(res, 'content-security-policy')).toBeNull();
+    // The one Next reads first.
+    expect(forwarded(res, 'content-security-policy')).toBe(res.headers.get(CSP));
   });
 
   it('never goes to the backend or to PostHog', async () => {
