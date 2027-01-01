@@ -238,7 +238,9 @@ export function SignInForm(p: SignInFormProps) {
       {step === 'start' && !redirecting && (
         <p className={styles.switch}>
           {signup ? 'Have an account?' : 'New to EduFurther?'}{' '}
-          <Link href={p.switchHref}>{signup ? 'Log in' : 'Sign up'}</Link>
+          <Link href={p.switchHref} className={styles.switchLink}>
+            {signup ? 'Log in' : 'Sign up'}
+          </Link>
         </p>
       )}
 

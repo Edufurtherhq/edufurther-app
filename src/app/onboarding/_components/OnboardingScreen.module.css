@@ -63,6 +63,7 @@
   color: var(--blue-700);
 }
 .startOver {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   min-height: var(--button-h-small);
   border: none;
@@ -73,12 +74,6 @@
   font-size: var(--text-p-xs);
   font-weight: var(--weight-semibold);
   color: var(--blue-700);
-}
-/* Ours: a 44px tap area around the 32px text button. */
-.startOver::after {
-  content: '';
-  position: absolute;
-  inset: calc((100% - var(--touch-target-min)) / 2) 0;
 }
 
 /* Mentee Onboarding v5.dc.html `forBanner`. */

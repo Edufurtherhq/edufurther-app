@@ -35,9 +35,6 @@
   "src/components/organisms/BookingRow/BookingRow.module.css": {
     "declaration-property-value-disallowed-list": 1
   },
-  "src/components/organisms/ProfileHeader/ProfileHeader.module.css": {
-    "declaration-property-value-disallowed-list": 1
-  },
   "src/components/organisms/SessionTypeWizard/SessionTypeWizard.module.css": {
     "declaration-property-value-disallowed-list": 2
   },

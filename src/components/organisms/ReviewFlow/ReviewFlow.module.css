@@ -193,6 +193,7 @@
   font-weight: var(--weight-semibold);
 }
 .change {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   min-height: var(--button-h-small);
   padding: 0 var(--space-2);
@@ -207,16 +208,4 @@
 .change:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-@media (max-width: 767px) {
-  /* Drawn at 32px; a 44px tap area around it. */
-  .change::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: var(--touch-target-min);
-    transform: translateY(-50%);
-  }
 }

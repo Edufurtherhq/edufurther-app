@@ -363,6 +363,7 @@
 }
 /* Design btnEditDefaults / btnEditHours: the DS text button at 32px, 8px 12px. */
 .inlineAction {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   height: var(--button-h-small);
   padding: var(--space-2) var(--space-3);
@@ -391,6 +392,7 @@
 /* "Manage booking rules ↗" / "Manage weekly availability ↗": a link, as drawn
    (inline-flex, 32px min, 12px semibold), not the padded inline button. */
 .manageLink {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -462,17 +464,6 @@
   /* Design phone rule [style*="padding: var(--space-3) var(--space-4)"]: 8px 12px. */
   .approvalRow {
     padding: var(--space-2) var(--space-3);
-  }
-  /* Drawn at 32px; an invisible 44px tap area (CTA hierarchy rule 5). */
-  .inlineAction::after,
-  .manageLink::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, var(--touch-target-min));
-    height: var(--touch-target-min);
-    transform: translate(-50%, -50%);
   }
 }
 

@@ -33,6 +33,7 @@
 
 /* "Add another language": a dashed 40px chip in blue-700. */
 .add {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   display: flex;
   align-items: center;
@@ -78,11 +79,6 @@
 /* Phones: 44px targets: the drawn sizes stay, with an invisible tap area
    around them. */
 @media (max-width: 767px) {
-  .add::after {
-    content: '';
-    position: absolute;
-    inset: -2px 0;
-  }
   .retry::after {
     content: '';
     position: absolute;
