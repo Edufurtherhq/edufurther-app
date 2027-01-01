@@ -4,8 +4,8 @@ import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { DateChip } from '@/components/molecules/DateChip/DateChip';
 import { DashboardNextSession } from '@/components/organisms/DashboardNextSession/DashboardNextSession';
 import { NEW_MENTEE } from '@/lib/copy/bookings';
-import { isNewMentee, timeRange } from '@/lib/utils/bookings';
-import { calendarDaysBetween, weekdayIn } from '@/lib/utils/format';
+import { isNewMentee, nextSessionWhen, timeRange } from '@/lib/utils/bookings';
+import { weekdayIn } from '@/lib/utils/format';
 import { providerName } from '@/lib/utils/sessionPhase';
 import type { Booking } from '@/types/booking';
 import type { AppError } from '@/types/mentor';
@@ -44,8 +44,8 @@ function SessionRow({
   note?: string;
   hero: boolean;
 }) {
-  const days = calendarDaysBetween(now, booking.startsAt, timeZone);
-  const rel = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
+  // The one countdown, as on the mentee's card and Bookings: "Starts in 20 min", "Live now".
+  const rel = nextSessionWhen(booking, now, timeZone).label;
   const venue = providerName(booking.provider);
   // The hero's own note ("Your first booking") replaces the tag, as drawn.
   const tag = note ?? (isNewMentee(booking) ? NEW_MENTEE : undefined);

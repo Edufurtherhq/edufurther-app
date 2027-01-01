@@ -23,6 +23,23 @@
 .info .icon {
   color: var(--blue-500);
 }
+/* A review that is live (Mentor Profile.dc.html `map.submitted`). */
+.success {
+  background: var(--green-50);
+}
+.success .icon {
+  color: var(--green-700);
+}
+/* With a button: the text keeps a readable width and the button wraps under it. */
+.wraps {
+  flex-wrap: wrap;
+}
+.wraps .text {
+  flex: 1 1 200px;
+}
+.footer {
+  flex-basis: 100%;
+}
 /* Links on the tinted grounds: blue-500 is under 4.5:1 there (axe); blue-700 passes. */
 .text a {
   color: var(--blue-700);
@@ -63,7 +80,8 @@
 .danger .icon {
   color: var(--red-500);
 }
-.ds .text strong {
+.ds .text strong,
+.stacked .text strong {
   display: block;
   margin-bottom: 2px;
 }

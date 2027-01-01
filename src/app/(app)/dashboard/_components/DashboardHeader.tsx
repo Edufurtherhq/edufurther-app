@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
 import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
+import { PageHeader } from '@/components/molecules/PageHeader/PageHeader';
 import type { ShareMethod } from '@/lib/analytics/events';
-import styles from './DashboardHeader.module.css';
 
 // Loads on open, not with the dashboard (performance budget), as on the profile.
 const ShareProfileModal = lazyPart(
@@ -42,21 +42,24 @@ export function DashboardHeader({
 }: DashboardHeaderProps) {
   const [sharing, setSharing] = useState(false);
   return (
-    <div className={styles.header}>
-      <div className={styles.text}>
-        <h1 className={styles.title}>Welcome back, {name}</h1>
-        <p className={styles.subline}>{subline}</p>
-      </div>
-      {shareUrl && (
-        <Button
-          variant="secondary-outlined"
-          size="small"
-          aria-haspopup="dialog"
-          onClick={() => setSharing(true)}
-        >
-          Share profile
-        </Button>
-      )}
+    <>
+      <PageHeader
+        greeting
+        title={`Welcome back, ${name}`}
+        subtitle={subline}
+        actions={
+          shareUrl && (
+            <Button
+              variant="secondary-outlined"
+              size="small"
+              aria-haspopup="dialog"
+              onClick={() => setSharing(true)}
+            >
+              Share profile
+            </Button>
+          )
+        }
+      />
       {sharing && shareUrl && (
         <ShareProfileModal
           url={shareUrl}
@@ -67,6 +70,6 @@ export function DashboardHeader({
           onClose={() => setSharing(false)}
         />
       )}
-    </div>
+    </>
   );
 }

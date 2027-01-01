@@ -1,6 +1,6 @@
 import { REVIEW_COPY } from '@/lib/copy/profile';
 import { Button } from '@/components/atoms/Button/Button';
-import { ReviewNote } from '@/components/molecules/ReviewNote/ReviewNote';
+import { Notice } from '@/components/molecules/Notice/Notice';
 import { ReviewsList } from '@/components/organisms/ReviewsList/ReviewsList';
 import { ReviewsSummary } from '@/components/organisms/ReviewsSummary/ReviewsSummary';
 import { useGoogleSignUp } from '@/app/_shell/useGoogleSignUp';
@@ -64,23 +64,25 @@ export function ReviewsTab({
       {/* No reviews yet: nothing to summarise (Mentor Profile.dc.html `zeroReviews`). */}
       {p.reviews.count > 0 && <ReviewsSummary summary={p.reviews} firstName={p.mentor.firstName} />}
       {r.mineOpen ? (
-        <ReviewNote
+        <Notice
           tone="success"
           icon="check_circle"
           title="Thanks, your review is live"
-          body={`You can edit it until ${r.mineUntil}. After that it’s locked, and your next session can add a new one.`}
           action={
             <Button variant="secondary-outlined" size="medium" onClick={() => r.open('edit')}>
               Edit review
             </Button>
           }
-        />
+          live={false}
+          stacked
+        >
+          {`You can edit it until ${r.mineUntil}. After that it’s locked, and your next session can add a new one.`}
+        </Notice>
       ) : r.prompt === 'none' ? (
-        <ReviewNote
+        <Notice
           tone="neutral"
           icon="rate_review"
           title={`You can review ${p.mentor.firstName} after your first session`}
-          body="Reviews come only from mentees who’ve had a session, so you can trust what you read."
           action={
             offerBook ? (
               <Button variant="secondary-outlined" size="medium" onClick={onBook}>
@@ -88,15 +90,18 @@ export function ReviewsTab({
               </Button>
             ) : undefined
           }
-        />
+          live={false}
+          stacked
+        >
+          Reviews come only from mentees who’ve had a session, so you can trust what you read.
+        </Notice>
       ) : r.prompt !== null && typeof r.prompt === 'object' ? (
         // Mentor Profile.dc.html reviewState `again`: a new review, through the
         // same flow as a first one; both stay listed (owner, 21 Oct).
-        <ReviewNote
+        <Notice
           tone="info"
           icon="update"
           title={REVIEW_COPY.againTitle}
-          body={REVIEW_COPY.againBody(p.mentor.firstName, r.prompt.lastReviewedAt)}
           action={
             r.canWrite ? (
               <Button size="medium" onClick={() => r.open('new')}>
@@ -104,13 +109,16 @@ export function ReviewsTab({
               </Button>
             ) : undefined
           }
-        />
+          live={false}
+          stacked
+        >
+          {REVIEW_COPY.againBody(p.mentor.firstName, r.prompt.lastReviewedAt)}
+        </Notice>
       ) : r.prompt === 'due' ? (
-        <ReviewNote
+        <Notice
           tone="info"
           icon="star"
           title={REVIEW_COPY.dueTitle(p.mentor.firstName)}
-          body={REVIEW_COPY.dueBody(dueSession, timeZone)}
           action={
             r.canWrite ? (
               <Button size="medium" onClick={() => r.open('new')}>
@@ -118,7 +126,11 @@ export function ReviewsTab({
               </Button>
             ) : undefined
           }
-        />
+          live={false}
+          stacked
+        >
+          {REVIEW_COPY.dueBody(dueSession, timeZone)}
+        </Notice>
       ) : null}
       <ReviewsList
         reviews={r.list.reviews}

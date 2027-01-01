@@ -10,9 +10,11 @@ import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { MenteeProfileForm } from '@/components/organisms/MenteeProfileForm/MenteeProfileForm';
 import { RemovePhotoConfirm } from '@/components/templates/RemovePhotoConfirm/RemovePhotoConfirm';
 import { useAvatarUpload } from '@/lib/api/data/avatar';
-import { useCountries, useLanguageSearch } from '@/lib/api/data/catalog';
+import { useCountries } from '@/lib/api/data/catalog';
+import { useLanguageField } from '@/lib/api/data/languageField';
 import { ProfileSaveError, useMenteeProfile, useSaveMenteeProfile } from '@/lib/api/data/settings';
 import { useWritingAssist } from '@/lib/api/data/writingAssist';
+import { COMMON_LANGUAGES } from '@/lib/copy/profileForm';
 import { SAVE_COPY, SETTINGS_COPY, type ProfileGap } from '@/lib/copy/settings';
 import { useLeaveGuard } from '@/lib/utils/leaveGuard';
 import { checkFullName, NAME_PROBLEM_COPY, tidyName } from '@/lib/utils/name';
@@ -24,8 +26,6 @@ import { useAssistOutcome } from '@/app/_shell/useAssistOutcome';
 import type { PanelHandle } from './panelHandle';
 import styles from './ProfilePanel.module.css';
 
-/** The design's eight languages, in its order (Mentee Settings.dc.html `mLangs`). */
-const COMMON = ['English', 'French', 'Yoruba', 'Igbo', 'Hausa', 'Swahili', 'Arabic', 'Portuguese'];
 // Languages are a set: off and on again is no change (the API keeps no order).
 const ids = (v: MenteeProfileValues) =>
   v.languages
@@ -66,9 +66,7 @@ export const ProfilePanel = forwardRef<PanelHandle, ProfilePanelProps>(function 
   const saving = useSaveMenteeProfile(userId);
   const avatar = useAvatarUpload('', userId);
   const { countries } = useCountries(true);
-  const common = useLanguageSearch('', true);
-  const [query, setQuery] = useState('');
-  const search = useLanguageSearch(query, query.trim() !== '');
+  const languages = useLanguageField(COMMON_LANGUAGES.mentee);
   const { assist } = useWritingAssist('mentee_bio');
   const assistOutcome = useAssistOutcome('mentee_bio');
 
@@ -177,11 +175,6 @@ export const ProfilePanel = forwardRef<PanelHandle, ProfilePanelProps>(function 
     );
   if (status === 'loading' || !profile || !draft) return <ProfileSkeleton />;
 
-  const commonOptions = COMMON.flatMap((name) => {
-    const hit = common.results.find((r) => r.label === name);
-    return hit ? [{ id: hit.id, label: hit.label }] : [];
-  });
-
   return (
     <>
       <MenteeProfileForm
@@ -207,17 +200,7 @@ export const ProfilePanel = forwardRef<PanelHandle, ProfilePanelProps>(function 
           upload: avatar,
           onRemove: () => setConfirmRemove(true),
         }}
-        languages={{
-          common: commonOptions,
-          query,
-          onQueryChange: setQuery,
-          results: search.results,
-          status: search.status,
-          // The common chips failed to load: say so, with Try again, rather
-          // than show none as if there were none.
-          commonFailed:
-            common.status === 'error' ? { retry: common.retry, at: common.failedAt } : undefined,
-        }}
+        languages={languages}
         onAssist={async (mode, text) => {
           const out = await assist(mode, text);
           setPromptVersion(out.promptVersion);

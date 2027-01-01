@@ -17,10 +17,6 @@ export const Large: Story = {
 export const MediumOutline: Story = {
   args: { size: 'md', tone: 'outline', children: 'Mon 3 Nov', removeLabel: 'Unblock Mon 3 Nov' },
 };
-/** LanguagePicker: 24px, inside the field's box. */
-export const Small: Story = {
-  args: { size: 'sm', children: 'French', removeLabel: 'Remove French' },
-};
 /** A save is running: the × waits. */
 export const Busy: Story = {
   args: {

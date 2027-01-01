@@ -100,13 +100,6 @@ export const MENTOR_PROFILE_COPY = {
   genders: ['Woman', 'Man', 'Non-binary', 'Prefer not to say'],
   // Optional (founder, 21 Oct): onboarding never asks, most mentors have none.
   languages: 'Languages you mentor in (optional)',
-  addLanguage: ADD_ANOTHER_COPY.addLanguage,
-  addLanguagePlaceholder: ADD_ANOTHER_COPY.addLanguagePlaceholder,
-  add: ADD_ANOTHER_COPY.add,
-  cancel: ADD_ANOTHER_COPY.cancel,
-  searchingLanguages: ADD_ANOTHER_COPY.searching,
-  languageSearchFailed: ADD_ANOTHER_COPY.languageSearchFailed,
-  noLanguageMatch: ADD_ANOTHER_COPY.noLanguageMatch,
   preview: 'How mentees see you',
   openProfile: 'Open profile',
   previewNameEmpty: 'Your name',

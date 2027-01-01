@@ -8,15 +8,9 @@ import { AiField, type AiChange, type AssistMode } from '@/components/molecules/
 import { CoverBanner } from '@/components/molecules/CoverBanner/CoverBanner';
 import { CountryPicker } from '@/components/molecules/CountryPicker/CountryPicker';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
-import {
-  LanguageChips,
-  type LanguageOption,
-} from '@/components/molecules/LanguageChips/LanguageChips';
+import { LanguageField } from '@/components/molecules/LanguageField/LanguageField';
 import { ProfilePhoto } from '@/components/molecules/ProfilePhoto/ProfilePhoto';
-import type {
-  LanguageSearch,
-  ProfilePhotoControl,
-} from '@/components/organisms/MenteeProfileForm/MenteeProfileForm';
+import type { ProfilePhotoControl } from '@/components/organisms/MenteeProfileForm/MenteeProfileForm';
 import { CoverHeader } from '@/components/organisms/CoverHeader/CoverHeader';
 import {
   MENTOR_PROFILE_COPY as C,
@@ -25,6 +19,7 @@ import {
 } from '@/lib/copy/mentorSettings';
 import type { CoverArt, CoverIcon } from '@/lib/utils/cover';
 import { ABOUT_MAX, HEADLINE_MAX } from '@/lib/utils/profileLimits';
+import type { LanguageSearch } from '@/types/language';
 import type { MentorProfileValues } from '@/types/mentorSettings';
 import styles from './MentorProfileForm.module.css';
 
@@ -104,12 +99,6 @@ export function MentorProfileForm({
       ? [values.gender]
       : []),
   ];
-  const toggle = (l: LanguageOption) =>
-    onChange({
-      languages: values.languages.some((x) => x.id === l.id)
-        ? values.languages.filter((x) => x.id !== l.id)
-        : [...values.languages, l],
-    });
 
   return (
     <div className={styles.layout}>
@@ -261,29 +250,12 @@ export function MentorProfileForm({
               </span>
             </div>
           </FormGrid>
-          <div className={styles.field}>
-            <span className={styles.label}>{C.languages}</span>
-            <LanguageChips
-              label={C.languages}
-              focusKey="langs"
-              common={languages.common}
-              selected={values.languages}
-              onToggle={toggle}
-              query={languages.query}
-              onQueryChange={languages.onQueryChange}
-              results={languages.results}
-              status={languages.status}
-              copy={{
-                add: C.addLanguage,
-                addButton: C.add,
-                cancel: C.cancel,
-                placeholder: C.addLanguagePlaceholder,
-                searching: C.searchingLanguages,
-                searchFailed: C.languageSearchFailed,
-                noMatch: C.noLanguageMatch,
-              }}
-            />
-          </div>
+          <LanguageField
+            label={C.languages}
+            value={values.languages}
+            onChange={(next) => onChange({ languages: next })}
+            languages={languages}
+          />
         </section>
       </div>
       <aside className={styles.aside} aria-label={C.preview}>

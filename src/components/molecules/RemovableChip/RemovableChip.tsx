@@ -10,11 +10,10 @@ type RemovableChipProps = {
   removeLabel: string;
   onRemove: () => void;
   /**
-   * sm — 24px, inside a field's box (LanguagePicker).
    * md — 28px, on a tinted panel (BlockedDatesPanel).
    * lg — 32px, a list of picks (SchoolChips).
    */
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'md' | 'lg';
   /** fill — blue-50. outline — white with a blue-100 hairline, for a blue-50 panel. */
   tone?: 'fill' | 'outline';
   /** A save is running: the × waits. aria-disabled, never disabled, so focus stays on it. */
@@ -25,7 +24,7 @@ type RemovableChipProps = {
 
 /**
  * A chip with a label and a × that removes it (Mentee Settings `gSchools`,
- * Calendar v2 blocked dates, ProfileItemModal languages). A long label stays
+ * Calendar v2 blocked dates). A long label stays
  * on one line, cut short; the × names the whole thing. The ref is the ×, so
  * the owner can move focus to the next chip once one goes. Each × carries
  * `data-remove` for that.

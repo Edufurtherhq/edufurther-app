@@ -1,10 +1,8 @@
 import { CountryPicker } from '@/components/molecules/CountryPicker/CountryPicker';
 import { FormField } from '@/components/molecules/FormField/FormField';
-import {
-  LanguagePicker,
-  type LanguageOption,
-} from '@/components/molecules/LanguagePicker/LanguagePicker';
+import { LanguageField } from '@/components/molecules/LanguageField/LanguageField';
 import { MENTOR_PROFILE_COPY } from '@/lib/copy/mentorSettings';
+import type { LanguageOption, LanguageSearch } from '@/types/language';
 import styles from './BackgroundFields.module.css';
 
 export type BackgroundValues = {
@@ -18,13 +16,7 @@ type BackgroundFieldsProps = {
   values: BackgroundValues;
   onChange: (next: BackgroundValues) => void;
   countries: { id: string; label: string }[];
-  languages: {
-    results: LanguageOption[];
-    query: string;
-    onQueryChange: (q: string) => void;
-    status: 'loading' | 'error' | 'ready';
-    onRetry: () => void;
-  };
+  languages: LanguageSearch;
   errors?: BackgroundErrors;
 };
 
@@ -40,13 +32,6 @@ export function BackgroundFields({
   languages,
   errors = {},
 }: BackgroundFieldsProps) {
-  const toggle = (l: LanguageOption) =>
-    onChange({
-      ...values,
-      languages: values.languages.some((x) => x.id === l.id)
-        ? values.languages.filter((x) => x.id !== l.id)
-        : [...values.languages, l],
-    });
   return (
     <>
       <div className={styles.row}>
@@ -71,11 +56,11 @@ export function BackgroundFields({
           )}
         </FormField>
       </div>
-      <LanguagePicker
+      <LanguageField
         label={MENTOR_PROFILE_COPY.languages}
-        selected={values.languages}
-        onToggle={toggle}
-        {...languages}
+        value={values.languages}
+        onChange={(next) => onChange({ ...values, languages: next })}
+        languages={languages}
       />
     </>
   );

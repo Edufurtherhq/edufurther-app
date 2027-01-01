@@ -37,20 +37,40 @@ describe('MoreTopics', () => {
     expect(more).not.toHaveAttribute('aria-expanded');
     await userEvent.click(more);
     expect(onOpenSheet).toHaveBeenCalledWith(mentor);
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('on phones without a sheet, falls back to the popover', async () => {
     phone.value = true;
     renderIt();
     await userEvent.click(screen.getByRole('button', { name: /show all/ }));
-    expect(screen.getByRole('region', { name: 'Ada can help with' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Ada can help with' })).toBeInTheDocument();
+  });
+
+  it('pressing "+N" again closes it', async () => {
+    renderIt();
+    const more = screen.getByRole('button', { name: /show all/ });
+    await userEvent.click(more);
+    await userEvent.click(more);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(more).toHaveFocus();
+  });
+
+  it('Escape closes it from "+N" too, after Shift+Tab back to it', async () => {
+    renderIt();
+    const more = screen.getByRole('button', { name: /show all/ });
+    await userEvent.click(more);
+    await userEvent.tab({ shift: true });
+    expect(more).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(more).toHaveFocus();
   });
 
   it('closes on a click outside', async () => {
     renderIt();
     await userEvent.click(screen.getByRole('button', { name: /show all/ }));
     fireEvent.pointerDown(screen.getByText('Outside'));
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

@@ -78,11 +78,11 @@ describe('MentorCard, topics', () => {
     const more = screen.getByRole('button', { name: /show all 5 areas/ });
     await user.click(more);
     expect(more).toHaveAttribute('aria-expanded', 'true');
-    const region = screen.getByRole('region', { name: 'Olajuwon can help with' });
-    expect(region).toHaveFocus();
+    const panel = screen.getByRole('dialog', { name: 'Olajuwon can help with' });
+    expect(panel).toHaveFocus();
     expect(screen.getByRole('list', { name: 'Funding' })).toHaveTextContent('Scholarships');
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(more).toHaveFocus();
   });
 
