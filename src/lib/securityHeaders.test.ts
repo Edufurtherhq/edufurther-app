@@ -32,9 +32,8 @@ describe('SECURITY_HEADERS: enforced on every route', () => {
   });
 
   it('lends the call’s devices to ourselves and Daily only', () => {
-    const daily = `(self ${DAILY.split(' ')
-      .map((h) => `"${h}"`)
-      .join(' ')})`;
+    const daily =
+      '(self "https://edufurther.daily.co" "https://*.daily.co" "https://*.dailywebrtc.com" "https://*.dailywebrtc.net")';
     // What daily-js 0.96.0 puts in its iframe's allow, and what its buttons use.
     for (const f of [
       'microphone',
@@ -50,6 +49,12 @@ describe('SECURITY_HEADERS: enforced on every route', () => {
     expect(sent['Permissions-Policy']).toContain(`camera=${daily}, microphone=${daily}`);
     expect(sent['Permissions-Policy']).toContain('geolocation=()');
     expect(sent['Permissions-Policy']).not.toContain('*,');
+  });
+
+  it('still lends them to our Daily rooms where wildcards are not understood (Chrome before 108)', () => {
+    // That browser is left with only the entries that name one origin.
+    const plain = (PERMISSIONS.camera ?? '').match(/"https:[^"*]+"/g);
+    expect(plain).toEqual(['"https://edufurther.daily.co"']);
   });
 });
 

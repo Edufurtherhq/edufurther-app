@@ -6,14 +6,20 @@
  *   builds it (contentPolicyHeaders). Report-only for now: nothing is blocked.
  * Relative imports only: next.config.ts loads this outside the `@/` alias.
  */
-import { DAILY_FRAME_HOSTS } from './vendor/daily/hosts';
+import { DAILY_FRAME_HOSTS, DAILY_ROOM_ORIGIN } from './vendor/daily/hosts';
 import { MUX_IMAGE_HOST, MUX_MEDIA_HOST } from './vendor/mux/hosts';
 import { SUPABASE_URL } from './vendor/supabase/config';
 
 const SELF_ONLY = '(self)';
 const OFF = '()';
-/** Ourselves and Daily's iframe. A page can only lend a frame what it may use itself. */
-const SELF_AND_DAILY = `(self ${DAILY_FRAME_HOSTS.map((h) => `"${h}"`).join(' ')})`;
+/**
+ * Ourselves and Daily's iframe. A page can only lend a frame what it may use
+ * itself. Our exact Daily origin is for Chrome before 108, which skips or never
+ * matches a wildcard here and keeps the rest of the list.
+ */
+const SELF_AND_DAILY = `(self ${[DAILY_ROOM_ORIGIN, ...DAILY_FRAME_HOSTS]
+  .map((h) => `"${h}"`)
+  .join(' ')})`;
 
 /**
  * What a page may ask the device for. The Daily rows are what daily-js puts in

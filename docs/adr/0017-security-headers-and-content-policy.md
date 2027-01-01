@@ -20,7 +20,7 @@ our own code.
 - Real violations have to be visible before anything is blocked.
 - Reports hold whole addresses (session ids, invite codes, a sign-in `?code=`, Daily's
   `?t=`). None of that may be stored.
-- No new way for a stranger to spend our Sentry or PostHog quota.
+- No new unlimited way for a stranger to spend our Sentry or PostHog quota.
 - Pages already render per request, because the root layout reads request headers. A
   nonce costs no caching we had.
 
@@ -38,14 +38,16 @@ For the reports:
 1. **Our own route that writes a cleaned line to the server log.**
 2. **Sentry's security endpoint, straight from the browser.** The browser sends the whole
    address, query included, before any code of ours runs.
-3. **Our own route, passing on to Sentry.** Anyone can post to it, so it would be an open
-   way to spend the quota. ADR 0012 already lists that risk for `/api/monitoring`.
+3. **Our own route, which also passes each different report on to Sentry, with a small
+   limit.** Anyone can post to it, but ADR 0012 already accepts `/api/monitoring` as an
+   open path to Sentry, and that one has no limit of ours.
 4. **A listener in the page, through `reportError`.** No open route, but it misses
    whatever happens before our code runs, and everything when our code is what got blocked.
 
 ## Decision
 
-Option 1 for both.
+For the policy, option 1. For the reports, option 3: the log line of option 1 as well, because
+a day of logs (Vercel Pro) can't show the week that PR 7 needs.
 
 **Enforced on every route**, from `next.config.ts` (`SECURITY_HEADERS` in
 `src/lib/securityHeaders.ts`), so paths the proxy skips have them too:
@@ -66,6 +68,9 @@ proxied API and `/ingest` never get either.
 - Hosts come from the config that already names them (`SUPABASE_URL`) or from the vendor's
   own folder (`lib/vendor/daily/hosts`, `lib/vendor/mux/hosts`). PostHog and Sentry go
   through our own paths, so neither is named.
+- `Permissions-Policy` also names our exact Daily domain (`DAILY_ROOM_ORIGIN`), because
+  Chrome before 108 has no wildcards there. It skips what it can't read and keeps the rest of
+  the list, so the exact address still works.
 - Daily and Mux are wildcards on their own domains, as their guides ask. The backend picks
   Daily's room address, daily-js falls back to two other domains, and Mux picks a CDN host
   for each clip.
@@ -74,7 +79,17 @@ proxied API and `/ingest` never get either.
 **Reports** go to `POST /api/csp-report`. It takes the two report content types only, reads
 64 kB at most, and writes at most 60 lines a minute per server. Each line is built from
 named fields: our page as its route template, another site as its origin. The code sample,
-referrer and policy are never kept. Search the Vercel logs for `csp_report`.
+referrer and policy are never kept.
+
+Each different report (directive, what was blocked, page template, disposition) also goes to
+Sentry through the error seam (`reportCspReports` in `lib/vendor/errors`), when Sentry is on:
+level info, and a fingerprint of those four fields, so repeats are one issue. One server sends
+the same report once an hour and ten different ones at most. It is sent after the response, and
+a failed send is dropped.
+
+**Where to read them:** in Sentry, search issues for `csp_directive:*` (the other tags are
+`csp_blocked`, `csp_page` and `csp_disposition`; filter by environment). For the script and
+line, or the last day in full, search the Vercel logs for `csp_report`.
 
 No `Cross-Origin-Opener-Policy`: the calendar connection polls and closes a popup that
 visits Google (ADR 0001), and an opener policy would cut that link.
@@ -85,7 +100,7 @@ Good:
 
 - No other site can frame our pages, from the first deploy.
 - Only ourselves and Daily can ask for the camera or microphone.
-- What the policy would break shows up as a log line, not as a broken call.
+- What the policy would break shows up as a Sentry issue and a log line, not as a broken call.
 
 Bad, accepted:
 
@@ -97,10 +112,17 @@ Bad, accepted:
   script in Chrome, and the policy allows it without naming the host.
 - **Wildcards on Daily and Mux** allow any customer's address on those domains.
 - **`Permissions-Policy` works in Chromium only**, and its wildcards need Chrome 108 or
-  later. An older one may refuse the camera inside Daily's frame.
-- **The log is short-lived**: a day on Vercel Pro, 30 days with Observability Plus. Someone
-  has to read it while the policy is being watched.
-- **Anyone can post a false report.** The line says what was claimed, not what happened.
+  later. Older ones depend on `DAILY_ROOM_ORIGIN` being right. It follows the Daily account
+  behind the backend's `DAILY_API_KEY`: if that changes and the constant doesn't, Chrome 88 to
+  107 refuses the camera in the call and nothing else notices. Staging is a separate Daily
+  account (backend go-live runbook), so those old versions can't be tested there unless its
+  domain is added. If Daily falls back to its other two domains, they have only the wildcard.
+- **Sentry's count is not how often it happened.** It is at most one an hour per server. What
+  matters is that the issue exists, where, and when it was last seen.
+- **Nothing reaches Sentry where it is off.** Check it is on in production before counting the
+  week.
+- **Anyone can post a false report**, and ten false ones fill a server's hour, leaving real ones
+  to the log. Both say what was claimed, not what happened.
 - **A page whose address has a dot in it** (always a 404) gets the enforced headers but no
   content policy, because the proxy skips those paths.
 - **An article image on another host will be flagged.** Help accepts any https image and has
@@ -108,14 +130,16 @@ Bad, accepted:
 
 Cost: one function call for each report (Vercel Pro: $0.60 a million, plus a few
 milliseconds of CPU), and Chrome groups several into one. A page that follows the policy
-sends none. Sentry: nothing. There is no sampling, because a rare failure on the call page
+sends none. Sentry: normally a handful of events. A server flooded with false reports all month
+would send about 7,000, a seventh of the Team plan's 50,000; more servers, more of that. Info
+events start as low priority. There is no sampling, because a rare failure on the call page
 is the one we most need. If one source turns noisy, send the report directives on a share
 of page loads in `contentPolicyHeaders`.
 
 ## What PR 7 (enforcing it) needs
 
 1. The staging checks in PR 6's list done, a real Daily call first.
-2. At least a week of production reports read, with each one fixed, allowed with a reason,
+2. At least a week of production reports read in Sentry, with each one fixed, allowed with a reason,
    or explained (a browser extension).
 3. `frame-ancestors 'none'` moved into the proxy's policy on pages. Both files would
    otherwise set `Content-Security-Policy` on one response: check that neither replaces the
@@ -134,4 +158,8 @@ of page loads in `contentPolicyHeaders`.
 - PostHog: https://posthog.com/docs/advanced/content-security-policy
 - Sentry: https://docs.sentry.io/platforms/javascript/guides/nextjs/security-policy-reporting/
 - Supabase has no CSP page we could find; its hosts come from our own use of it.
+- Permissions Policy, ignored list items: https://www.w3.org/TR/permissions-policy-1/ (5.2, 9.2),
+  and Chromium's `feature_policy_parser.cc` (88) and `permissions_policy_parser.cc` (100, 108)
+- Wildcards from Chrome 108: https://developer.chrome.com/blog/chrome-108-beta
+- Sentry: https://docs.sentry.io/pricing/ and https://docs.sentry.io/product/issues/issue-priority/
 - MDN on `report-uri`, `Permissions-Policy` and `frame-ancestors`.
