@@ -31,6 +31,24 @@
     "clientModules": [
       "lib/api/generated"
     ],
+    "onDemand": {
+      "modules": [
+        "@supabase/ssr",
+        "@supabase/supabase-js"
+      ],
+      "allow": [
+        "@supabase/ssr/dist/module/utils"
+      ],
+      "entries": [
+        "page.tsx",
+        "layout.tsx",
+        "error.tsx",
+        "not-found.tsx",
+        "global-error.tsx",
+        "providers.tsx",
+        "instrumentation-client.ts"
+      ]
+    },
     "ignore": [
       "**/*.stories.tsx",
       "**/*.test.tsx",
@@ -88,8 +106,8 @@
     "@daily-co/daily-js": "^0.96.0",
     "@mux/mux-player-react": "3.14.1",
     "@sentry/nextjs": "11.9.0",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.117.2",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.117.2",
     "@tanstack/react-query": "^5.103.3",
     "@vercel/functions": "3.12.0",
     "@vvo/tzdb": "6.201.1",

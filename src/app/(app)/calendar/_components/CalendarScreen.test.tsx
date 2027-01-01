@@ -4,6 +4,7 @@ import type { Blocked, BookedDay } from '@/lib/api/data/calendar';
 import type { MentorStatus } from '@/lib/api/data/mentorStatus';
 import type { WeeklyHours } from '@/lib/api/data/weeklyHours';
 import type { MentorDefaults } from '@/lib/api/data/sessionTypes';
+import { todayIn } from '@/lib/utils/calendar';
 import { emptyWeek } from '@/lib/utils/sessionTypeDraft';
 import { hasUnsavedChanges } from '@/lib/utils/leaveGuard';
 import type { AppError } from '@/types/mentor';
@@ -520,8 +521,9 @@ describe('CalendarScreen', () => {
 
   it('after clearing every block, focus lands on the panel’s Block dates', async () => {
     // Next month's 12th, whatever today is: always in the future and one Next away.
-    const now = new Date();
-    const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 12));
+    // The month as the calendar has it, in Lagos: just before midnight UTC they differ.
+    const [year, month] = todayIn('Africa/Lagos').split('-').map(Number);
+    const next = new Date(Date.UTC(year!, month!, 12));
     h.blocked = remote<Blocked>({ days: [next.toISOString().slice(0, 10)], exceptions: [] });
     saveBlocked.mockImplementation(async () => {
       h.blocked = remote<Blocked>({ days: [], exceptions: [] });

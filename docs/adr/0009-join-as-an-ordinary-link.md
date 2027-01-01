@@ -91,7 +91,7 @@ Bad, accepted:
 
 - `src/app/sessions/[id]/enter/route.ts`, `src/lib/api/data/sessionEnter.ts`,
   `src/lib/utils/sessionEnter.ts`
-- `src/proxy.ts` (`isEnterPath`), `src/lib/vendor/supabase/server.ts` (`ACCESS_TOKEN_HEADER`)
+- `src/proxy.ts` (`isEnterPath`), `src/lib/vendor/supabase/headers.ts` (`ACCESS_TOKEN_HEADER`)
 - `src/app/sessions/[id]/_components/SessionJoinScreen.tsx`, `lobbyModel.ts`;
   `src/components/organisms/SessionLobby/SessionLobby.tsx`; `ButtonAnchor` in
   `src/components/atoms/Button/Button.tsx`
