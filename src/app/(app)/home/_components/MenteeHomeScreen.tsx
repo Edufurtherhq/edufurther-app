@@ -5,6 +5,7 @@ import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/atoms/Button/Button';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
+import { PageHeader, PageHeaderSkeleton } from '@/components/molecules/PageHeader/PageHeader';
 import { Snackbar } from '@/components/molecules/Snackbar/Snackbar';
 import { useTimedToast } from '@/components/molecules/Snackbar/useTimedToast';
 import { FloatingHelp } from '@/components/organisms/FloatingHelp/FloatingHelp';
@@ -404,26 +405,27 @@ export function MenteeHomeScreen() {
       // A profile opened from Home: suggestions, featured, My mentors (PRD 30).
       onClickCapture={profileLinkSource('home')}
     >
-      <header className={styles.header}>
-        {loading ? (
-          <div className={styles.greeting}>
-            <Skeleton width="240px" height="24px" />
-            <Skeleton width="180px" height="14px" />
-          </div>
-        ) : (
-          <div className={styles.greeting}>
-            <h1 ref={titleRef} tabIndex={-1} className={styles.hello}>
-              {hello}
-            </h1>
-            <p className={styles.subline}>{subline}</p>
-          </div>
-        )}
-        {headerInvite && !loading && (
-          <Button variant="secondary-outlined" size="medium" onClick={() => setInviteOpen(true)}>
-            Invite a friend
-          </Button>
-        )}
-      </header>
+      {loading ? (
+        <PageHeaderSkeleton />
+      ) : (
+        <PageHeader
+          greeting
+          titleRef={titleRef}
+          title={hello}
+          subtitle={subline}
+          actions={
+            headerInvite && (
+              <Button
+                variant="secondary-outlined"
+                size="medium"
+                onClick={() => setInviteOpen(true)}
+              >
+                Invite a friend
+              </Button>
+            )
+          }
+        />
+      )}
 
       {settling ? (
         <NewSkeleton />
@@ -626,10 +628,7 @@ function NewSkeleton() {
 function HomeSkeleton() {
   return (
     <>
-      <div className={styles.greeting}>
-        <Skeleton width="240px" height="24px" />
-        <Skeleton width="180px" height="14px" />
-      </div>
+      <PageHeaderSkeleton />
       <ReturningSkeleton />
     </>
   );

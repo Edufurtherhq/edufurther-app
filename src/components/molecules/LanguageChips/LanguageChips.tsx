@@ -6,9 +6,10 @@ import { Chip } from '@/components/atoms/Chip/Chip';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Select } from '@/components/atoms/Select/Select';
 import { useKeptHighlight } from '@/components/atoms/Select/useKeptHighlight';
+import type { LanguageOption } from '@/types/language';
 import styles from './LanguageChips.module.css';
 
-export type LanguageOption = { id: string; label: string };
+export type { LanguageOption };
 
 type LanguageChipsProps = {
   label: string;
@@ -34,6 +35,8 @@ type LanguageChipsProps = {
   focusKey?: string;
   /** The common languages didn't load: a line saying so, with Try again. */
   commonFailed?: { text: string; retry: string; onRetry: () => void; at?: number };
+  /** The common languages are still loading: the line that says so. */
+  commonLoading?: string;
   describedBy?: string;
   /** At the limit: chips not picked and the adder are disabled (goal countries: 3). */
   full?: boolean;
@@ -68,6 +71,7 @@ export function LanguageChips({
   focusKey,
   describedBy,
   commonFailed,
+  commonLoading,
   full = false,
   none,
 }: LanguageChipsProps) {
@@ -81,7 +85,7 @@ export function LanguageChips({
   // The failure line, heard: put into the always-present region after it
   // mounts (a region that arrives with its text in it is often skipped).
   // Keyed on when it failed, so the same failure after Try again is heard again.
-  const failedText = commonFailed?.text ?? null;
+  const failedText = commonFailed?.text ?? commonLoading ?? null;
   const failedAt = commonFailed?.at ?? 0;
   const [heard, setHeard] = useState<{ text: string; at: number } | null>(null);
   useEffect(() => {
@@ -90,6 +94,13 @@ export function LanguageChips({
   }, [failedText, failedAt]);
   const isOn = (l: LanguageOption) => selected.some((s) => s.id === l.id);
   const chips = [...common, ...selected.filter((s) => !common.some((c) => c.id === s.id))];
+  // A language that isn't a common one leaves with its chip: focus goes to what
+  // is always here, not to the page.
+  const toggle = (l: LanguageOption) => {
+    const leaves = isOn(l) && !common.some((c) => c.id === l.id);
+    onToggle(l);
+    if (leaves) requestAnimationFrame(() => (addButton.current ?? group.current)?.focus());
+  };
   const typed = query.trim();
   const matches = typed ? results.filter((r) => !isOn(r)).slice(0, MATCHES) : [];
   // Enter with the list closed, and Add with no row highlighted: the match
@@ -159,6 +170,7 @@ export function LanguageChips({
           </button>
         </span>
       )}
+      {commonLoading && !commonFailed && <span className={styles.failed}>{commonLoading}</span>}
       {none && common.length === 0 && noneChip(none)}
       {chips.map((l, i) => (
         <Fragment key={l.id}>
@@ -166,7 +178,7 @@ export function LanguageChips({
             look="choice"
             pressed={isOn(l)}
             disabled={full && !isOn(l)}
-            onClick={() => onToggle(l)}
+            onClick={() => toggle(l)}
           >
             {l.label}
           </Chip>
