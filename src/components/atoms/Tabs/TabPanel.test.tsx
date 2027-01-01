@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { TabPanel } from './TabPanel';
 
 describe('TabPanel', () => {
@@ -14,25 +15,27 @@ describe('TabPanel', () => {
     expect(screen.getByRole('tabpanel', { name: 'Tab' })).toHaveTextContent('Body');
   });
 
-  it('not selected: gone, unless kept, then hidden with what it holds', () => {
-    const { rerender } = render(
-      <TabPanel id="p" active={false}>
-        <input aria-label="Draft" defaultValue="half-written" />
-      </TabPanel>,
-    );
+  const panel = (active: boolean, keepMounted: boolean) => (
+    <TabPanel id="p" active={active} keepMounted={keepMounted}>
+      <input aria-label="Draft" />
+    </TabPanel>
+  );
+
+  it('not kept: in the page only while selected', () => {
+    const { rerender } = render(panel(true, false));
+    rerender(panel(false, false));
     expect(document.getElementById('p')).toBeNull();
-    rerender(
-      <TabPanel id="p" active={false} keepMounted>
-        <input aria-label="Draft" defaultValue="half-written" />
-      </TabPanel>,
-    );
+  });
+
+  it('kept: not in the page until first selected, then hidden with what it holds', async () => {
+    const { rerender } = render(panel(false, true));
+    expect(document.getElementById('p')).toBeNull();
+    rerender(panel(true, true));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Draft' }), 'half-written');
+    rerender(panel(false, true));
     expect(document.getElementById('p')).toHaveAttribute('hidden');
     expect(screen.queryByRole('tabpanel')).toBeNull();
-    rerender(
-      <TabPanel id="p" active keepMounted>
-        <input aria-label="Draft" defaultValue="half-written" />
-      </TabPanel>,
-    );
+    rerender(panel(true, true));
     expect(screen.getByRole('textbox', { name: 'Draft' })).toHaveValue('half-written');
   });
 

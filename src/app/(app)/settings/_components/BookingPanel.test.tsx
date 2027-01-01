@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { MentorDefaults } from '@/lib/api/data/sessionTypes';
 import type { AppError } from '@/types/mentor';
 import { BookingPanel } from './BookingPanel';
-import type { PanelHandle } from './ProfilePanel';
+import type { PanelHandle } from './panelHandle';
 import { pickOption } from '@/test-utils/select';
 
 const stored: MentorDefaults = {

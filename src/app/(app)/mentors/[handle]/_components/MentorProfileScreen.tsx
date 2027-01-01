@@ -45,6 +45,7 @@ import type { CompletenessCode } from '@/types/mentor';
 import { useOnline } from '@/lib/utils/useOnline';
 import styles from './MentorProfileScreen.module.css';
 import type { ItemKind, ItemOutcome, ItemTarget } from '@/app/_profile/OwnerItemEditor';
+import { OwnerEntryDelete, OwnerItemEditor } from '@/app/_profile/OwnerItemEditor.lazy';
 import {
   NotTakingEmpty,
   NotTakingNote,
@@ -105,14 +106,6 @@ const IntroEditForm = lazyPart(
 );
 const ReviewDialog = lazyPart(
   () => import('@/app/_reviews/ReviewDialog').then((m) => m.ReviewDialog),
-  { close: (p) => p.onClose() },
-);
-const OwnerItemEditor = lazyPart(
-  () => import('@/app/_profile/OwnerItemEditor').then((m) => m.OwnerItemEditor),
-  { close: (p) => p.onClose() },
-);
-const OwnerEntryDelete = lazyPart(
-  () => import('@/app/_profile/OwnerItemEditor').then((m) => m.OwnerEntryDelete),
   { close: (p) => p.onClose() },
 );
 const RemovePhotoConfirm = lazyPart(
