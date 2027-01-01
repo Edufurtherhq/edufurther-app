@@ -1,0 +1,17 @@
+.startOver {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
+  position: relative;
+  min-height: var(--button-h-small);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--text-p-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--blue-700);
+}
+.startOver:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

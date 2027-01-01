@@ -41,6 +41,7 @@
   gap: var(--space-1);
 }
 .navBtn {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   width: var(--space-8);
   height: var(--space-8);
@@ -234,15 +235,11 @@ button.day:not(.selected, .mid, .selectedGrey, .midGrey, .booked, [aria-disabled
 .swatchBooked {
   background: var(--calendar-booked-bg);
 }
-/* Phones: a 44px tap area around the drawn 32px controls and 36px days. */
+/* Phones: a 44px tap area around the drawn 36px days (close neighbours, so by hand). */
 @media (max-width: 767px) {
-  .navBtn::after,
   button.day::after {
     content: '';
     position: absolute;
-  }
-  .navBtn::after {
-    inset: -6px;
   }
   button.day::after {
     inset: -4px;

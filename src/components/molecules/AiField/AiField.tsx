@@ -9,6 +9,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { Notice } from '@/components/molecules/Notice/Notice';
 import { Spinner } from '@/components/atoms/Spinner/Spinner';
 import { cx } from '@/lib/utils/cx';
 import styles from './AiField.module.css';
@@ -246,10 +247,9 @@ export const AiField = forwardRef<HTMLTextAreaElement, AiFieldProps>(function Ai
         </div>
       </div>
       {draftNote && ai && !busy && !empty && (
-        <p className={styles.note}>
-          <Icon name="auto_awesome" size={16} className={styles.noteIcon} />
-          <span>{draftNote}</span>
-        </p>
+        <Notice tone="info" icon="auto_awesome" live={false}>
+          {draftNote}
+        </Notice>
       )}
       <p id={hintId} className={styles.hint}>
         <span>{hint}</span>

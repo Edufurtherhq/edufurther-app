@@ -4,6 +4,8 @@ import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { Notice } from '@/components/molecules/Notice/Notice';
+import { ResumeNotice } from './ResumeNotice';
 import { StepBars } from '@/components/atoms/StepBars/StepBars';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
@@ -195,29 +197,13 @@ export function OnboardingScreen() {
 
           {/* A guest gets the booking banner instead: the design shows one or the other. */}
           {form.resumed && !f.guestMentor && (
-            <div role="status" className={styles.resume}>
-              <span className={styles.resumeText}>
-                <Icon name="history" size={18} className={styles.resumeIcon} />
-                {FLOW_COPY.resume}
-              </span>
-              <button
-                type="button"
-                className={styles.startOver}
-                onClick={f.startOver}
-                disabled={f.save.isPending}
-              >
-                {FLOW_COPY.startOver}
-              </button>
-            </div>
+            <ResumeNotice onStartOver={f.startOver} disabled={f.save.isPending} />
           )}
 
           {form.migrated && !f.guestMentor && (
-            <div role="status" className={styles.resume}>
-              <span className={styles.resumeText}>
-                <Icon name="history" size={18} className={styles.resumeIcon} />
-                {FLOW_COPY.broughtOver}
-              </span>
-            </div>
+            <Notice tone="info" icon="history">
+              {FLOW_COPY.broughtOver}
+            </Notice>
           )}
 
           {f.guestMentor && <GuestBanner mentor={f.guestMentor} />}

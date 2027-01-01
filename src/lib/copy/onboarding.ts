@@ -239,10 +239,8 @@ export const FLOW_COPY = {
   // Above Continue once it was pressed with answers missing (as in mentor onboarding).
   fillRequired: ONBOARDING_FLOW_COPY.fillRequired,
   seeMatches: 'See my matches',
-  resume: ONBOARDING_FLOW_COPY.resume,
   // PRD H5; Mentee Onboarding v5.dc.html `visitor=migrated` (design reply, 2026-10-17).
   broughtOver: 'We brought over your earlier answers. Check them and continue.',
-  startOver: ONBOARDING_FLOW_COPY.startOver,
   alreadySetUp: 'You’re already set up. Taking you to your Home…',
   // Ours, PROVISIONAL (design draws no loading or failed load for the steps; design request).
   loading: 'Loading your answers',

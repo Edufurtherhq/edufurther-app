@@ -40,42 +40,6 @@
   color: var(--blue-700);
 }
 
-.resume {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--blue-50);
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--ink-900);
-}
-.resumeText {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.resumeIcon {
-  flex: none;
-  color: var(--blue-700);
-}
-.startOver {
-  composes: tapArea from '../../../styles/shared/touch.module.css';
-  position: relative;
-  min-height: var(--button-h-small);
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  font-family: var(--font-ui);
-  font-size: var(--text-p-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--blue-700);
-}
-
 /* Mentee Onboarding v5.dc.html `forBanner`. */
 .guest {
   display: flex;
@@ -209,7 +173,6 @@
 }
 
 .back:focus-visible,
-.startOver:focus-visible,
 .sheetLink:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);

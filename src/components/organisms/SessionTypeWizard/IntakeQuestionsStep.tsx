@@ -5,6 +5,7 @@ import { Button } from '@/components/atoms/Button/Button';
 import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { ExternalLink } from '@/components/atoms/ExternalLink/ExternalLink';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { Notice } from '@/components/molecules/Notice/Notice';
 import type { IconName } from '@/components/atoms/Icon/iconNames';
 import { Input } from '@/components/atoms/Input/Input';
 import { Switch } from '@/components/atoms/Switch/Switch';
@@ -267,12 +268,9 @@ export function IntakeQuestionsStep({
             </FieldError>
           )}
           {q.synced && (
-            <p className={styles.syncedNote}>
-              <Icon name="sync" size={16} className={styles.syncedIcon} />
-              <span>
-                {STARTER_COPY.syncedEditor(q.synced)} <SettingsLink />.
-              </span>
-            </p>
+            <Notice tone="info" icon="sync" live={false}>
+              {STARTER_COPY.syncedEditor(q.synced)} <SettingsLink />.
+            </Notice>
           )}
           {choice && (
             <div className={styles.options}>
