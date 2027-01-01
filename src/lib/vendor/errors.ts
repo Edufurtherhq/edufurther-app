@@ -1,5 +1,6 @@
 import type { ErrorEvent, Exception, StackFrame } from '@sentry/nextjs';
 import { scrubErrorType, scrubFrameFile, scrubText, scrubUrl } from '@/lib/analytics/scrub';
+import type { CspReport } from '@/lib/cspReport';
 import {
   ERRORS_ENVIRONMENT,
   ERRORS_RELEASE,
@@ -99,10 +100,13 @@ function scrubException(x: Exception): Exception {
 /** Contexts describing the runtime, never the request or the person. */
 const SAFE_CONTEXTS = ['os', 'browser', 'runtime', 'device', 'app', 'trace'] as const;
 
-/** Only the support reference and Next's digest: random ids, never the person. */
+/**
+ * Only the support reference and Next's digest (random ids, never the person),
+ * and a content policy report's fields, which lib/cspReport has already cleaned.
+ */
 function keptTags(tags: ErrorEvent['tags']): { tags?: Record<string, string> } {
   const kept: Record<string, string> = {};
-  for (const k of [REF_TAG, DIGEST_TAG]) {
+  for (const k of [REF_TAG, DIGEST_TAG, ...Object.values(CSP_TAGS)]) {
     const v = tags?.[k];
     if (typeof v === 'string') kept[k] = v;
   }
@@ -141,8 +145,6 @@ export function scrubErrorEvent(event: ErrorEvent): ErrorEvent | null {
     transaction: event.transaction ? scrubTransaction(event.transaction) : undefined,
     // Only the id we set: never what an SDK infers (an IP address, an email).
     user: userId ? { id: userId } : undefined,
-    // Only the support reference an error page showed (reportError): random,
-    // so it identifies the event, never the person.
     ...keptTags(event.tags),
   };
 }
@@ -258,6 +260,43 @@ export async function reportRequestError(
   if (process.env.NEXT_PUBLIC_SENTRY_ENABLED !== 'true' || !SENTRY_DSN) return;
   const s = client ?? (await import('./sentryApi'));
   s.captureRequestError(...args);
+}
+
+/** What of a content policy report is sent, and the tag each field travels in. */
+const CSP_TAGS = {
+  directive: 'csp_directive',
+  blocked: 'csp_blocked',
+  page: 'csp_page',
+  disposition: 'csp_disposition',
+} as const;
+const CSP_FIELDS = Object.keys(CSP_TAGS) as (keyof typeof CSP_TAGS)[];
+
+/** What makes two reports the same one: here, one Sentry issue; in the route, one send an hour. */
+export const cspReportKey = (r: CspReport): string[] => ['csp', ...CSP_FIELDS.map((f) => r[f])];
+
+/**
+ * What the content policy would have blocked (app/api/csp-report), kept here
+ * because the server log is gone in a day (ADR 0017). Level info, which Sentry
+ * files as low priority. Fields are picked by name, so one added to the report
+ * later isn't sent unseen. Never throws: a lost report must not matter.
+ * Waits for the send, or Vercel could pause the server before it happens.
+ */
+export async function reportCspReports(reports: readonly CspReport[]): Promise<void> {
+  if (process.env.NEXT_PUBLIC_SENTRY_ENABLED !== 'true' || !SENTRY_DSN) return;
+  if (!reports.length) return;
+  try {
+    const s = client ?? (await import('./sentryApi'));
+    for (const r of reports) {
+      s.captureMessage(`Content policy: ${r.directive} ${r.blocked}`, {
+        level: 'info',
+        fingerprint: cspReportKey(r),
+        tags: Object.fromEntries(CSP_FIELDS.map((f) => [CSP_TAGS[f], r[f]])),
+      });
+    }
+    await s.flush(2000);
+  } catch {
+    // The log line is already written.
+  }
 }
 
 /** The tag the support reference travels in, so support can search for it exactly. */

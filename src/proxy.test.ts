@@ -383,6 +383,57 @@ describe('proxy: the trailing-slash redirect Next no longer makes (skipTrailingS
   });
 });
 
+describe('proxy: the content policy, report-only, with a nonce per page load (ADR 0017)', () => {
+  const CSP = 'content-security-policy-report-only';
+  const nonceIn = (policy: string | null) => /'nonce-([^']+)'/.exec(policy ?? '')?.[1];
+  const open = (path = '/explore', headers = {}) =>
+    proxy(new NextRequest(`https://app.test${path}`, { headers }));
+  beforeEach(() => getClaims.mockResolvedValue({ data: null, error: null }));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('the browser, Next and the layout all get the same nonce', async () => {
+    const res = await open();
+    const nonce = nonceIn(res.headers.get(CSP));
+    expect(nonce).toMatch(/^[A-Za-z0-9+/]{32,}={0,2}$/);
+    expect(forwarded(res, CSP)).toBe(res.headers.get(CSP));
+    expect(forwarded(res, 'x-nonce')).toBe(nonce);
+    expect(res.headers.get('reporting-endpoints')).toBe('csp="/api/csp-report"');
+    // Nothing is blocked yet.
+    expect(res.headers.get('content-security-policy')).toBeNull();
+  });
+
+  it('a new one every time', async () => {
+    const seen = new Set<string | undefined>();
+    for (let i = 0; i < 20; i++) seen.add(nonceIn((await open()).headers.get(CSP)));
+    expect(seen.size).toBe(20);
+  });
+
+  it('one a client sent is never used', async () => {
+    const theirs = "script-src 'nonce-theirs'";
+    const res = await open('/explore', {
+      'x-nonce': 'theirs',
+      [CSP]: theirs,
+      'content-security-policy': theirs,
+    });
+    expect(forwarded(res, 'x-nonce')).toBe(nonceIn(res.headers.get(CSP)));
+    expect(forwarded(res, CSP)).not.toContain('theirs');
+    expect(forwarded(res, 'content-security-policy')).toBeNull();
+  });
+
+  it('never goes to the backend or to PostHog', async () => {
+    vi.stubEnv('BACKEND_URL', 'https://be.test');
+    vi.stubEnv('POSTHOG_HOST', 'https://eu.i.posthog.com');
+    for (const path of ['/api/v1/me', '/ingest/e/']) {
+      const res = await open(path);
+      expect(res.headers.get('x-middleware-rewrite'), path).not.toBeNull();
+      expect(res.headers.get(CSP), path).toBeNull();
+      expect(res.headers.get('x-middleware-override-headers') ?? '', path).not.toMatch(
+        /nonce|content-security/,
+      );
+    }
+  });
+});
+
 describe('proxy: server-action requests (the app has none)', () => {
   it('a POST naming a server action is a 404 before any render, on any page', async () => {
     getClaims.mockClear();

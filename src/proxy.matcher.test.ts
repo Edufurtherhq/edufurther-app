@@ -28,6 +28,7 @@ describe('proxy matcher', () => {
     expect(runs('/sessions/b1/enter')).toBe(true);
     for (const url of [
       '/api/mock/api/v1/me',
+      '/api/csp-report',
       '/api/v1x',
       '/_next/static/chunk.js',
       '/favicon.ico',

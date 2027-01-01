@@ -97,8 +97,8 @@ Bad, accepted:
 - **Not confirmed in the docs:** the iframe's camera and microphone `allow` attributes
   (presumed set by daily-js), `camera-error` event types, and whether
   `redirect_on_meeting_exit` is ignored in an iframe. All three are checked in the
-  build. There is no CSP today. If one is added, it needs Daily's `frame-src` hosts
-  plus fallback domains.
+  build. There was no CSP when this was written; ADR 0017 adds one, with Daily's
+  `frame-src` hosts and fallback domains.
 - A phone that leaves the tab pauses camera and mic, as on Prebuilt today (the
   existing "keep the call on screen" hint stays).
 - Two Daily paths exist until backend drops the exit redirect.

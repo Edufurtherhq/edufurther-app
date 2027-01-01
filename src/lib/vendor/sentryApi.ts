@@ -3,4 +3,11 @@
  * import pulls only these (and what they need), not the whole namespace with
  * replay, feedback and tracing (performance: tree-shakeable).
  */
-export { captureException, captureRequestError, init, setUser } from '@sentry/nextjs';
+export {
+  captureException,
+  captureMessage,
+  captureRequestError,
+  flush,
+  init,
+  setUser,
+} from '@sentry/nextjs';
