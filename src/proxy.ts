@@ -1,9 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import {
-  ACCESS_TOKEN_HEADER,
-  SESSION_HINT_HEADER,
-  refreshSessionCookies,
-} from '@/lib/vendor/supabase/server';
+import { ACCESS_TOKEN_HEADER, SESSION_HINT_HEADER } from '@/lib/vendor/supabase/headers';
+import { refreshSessionCookies } from '@/lib/vendor/supabase/server';
 import { authConfigured } from '@/lib/vendor/supabase/config';
 import { isEnterPath } from '@/lib/utils/sessionEnter';
 import { loginPathFor, loginRequired } from '@/lib/utils/loginRequired';

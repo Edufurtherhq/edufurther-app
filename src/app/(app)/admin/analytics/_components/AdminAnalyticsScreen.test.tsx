@@ -131,7 +131,8 @@ describe('Admin Analytics: the page', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Choose dates' });
     const apply = within(dialog).getByRole('button', { name: 'Apply dates' });
     expect(apply).toBeDisabled();
-    const today = todayIn('UTC');
+    // The viewer's own zone, as the picker's days: just before midnight UTC they differ.
+    const today = todayIn('Africa/Lagos');
     const name = new Date(`${today}T12:00:00Z`).toLocaleDateString('en-US', {
       weekday: 'long',
       month: 'long',
