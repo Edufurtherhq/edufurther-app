@@ -12,7 +12,7 @@
   justify-content: center;
   /* 24px visual around the 16px glyph, pulled back with a negative margin so it
      doesn't grow the dense label row; on phones an invisible area reaches the
-     44px house touch target (the media query below). */
+     44px house touch target (tapArea). */
   width: var(--space-6);
   height: var(--space-6);
   margin: calc(var(--space-1) * -1);
@@ -43,7 +43,9 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow: var(--shadow-menu), inset 0 0 0 1px var(--ink-200);
+  box-shadow:
+    var(--shadow-menu),
+    inset 0 0 0 1px var(--ink-200);
   color: var(--text-secondary);
   font-size: var(--text-p-xs);
   line-height: var(--lh-p);
