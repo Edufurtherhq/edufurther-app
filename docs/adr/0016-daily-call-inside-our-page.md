@@ -87,8 +87,10 @@ Bad, accepted:
   (21 Dec 2026): our own JS on `/call` is 310 kB, within the 350 kB budget; Daily
   Prebuilt's iframe adds about 400 kB of its own scripts from `c.daily.co`, so
   review-page reports `/call` over the JS and total budgets. That cost is Daily's,
-  not ours. The budget stays as it is, and `/call` is not in CI's review list
-  (the flag is off in that build).
+  not ours. The budget stays as it is. Since 31 Dec 2026 `/call` is in CI's review
+  list, with the flag on in that build: `review-page.mjs` answers Daily's domains
+  with an empty page, so no room opens and the budget covers our own JS, daily-js
+  (about 70 kB, loaded as the call starts) included, and not Prebuilt's.
 - **Browser support is unconfirmed** (Daily's supported-browsers page 404'd). Android
   10 Chrome, the installed iPhone app (camera in a standalone web app) and in-app
   WebViews must be tested on real devices before go-live.

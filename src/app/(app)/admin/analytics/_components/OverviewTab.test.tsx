@@ -124,6 +124,7 @@ describe('OverviewTab', () => {
   });
 
   it('a year with no targets (2026): the minutes so far and no bar', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T12:00:00Z') });
     const d = data();
     show(d);
     const ns = screen.getByRole('region', { name: 'Platform North Star' });

@@ -320,6 +320,8 @@ jobs:
           # Messages is on in staging: /messages only renders with it, and every
           # Message button and SendMessage launcher is measured as shipped.
           NEXT_PUBLIC_MESSAGES_ENABLED: "true"
+          # The in-page call (ADR 0016): /sessions/{id}/call is not found without it.
+          NEXT_PUBLIC_DAILY_EMBED_LIVE: "true"
       - run: pnpm start &
         env:
           ENABLE_MOCK_API: "1"
@@ -341,11 +343,13 @@ jobs:
           # /home is the mentee's home (the new view; ?mockViewer=mentee-returning the
           # full view, whose CLS went unmeasured), /dashboard?mockViewer=mentor the mentor's;
           # /sessions/j-1 is the join page minutes before a call (sessions mock).
+          # /sessions/j-1/call: that session's in-page call, held on "Starting your
+          # call…": review-page answers for Daily, so no room opens (ADR 0016).
           # /bookings and /messages: unmeasured until /bookings went over the JS
           # budget unseen (the move view, PR 661, in its eager cancel dialog).
           # /settings/<tab>: each panel loads when its tab shows, so each has its own
           # size: a mentee's first, a mentor's first, and a mentor's two heaviest.
-          for route in /explore /home "/home?mockViewer=mentee-returning" "/dashboard?mockViewer=mentor" /sessions/j-1 /bookings /messages /mentors/olajuwon-samuel /session-types "/session-types/new?template=sop-review" "/invite/damilola-7k2x?mockViewer=guest" "/invite/gone-0000?mockViewer=guest" /invite/tunde-9q4z /settings/profile "/settings/booking?mockViewer=mentor" "/settings/profile?mockViewer=mentor" "/settings/expertise?mockViewer=mentor" ; do
+          for route in /explore /home "/home?mockViewer=mentee-returning" "/dashboard?mockViewer=mentor" /sessions/j-1 /sessions/j-1/call /bookings /messages /mentors/olajuwon-samuel /session-types "/session-types/new?template=sop-review" "/invite/damilola-7k2x?mockViewer=guest" "/invite/gone-0000?mockViewer=guest" /invite/tunde-9q4z /settings/profile "/settings/booking?mockViewer=mentor" "/settings/profile?mockViewer=mentor" "/settings/expertise?mockViewer=mentor" ; do
             # Every route runs, so one push shows every page over budget.
             node scripts/review-page.mjs "$route" || failed="$failed $route"
           done

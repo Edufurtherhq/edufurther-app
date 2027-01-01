@@ -7,9 +7,8 @@ import { LiveRegion } from '@/components/atoms/LiveRegion/LiveRegion';
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
+import { lazyPart } from '@/components/molecules/LazyPart/lazyPart';
 import { SessionStatusPill } from '@/components/molecules/SessionStatusPill/SessionStatusPill';
-import { BottomSheet } from '@/components/templates/BottomSheet/BottomSheet';
-import { ConfirmDialog } from '@/components/templates/ConfirmDialog/ConfirmDialog';
 import { FocusPage } from '@/components/templates/FocusPage/FocusPage';
 import { lockedPageGate, memberGate, SESSION_GATE } from '@/app/_shell/MentorGate';
 import { useBookingAnswers } from '@/lib/api/data/sessionAnswers';
@@ -46,6 +45,19 @@ import { callHeader, callMessage } from './callModel';
 import { MoveCard } from './MoveCard';
 import { useDailyCall } from './useDailyCall';
 import styles from './CallScreen.module.css';
+
+// None of these is on screen while the call starts, which already loads daily-js:
+// each comes on idle or on first use (performance budget, 350kB first-load JS).
+// CallLeft stays with the page: a failed load can reload it, which would start
+// the call again just after they left.
+const BottomSheet = lazyPart(
+  () => import('@/components/templates/BottomSheet/BottomSheet').then((m) => m.BottomSheet),
+  { close: (p) => p.onClose() },
+);
+const ConfirmDialog = lazyPart(
+  () => import('@/components/templates/ConfirmDialog/ConfirmDialog').then((m) => m.ConfirmDialog),
+  { close: (p) => p.onKeep() },
+);
 
 const BACK = { href: '/bookings', label: CALL_COPY.header.bookings };
 
