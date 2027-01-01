@@ -14,6 +14,7 @@ import '@/styles/globals.css';
 import { BRAND_SLOGAN } from '@/lib/copy/brand';
 import { tokenHex } from '@/lib/utils/imageColors';
 import { siteBase } from '@/lib/config/site';
+import { NONCE_HEADER } from '@/lib/securityHeaders';
 
 export const metadata: Metadata = {
   // Absolute og:image and og:url on this environment's own address (SITE_URL).
@@ -51,12 +52,14 @@ async function sessionHint(): Promise<SessionState | null> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
     <html lang="en" className={fontVariables}>
       <head>
         {/* Android's install prompt can fire before any bundle runs: kept here
-            for the install nudge (lib/pwa/earlyPrompt). A fixed string, no input. */}
-        <script dangerouslySetInnerHTML={{ __html: EARLY_CAPTURE }} />
+            for the install nudge (lib/pwa/earlyPrompt). A fixed string, no input.
+            The nonce lets it run under the content policy (ADR 0017). */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: EARLY_CAPTURE }} />
       </head>
       <body>
         <RouteFocusManager />

@@ -4,6 +4,7 @@ import { productLiftConfigured } from '@/lib/vendor/productlift/client';
 import type { Member } from '@/lib/vendor/productlift/member';
 import { countToday, usedToday } from '@/lib/vendor/runtimeCache';
 import { verifiedMember } from '@/lib/vendor/supabase/server';
+import { textUpTo } from '@/lib/utils/requestBody';
 import { fail, failFor, sameOrigin } from './respond';
 
 /**
@@ -22,8 +23,8 @@ const BODY_MAX_BYTES = 16 * 1024;
 export async function jsonBody(request: NextRequest): Promise<Record<string, unknown> | null> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))
     return null;
-  const text = await request.text().catch(() => '');
-  if (!text || new TextEncoder().encode(text).length > BODY_MAX_BYTES) return null;
+  const text = await textUpTo(request, BODY_MAX_BYTES);
+  if (!text) return null;
   try {
     const v: unknown = JSON.parse(text);
     return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;

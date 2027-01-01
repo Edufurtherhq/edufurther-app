@@ -10,7 +10,9 @@ vi.mock('@/lib/config/errors', () => ({
 const sentry = vi.hoisted(() => ({
   init: vi.fn(),
   captureException: vi.fn(),
+  captureMessage: vi.fn(),
   captureRequestError: vi.fn(),
+  flush: vi.fn(),
   setUser: vi.fn(),
 }));
 vi.mock('./sentryApi', () => sentry);
@@ -18,6 +20,7 @@ vi.mock('./sentryApi', () => sentry);
 import { scrubText } from '@/lib/analytics/scrub';
 import {
   addErrorReporter,
+  reportCspReports,
   reportError,
   reportErrorOnce,
   reportRequestError,
@@ -70,6 +73,57 @@ describe('scrubText: free text from an error', () => {
       `Unexpected token 'H', "…" is not valid JSON`,
     );
     expect(scrubText('word '.repeat(200)).length).toBe(500);
+  });
+});
+
+describe('reportCspReports: what the content policy would have blocked', () => {
+  const REPORT = {
+    directive: 'img-src',
+    blocked: 'https://other.test',
+    page: '/invite/[code]',
+    disposition: 'report',
+  } as const;
+
+  it('sends four fields at level info, grouped by them, and nothing else a report holds', async () => {
+    turnOn();
+    await reportCspReports([{ ...REPORT, source: '/_next/static/a.js', line: 3 }]);
+    expect(sentry.captureMessage.mock.calls).toEqual([
+      [
+        'Content policy: img-src https://other.test',
+        {
+          level: 'info',
+          fingerprint: ['csp', 'img-src', 'https://other.test', '/invite/[code]', 'report'],
+          tags: {
+            csp_directive: 'img-src',
+            csp_blocked: 'https://other.test',
+            csp_page: '/invite/[code]',
+            csp_disposition: 'report',
+          },
+        },
+      ],
+    ]);
+    expect(sentry.flush).toHaveBeenCalledTimes(1);
+  });
+
+  it('its fields pass the allowlist whole; any other tag still does not', () => {
+    const tags = { csp_page: '/invite/[code]', csp_blocked: 'https://other.test' };
+    const out = scrubErrorEvent(event({ tags: { ...tags, csp_sample: 'x', email: 'a@b.test' } }));
+    expect(out?.tags).toEqual(tags);
+  });
+
+  it('sends nothing while Sentry is off', async () => {
+    await reportCspReports([REPORT]);
+    expect(sentry.captureMessage).not.toHaveBeenCalled();
+  });
+
+  it('a failed send is swallowed', async () => {
+    turnOn();
+    sentry.flush.mockRejectedValueOnce(new Error('offline'));
+    await expect(reportCspReports([REPORT])).resolves.toBeUndefined();
+    sentry.captureMessage.mockImplementationOnce(() => {
+      throw new Error('broken');
+    });
+    await expect(reportCspReports([REPORT])).resolves.toBeUndefined();
   });
 });
 
