@@ -134,10 +134,9 @@ export function proxy(request: NextRequest) {
     if (accessToken && (path === '/' || isEnterPath(path))) {
       headers.set(ACCESS_TOKEN_HEADER, accessToken);
     }
-    // The content policy, with a nonce for this page load only (ADR 0017). Next
-    // would take a nonce from an enforced policy first, so a client's own goes.
+    // The content policy, with a nonce for this page load only (ADR 0017). It
+    // replaces any policy a client sent, which Next would take a nonce from.
     const policy = contentPolicyHeaders();
-    headers.delete('content-security-policy');
     for (const [k, v] of Object.entries(policy.request)) headers.set(k, v);
     const res = NextResponse.next({ request: { headers } });
     for (const [k, v] of Object.entries(policy.response)) res.headers.set(k, v);

@@ -52,18 +52,20 @@ a day of logs (Vercel Pro) can't show the week that PR 7 needs.
 **Enforced on every route**, from `next.config.ts` (`SECURITY_HEADERS` in
 `src/lib/securityHeaders.ts`), so paths the proxy skips have them too:
 
-- `Content-Security-Policy: frame-ancestors 'none'`. Browsers ignore `frame-ancestors` in
-  a report-only policy, so it is a small policy of its own. `X-Frame-Options: DENY` says
-  the same to older browsers. Nothing of ours frames the app: the call page frames Daily,
-  Help turns Mux embeds into our own player, and Preview as user is the page itself.
+- `X-Frame-Options: DENY`: no site may frame the app. Nothing of ours does: the call page
+  frames Daily, Help turns Mux embeds into our own player, and Preview as user is the page
+  itself. Not an enforced `frame-ancestors 'none'` policy beside it: staging had one on
+  1 January 2027, and none of Next's own scripts got the nonce. It worked in a local
+  production build, and broke there too once the request carried that policy beside ours.
 - `X-Content-Type-Options: nosniff`.
 - `Permissions-Policy`: what the call uses is lent to ourselves and Daily only, and what we
   never use is off. The list matches the `allow` that daily-js 0.96.0 sets on its iframe.
 
 **Report-only on every page the proxy runs on** (`contentPolicyHeaders`): the full policy
-with a new nonce per request. Next reads the nonce from the policy on the request and puts
-it on its own scripts; the root layout reads `x-nonce` for our one inline script. The
-proxied API and `/ingest` never get either.
+with a new nonce per request. Next reads the nonce from the policy on the request (sent
+under the enforced name, which it reads first) and puts it on its own scripts; the root
+layout reads `x-nonce` for our one inline script. The proxied API and `/ingest` never get
+either.
 
 - Hosts come from the config that already names them (`SUPABASE_URL`) or from the vendor's
   own folder (`lib/vendor/daily/hosts`, `lib/vendor/mux/hosts`). PostHog and Sentry go
@@ -141,11 +143,9 @@ of page loads in `contentPolicyHeaders`.
 1. The staging checks in PR 6's list done, a real Daily call first.
 2. At least a week of production reports read in Sentry, with each one fixed, allowed with a reason,
    or explained (a browser extension).
-3. `frame-ancestors 'none'` moved into the proxy's policy on pages. Both files would
-   otherwise set `Content-Security-Policy` on one response: check that neither replaces the
-   other, and that paths the proxy skips keep theirs.
-4. The policy sent on the request under the enforced name too. Next reads that one first,
-   and the proxy now deletes it.
+3. `frame-ancestors 'none'` added to the proxy's policy. Never as a second policy from
+   `next.config.ts` (see the decision above); paths the proxy skips keep `X-Frame-Options`.
+4. A check on the deployed site, not only a local build, that every script has the nonce.
 5. A way back that needs no code change, such as an environment value that returns to
    report-only.
 6. Reporting kept on, so a new vendor host is seen at once.
