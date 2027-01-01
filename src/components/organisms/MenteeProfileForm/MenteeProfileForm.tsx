@@ -5,16 +5,14 @@ import { Input } from '@/components/atoms/Input/Input';
 import { AiField, type AiChange, type AssistMode } from '@/components/molecules/AiField/AiField';
 import { CountryPicker } from '@/components/molecules/CountryPicker/CountryPicker';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
-import {
-  LanguageChips,
-  type LanguageOption,
-} from '@/components/molecules/LanguageChips/LanguageChips';
+import { LanguageField } from '@/components/molecules/LanguageField/LanguageField';
 import {
   ProfilePhoto,
   type PhotoPerson,
   type PhotoUpload,
 } from '@/components/molecules/ProfilePhoto/ProfilePhoto';
 import { PROFILE_COPY as C, PROFILE_ERRORS, type ProfileGap } from '@/lib/copy/settings';
+import type { LanguageSearch } from '@/types/language';
 import type { MenteeProfileValues } from '@/types/settings';
 import styles from './MenteeProfileForm.module.css';
 
@@ -28,16 +26,6 @@ export type ProfilePhotoControl = {
   person: Omit<PhotoPerson, 'name'>;
   upload: PhotoUpload;
   onRemove: () => void;
-};
-
-export type LanguageSearch = {
-  common: LanguageOption[];
-  query: string;
-  onQueryChange: (q: string) => void;
-  results: LanguageOption[];
-  status: 'loading' | 'error' | 'ready';
-  /** The common languages didn't load: Try again (`at`: when, so a repeat is heard). */
-  commonFailed?: { retry: () => void; at: number };
 };
 
 type MenteeProfileFormProps = {
@@ -84,14 +72,7 @@ export function MenteeProfileForm({
     originHint: `${id}-origin-hint`,
     originError: `${id}-origin-error`,
     nameError: `${id}-name-error`,
-    langsHint: `${id}-langs-hint`,
   };
-  const toggle = (l: LanguageOption) =>
-    onChange({
-      languages: values.languages.some((x) => x.id === l.id)
-        ? values.languages.filter((x) => x.id !== l.id)
-        : [...values.languages, l],
-    });
 
   return (
     <div className={styles.form}>
@@ -153,41 +134,13 @@ export function MenteeProfileForm({
           {has('origin') && <FieldError id={ids.originError}>{PROFILE_ERRORS.origin}</FieldError>}
         </div>
 
-        <div className={styles.field}>
-          <span className={styles.label}>{C.languages}</span>
-          <LanguageChips
-            label={C.languages}
-            focusKey="langs"
-            common={languages.common}
-            selected={values.languages}
-            onToggle={toggle}
-            query={languages.query}
-            onQueryChange={languages.onQueryChange}
-            results={languages.results}
-            status={languages.status}
-            describedBy={ids.langsHint}
-            commonFailed={
-              languages.commonFailed && {
-                text: C.commonLanguagesFailed,
-                retry: C.retry,
-                onRetry: languages.commonFailed.retry,
-                at: languages.commonFailed.at,
-              }
-            }
-            copy={{
-              add: C.addLanguage,
-              addButton: C.add,
-              cancel: C.cancel,
-              placeholder: C.addLanguagePlaceholder,
-              searching: C.searchingLanguages,
-              searchFailed: C.languageSearchFailed,
-              noMatch: C.noLanguageMatch,
-            }}
-          />
-          <span id={ids.langsHint} className={styles.hint}>
-            {C.languagesHint}
-          </span>
-        </div>
+        <LanguageField
+          label={C.languages}
+          hint={C.languagesHint}
+          value={values.languages}
+          onChange={(next) => onChange({ languages: next })}
+          languages={languages}
+        />
 
         <AiField
           label={C.bio}

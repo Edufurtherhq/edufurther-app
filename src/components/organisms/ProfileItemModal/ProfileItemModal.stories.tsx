@@ -83,11 +83,12 @@ function Background({
       kind="background"
       countries={list}
       languages={{
+        common: languages === 'ready' ? ALL_LANGUAGES.slice(0, 8) : [],
         results: languages === 'ready' ? results : [],
         query: q,
         onQueryChange: setQ,
         status: languages,
-        onRetry: fn(),
+        commonFailed: languages === 'error' ? { retry: fn(), at: 1 } : undefined,
       }}
       initial={{
         originId: 'Nigeria',

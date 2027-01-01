@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { PopoverPanel } from '@/components/molecules/PopoverPanel/PopoverPanel';
 import { TopicGroups } from '@/components/molecules/TopicGroups/TopicGroups';
 import { useIsNarrow } from '@/lib/utils/narrow';
-import { useDismiss } from '@/lib/utils/useDismiss';
-import { useMediaQuery } from '@/lib/utils/useMediaQuery';
 import type { Mentor } from '@/types/mentor';
 import styles from './MentorCard.module.css';
 
@@ -24,78 +23,46 @@ type MoreTopicsProps = {
 /**
  * "+N" after a card's first three topics (MentorCard.dc.html `topicsMore=popover`):
  * a popover with every area, grouped, on desktop; the page's sheet on phones.
- * A disclosure, as the match pill's popover: Escape and a click outside close
- * it and focus returns to "+N".
+ * The panel is the app's own (PopoverPanel), as wide as the card.
  */
 export function MoreTopics({ mentor: m, hidden, onOpenSheet }: MoreTopicsProps) {
   const phone = useIsNarrow();
   const sheet = phone ? onOpenSheet : undefined;
   const [open, setOpen] = useState(false);
   const id = useId();
-  const wrap = useRef<HTMLLIElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (open) panel.current?.focus();
-  }, [open]);
-
-  const close = () => {
-    setOpen(false);
-    toggle.current?.focus();
-  };
-  // A press outside closes it where it is; Escape closes it back to "+N".
-  const onEscape = useDismiss(open, [wrap], (why) => (why === 'escape' ? close() : setOpen(false)));
-
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     // The list's last item, so the chips keep a real list box (no display: contents).
-    <li ref={wrap} className={styles.moreWrap} onKeyDown={onEscape}>
+    <li className={styles.moreWrap}>
       <button
-        ref={toggle}
+        ref={trigger}
         type="button"
         className={styles.more}
-        // Phones with a sheet: the page opens a dialog, so no expand state here.
-        {...(sheet
-          ? { 'aria-haspopup': 'dialog' as const }
-          : { 'aria-expanded': open, 'aria-controls': open ? id : undefined })}
+        aria-haspopup="dialog"
+        // Phones with a sheet: the page opens the dialog, so no expand state here.
+        {...(!sheet && { 'aria-expanded': open, 'aria-controls': open ? id : undefined })}
         // Starts with what it shows, so "click plus 2" finds it (WCAG 2.5.3).
         aria-label={`+${hidden}: show all ${m.topics.length} areas ${m.firstName} helps with`}
-        onClick={() => {
-          if (sheet) return sheet(m);
-          if (open) close();
-          else setOpen(true);
-        }}
+        onClick={() => (sheet ? sheet(m) : setOpen((o) => !o))}
       >
         +{hidden}
       </button>
       {open && (
-        <div
-          ref={panel}
+        <PopoverPanel
+          title={`${m.firstName} can help with`}
           id={id}
-          role="region"
-          tabIndex={-1}
-          aria-labelledby={`${id}-title`}
-          className={styles.popover}
+          triggerRef={trigger}
+          onClose={() => setOpen(false)}
+          fill
         >
-          <div className={styles.popoverHead}>
-            <p id={`${id}-title`} className={styles.popoverTitle}>
-              {m.firstName} can help with
-            </p>
-            <button
-              type="button"
-              className={styles.popoverClose}
-              aria-label="Close"
-              onClick={close}
-            >
-              <Icon name="close" size={20} />
-            </button>
+          <div className={styles.allTopics}>
+            <TopicGroups topics={m.topics} />
+            <Link href={m.profileHref} prefetch={false} className={styles.popoverLink}>
+              View profile
+              <Icon name="arrow_forward" size={16} />
+            </Link>
           </div>
-          <TopicGroups topics={m.topics} />
-          <Link href={m.profileHref} prefetch={false} className={styles.popoverLink}>
-            View profile
-            <Icon name="arrow_forward" size={16} />
-          </Link>
-        </div>
+        </PopoverPanel>
       )}
     </li>
   );

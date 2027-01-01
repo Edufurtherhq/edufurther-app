@@ -16,6 +16,12 @@ export const PROFILE_FORM_COPY = {
   educationEmptyTitle: 'Add where you’ve studied',
 } as const;
 
+/** The chips each role's design offers first, in its order (Mentor and Mentee Settings.dc.html). */
+export const COMMON_LANGUAGES = {
+  mentor: ['English', 'French', 'Yoruba', 'Swahili', 'Hausa', 'Igbo', 'Arabic', 'Portuguese'],
+  mentee: ['English', 'French', 'Yoruba', 'Igbo', 'Hausa', 'Swahili', 'Arabic', 'Portuguese'],
+} as const;
+
 /** An "Add another …" catalog search: the button, its field and its states. */
 export const ADD_ANOTHER_COPY = {
   add: 'Add',
@@ -24,6 +30,9 @@ export const ADD_ANOTHER_COPY = {
   addLanguage: 'Add another language',
   addLanguagePlaceholder: 'For example, Twi',
   languageSearchFailed: 'We couldn’t search languages. Try again.',
+  commonLanguagesLoading: 'Loading languages…',
+  commonLanguagesFailed: 'We couldn’t load the language list.',
+  retry: 'Try again',
   noLanguageMatch: (q: string) => `No languages match “${q}”.`,
   addCountry: 'Add another country',
   noCountryMatch: (q: string) => `No countries match “${q}”.`,

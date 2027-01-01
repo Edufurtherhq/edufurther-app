@@ -1,3 +1,4 @@
+import { ADD_ANOTHER_COPY } from '@/lib/copy/profileForm';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { userEvent, within } from 'storybook/test';
@@ -23,13 +24,13 @@ const CATALOG: LanguageOption[] = [
 ];
 
 const COPY = {
-  add: C.addLanguage,
-  addButton: C.add,
-  cancel: C.cancel,
-  placeholder: C.addLanguagePlaceholder,
-  searching: C.searchingLanguages,
-  searchFailed: C.languageSearchFailed,
-  noMatch: C.noLanguageMatch,
+  add: ADD_ANOTHER_COPY.addLanguage,
+  addButton: ADD_ANOTHER_COPY.add,
+  cancel: ADD_ANOTHER_COPY.cancel,
+  placeholder: ADD_ANOTHER_COPY.addLanguagePlaceholder,
+  searching: ADD_ANOTHER_COPY.searching,
+  searchFailed: ADD_ANOTHER_COPY.languageSearchFailed,
+  noMatch: ADD_ANOTHER_COPY.noLanguageMatch,
 };
 
 /** Holds the selection and the query, and searches the catalog by prefix. */
@@ -64,7 +65,7 @@ const openWith =
   (text: string): Story['play'] =>
   async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: C.addLanguage }));
+    await userEvent.click(canvas.getByRole('button', { name: ADD_ANOTHER_COPY.addLanguage }));
     await userEvent.type(canvas.getByRole('combobox'), text);
   };
 

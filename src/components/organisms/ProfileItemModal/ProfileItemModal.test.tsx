@@ -50,17 +50,17 @@ const countries = [
   { id: 'us', label: 'United States' },
 ];
 const langs = {
-  results: [
+  common: [
     { id: 'en', label: 'English' },
     { id: 'yo', label: 'Yoruba' },
   ],
+  results: [],
   query: '',
   onQueryChange: vi.fn(),
   status: 'ready' as const,
-  onRetry: vi.fn(),
 };
 
-function background(initial = { originId: 'ng', studyId: 'us', languages: [langs.results[0]!] }) {
+function background(initial = { originId: 'ng', studyId: 'us', languages: [langs.common[0]!] }) {
   const onSave = vi.fn();
   const onClose = vi.fn();
   render(
@@ -239,7 +239,10 @@ describe('ProfileItemModal — background', () => {
     expect(screen.getByRole('combobox', { name: 'From' })).toHaveValue('Nigeria');
     expect(screen.getByRole('combobox', { name: 'Studied in' })).toHaveValue('United States');
     const group = screen.getByRole('group', { name: 'Languages you mentor in (optional)' });
-    expect(within(group).getByRole('button', { name: 'Remove English' })).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: 'English' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await user.click(within(group).getByRole('button', { name: 'Yoruba' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(onSave).toHaveBeenCalledWith({
@@ -265,9 +268,9 @@ describe('ProfileItemModal — background', () => {
     const { user, onSave } = background({
       originId: 'ng',
       studyId: 'us',
-      languages: [langs.results[1]!],
+      languages: [langs.common[1]!],
     });
-    await user.click(screen.getByRole('button', { name: 'Remove Yoruba' }));
+    await user.click(screen.getByRole('button', { name: 'Yoruba' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ languages: [] }));
     expect(
@@ -275,13 +278,13 @@ describe('ProfileItemModal — background', () => {
     ).not.toHaveAccessibleDescription();
   });
 
-  it('removing a language pill takes it out', async () => {
+  it('pressing a picked language takes it out', async () => {
     const { user, onSave } = background({
       originId: 'ng',
       studyId: 'us',
-      languages: [langs.results[0]!, langs.results[1]!],
+      languages: [langs.common[0]!, langs.common[1]!],
     });
-    await user.click(screen.getByRole('button', { name: 'Remove Yoruba' }));
+    await user.click(screen.getByRole('button', { name: 'Yoruba' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ languages: [{ id: 'en', label: 'English' }] }),

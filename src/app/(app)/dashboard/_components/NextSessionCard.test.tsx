@@ -105,6 +105,25 @@ describe('NextSessionCard', () => {
     expect(screen.getByText('In 8 days')).toBeInTheDocument();
   });
 
+  // The same words as the mentee's card and Bookings (owner, 1 Jan 2027), never "Today".
+  it.each([
+    ['soon', 20 * 60_000, 'Starts in 20 min'],
+    ['running', -5 * 60_000, 'Live now'],
+  ])('content: %s reads the shared countdown', (_name, from, label) => {
+    const now = new Date();
+    const at = (d: number) => iso(now.getTime() + d);
+    render(
+      <NextSessionCard
+        {...base}
+        now={now}
+        isLoading={false}
+        error={null}
+        booking={booking({ startsAt: at(from), endsAt: at(from + 36e5), menteeAttendanceRate: 90 })}
+      />,
+    );
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+
   it('hero: its note wins over the New mentee tag, as drawn', () => {
     render(
       <NextSessionCard
