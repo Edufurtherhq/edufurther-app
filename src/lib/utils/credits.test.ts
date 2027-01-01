@@ -64,7 +64,10 @@ describe('creditsView (decision 308: the level, and support credits as bonus)', 
   });
 
   it('bonus expiry reads as the last day the credits work (the day before, in UTC)', () => {
-    const v = creditsView(api({ groups: [{ count: 2, expiresAt: '2026-11-01T00:00:00Z' }] }));
+    const v = creditsView(
+      api({ groups: [{ count: 2, expiresAt: '2026-11-01T00:00:00Z' }] }),
+      new Date('2026-10-03T12:00:00Z'),
+    );
     expect(v?.bonus).toEqual([{ count: 2, expires: true, expiresOn: 'Oct 31' }]);
   });
 
@@ -77,6 +80,7 @@ describe('creditsView (decision 308: the level, and support credits as bonus)', 
           { count: 1, expiresAt: null },
         ],
       }),
+      new Date('2026-10-03T12:00:00Z'),
     );
     expect(v?.bonus).toEqual([
       { count: 3, expires: true, expiresOn: 'Nov 15' },

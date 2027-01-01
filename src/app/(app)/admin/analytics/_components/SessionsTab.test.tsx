@@ -3,8 +3,8 @@ import { toSessions, type Delivery, type Sessions } from '@/lib/api/data/adminAn
 import { mockSection, mockWindow } from '@/lib/api/mock/adminAnalytics';
 import { isSessionsEmpty, SessionsTab } from './SessionsTab';
 
-const sessions = (compare = true): Sessions =>
-  toSessions(mockSection('sessions', mockWindow({ compare: String(compare) })!, false));
+const sessions = (compare = true, now = new Date()): Sessions =>
+  toSessions(mockSection('sessions', mockWindow({ compare: String(compare) }, now)!, false));
 /** Before the backend sends delivery: the eight KPIs and guardrails. */
 const data = (compare = true): Sessions => ({ ...sessions(compare), delivery: null });
 
@@ -105,12 +105,12 @@ describe('SessionsTab by question', () => {
   });
 
   it('shows delivery with its changes and the missed reasons, most first', () => {
-    render(<SessionsTab data={sessions()} compare />);
+    render(<SessionsTab data={sessions(true, new Date('2026-12-15T12:00:00Z'))} compare />);
     const q = screen.getByRole('region', { name: 'Did booked sessions happen?' });
     expect(card(q, 'Delivery rate')).toHaveTextContent('86.3%+2.2 pts');
     expect(card(q, 'Sessions due')).toHaveTextContent('248+7.4%');
     expect(card(q, 'Went ahead')).toHaveTextContent('214+10.3%');
-    // The mock's window ends in 2026: no target yet.
+    // The window ends in 2026: no target yet.
     expect(card(q, 'Delivery rate')).toHaveTextContent(
       'No target for 2026: targets start in 2027.',
     );
