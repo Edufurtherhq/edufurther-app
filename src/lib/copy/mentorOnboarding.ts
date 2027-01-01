@@ -25,8 +25,6 @@ export const FLOW_COPY = {
   leaveLabel: 'your answers',
   fillRequired: ONBOARDING_FLOW_COPY.fillRequired,
   drafting: 'Drafting your About. One moment…',
-  resume: ONBOARDING_FLOW_COPY.resume,
-  startOver: ONBOARDING_FLOW_COPY.startOver,
   saved: 'Progress saved',
   savedShort: 'Saved',
   back: ONBOARDING_FLOW_COPY.back,

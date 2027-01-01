@@ -51,6 +51,7 @@
 }
 /* Mentor Profile.dc.html `pvBtn`: 32px, neutral outline; pressed, blue. */
 .previewToggle {
+  composes: tapArea from '../../../../../styles/shared/touch.module.css';
   position: relative;
   display: flex;
   align-items: center;
@@ -84,16 +85,6 @@
     right: 0;
     top: -21px;
     bottom: -6px;
-  }
-  /* Drawn at 32px; a 44px tap area around it. */
-  .previewToggle::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: var(--touch-target-min);
-    transform: translateY(-50%);
   }
 }
 .cols {

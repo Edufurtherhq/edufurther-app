@@ -1501,6 +1501,8 @@ Measured fidelity 100% (74 of 74 computed-style checks: Waiting rows, checkboxes
 | ProfileItemModal.dc.html `isBackground`: languages as pills, a search box and a tick list | `LanguageField`, the chips Settings uses for both roles | One control for one thing | — |
 | MentorCard.dc.html topics "+N": a small panel with a × | `PopoverPanel`, a non-modal dialog as wide as the card; Escape, a press outside or "+N" again closes it. Replaces the disclosure region in the "+N" row above | One reading panel app-wide | — |
 | Calendar v2.dc.html `gcalBroken`: an amber box | `Notice` tone `info`, blue | Amber callouts were retired 12 Nov 2026 | — |
+| Hand-drawn notes: both onboardings' resume banner, the Message emails note, the AI draft note, the synced-question note, the admin email conflict bar (amber) | `Notice` (`info` or `neutral`), so icons are 20px and the padding is the Notice's; the conflict bar is blue and keeps `role="alert"` | One callout app-wide; amber callouts are retired | — |
+| Small controls' tap area, drawn by hand per component | `tapArea` in `styles/shared/touch.module.css`: 44px, centred, on phones and touch tablets. By hand only where neighbours are too close or callers place the control (IconButton) | One rule to change | — |
 | Mentor Profile.dc.html `rn`: a bordered note, 14px title | `Notice` with `stacked` and `action` | One callout app-wide | — |
 | Mentor Dashboard v2.dc.html next session: "Today" | The shared countdown: "Starts in 20 min", "Live now" | The mentee's card and Bookings already say it this way | — |
 | Mentee Dashboard v2.dc.html greeting: 4px between title and line | 8px, as on Mentor Home (`PageHeader` `greeting`) | One greeting for both roles | — |

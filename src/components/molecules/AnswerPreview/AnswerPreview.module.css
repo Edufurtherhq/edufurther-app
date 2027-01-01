@@ -38,6 +38,7 @@
    Bookings.dc.html `r.ansOpen`, `hero.ansLink`): 20px high, 4px on top of the
    box's gap, with a 44px hit area drawn by an overlay. */
 .more {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   align-self: flex-start;
   height: 20px;
@@ -61,10 +62,4 @@
 .more:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
-}
-
-.more::after {
-  content: '';
-  position: absolute;
-  inset: calc(var(--space-3) * -1) 0;
 }

@@ -27,6 +27,8 @@
   display: flex;
 }
 .pick {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
+  position: relative;
   height: var(--button-compact-h);
   max-width: 100%;
   min-width: 0;
@@ -110,14 +112,5 @@
   }
   .short {
     display: inline;
-  }
-  /* The picker button reaches 44px without being drawn taller. */
-  .pick {
-    position: relative;
-  }
-  .pick::after {
-    content: '';
-    position: absolute;
-    inset: -6px 0;
   }
 }

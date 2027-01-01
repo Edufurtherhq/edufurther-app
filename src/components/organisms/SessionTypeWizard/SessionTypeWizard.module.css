@@ -363,6 +363,7 @@
 }
 /* Design btnEditDefaults / btnEditHours: the DS text button at 32px, 8px 12px. */
 .inlineAction {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   height: var(--button-h-small);
   padding: var(--space-2) var(--space-3);
@@ -391,6 +392,7 @@
 /* "Manage booking rules ↗" / "Manage weekly availability ↗": a link, as drawn
    (inline-flex, 32px min, 12px semibold), not the padded inline button. */
 .manageLink {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -406,28 +408,6 @@
 .manageLink:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-/* The editor's line for a synced question: where its options come from. */
-/* Editing the help-area question: where its options come from (design box). */
-.syncedNote {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--blue-50);
-  font-size: var(--text-p-xs);
-  line-height: var(--lh-p);
-  color: var(--ink-600);
-}
-.syncedIcon {
-  flex: none;
-  color: var(--blue-500);
-}
-/* On --blue-50 a link is --blue-700 (every blue-50 surface). */
-.syncedNote a {
-  color: var(--blue-700);
 }
 /* The DS text Button at sm, as drawn: padded, unlike our text-link variant. */
 .editorCancel {
@@ -462,17 +442,6 @@
   /* Design phone rule [style*="padding: var(--space-3) var(--space-4)"]: 8px 12px. */
   .approvalRow {
     padding: var(--space-2) var(--space-3);
-  }
-  /* Drawn at 32px; an invisible 44px tap area (CTA hierarchy rule 5). */
-  .inlineAction::after,
-  .manageLink::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, var(--touch-target-min));
-    height: var(--touch-target-min);
-    transform: translate(-50%, -50%);
   }
 }
 

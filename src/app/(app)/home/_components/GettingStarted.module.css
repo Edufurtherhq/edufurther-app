@@ -29,6 +29,7 @@
   color: var(--ink-600);
 }
 .hide {
+  composes: tapArea from '../../../../styles/shared/touch.module.css';
   position: relative;
   min-height: var(--space-8);
   padding: 0 var(--space-2);
@@ -39,12 +40,6 @@
   font-size: var(--text-p-xs);
   font-weight: var(--weight-semibold);
   color: var(--blue-500);
-}
-/* A 44px tap target without the visual height (our rule; the design draws 32px). */
-.hide::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--space-11) - var(--space-8)) / -2) 0;
 }
 .hide:hover {
   color: var(--blue-700);
