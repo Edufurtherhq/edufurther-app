@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/atoms/Button/Button';
 import { Icon } from '@/components/atoms/Icon/Icon';
+import { ResumeNotice } from '@/app/onboarding/_components/ResumeNotice';
 import { StepBars } from '@/components/atoms/StepBars/StepBars';
 import { EmptyState } from '@/components/molecules/EmptyState/EmptyState';
 import { Notice } from '@/components/molecules/Notice/Notice';
@@ -70,22 +71,7 @@ export function MentorOnboardingScreen() {
             void f.next();
           }}
         >
-          {form.resumed && (
-            <div role="status" className={styles.resume}>
-              <span className={styles.resumeText}>
-                <Icon name="history" size={18} className={styles.resumeIcon} />
-                {FLOW_COPY.resume}
-              </span>
-              <button
-                type="button"
-                className={styles.startOver}
-                onClick={f.startOver}
-                disabled={f.busy}
-              >
-                {FLOW_COPY.startOver}
-              </button>
-            </div>
-          )}
+          {form.resumed && <ResumeNotice onStartOver={f.startOver} disabled={f.busy} />}
 
           <div className={styles.top}>
             <StepCounterRow

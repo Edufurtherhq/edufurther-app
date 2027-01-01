@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/atoms/Button/Button';
-import { Icon } from '@/components/atoms/Icon/Icon';
+import { Notice } from '@/components/molecules/Notice/Notice';
 import { SwitchRow } from '@/components/molecules/SwitchRow/SwitchRow';
 import { ModalShell } from '@/components/templates/ModalShell/ModalShell';
 import { useMessageSettings, useSaveMessageSettings } from '@/lib/api/data/messages';
@@ -67,10 +67,9 @@ export function MessageEmailsDialog({ onDone }: { onDone: (toast: string | null)
           />
         )}
         {save.isError && <FieldError>{SETTINGS_COPY.saveError}</FieldError>}
-        <div className={styles.note}>
-          <Icon name="schedule" size={18} className={styles.noteIcon} />
-          <span>{SETTINGS_COPY.sessionNote}</span>
-        </div>
+        <Notice tone="neutral" icon="schedule" live={false}>
+          {SETTINGS_COPY.sessionNote}
+        </Notice>
         <Button size="large" fullWidth busy={saving} onClick={close}>
           {SETTINGS_COPY.done}
         </Button>

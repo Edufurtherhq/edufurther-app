@@ -15,10 +15,10 @@ import {
   type EducationErrors,
   type SchoolSearchProps,
 } from '@/components/molecules/EducationFields/EducationFields';
-import type { LanguageOption } from '@/components/molecules/LanguagePicker/LanguagePicker';
 import { TopicPicker } from '@/components/molecules/TopicPicker/TopicPicker';
 import { EDUCATION_FIELD_COPY, type EducationAudience } from '@/lib/copy/education';
 import type { TopicGroup } from '@/lib/utils/topicGroups';
+import type { LanguageSearch } from '@/types/language';
 import type { AwardValues, EducationValues } from '@/types/mentor';
 import styles from './ProfileItemModal.module.css';
 import { FieldError } from '@/components/molecules/FieldError/FieldError';
@@ -47,13 +47,7 @@ type TopicsProps = Common & {
 type BackgroundProps = Common & {
   kind: 'background';
   countries: { id: string; label: string }[];
-  languages: {
-    results: LanguageOption[];
-    query: string;
-    onQueryChange: (q: string) => void;
-    status: 'loading' | 'error' | 'ready';
-    onRetry: () => void;
-  };
+  languages: LanguageSearch;
   initial: BackgroundValues;
   onSave: (values: BackgroundValues) => void;
 };

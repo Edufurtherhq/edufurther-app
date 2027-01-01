@@ -217,8 +217,16 @@ export function EmailEditor({ email, known, save, saving, onReload }: Props) {
       <div className={styles.body}>
         {conflict && (
           <div role="alert" className={styles.conflict}>
-            <Icon name="sync_problem" size={20} />
-            <span className={styles.conflictText}>
+            <Notice
+              tone="info"
+              icon="sync_problem"
+              live={false}
+              action={
+                <Button variant="secondary-outlined" size="small" onClick={() => void reload()}>
+                  {C.reload}
+                </Button>
+              }
+            >
               {conflict.updatedByName.trim()
                 ? C.conflict(
                     conflict.updatedByName,
@@ -226,10 +234,7 @@ export function EmailEditor({ email, known, save, saving, onReload }: Props) {
                     firstNameOf(conflict.updatedByName),
                   )
                 : C.conflictUnknown(timeAgo(conflict.updatedAt))}
-            </span>
-            <Button variant="secondary-outlined" size="small" onClick={() => void reload()}>
-              {C.reload}
-            </Button>
+            </Notice>
           </div>
         )}
         <div

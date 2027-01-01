@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import { Button } from '@/components/atoms/Button/Button';
 import { CoverPicker } from '@/components/molecules/CoverPicker/CoverPicker';
-import { ReviewNote } from '@/components/molecules/ReviewNote/ReviewNote';
 import { IconButton } from '@/components/atoms/IconButton/IconButton';
 import type { CoverArt, CoverKey } from '@/lib/utils/cover';
 import { BookSessionCard } from '../BookSessionCard/BookSessionCard';
@@ -435,30 +434,6 @@ export const ReviewsGuest: Story = {
           googleBusy: false,
           googleFailed: false,
         }}
-      />
-    </div>
-  ),
-};
-
-export const ReviewNotes: Story = {
-  render: () => (
-    <div style={main}>
-      <ReviewNote
-        tone="neutral"
-        icon="rate_review"
-        title="You can review Gbenga after your first session"
-        body="Reviews come only from mentees who’ve had a session, so you can trust what you read."
-        action={
-          <Button variant="secondary-outlined" size="small">
-            Book a session
-          </Button>
-        }
-      />
-      <ReviewNote
-        tone="info"
-        icon="star"
-        title="How was your session with Gbenga?"
-        body="Your review helps other mentees choose, and takes about a minute."
       />
     </div>
   ),

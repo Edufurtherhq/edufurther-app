@@ -23,6 +23,8 @@ type FormFieldProps = {
   error?: string;
   /** A 12px label, for forms set in place on a page (Mentor Profile.dc.html edit). */
   compact?: boolean;
+  /** The control is a group of its own (chips), named by itself: the label is text, not a <label>. */
+  group?: boolean;
   children: (control: FieldControlProps) => ReactNode;
 };
 
@@ -31,20 +33,30 @@ type FormFieldProps = {
  * get"), then the app's one error line, FieldError, under the hint. The
  * description still reads the error first.
  */
-export function FormField({ label, hint, counter, error, compact, children }: FormFieldProps) {
+export function FormField({
+  label,
+  hint,
+  counter,
+  error,
+  compact,
+  group,
+  children,
+}: FormFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined;
+  const labelClass = compact ? `${styles.label} ${styles.compact}` : styles.label;
   return (
     <div className={styles.field}>
       <div className={styles.labelRow}>
-        <label
-          htmlFor={id}
-          className={compact ? `${styles.label} ${styles.compact}` : styles.label}
-        >
-          {label}
-        </label>
+        {group ? (
+          <span className={labelClass}>{label}</span>
+        ) : (
+          <label htmlFor={id} className={labelClass}>
+            {label}
+          </label>
+        )}
         {counter && <span className={styles.counter}>{counter}</span>}
       </div>
       {children({

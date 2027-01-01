@@ -54,16 +54,6 @@ export const PROFILE_COPY = {
   // Optional (founder, 21 Oct): onboarding never asks, most accounts have none.
   languages: 'Languages you speak (optional)',
   languagesHint: 'So you can have sessions in the language you’re most comfortable in.',
-  addLanguage: ADD_ANOTHER_COPY.addLanguage,
-  addLanguagePlaceholder: ADD_ANOTHER_COPY.addLanguagePlaceholder,
-  add: ADD_ANOTHER_COPY.add,
-  cancel: ADD_ANOTHER_COPY.cancel,
-  // Ours: the catalog search behind "Add another language".
-  searchingLanguages: ADD_ANOTHER_COPY.searching,
-  languageSearchFailed: ADD_ANOTHER_COPY.languageSearchFailed,
-  noLanguageMatch: ADD_ANOTHER_COPY.noLanguageMatch,
-  commonLanguagesFailed: 'We couldn’t load the language list.',
-  retry: 'Try again',
   bio: 'A few lines about you (optional)',
   bioPlaceholder: 'Where you are now and where you’re headed',
   bioHint: 'Mentors read this before your session.',

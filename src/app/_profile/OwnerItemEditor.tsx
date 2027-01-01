@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { ProfileItemModal } from '@/components/organisms/ProfileItemModal/ProfileItemModal';
-import { useCountries, useLanguageSearch } from '@/lib/api/data/catalog';
+import { useCountries } from '@/lib/api/data/catalog';
+import { useLanguageField } from '@/lib/api/data/languageField';
 import { useTopics } from '@/lib/api/data/mentors';
 import { useAwardEdit } from '@/lib/api/data/profileEntries';
 import { useProfileItems } from '@/lib/api/data/profileItems';
+import { COMMON_LANGUAGES } from '@/lib/copy/profileForm';
 import { groupTopics } from '@/lib/utils/topicGroups';
 import { EducationEditor, itemFrame } from '@/app/_profile/EducationEditor';
 import type { MentorProfile } from '@/types/mentor';
@@ -82,8 +84,7 @@ function BackgroundEditor({ profile, onClose, onSaved }: EditorProps) {
   const items = useProfileItems(profile.mentor.id);
   const [b] = useState(() => profile.background);
   const countries = useCountries(true);
-  const [q, setQ] = useState('');
-  const languages = useLanguageSearch(q, true);
+  const languages = useLanguageField(COMMON_LANGUAGES.mentor);
   const close = () => {
     items.resetBackground();
     onClose();
@@ -93,13 +94,7 @@ function BackgroundEditor({ profile, onClose, onSaved }: EditorProps) {
     <ProfileItemModal
       kind="background"
       countries={countries.countries}
-      languages={{
-        results: languages.results,
-        query: q,
-        onQueryChange: setQ,
-        status: languages.status,
-        onRetry: languages.retry,
-      }}
+      languages={languages}
       initial={before}
       catalog={{ status: countries.status, onRetry: countries.retry }}
       saving={items.backgroundSaving}

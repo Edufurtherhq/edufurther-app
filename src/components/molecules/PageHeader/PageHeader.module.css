@@ -35,3 +35,10 @@
   line-height: var(--lh-p);
   color: var(--ink-700);
 }
+.title:focus {
+  outline: none;
+}
+.greeting {
+  font-size: var(--text-p-sm);
+  color: var(--text-secondary);
+}

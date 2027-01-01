@@ -67,19 +67,6 @@
 }
 .conflict {
   flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--warning-subtle);
-  color: var(--warning-text);
-  font-size: var(--text-p-sm);
-}
-.conflictText {
-  flex: 1;
-  min-width: 220px;
 }
 .fields {
   flex: 1 1 460px;

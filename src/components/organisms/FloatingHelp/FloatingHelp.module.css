@@ -33,6 +33,7 @@
   color: var(--ink-900);
 }
 .action {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   display: flex;
   align-items: center;
@@ -52,26 +53,16 @@
 .action:hover {
   background: var(--green-100);
 }
-/* IconButton, drawn at the design's 32px on phones too (the 44px tap area is
-   the ::before below); its glyph stays ink-500 on hover, as drawn. */
+/* IconButton, drawn at the design's 32px on phones too (with the shared
+   44px tap area); its glyph stays ink-500 on hover, as drawn. */
 .dismiss {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   width: var(--space-8);
   height: var(--space-8);
 }
 .dismiss:hover {
   color: var(--ink-500);
-}
-/* 44px tap targets over the 32px visuals (our rule; the design draws 32px). */
-.action::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--space-11) - var(--space-8)) / -2) 0;
-}
-.dismiss::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--space-11) - var(--space-8)) / -2);
 }
 /* Collapsed: a 48px icon button in the corner (≥44px tap target). */
 .mini {

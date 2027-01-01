@@ -2,6 +2,7 @@
    inline styles. */
 /* "Tips" — a text link with the lightbulb, beside "All bookings". */
 .tips {
+  composes: tapArea from '../../../../styles/shared/touch.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -23,16 +24,6 @@
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-md);
-}
-/* 44px tap target without changing the inline height (our rule; as KpiCard .link). */
-.tips::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  height: var(--space-11);
 }
 .tipsIcon {
   color: inherit;

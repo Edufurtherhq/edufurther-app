@@ -93,6 +93,8 @@
   scrollbar-width: none;
 }
 .chip {
+  composes: tapArea from '../../../../styles/shared/touch.module.css';
+  position: relative;
   flex: none;
   height: 36px;
   display: flex;
@@ -119,14 +121,5 @@
 @media (max-width: 767px) {
   .chips {
     flex-wrap: nowrap;
-  }
-  /* Drawn at 36px; an invisible area reaches 44px (CTA rule 5). */
-  .chip {
-    position: relative;
-  }
-  .chip::after {
-    content: '';
-    position: absolute;
-    inset: calc((100% - var(--touch-target-min)) / 2) 0;
   }
 }

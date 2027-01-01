@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
+import { Button } from '@/components/atoms/Button/Button';
 import { Notice } from './Notice';
 
 const meta: Meta<typeof Notice> = { title: 'Molecules/Notice', component: Notice };
@@ -15,6 +16,19 @@ export const Tones: Story = {
       </Notice>
       <Notice tone="info" icon="refresh" title="The list was updated." onDismiss={fn()}>
         We’ve started you back at the top.
+      </Notice>
+      <Notice
+        tone="success"
+        icon="check_circle"
+        title="Thanks, your review is live"
+        stacked
+        action={
+          <Button variant="secondary-outlined" size="medium">
+            Edit review
+          </Button>
+        }
+      >
+        You can edit it for the next 14 days.
       </Notice>
       {/* The DS Notice `info` tone, which replaced the retired amber `warning` (2026-11-12). */}
       <Notice tone="brand">

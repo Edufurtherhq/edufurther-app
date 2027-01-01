@@ -14,7 +14,8 @@ import { MentorCoverCard } from '@/components/organisms/MentorCard/MentorCoverCa
 import { MentorProfileForm } from '@/components/organisms/MentorProfileForm/MentorProfileForm';
 import { RemovePhotoConfirm } from '@/components/templates/RemovePhotoConfirm/RemovePhotoConfirm';
 import { useAvatarUpload } from '@/lib/api/data/avatar';
-import { useCountries, useLanguageSearch } from '@/lib/api/data/catalog';
+import { useCountries } from '@/lib/api/data/catalog';
+import { useLanguageField } from '@/lib/api/data/languageField';
 import { BANNER_ACCEPT, useCoverEdit } from '@/lib/api/data/cover';
 import {
   MentorProfileSaveError,
@@ -24,6 +25,7 @@ import {
   withSaved,
 } from '@/lib/api/data/mentorSettings';
 import { useWritingAssist } from '@/lib/api/data/writingAssist';
+import { COMMON_LANGUAGES } from '@/lib/copy/profileForm';
 import {
   MENTOR_PROFILE_COPY as C,
   previewPlace,
@@ -41,8 +43,6 @@ import type { MentorProfileValues } from '@/types/mentorSettings';
 import type { PanelHandle } from './panelHandle';
 import styles from './MentorProfilePanel.module.css';
 
-/** The design's eight languages, in its order (Mentor Settings.dc.html `languages`). */
-const COMMON = ['English', 'French', 'Yoruba', 'Swahili', 'Hausa', 'Igbo', 'Arabic', 'Portuguese'];
 /** How long "Profile saved" stays (the design's flash: 5s). */
 
 const same = (a: MentorProfileValues, b: MentorProfileValues) =>
@@ -77,9 +77,7 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
     const avatar = useAvatarUpload(handle ?? '', handle ? userId : null);
     const coverEdit = useCoverEdit(handle ?? '', handle ? userId : null);
     const { countries } = useCountries(true);
-    const common = useLanguageSearch('', true);
-    const [query, setQuery] = useState('');
-    const search = useLanguageSearch(query, query.trim() !== '');
+    const languages = useLanguageField(COMMON_LANGUAGES.mentor);
     const { assist } = useWritingAssist('mentor_about');
     const assistOutcome = useAssistOutcome('mentor_about');
 
@@ -202,10 +200,6 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
     };
     const countryName = (list: { id: string; label: string }[], id: string) =>
       list.find((c) => c.id === id)?.label ?? null;
-    const commonOptions = COMMON.flatMap((name) => {
-      const hit = common.results.find((r) => r.label === name);
-      return hit ? [{ id: hit.id, label: hit.label }] : [];
-    });
     // The draft name, so the circle follows typing; the one initials rule (lib/utils/person).
     const initial = nameInitials(draft.name, profile.mentor.name) || profile.mentor.initials;
 
@@ -256,13 +250,7 @@ export const MentorProfilePanel = forwardRef<PanelHandle, { userId: string }>(
               onClose={coverEdit.clearMessages}
             />
           }
-          languages={{
-            common: commonOptions,
-            query,
-            onQueryChange: setQuery,
-            results: search.results,
-            status: search.status,
-          }}
+          languages={languages}
           onAssist={async (mode, text) => {
             const out = await assist(mode, text);
             setPromptVersion(out.promptVersion);

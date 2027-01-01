@@ -118,6 +118,7 @@
 }
 /* Mentor Profile.dc.html `editTopics`: a dashed 28px pill after the chips. */
 .editTopics {
+  composes: tapArea from '../../../styles/shared/touch.module.css';
   position: relative;
   display: flex;
   align-items: center;
@@ -143,12 +144,6 @@
   .editTopics {
     padding: 0 var(--space-2);
     color: var(--blue-600);
-  }
-  /* Drawn 28px; an invisible area makes the tap target 44px. */
-  .editTopics::after {
-    content: '';
-    position: absolute;
-    inset: -8px 0;
   }
 }
 
